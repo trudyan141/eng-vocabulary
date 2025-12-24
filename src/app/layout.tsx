@@ -55,9 +55,14 @@ export default function RootLayout({
     <html lang="en" className="dark">
       <body className={`${inter.variable} font-sans antialiased min-h-screen bg-background text-foreground`}>
         <Navigation />
-        <main className="pt-4 pb-20 md:pt-20 md:pb-8 px-4 max-w-4xl mx-auto">
+        <main className="pt-4 pb-20 md:pt-20 md:pb-8 px-4 max-w-4xl mx-auto min-h-[calc(100vh-140px)]">
           {children}
         </main>
+        
+        <footer className="w-full text-center py-4 text-xs text-gray-600">
+          <p>© 2025 trudyan141. All rights reserved.</p>
+        </footer>
+
         <Toaster 
           position="top-right"
           toastOptions={{
