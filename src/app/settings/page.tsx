@@ -9,7 +9,8 @@ import Card, { CardHeader, CardTitle, CardContent } from '@/components/ui/Card';
 import Button from '@/components/ui/Button';
 import Input from '@/components/ui/Input';
 import { toast } from 'sonner';
-import { Volume2, Key, Trash2, Check, Sparkles, Save } from 'lucide-react';
+import { Volume2, Key, Trash2, Check, Sparkles, Save, Smartphone } from 'lucide-react';
+import InstallPWA from '@/components/InstallPWA';
 
 const providers: { id: TTSProvider; name: string; description: string; requiresKey: boolean }[] = [
   { 
@@ -316,6 +317,22 @@ export default function SettingsPage() {
           >
             Clear Audio Cache
           </Button>
+        </CardContent>
+      </Card>
+
+      {/* App Installation */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <Smartphone size={20} className="text-violet-400" />
+            App Installation
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <p className="text-sm text-gray-400 mb-4">
+            Install matgoc-voca on your home screen for a better experience and quick access.
+          </p>
+          <InstallPWA />
         </CardContent>
       </Card>
 

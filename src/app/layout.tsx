@@ -14,6 +14,12 @@ export const metadata: Metadata = {
   description: "A modern English vocabulary app with pronunciation, flashcards and spaced repetition.",
   keywords: ["vocabulary", "english", "learning", "pronunciation", "flashcards", "tieng anh"],
   authors: [{ name: "matgoc-voca" }],
+  manifest: "/manifest.json",
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "black-translucent",
+    title: "matgoc-voca",
+  },
   icons: {
     icon: "/favicon.png",
     apple: "/apple-touch-icon.png",
