@@ -34,10 +34,28 @@ export async function lookupWord(word: string): Promise<DictionaryResult> {
       };
     }
 
-    // Return the first entry (most common)
+    // Process and merge entries if multiple exist (e.g. "english" vs "English")
+    const mergedEntry: DictionaryEntry = data.reduce((acc, curr, index) => {
+      if (index === 0) return { ...curr };
+
+      // Helper to merge arrays uniquely
+      const mergeUnique = <T>(arr1: T[] = [], arr2: T[] = []) => [...arr1, ...arr2];
+
+      return {
+        ...acc,
+        // Prefer proper noun casing (Capitalized) if found
+        word: (curr.word[0] === curr.word[0].toUpperCase() && acc.word[0] !== acc.word[0].toUpperCase()) 
+              ? curr.word 
+              : acc.word,
+        phonetics: mergeUnique(acc.phonetics, curr.phonetics),
+        meanings: mergeUnique(acc.meanings, curr.meanings),
+        sourceUrls: mergeUnique(acc.sourceUrls, curr.sourceUrls)
+      };
+    }, {} as DictionaryEntry);
+
     return {
       success: true,
-      data: data[0]
+      data: mergedEntry
     };
   } catch (error) {
     return {
