@@ -8,6 +8,7 @@ import { getVoices } from '@/services/tts';
 const DEFAULT_SETTINGS: AppSettings = {
   tts: {
     provider: 'browser',
+    selectedVoice: 'Aaron', // Default to Aaron (en-US)
   },
   theme: 'system',
 };

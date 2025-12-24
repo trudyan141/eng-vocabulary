@@ -45,10 +45,16 @@ export async function speakSentence(
   stopCurrentAudio();
 
   const provider = settings.provider;
+  
+  // Merge selectedVoice from settings into voiceConfig
+  const effectiveVoiceConfig: VoiceConfig = {
+    ...voiceConfig,
+    voiceId: voiceConfig?.voiceId || settings.selectedVoice,
+  };
 
   // For browser TTS, speak directly (no caching needed)
   if (provider === 'browser') {
-    await browserTTS.speak(text, voiceConfig);
+    await browserTTS.speak(text, effectiveVoiceConfig);
     return;
   }
 
