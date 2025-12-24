@@ -105,7 +105,7 @@ export default function WordResult({
             </div>
 
             {/* Vietnamese Pronunciation */}
-            {vietnamesePronunciation && (
+            {vietnamesePronunciation ? (
               <div className="bg-gradient-to-r from-pink-900/30 to-violet-900/30 border border-pink-500/30 rounded-xl p-3">
                 <div className="flex items-center gap-2 mb-1">
                   <span className="text-pink-400 font-medium text-sm">🇻🇳 Cách phát âm</span>
@@ -118,6 +118,12 @@ export default function WordResult({
                     ({stressNote})
                   </p>
                 )}
+              </div>
+            ) : (
+              <div className="bg-gray-800/30 border border-gray-700/30 rounded-xl p-3">
+                <p className="text-xs text-gray-500">
+                  💡 Thêm Gemini API key trong Settings để có phiên âm tiếng Việt
+                </p>
               </div>
             )}
           </div>

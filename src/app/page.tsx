@@ -257,7 +257,7 @@ export default function SearchPage() {
                 onChange={(e) => setQuery(e.target.value)}
                 onKeyDown={handleKeyDown}
                 placeholder="Type a word to explore..."
-                className="flex-1 bg-transparent text-white text-lg placeholder-gray-500 focus:outline-none py-3"
+                className="flex-1 bg-transparent text-white text-lg placeholder-gray-500 focus:outline-none focus:ring-0 border-0 py-3"
               />
               
               <button
