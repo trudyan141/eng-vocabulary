@@ -50,11 +50,17 @@ export default function SettingsPage() {
   // Sync local state with settings when loaded
   useEffect(() => {
     if (!loading) {
-      setElevenLabsKey(settings.tts.elevenLabsApiKey || '');
-      setMurfKey(settings.tts.murfApiKey || '');
-      setGeminiKey(settings.geminiApiKey || '');
+      const { tElevenLabsKey, tMurfKey, tGeminiKey } = {
+        tElevenLabsKey: settings.tts.elevenLabsApiKey || '',
+        tMurfKey: settings.tts.murfApiKey || '',
+        tGeminiKey: settings.geminiApiKey || ''
+      };
+      
+      setElevenLabsKey(tElevenLabsKey);
+      setMurfKey(tMurfKey);
+      setGeminiKey(tGeminiKey);
     }
-  }, [loading, settings]);
+  }, [loading, settings.tts.elevenLabsApiKey, settings.tts.murfApiKey, settings.geminiApiKey]);
 
   const handleProviderChange = async (provider: TTSProvider) => {
     await updateTTSSettings({ provider });
