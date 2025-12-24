@@ -25,7 +25,7 @@ export const metadata: Metadata = {
     url: "https://eng-vocabulary-six.vercel.app/",
     images: [
       {
-        url: "/og-image.png",
+        url: "https://eng-vocabulary-six.vercel.app/og-image.png",
         width: 1200,
         height: 630,
         alt: "matgoc-voca - Learn English Vocabulary",
@@ -36,7 +36,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "matgoc-voca - Learn English Vocabulary",
     description: "A modern English vocabulary app with pronunciation, flashcards and spaced repetition.",
-    images: ["/og-image.png"],
+    images: ["https://eng-vocabulary-six.vercel.app/og-image.png"],
   },
 };
 
