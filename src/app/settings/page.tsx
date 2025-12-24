@@ -9,7 +9,7 @@ import Card, { CardHeader, CardTitle, CardContent } from '@/components/ui/Card';
 import Button from '@/components/ui/Button';
 import Input from '@/components/ui/Input';
 import { toast } from 'sonner';
-import { Volume2, Key, Trash2, Check } from 'lucide-react';
+import { Volume2, Key, Trash2, Check, Sparkles } from 'lucide-react';
 
 const providers: { id: TTSProvider; name: string; description: string; requiresKey: boolean }[] = [
   { 
@@ -39,10 +39,11 @@ const providers: { id: TTSProvider; name: string; description: string; requiresK
 ];
 
 export default function SettingsPage() {
-  const { settings, updateTTSSettings, voices, loadingVoices, refreshVoices } = useSettings();
+  const { settings, updateTTSSettings, updateSettings, voices, loadingVoices, refreshVoices } = useSettings();
   const { speak, isPlaying, isLoading } = useTTS();
   const [elevenLabsKey, setElevenLabsKey] = useState(settings.tts.elevenLabsApiKey || '');
   const [murfKey, setMurfKey] = useState(settings.tts.murfApiKey || '');
+  const [geminiKey, setGeminiKey] = useState(settings.geminiApiKey || '');
   const [showApiKeys, setShowApiKeys] = useState(false);
 
   const handleProviderChange = async (provider: TTSProvider) => {
@@ -55,6 +56,7 @@ export default function SettingsPage() {
       elevenLabsApiKey: elevenLabsKey || undefined,
       murfApiKey: murfKey || undefined,
     });
+    await updateSettings({ geminiApiKey: geminiKey || undefined });
     toast.success('API keys saved');
   };
 
@@ -188,6 +190,33 @@ export default function SettingsPage() {
                   className="text-violet-400 hover:underline"
                 >
                   murf.ai
+                </a>
+              </p>
+            </div>
+
+            {/* Gemini API Key for Vietnamese Pronunciation */}
+            <div className="pt-4 border-t border-gray-700">
+              <label className="block text-sm font-medium text-gray-300 mb-2">
+                <span className="flex items-center gap-2">
+                  <Sparkles size={16} className="text-pink-400" />
+                  Gemini API Key (Phiên âm tiếng Việt)
+                </span>
+              </label>
+              <Input
+                type={showApiKeys ? 'text' : 'password'}
+                value={geminiKey}
+                onChange={(e) => setGeminiKey(e.target.value)}
+                placeholder="Enter your Google Gemini API key"
+              />
+              <p className="text-xs text-gray-500 mt-1">
+                Dùng để tạo cách phát âm tiếng Việt. Lấy key tại{' '}
+                <a 
+                  href="https://aistudio.google.com/app/apikey" 
+                  target="_blank" 
+                  rel="noopener noreferrer"
+                  className="text-pink-400 hover:underline"
+                >
+                  Google AI Studio
                 </a>
               </p>
             </div>

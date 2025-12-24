@@ -106,6 +106,7 @@ export interface AudioCacheEntry {
 export interface AppSettings {
   tts: TTSSettings;
   theme: "light" | "dark" | "system";
+  geminiApiKey?: string;
 }
 
 // Review Rating for Spaced Repetition

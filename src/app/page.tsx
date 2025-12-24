@@ -4,6 +4,8 @@ import { useState, useCallback, useRef, useEffect } from 'react';
 import { DictionaryEntry, ExampleSentence, SavedWord } from '@/types';
 import { lookupWord, extractPhonetics, extractExamplesFromEntry } from '@/services/dictionary';
 import { translateToVietnamese } from '@/services/translation';
+import { getVietnamesePronunciation, getCachedPronunciation, cachePronunciation } from '@/services/pronunciation';
+import { getWordByText } from '@/services/storage';
 import { useWords } from '@/hooks/useWords';
 import { useSettings } from '@/hooks/useSettings';
 import WordResult from '@/components/WordResult';
@@ -23,6 +25,8 @@ export default function SearchPage() {
     usIpa?: string;
     ukAudioUrl?: string;
     usAudioUrl?: string;
+    vietnamesePronunciation?: string;
+    stressNote?: string;
   } | null>(null);
   const [isSaved, setIsSaved] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -36,7 +40,7 @@ export default function SearchPage() {
   }, []);
 
   const handleSearch = useCallback(async () => {
-    const word = query.trim();
+    const word = query.trim().toLowerCase();
     if (!word) return;
 
     setLoading(true);
@@ -44,6 +48,34 @@ export default function SearchPage() {
     setResult(null);
 
     try {
+      // 1. First check if word exists in our saved words (local DB)
+      const savedWord = await getWordByText(word);
+      
+      if (savedWord) {
+        // Word found in local DB - use cached data
+        const cachedPronunciation = getCachedPronunciation(word);
+        
+        setResult({
+          entry: {
+            word: savedWord.word,
+            phonetics: [],
+            meanings: savedWord.meanings,
+          },
+          examples: savedWord.examples,
+          definitionTranslations: new Map(),
+          ukIpa: savedWord.ukIpa,
+          usIpa: savedWord.usIpa,
+          ukAudioUrl: savedWord.ukAudioUrl,
+          usAudioUrl: savedWord.usAudioUrl,
+          vietnamesePronunciation: cachedPronunciation?.vietnamesePronunciation,
+          stressNote: cachedPronunciation?.stressNote,
+        });
+        setIsSaved(true);
+        setLoading(false);
+        return;
+      }
+
+      // 2. If not in DB, lookup from dictionary API
       const lookupResult = await lookupWord(word);
       
       if (!lookupResult.success || !lookupResult.data) {
@@ -61,21 +93,27 @@ export default function SearchPage() {
         category: 'dictionary' as const,
       }));
 
+      // Check cached pronunciation first
+      let cachedPronunciation = getCachedPronunciation(word);
+      
       setResult({
         entry,
         examples,
         definitionTranslations: new Map(),
+        vietnamesePronunciation: cachedPronunciation?.vietnamesePronunciation,
+        stressNote: cachedPronunciation?.stressNote,
         ...phonetics,
       });
 
       const saved = await isWordSaved(word);
       setIsSaved(saved);
 
-      // Translate in background
+      // 3. Translate and get pronunciation in background
       setTranslating(true);
       try {
         const definitionTranslations = new Map<string, string>();
         
+        // Translate definitions
         for (const meaning of entry.meanings.slice(0, 3)) {
           const firstDef = meaning.definitions[0]?.definition;
           if (firstDef) {
@@ -86,6 +124,7 @@ export default function SearchPage() {
           }
         }
         
+        // Translate examples
         const translatedExamples = await Promise.all(
           examples.map(async (ex) => {
             const translation = await translateToVietnamese(ex.text);
@@ -93,10 +132,27 @@ export default function SearchPage() {
           })
         );
 
+        // Get Vietnamese pronunciation from Gemini if not cached
+        let pronunciationResult = cachedPronunciation;
+        if (!pronunciationResult && settings.geminiApiKey) {
+          pronunciationResult = await getVietnamesePronunciation(
+            word,
+            phonetics.ukIpa || phonetics.usIpa,
+            settings.geminiApiKey
+          );
+          
+          // Cache the pronunciation
+          if (pronunciationResult) {
+            cachePronunciation(word, pronunciationResult);
+          }
+        }
+
         setResult(prev => prev ? {
           ...prev,
           examples: translatedExamples,
           definitionTranslations,
+          vietnamesePronunciation: pronunciationResult?.vietnamesePronunciation,
+          stressNote: pronunciationResult?.stressNote,
         } : null);
       } catch (err) {
         console.error('Translation error:', err);
@@ -109,7 +165,7 @@ export default function SearchPage() {
     } finally {
       setLoading(false);
     }
-  }, [query, isWordSaved]);
+  }, [query, isWordSaved, settings.geminiApiKey]);
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === 'Enter') {
@@ -139,6 +195,14 @@ export default function SearchPage() {
       if (success) {
         setIsSaved(true);
         toast.success('Word saved to your collection!');
+        
+        // Cache the pronunciation for this word
+        if (result.vietnamesePronunciation) {
+          cachePronunciation(result.entry.word.toLowerCase(), {
+            vietnamesePronunciation: result.vietnamesePronunciation,
+            stressNote: result.stressNote,
+          });
+        }
       } else {
         toast.info('Word already exists in your collection');
         setIsSaved(true);
@@ -242,6 +306,8 @@ export default function SearchPage() {
               usIpa={result.usIpa}
               ukAudioUrl={result.ukAudioUrl}
               usAudioUrl={result.usAudioUrl}
+              vietnamesePronunciation={result.vietnamesePronunciation}
+              stressNote={result.stressNote}
               ttsSettings={settings.tts}
               onSave={handleSave}
               isSaved={isSaved}
@@ -281,6 +347,13 @@ export default function SearchPage() {
                 </button>
               ))}
             </div>
+
+            {/* Tip about Gemini API */}
+            {!settings.geminiApiKey && (
+              <p className="text-xs text-gray-500 mt-4">
+                💡 Thêm Gemini API key trong Settings để có cách phát âm tiếng Việt
+              </p>
+            )}
           </div>
         )}
       </div>

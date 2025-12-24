@@ -16,6 +16,8 @@ interface WordResultProps {
   usIpa?: string;
   ukAudioUrl?: string;
   usAudioUrl?: string;
+  vietnamesePronunciation?: string;
+  stressNote?: string;
   ttsSettings: TTSSettings;
   onSave: () => void;
   isSaved: boolean;
@@ -30,6 +32,8 @@ export default function WordResult({
   usIpa,
   ukAudioUrl,
   usAudioUrl,
+  vietnamesePronunciation,
+  stressNote,
   ttsSettings,
   onSave,
   isSaved,
@@ -61,14 +65,14 @@ export default function WordResult({
     <div className="space-y-4">
       {/* Word Header Card */}
       <Card>
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div>
-            <h1 className="text-3xl md:text-4xl font-bold text-white mb-4">
+        <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
+          <div className="space-y-3">
+            <h1 className="text-3xl md:text-4xl font-bold text-white">
               {entry.word}
             </h1>
             
-            {/* Pronunciation Section */}
-            <div className="flex flex-wrap gap-4">
+            {/* IPA Pronunciation Section */}
+            <div className="flex flex-wrap gap-3">
               {/* UK Pronunciation */}
               <div className="flex items-center gap-2 bg-blue-900/20 px-3 py-2 rounded-lg">
                 <span className="text-blue-400 font-medium text-sm">🇬🇧 UK</span>
@@ -99,6 +103,23 @@ export default function WordResult({
                 />
               </div>
             </div>
+
+            {/* Vietnamese Pronunciation */}
+            {vietnamesePronunciation && (
+              <div className="bg-gradient-to-r from-pink-900/30 to-violet-900/30 border border-pink-500/30 rounded-xl p-3">
+                <div className="flex items-center gap-2 mb-1">
+                  <span className="text-pink-400 font-medium text-sm">🇻🇳 Cách phát âm</span>
+                </div>
+                <p className="text-lg text-pink-200 font-medium">
+                  &quot;{vietnamesePronunciation}&quot;
+                </p>
+                {stressNote && (
+                  <p className="text-sm text-gray-400 mt-1">
+                    ({stressNote})
+                  </p>
+                )}
+              </div>
+            )}
           </div>
 
           {/* Save Button */}
