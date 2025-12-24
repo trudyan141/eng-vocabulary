@@ -9,7 +9,7 @@ import Card, { CardHeader, CardTitle, CardContent } from '@/components/ui/Card';
 import Button from '@/components/ui/Button';
 import Input from '@/components/ui/Input';
 import { toast } from 'sonner';
-import { Volume2, Key, Trash2, Check, Sparkles } from 'lucide-react';
+import { Volume2, Key, Trash2, Check, Sparkles, Save } from 'lucide-react';
 
 const providers: { id: TTSProvider; name: string; description: string; requiresKey: boolean }[] = [
   { 
@@ -60,13 +60,19 @@ export default function SettingsPage() {
     toast.success(`Voice provider changed to ${providers.find(p => p.id === provider)?.name}`);
   };
 
-  const handleSaveApiKeys = async () => {
-    await updateTTSSettings({
-      elevenLabsApiKey: elevenLabsKey || undefined,
-      murfApiKey: murfKey || undefined,
-    });
+  const handleSaveVoiceApiKey = async () => {
+    if (settings.tts.provider === 'elevenlabs') {
+      await updateTTSSettings({ elevenLabsApiKey: elevenLabsKey || undefined });
+    } else if (settings.tts.provider === 'murf') {
+      await updateTTSSettings({ murfApiKey: murfKey || undefined });
+    }
+    toast.success('API key saved');
+    refreshVoices();
+  };
+
+  const handleSaveGeminiKey = async () => {
     await updateSettings({ geminiApiKey: geminiKey || undefined });
-    toast.success('API keys saved');
+    toast.success('Gemini API key saved');
   };
 
   const handleTestVoice = async () => {
@@ -79,6 +85,8 @@ export default function SettingsPage() {
       toast.success('Audio cache cleared');
     }
   };
+
+  const currentProvider = providers.find(p => p.id === settings.tts.provider);
 
   return (
     <div className="space-y-6">
@@ -126,6 +134,77 @@ export default function SettingsPage() {
             ))}
           </div>
 
+          {/* API Key Input for selected provider (if required) */}
+          {currentProvider?.requiresKey && (
+            <div className="mt-4 pt-4 border-t border-gray-700">
+              <div className="flex items-center gap-2 mb-3">
+                <Key size={16} className="text-amber-400" />
+                <span className="text-sm font-medium text-gray-300">
+                  {currentProvider.name} API Key
+                </span>
+                <button
+                  onClick={() => setShowApiKeys(!showApiKeys)}
+                  className="text-xs text-gray-500 hover:text-gray-400"
+                >
+                  {showApiKeys ? 'Hide' : 'Show'}
+                </button>
+              </div>
+              
+              {settings.tts.provider === 'elevenlabs' && (
+                <div className="space-y-2">
+                  <Input
+                    type={showApiKeys ? 'text' : 'password'}
+                    value={elevenLabsKey}
+                    onChange={(e) => setElevenLabsKey(e.target.value)}
+                    placeholder="Enter your ElevenLabs API key"
+                  />
+                  <p className="text-xs text-gray-500">
+                    Get your free key at{' '}
+                    <a 
+                      href="https://elevenlabs.io" 
+                      target="_blank" 
+                      rel="noopener noreferrer"
+                      className="text-violet-400 hover:underline"
+                    >
+                      elevenlabs.io
+                    </a>
+                  </p>
+                </div>
+              )}
+              
+              {settings.tts.provider === 'murf' && (
+                <div className="space-y-2">
+                  <Input
+                    type={showApiKeys ? 'text' : 'password'}
+                    value={murfKey}
+                    onChange={(e) => setMurfKey(e.target.value)}
+                    placeholder="Enter your Murf AI API key"
+                  />
+                  <p className="text-xs text-gray-500">
+                    Get your key at{' '}
+                    <a 
+                      href="https://murf.ai" 
+                      target="_blank" 
+                      rel="noopener noreferrer"
+                      className="text-violet-400 hover:underline"
+                    >
+                      murf.ai
+                    </a>
+                  </p>
+                </div>
+              )}
+              
+              <Button 
+                onClick={handleSaveVoiceApiKey} 
+                size="sm" 
+                className="mt-3"
+                icon={<Save size={14} />}
+              >
+                Save Key
+              </Button>
+            </div>
+          )}
+
           {/* Test Voice Button */}
           <div className="mt-4 pt-4 border-t border-gray-700">
             <Button
@@ -140,104 +219,7 @@ export default function SettingsPage() {
         </CardContent>
       </Card>
 
-      {/* API Keys */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Key size={20} />
-            API Keys
-          </CardTitle>
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => setShowApiKeys(!showApiKeys)}
-          >
-            {showApiKeys ? 'Hide' : 'Show'}
-          </Button>
-        </CardHeader>
-        <CardContent>
-          <div className="space-y-4">
-            <div>
-              <label className="block text-sm font-medium text-gray-300 mb-2">
-                ElevenLabs API Key
-              </label>
-              <Input
-                type={showApiKeys ? 'text' : 'password'}
-                value={elevenLabsKey}
-                onChange={(e) => setElevenLabsKey(e.target.value)}
-                placeholder="Enter your ElevenLabs API key"
-              />
-              <p className="text-xs text-gray-500 mt-1">
-                Get your free key at{' '}
-                <a 
-                  href="https://elevenlabs.io" 
-                  target="_blank" 
-                  rel="noopener noreferrer"
-                  className="text-violet-400 hover:underline"
-                >
-                  elevenlabs.io
-                </a>
-              </p>
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-gray-300 mb-2">
-                Murf AI API Key
-              </label>
-              <Input
-                type={showApiKeys ? 'text' : 'password'}
-                value={murfKey}
-                onChange={(e) => setMurfKey(e.target.value)}
-                placeholder="Enter your Murf AI API key"
-              />
-              <p className="text-xs text-gray-500 mt-1">
-                Get your key at{' '}
-                <a 
-                  href="https://murf.ai" 
-                  target="_blank" 
-                  rel="noopener noreferrer"
-                  className="text-violet-400 hover:underline"
-                >
-                  murf.ai
-                </a>
-              </p>
-            </div>
-
-            {/* Gemini API Key for Vietnamese Pronunciation */}
-            <div className="pt-4 border-t border-gray-700">
-              <label className="block text-sm font-medium text-gray-300 mb-2">
-                <span className="flex items-center gap-2">
-                  <Sparkles size={16} className="text-pink-400" />
-                  Gemini API Key (Vietnamese Pronunciation)
-                </span>
-              </label>
-              <Input
-                type={showApiKeys ? 'text' : 'password'}
-                value={geminiKey}
-                onChange={(e) => setGeminiKey(e.target.value)}
-                placeholder="Enter your Google Gemini API key"
-              />
-              <p className="text-xs text-gray-500 mt-1">
-                For Vietnamese pronunciation. Get key at{' '}
-                <a 
-                  href="https://aistudio.google.com/app/apikey" 
-                  target="_blank" 
-                  rel="noopener noreferrer"
-                  className="text-pink-400 hover:underline"
-                >
-                  Google AI Studio
-                </a>
-              </p>
-            </div>
-
-            <Button onClick={handleSaveApiKeys}>
-              Save API Keys
-            </Button>
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* Available Voices */}
+      {/* Available Voices - Moved up, right after provider */}
       {voices.length > 0 && (
         <Card>
           <CardHeader>
@@ -261,7 +243,10 @@ export default function SettingsPage() {
                       ? 'bg-violet-500/10 border-violet-500/50'
                       : 'bg-gray-800/30 border-gray-700 hover:border-gray-600'
                   }`}
-                  onClick={() => updateTTSSettings({ selectedVoice: voice.id })}
+                  onClick={() => {
+                    updateTTSSettings({ selectedVoice: voice.id });
+                    toast.success(`Voice changed to ${voice.name}`);
+                  }}
                 >
                   <p className="text-sm font-medium text-white truncate">{voice.name}</p>
                   <p className="text-xs text-gray-400">{voice.language}</p>
@@ -271,6 +256,49 @@ export default function SettingsPage() {
           </CardContent>
         </Card>
       )}
+
+      {/* Vietnamese Pronunciation - Separate container */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <Sparkles size={20} className="text-violet-400" />
+            Vietnamese Pronunciation
+          </CardTitle>
+          <button
+            onClick={() => setShowApiKeys(!showApiKeys)}
+            className="text-xs text-gray-500 hover:text-gray-400"
+          >
+            {showApiKeys ? 'Hide' : 'Show'}
+          </button>
+        </CardHeader>
+        <CardContent>
+          <p className="text-sm text-gray-400 mb-4">
+            Enable Vietnamese pronunciation guide for English words using Google Gemini AI.
+          </p>
+          <div className="space-y-3">
+            <Input
+              type={showApiKeys ? 'text' : 'password'}
+              value={geminiKey}
+              onChange={(e) => setGeminiKey(e.target.value)}
+              placeholder="Enter your Google Gemini API key"
+            />
+            <p className="text-xs text-gray-500">
+              Get your free key at{' '}
+              <a 
+                href="https://aistudio.google.com/app/apikey" 
+                target="_blank" 
+                rel="noopener noreferrer"
+                className="text-violet-400 hover:underline"
+              >
+                Google AI Studio
+              </a>
+            </p>
+            <Button onClick={handleSaveGeminiKey} icon={<Save size={14} />}>
+              Save Gemini Key
+            </Button>
+          </div>
+        </CardContent>
+      </Card>
 
       {/* Storage */}
       <Card>
