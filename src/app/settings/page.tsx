@@ -1,0 +1,273 @@
+'use client';
+
+import { useState } from 'react';
+import { TTSProvider } from '@/types';
+import { useSettings } from '@/hooks/useSettings';
+import { useTTS } from '@/hooks/useTTS';
+import { clearAudioCache } from '@/services/storage';
+import Card, { CardHeader, CardTitle, CardContent } from '@/components/ui/Card';
+import Button from '@/components/ui/Button';
+import Input from '@/components/ui/Input';
+import { toast } from 'sonner';
+import { Volume2, Key, Trash2, Check } from 'lucide-react';
+
+const providers: { id: TTSProvider; name: string; description: string; requiresKey: boolean }[] = [
+  { 
+    id: 'elevenlabs', 
+    name: 'ElevenLabs', 
+    description: 'Most natural AI voices (10k chars/month free)',
+    requiresKey: true 
+  },
+  { 
+    id: 'murf', 
+    name: 'Murf AI', 
+    description: 'High-quality voices (free tier available)',
+    requiresKey: true 
+  },
+  { 
+    id: 'speechma', 
+    name: 'Free TTS', 
+    description: 'Free online TTS service (StreamElements)',
+    requiresKey: false 
+  },
+  { 
+    id: 'browser', 
+    name: 'Browser', 
+    description: 'Built-in browser speech synthesis (always available)',
+    requiresKey: false 
+  },
+];
+
+export default function SettingsPage() {
+  const { settings, updateTTSSettings, voices, loadingVoices, refreshVoices } = useSettings();
+  const { speak, isPlaying, isLoading } = useTTS();
+  const [elevenLabsKey, setElevenLabsKey] = useState(settings.tts.elevenLabsApiKey || '');
+  const [murfKey, setMurfKey] = useState(settings.tts.murfApiKey || '');
+  const [showApiKeys, setShowApiKeys] = useState(false);
+
+  const handleProviderChange = async (provider: TTSProvider) => {
+    await updateTTSSettings({ provider });
+    toast.success(`Voice provider changed to ${providers.find(p => p.id === provider)?.name}`);
+  };
+
+  const handleSaveApiKeys = async () => {
+    await updateTTSSettings({
+      elevenLabsApiKey: elevenLabsKey || undefined,
+      murfApiKey: murfKey || undefined,
+    });
+    toast.success('API keys saved');
+  };
+
+  const handleTestVoice = async () => {
+    await speak('Hello! This is a test of the text-to-speech system.', settings.tts, 'test');
+  };
+
+  const handleClearCache = async () => {
+    if (confirm('Clear all cached audio? This will free up storage but require re-generating audio.')) {
+      await clearAudioCache();
+      toast.success('Audio cache cleared');
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      <h1 className="text-3xl font-bold text-white">Settings</h1>
+
+      {/* Voice Provider Selection */}
+      <Card>
+        <CardHeader>
+          <CardTitle>Voice Provider</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="space-y-3">
+            {providers.map((provider) => (
+              <label
+                key={provider.id}
+                className={`flex items-start gap-4 p-4 rounded-xl cursor-pointer transition-colors ${
+                  settings.tts.provider === provider.id
+                    ? 'bg-violet-500/10 border border-violet-500/50'
+                    : 'bg-gray-800/30 border border-transparent hover:bg-gray-800/50'
+                }`}
+              >
+                <input
+                  type="radio"
+                  name="provider"
+                  value={provider.id}
+                  checked={settings.tts.provider === provider.id}
+                  onChange={() => handleProviderChange(provider.id)}
+                  className="mt-1 w-4 h-4 text-violet-600 bg-gray-800 border-gray-600 focus:ring-violet-500"
+                />
+                <div className="flex-1">
+                  <div className="flex items-center gap-2">
+                    <span className="font-medium text-white">{provider.name}</span>
+                    {provider.requiresKey && (
+                      <span className="text-xs px-2 py-0.5 bg-amber-500/20 text-amber-400 rounded-full">
+                        API Key Required
+                      </span>
+                    )}
+                    {settings.tts.provider === provider.id && (
+                      <Check size={16} className="text-violet-400" />
+                    )}
+                  </div>
+                  <p className="text-sm text-gray-400 mt-1">{provider.description}</p>
+                </div>
+              </label>
+            ))}
+          </div>
+
+          {/* Test Voice Button */}
+          <div className="mt-4 pt-4 border-t border-gray-700">
+            <Button
+              onClick={handleTestVoice}
+              variant="secondary"
+              loading={isLoading('test')}
+              icon={<Volume2 size={18} />}
+            >
+              Test Voice
+            </Button>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* API Keys */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <Key size={20} />
+            API Keys
+          </CardTitle>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => setShowApiKeys(!showApiKeys)}
+          >
+            {showApiKeys ? 'Hide' : 'Show'}
+          </Button>
+        </CardHeader>
+        <CardContent>
+          <div className="space-y-4">
+            <div>
+              <label className="block text-sm font-medium text-gray-300 mb-2">
+                ElevenLabs API Key
+              </label>
+              <Input
+                type={showApiKeys ? 'text' : 'password'}
+                value={elevenLabsKey}
+                onChange={(e) => setElevenLabsKey(e.target.value)}
+                placeholder="Enter your ElevenLabs API key"
+              />
+              <p className="text-xs text-gray-500 mt-1">
+                Get your free key at{' '}
+                <a 
+                  href="https://elevenlabs.io" 
+                  target="_blank" 
+                  rel="noopener noreferrer"
+                  className="text-violet-400 hover:underline"
+                >
+                  elevenlabs.io
+                </a>
+              </p>
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-gray-300 mb-2">
+                Murf AI API Key
+              </label>
+              <Input
+                type={showApiKeys ? 'text' : 'password'}
+                value={murfKey}
+                onChange={(e) => setMurfKey(e.target.value)}
+                placeholder="Enter your Murf AI API key"
+              />
+              <p className="text-xs text-gray-500 mt-1">
+                Get your key at{' '}
+                <a 
+                  href="https://murf.ai" 
+                  target="_blank" 
+                  rel="noopener noreferrer"
+                  className="text-violet-400 hover:underline"
+                >
+                  murf.ai
+                </a>
+              </p>
+            </div>
+
+            <Button onClick={handleSaveApiKeys}>
+              Save API Keys
+            </Button>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Available Voices */}
+      {voices.length > 0 && (
+        <Card>
+          <CardHeader>
+            <CardTitle>Available Voices</CardTitle>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={refreshVoices}
+              loading={loadingVoices}
+            >
+              Refresh
+            </Button>
+          </CardHeader>
+          <CardContent>
+            <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
+              {voices.slice(0, 12).map((voice) => (
+                <div
+                  key={voice.id}
+                  className={`p-3 rounded-lg border transition-colors cursor-pointer ${
+                    settings.tts.selectedVoice === voice.id
+                      ? 'bg-violet-500/10 border-violet-500/50'
+                      : 'bg-gray-800/30 border-gray-700 hover:border-gray-600'
+                  }`}
+                  onClick={() => updateTTSSettings({ selectedVoice: voice.id })}
+                >
+                  <p className="text-sm font-medium text-white truncate">{voice.name}</p>
+                  <p className="text-xs text-gray-400">{voice.language}</p>
+                </div>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Storage */}
+      <Card>
+        <CardHeader>
+          <CardTitle>Storage</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <p className="text-sm text-gray-400 mb-4">
+            Audio files are cached locally for faster playback. Clear the cache if you're running low on storage.
+          </p>
+          <Button
+            variant="danger"
+            onClick={handleClearCache}
+            icon={<Trash2 size={18} />}
+          >
+            Clear Audio Cache
+          </Button>
+        </CardContent>
+      </Card>
+
+      {/* About */}
+      <Card>
+        <CardHeader>
+          <CardTitle>About</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <p className="text-sm text-gray-400">
+            VocabMaster is a modern vocabulary learning app with natural pronunciation 
+            and spaced repetition flashcards.
+          </p>
+          <p className="text-sm text-gray-500 mt-2">
+            Version 1.0.0
+          </p>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}

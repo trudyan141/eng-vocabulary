@@ -1,0 +1,112 @@
+// Word and Dictionary Types
+export interface Phonetic {
+  text?: string;
+  audio?: string;
+  sourceUrl?: string;
+  license?: {
+    name: string;
+    url: string;
+  };
+}
+
+export interface Definition {
+  definition: string;
+  synonyms: string[];
+  antonyms: string[];
+  example?: string;
+}
+
+export interface Meaning {
+  partOfSpeech: string;
+  definitions: Definition[];
+  synonyms: string[];
+  antonyms: string[];
+}
+
+export interface DictionaryEntry {
+  word: string;
+  phonetic?: string;
+  phonetics: Phonetic[];
+  meanings: Meaning[];
+  license?: {
+    name: string;
+    url: string;
+  };
+  sourceUrls?: string[];
+}
+
+// Example Sentence with audio
+export interface ExampleSentence {
+  id: string;
+  text: string;
+  category: "dictionary" | "general";
+  vietnameseTranslation?: string;
+  audioUrl?: string;
+  audioCached?: boolean;
+}
+
+// Saved Word
+export interface SavedWord {
+  id: string;
+  word: string;
+  ukIpa?: string;
+  usIpa?: string;
+  ukAudioUrl?: string;
+  usAudioUrl?: string;
+  meanings: Meaning[];
+  examples: ExampleSentence[];
+  createdAt: number;
+  updatedAt: number;
+}
+
+// Flashcard State for Spaced Repetition
+export interface FlashcardState {
+  wordId: string;
+  easeFactor: number;
+  interval: number; // in days
+  repetitions: number;
+  dueDate: number; // timestamp
+  lastReviewDate?: number;
+}
+
+// TTS Types
+export type TTSProvider = "elevenlabs" | "murf" | "speechma" | "browser";
+
+export interface TTSSettings {
+  provider: TTSProvider;
+  elevenLabsApiKey?: string;
+  murfApiKey?: string;
+  selectedVoice?: string;
+}
+
+export interface VoiceConfig {
+  voiceId?: string;
+  speed?: number;
+  pitch?: number;
+}
+
+export interface Voice {
+  id: string;
+  name: string;
+  language: string;
+  gender?: string;
+}
+
+// Audio Cache Entry
+export interface AudioCacheEntry {
+  id: string; // text + provider + voiceId hash
+  text: string;
+  provider: TTSProvider;
+  voiceId?: string;
+  audioBlob: Blob;
+  createdAt: number;
+}
+
+// App Settings
+export interface AppSettings {
+  tts: TTSSettings;
+  theme: "light" | "dark" | "system";
+}
+
+// Review Rating for Spaced Repetition
+export type ReviewRating = 0 | 1 | 2 | 3; // Again, Hard, Good, Easy

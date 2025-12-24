@@ -1,0 +1,143 @@
+// Unified TTS Module
+import { TTSProvider, VoiceConfig, Voice, TTSSettings } from '@/types';
+import { getCachedAudio, cacheAudio } from '@/services/storage';
+import * as browserTTS from './browser';
+import * as elevenLabsTTS from './elevenlabs';
+import * as murfTTS from './murf';
+import * as speechmaTTS from './speechma';
+
+let currentAudio: HTMLAudioElement | null = null;
+
+export function stopCurrentAudio(): void {
+  if (currentAudio) {
+    currentAudio.pause();
+    currentAudio.currentTime = 0;
+    currentAudio = null;
+  }
+  browserTTS.cancel();
+}
+
+export async function getVoices(
+  provider: TTSProvider,
+  settings: TTSSettings
+): Promise<Voice[]> {
+  switch (provider) {
+    case 'elevenlabs':
+      if (!settings.elevenLabsApiKey) return [];
+      return elevenLabsTTS.getVoices(settings.elevenLabsApiKey);
+    case 'murf':
+      if (!settings.murfApiKey) return [];
+      return murfTTS.getVoices(settings.murfApiKey);
+    case 'speechma':
+      return speechmaTTS.getVoices();
+    case 'browser':
+    default:
+      return browserTTS.getVoices();
+  }
+}
+
+export async function speakSentence(
+  text: string,
+  settings: TTSSettings,
+  voiceConfig?: VoiceConfig
+): Promise<void> {
+  // Stop any currently playing audio
+  stopCurrentAudio();
+
+  const provider = settings.provider;
+
+  // For browser TTS, speak directly (no caching needed)
+  if (provider === 'browser') {
+    await browserTTS.speak(text, voiceConfig);
+    return;
+  }
+
+  // Check cache first for other providers
+  const cachedAudio = await getCachedAudio(text, provider, voiceConfig?.voiceId);
+  if (cachedAudio) {
+    await playBlob(cachedAudio);
+    return;
+  }
+
+  // Generate new audio
+  let audioBlob: Blob;
+
+  try {
+    switch (provider) {
+      case 'elevenlabs':
+        if (!settings.elevenLabsApiKey) {
+          throw new Error('ElevenLabs API key not configured');
+        }
+        audioBlob = await elevenLabsTTS.speak(text, settings.elevenLabsApiKey, voiceConfig);
+        break;
+      case 'murf':
+        if (!settings.murfApiKey) {
+          throw new Error('Murf API key not configured');
+        }
+        audioBlob = await murfTTS.speak(text, settings.murfApiKey, voiceConfig);
+        break;
+      case 'speechma':
+        audioBlob = await speechmaTTS.speak(text, voiceConfig);
+        break;
+      default:
+        // Fallback to browser
+        await browserTTS.speak(text, voiceConfig);
+        return;
+    }
+
+    // Cache the audio
+    await cacheAudio(text, provider, audioBlob, voiceConfig?.voiceId);
+    
+    // Play the audio
+    await playBlob(audioBlob);
+  } catch (error) {
+    console.error(`TTS error with ${provider}:`, error);
+    // Fallback to browser TTS
+    console.log('Falling back to browser TTS');
+    await browserTTS.speak(text, voiceConfig);
+  }
+}
+
+async function playBlob(blob: Blob): Promise<void> {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(blob);
+    currentAudio = new Audio(url);
+    
+    currentAudio.onended = () => {
+      URL.revokeObjectURL(url);
+      currentAudio = null;
+      resolve();
+    };
+
+    currentAudio.onerror = (e) => {
+      URL.revokeObjectURL(url);
+      currentAudio = null;
+      reject(new Error('Failed to play audio'));
+    };
+
+    currentAudio.play().catch(reject);
+  });
+}
+
+// Play audio from a URL (for dictionary API audio)
+export async function playAudioFromUrl(url: string): Promise<void> {
+  if (!url) return;
+
+  stopCurrentAudio();
+
+  return new Promise((resolve, reject) => {
+    currentAudio = new Audio(url);
+    
+    currentAudio.onended = () => {
+      currentAudio = null;
+      resolve();
+    };
+
+    currentAudio.onerror = () => {
+      currentAudio = null;
+      reject(new Error('Failed to play audio from URL'));
+    };
+
+    currentAudio.play().catch(reject);
+  });
+}

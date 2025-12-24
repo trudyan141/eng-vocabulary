@@ -1,0 +1,210 @@
+'use client';
+
+import { useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { SavedWord } from '@/types';
+import { useWords } from '@/hooks/useWords';
+import { useSettings } from '@/hooks/useSettings';
+import { useTTS } from '@/hooks/useTTS';
+import Card, { CardHeader, CardTitle, CardContent } from '@/components/ui/Card';
+import SpeakerIcon from '@/components/ui/SpeakerIcon';
+import Button from '@/components/ui/Button';
+import ExampleSentenceCard from '@/components/ExampleSentence';
+import { Trash2, ChevronDown, ChevronUp, BookOpen, PenLine } from 'lucide-react';
+import { toast } from 'sonner';
+
+export default function MyWordsPage() {
+  const router = useRouter();
+  const { words, loading, removeWord } = useWords();
+  const { settings } = useSettings();
+  const { speak, playUrl, isPlaying, isLoading } = useTTS();
+  const [expandedWord, setExpandedWord] = useState<string | null>(null);
+
+  const handlePlayUK = async (word: SavedWord) => {
+    if (word.ukAudioUrl) {
+      await playUrl(word.ukAudioUrl, `${word.id}-uk`);
+    } else {
+      await speak(word.word, settings.tts, `${word.id}-uk`);
+    }
+  };
+
+  const handlePlayUS = async (word: SavedWord) => {
+    if (word.usAudioUrl) {
+      await playUrl(word.usAudioUrl, `${word.id}-us`);
+    } else {
+      await speak(word.word, settings.tts, `${word.id}-us`);
+    }
+  };
+
+  const handlePlayExample = async (wordId: string, exampleId: string, text: string) => {
+    await speak(text, settings.tts, `${wordId}-${exampleId}`);
+  };
+
+  const handleDelete = async (id: string, word: string) => {
+    if (confirm(`Delete "${word}" from your collection?`)) {
+      await removeWord(id);
+      toast.success(`"${word}" removed from collection`);
+    }
+  };
+
+  const toggleExpand = (id: string) => {
+    setExpandedWord(expandedWord === id ? null : id);
+  };
+
+  if (loading) {
+    return (
+      <div className="space-y-4">
+        <h1 className="text-3xl font-bold text-white mb-6">My Words</h1>
+        {[1, 2, 3].map((i) => (
+          <div key={i} className="h-24 bg-gray-800/50 rounded-2xl shimmer" />
+        ))}
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <h1 className="text-3xl font-bold text-white">My Words</h1>
+        <span className="text-gray-400">
+          {words.length} {words.length === 1 ? 'word' : 'words'}
+        </span>
+      </div>
+
+      {words.length === 0 ? (
+        <Card className="text-center py-12">
+          <div className="inline-flex items-center justify-center w-16 h-16 bg-violet-500/10 rounded-full mb-4">
+            <BookOpen className="text-violet-400" size={28} />
+          </div>
+          <h2 className="text-xl font-semibold text-white mb-2">No words saved yet</h2>
+          <p className="text-gray-400 mb-4">
+            Search for words and save them to build your vocabulary
+          </p>
+          <Button onClick={() => window.location.href = '/'}>
+            Start Searching
+          </Button>
+        </Card>
+      ) : (
+        <div className="space-y-3">
+          {words.map((word) => (
+            <Card key={word.id} className="overflow-hidden">
+              <div 
+                className="flex items-center justify-between cursor-pointer"
+                onClick={() => toggleExpand(word.id)}
+              >
+                <div className="flex items-center gap-4">
+                  <h2 className="text-xl font-semibold text-white capitalize">
+                    {word.word}
+                  </h2>
+                  <div className="flex gap-2">
+                    <SpeakerIcon
+                      onClick={(e) => {
+                        e?.stopPropagation();
+                        handlePlayUK(word);
+                      }}
+                      isPlaying={isPlaying(`${word.id}-uk`)}
+                      isLoading={isLoading(`${word.id}-uk`)}
+                      size="sm"
+                      variant="uk"
+                    />
+                    <SpeakerIcon
+                      onClick={(e) => {
+                        e?.stopPropagation();
+                        handlePlayUS(word);
+                      }}
+                      isPlaying={isPlaying(`${word.id}-us`)}
+                      isLoading={isLoading(`${word.id}-us`)}
+                      size="sm"
+                      variant="us"
+                    />
+                  </div>
+                </div>
+                <div className="flex items-center gap-3">
+                  {/* Exercise Button */}
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      router.push(`/exercise/${word.id}`);
+                    }}
+                    className="p-2 bg-violet-500/20 hover:bg-violet-500/40 rounded-lg transition-colors"
+                    title="Practice writing"
+                  >
+                    <PenLine size={18} className="text-violet-400" />
+                  </button>
+                  <span className="text-sm text-gray-400">
+                    {word.meanings[0]?.partOfSpeech}
+                  </span>
+                  {expandedWord === word.id ? (
+                    <ChevronUp size={20} className="text-gray-400" />
+                  ) : (
+                    <ChevronDown size={20} className="text-gray-400" />
+                  )}
+                </div>
+              </div>
+
+              {/* Expanded Content */}
+              {expandedWord === word.id && (
+                <div className="mt-4 pt-4 border-t border-gray-700 space-y-4">
+                  {/* IPA */}
+                  <div className="flex gap-4 text-sm">
+                    {word.ukIpa && (
+                      <span className="text-gray-400">
+                        <span className="text-blue-400">UK</span> {word.ukIpa}
+                      </span>
+                    )}
+                    {word.usIpa && (
+                      <span className="text-gray-400">
+                        <span className="text-red-400">US</span> {word.usIpa}
+                      </span>
+                    )}
+                  </div>
+
+                  {/* Meanings */}
+                  {word.meanings.slice(0, 2).map((meaning, idx) => (
+                    <div key={idx}>
+                      <span className="text-violet-400 text-sm capitalize font-medium">
+                        {meaning.partOfSpeech}
+                      </span>
+                      <p className="text-gray-200 text-sm mt-1">
+                        {meaning.definitions[0]?.definition}
+                      </p>
+                    </div>
+                  ))}
+
+                  {/* Examples */}
+                  <div className="space-y-2">
+                    <p className="text-sm text-gray-400 font-medium">Examples:</p>
+                    {word.examples.slice(0, 5).map((example) => (
+                      <ExampleSentenceCard
+                        key={example.id}
+                        example={example}
+                        onPlay={() => handlePlayExample(word.id, example.id, example.text)}
+                        isPlaying={isPlaying(`${word.id}-${example.id}`)}
+                        isLoading={isLoading(`${word.id}-${example.id}`)}
+                      />
+                    ))}
+                  </div>
+
+                  {/* Delete Button */}
+                  <div className="flex justify-end pt-2">
+                    <Button
+                      variant="danger"
+                      size="sm"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleDelete(word.id, word.word);
+                      }}
+                      icon={<Trash2 size={16} />}
+                    >
+                      Remove
+                    </Button>
+                  </div>
+                </div>
+              )}
+            </Card>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}

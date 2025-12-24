@@ -1,0 +1,116 @@
+import { DictionaryEntry, Phonetic } from '@/types';
+
+const DICTIONARY_API_BASE = 'https://api.dictionaryapi.dev/api/v2/entries/en';
+
+export interface DictionaryResult {
+  success: boolean;
+  data?: DictionaryEntry;
+  error?: string;
+}
+
+export async function lookupWord(word: string): Promise<DictionaryResult> {
+  try {
+    const response = await fetch(`${DICTIONARY_API_BASE}/${encodeURIComponent(word.toLowerCase().trim())}`);
+    
+    if (!response.ok) {
+      if (response.status === 404) {
+        return {
+          success: false,
+          error: `Word "${word}" not found in dictionary.`
+        };
+      }
+      return {
+        success: false,
+        error: `Dictionary lookup failed: ${response.status}`
+      };
+    }
+
+    const data: DictionaryEntry[] = await response.json();
+    
+    if (!data || data.length === 0) {
+      return {
+        success: false,
+        error: `No definitions found for "${word}".`
+      };
+    }
+
+    // Return the first entry (most common)
+    return {
+      success: true,
+      data: data[0]
+    };
+  } catch (error) {
+    return {
+      success: false,
+      error: `Failed to lookup word: ${error instanceof Error ? error.message : 'Unknown error'}`
+    };
+  }
+}
+
+export function extractPhonetics(entry: DictionaryEntry): {
+  ukIpa?: string;
+  usIpa?: string;
+  ukAudioUrl?: string;
+  usAudioUrl?: string;
+} {
+  const result: {
+    ukIpa?: string;
+    usIpa?: string;
+    ukAudioUrl?: string;
+    usAudioUrl?: string;
+  } = {};
+
+  // Try to find UK and US phonetics
+  for (const phonetic of entry.phonetics) {
+    const audio = phonetic.audio || '';
+    const ipa = phonetic.text;
+
+    if (audio.includes('-uk') || audio.includes('_uk')) {
+      result.ukIpa = ipa;
+      result.ukAudioUrl = audio;
+    } else if (audio.includes('-us') || audio.includes('_us')) {
+      result.usIpa = ipa;
+      result.usAudioUrl = audio;
+    } else if (audio && !result.ukAudioUrl && !result.usAudioUrl) {
+      // Generic audio - assign to both if not already set
+      if (!result.ukAudioUrl) {
+        result.ukAudioUrl = audio;
+        result.ukIpa = ipa;
+      }
+      if (!result.usAudioUrl) {
+        result.usAudioUrl = audio;
+        result.usIpa = ipa;
+      }
+    }
+  }
+
+  // If no IPA found in phonetics with audio, try to get from entry.phonetic
+  if (!result.ukIpa && !result.usIpa && entry.phonetic) {
+    result.ukIpa = entry.phonetic;
+    result.usIpa = entry.phonetic;
+  }
+
+  // Check for IPA-only phonetics
+  for (const phonetic of entry.phonetics) {
+    if (phonetic.text && !phonetic.audio) {
+      if (!result.ukIpa) result.ukIpa = phonetic.text;
+      if (!result.usIpa) result.usIpa = phonetic.text;
+    }
+  }
+
+  return result;
+}
+
+export function extractExamplesFromEntry(entry: DictionaryEntry): string[] {
+  const examples: string[] = [];
+  
+  for (const meaning of entry.meanings) {
+    for (const definition of meaning.definitions) {
+      if (definition.example) {
+        examples.push(definition.example);
+      }
+    }
+  }
+
+  return examples;
+}

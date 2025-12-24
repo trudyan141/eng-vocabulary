@@ -1,65 +1,289 @@
-import Image from "next/image";
+'use client';
 
-export default function Home() {
+import { useState, useCallback, useRef, useEffect } from 'react';
+import { DictionaryEntry, ExampleSentence, SavedWord } from '@/types';
+import { lookupWord, extractPhonetics, extractExamplesFromEntry } from '@/services/dictionary';
+import { translateToVietnamese } from '@/services/translation';
+import { useWords } from '@/hooks/useWords';
+import { useSettings } from '@/hooks/useSettings';
+import WordResult from '@/components/WordResult';
+import { Loader2, Sparkles, Search, Zap } from 'lucide-react';
+import { toast } from 'sonner';
+
+export default function SearchPage() {
+  const [query, setQuery] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [translating, setTranslating] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [result, setResult] = useState<{
+    entry: DictionaryEntry;
+    examples: ExampleSentence[];
+    definitionTranslations: Map<string, string>;
+    ukIpa?: string;
+    usIpa?: string;
+    ukAudioUrl?: string;
+    usAudioUrl?: string;
+  } | null>(null);
+  const [isSaved, setIsSaved] = useState(false);
+  const [saving, setSaving] = useState(false);
+  
+  const { addWord, isWordSaved } = useWords();
+  const { settings } = useSettings();
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    inputRef.current?.focus();
+  }, []);
+
+  const handleSearch = useCallback(async () => {
+    const word = query.trim();
+    if (!word) return;
+
+    setLoading(true);
+    setError(null);
+    setResult(null);
+
+    try {
+      const lookupResult = await lookupWord(word);
+      
+      if (!lookupResult.success || !lookupResult.data) {
+        setError(lookupResult.error || 'Word not found');
+        return;
+      }
+
+      const entry = lookupResult.data;
+      const phonetics = extractPhonetics(entry);
+      const apiExamples = extractExamplesFromEntry(entry);
+      
+      const examples: ExampleSentence[] = apiExamples.map((text, idx) => ({
+        id: `example-${idx}`,
+        text,
+        category: 'dictionary' as const,
+      }));
+
+      setResult({
+        entry,
+        examples,
+        definitionTranslations: new Map(),
+        ...phonetics,
+      });
+
+      const saved = await isWordSaved(word);
+      setIsSaved(saved);
+
+      // Translate in background
+      setTranslating(true);
+      try {
+        const definitionTranslations = new Map<string, string>();
+        
+        for (const meaning of entry.meanings.slice(0, 3)) {
+          const firstDef = meaning.definitions[0]?.definition;
+          if (firstDef) {
+            const translation = await translateToVietnamese(firstDef);
+            if (translation) {
+              definitionTranslations.set(firstDef, translation);
+            }
+          }
+        }
+        
+        const translatedExamples = await Promise.all(
+          examples.map(async (ex) => {
+            const translation = await translateToVietnamese(ex.text);
+            return { ...ex, vietnameseTranslation: translation };
+          })
+        );
+
+        setResult(prev => prev ? {
+          ...prev,
+          examples: translatedExamples,
+          definitionTranslations,
+        } : null);
+      } catch (err) {
+        console.error('Translation error:', err);
+      } finally {
+        setTranslating(false);
+      }
+    } catch (err) {
+      setError('Failed to lookup word. Please try again.');
+      console.error(err);
+    } finally {
+      setLoading(false);
+    }
+  }, [query, isWordSaved]);
+
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === 'Enter') {
+      handleSearch();
+    }
+  };
+
+  const handleSave = async () => {
+    if (!result) return;
+
+    setSaving(true);
+    try {
+      const wordToSave: SavedWord = {
+        id: `word-${Date.now()}`,
+        word: result.entry.word.toLowerCase(),
+        ukIpa: result.ukIpa,
+        usIpa: result.usIpa,
+        ukAudioUrl: result.ukAudioUrl,
+        usAudioUrl: result.usAudioUrl,
+        meanings: result.entry.meanings,
+        examples: result.examples,
+        createdAt: Date.now(),
+        updatedAt: Date.now(),
+      };
+
+      const success = await addWord(wordToSave);
+      if (success) {
+        setIsSaved(true);
+        toast.success('Word saved to your collection!');
+      } else {
+        toast.info('Word already exists in your collection');
+        setIsSaved(true);
+      }
+    } catch (err) {
+      toast.error('Failed to save word');
+      console.error(err);
+    } finally {
+      setSaving(false);
+    }
+  };
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
+    <div className="min-h-screen relative">
+      {/* Background gradient */}
+      <div className="absolute inset-0 -z-10 bg-gradient-to-b from-violet-950/20 via-gray-950 to-gray-950" />
+
+      <div className="relative space-y-8 pt-8">
+        {/* Hero Section */}
+        <div className="text-center space-y-4">
+          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-violet-500/10 border border-violet-500/20 backdrop-blur-sm">
+            <Zap className="w-4 h-4 text-violet-400" />
+            <span className="text-xs text-violet-300 font-medium">AI-Powered Vocabulary</span>
+          </div>
+          
+          <h1 className="text-5xl md:text-6xl font-bold tracking-tight">
+            <span className="bg-gradient-to-r from-violet-400 via-fuchsia-400 to-pink-400 bg-clip-text text-transparent">
+              VocabMaster
+            </span>
           </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+          
+          <p className="text-gray-400 text-lg max-w-md mx-auto">
+            Master English vocabulary with native pronunciation & smart flashcards
           </p>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+
+        {/* Search Input */}
+        <div className="max-w-2xl mx-auto px-4">
+          <div className="relative group">
+            {/* Glow effect */}
+            <div className="absolute -inset-1 bg-gradient-to-r from-violet-600 via-fuchsia-600 to-pink-600 rounded-2xl opacity-30 blur-lg group-hover:opacity-50 transition-opacity duration-500" />
+            
+            <div className="relative flex items-center gap-2 p-2 bg-gray-900/80 backdrop-blur-xl border border-gray-700/50 rounded-2xl shadow-2xl">
+              <div className="flex items-center justify-center w-12 h-12 text-gray-400">
+                <Search size={24} />
+              </div>
+              
+              <input
+                ref={inputRef}
+                type="text"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                onKeyDown={handleKeyDown}
+                placeholder="Type a word to explore..."
+                className="flex-1 bg-transparent text-white text-lg placeholder-gray-500 focus:outline-none py-3"
+              />
+              
+              <button
+                onClick={handleSearch}
+                disabled={loading || !query.trim()}
+                className="flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-500 hover:to-fuchsia-500 disabled:opacity-50 disabled:cursor-not-allowed text-white font-medium rounded-xl transition-all duration-300 hover:scale-105 active:scale-95 shadow-lg shadow-violet-500/25"
+              >
+                {loading ? (
+                  <Loader2 className="w-5 h-5 animate-spin" />
+                ) : (
+                  <>
+                    <Search size={18} />
+                    <span className="hidden sm:inline">Search</span>
+                  </>
+                )}
+              </button>
+            </div>
+          </div>
         </div>
-      </main>
+
+        {/* Translation Status */}
+        {translating && (
+          <div className="flex items-center justify-center gap-2 text-sm text-violet-400">
+            <Loader2 className="animate-spin" size={16} />
+            <span>Đang dịch sang tiếng Việt...</span>
+          </div>
+        )}
+
+        {/* Error */}
+        {error && (
+          <div className="max-w-2xl mx-auto px-4">
+            <div className="p-4 bg-red-900/30 border border-red-500/30 rounded-xl backdrop-blur-sm">
+              <p className="text-red-400 text-center">{error}</p>
+            </div>
+          </div>
+        )}
+
+        {/* Results */}
+        {result && (
+          <div className="px-4">
+            <WordResult
+              entry={result.entry}
+              examples={result.examples}
+              definitionTranslations={result.definitionTranslations}
+              ukIpa={result.ukIpa}
+              usIpa={result.usIpa}
+              ukAudioUrl={result.ukAudioUrl}
+              usAudioUrl={result.usAudioUrl}
+              ttsSettings={settings.tts}
+              onSave={handleSave}
+              isSaved={isSaved}
+              saving={saving}
+            />
+          </div>
+        )}
+
+        {/* Empty State */}
+        {!loading && !result && !error && (
+          <div className="text-center py-12 space-y-6">
+            <div className="inline-flex items-center justify-center w-20 h-20 bg-gradient-to-br from-violet-500/20 to-fuchsia-500/20 rounded-full backdrop-blur-sm border border-violet-500/20">
+              <Sparkles className="text-violet-400" size={32} />
+            </div>
+            
+            <div className="space-y-2">
+              <p className="text-gray-300 font-medium">
+                Start exploring English vocabulary
+              </p>
+              <p className="text-gray-500 text-sm">
+                Search for words with pronunciation and Vietnamese translation
+              </p>
+            </div>
+            
+            {/* Quick search suggestions */}
+            <div className="flex flex-wrap justify-center gap-3 mt-6">
+              {['beautiful', 'incredible', 'serendipity', 'eloquent'].map((word) => (
+                <button
+                  key={word}
+                  onClick={() => {
+                    setQuery(word);
+                    setTimeout(handleSearch, 100);
+                  }}
+                  className="px-5 py-2.5 bg-gray-800/50 hover:bg-gray-700/50 border border-gray-700/50 hover:border-violet-500/30 rounded-xl text-sm text-gray-300 hover:text-white transition-all duration-300 backdrop-blur-sm"
+                >
+                  {word}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
     </div>
   );
 }
