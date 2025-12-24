@@ -22,6 +22,21 @@ export const metadata: Metadata = {
     title: "matgoc-voca - Learn English Vocabulary",
     description: "A modern English vocabulary app with pronunciation, flashcards and spaced repetition.",
     type: "website",
+    url: "https://eng-vocabulary-six.vercel.app/",
+    images: [
+      {
+        url: "/og-image.png",
+        width: 1200,
+        height: 630,
+        alt: "matgoc-voca - Learn English Vocabulary",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "matgoc-voca - Learn English Vocabulary",
+    description: "A modern English vocabulary app with pronunciation, flashcards and spaced repetition.",
+    images: ["/og-image.png"],
   },
 };
 
