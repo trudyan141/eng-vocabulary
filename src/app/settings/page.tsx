@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { TTSProvider } from '@/types';
 import { useSettings } from '@/hooks/useSettings';
 import { useTTS } from '@/hooks/useTTS';
@@ -39,12 +39,21 @@ const providers: { id: TTSProvider; name: string; description: string; requiresK
 ];
 
 export default function SettingsPage() {
-  const { settings, updateTTSSettings, updateSettings, voices, loadingVoices, refreshVoices } = useSettings();
-  const { speak, isPlaying, isLoading } = useTTS();
-  const [elevenLabsKey, setElevenLabsKey] = useState(settings.tts.elevenLabsApiKey || '');
-  const [murfKey, setMurfKey] = useState(settings.tts.murfApiKey || '');
-  const [geminiKey, setGeminiKey] = useState(settings.geminiApiKey || '');
+  const { settings, updateTTSSettings, updateSettings, voices, loadingVoices, refreshVoices, loading } = useSettings();
+  const { speak, isLoading } = useTTS();
+  const [elevenLabsKey, setElevenLabsKey] = useState('');
+  const [murfKey, setMurfKey] = useState('');
+  const [geminiKey, setGeminiKey] = useState('');
   const [showApiKeys, setShowApiKeys] = useState(false);
+
+  // Sync local state with settings when loaded
+  useEffect(() => {
+    if (!loading) {
+      setElevenLabsKey(settings.tts.elevenLabsApiKey || '');
+      setMurfKey(settings.tts.murfApiKey || '');
+      setGeminiKey(settings.geminiApiKey || '');
+    }
+  }, [loading, settings]);
 
   const handleProviderChange = async (provider: TTSProvider) => {
     await updateTTSSettings({ provider });
