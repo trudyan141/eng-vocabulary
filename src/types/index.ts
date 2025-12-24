@@ -53,6 +53,8 @@ export interface SavedWord {
   usIpa?: string;
   ukAudioUrl?: string;
   usAudioUrl?: string;
+  vietnamesePronunciation?: string;
+  stressNote?: string;
   meanings: Meaning[];
   examples: ExampleSentence[];
   createdAt: number;

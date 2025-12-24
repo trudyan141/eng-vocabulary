@@ -10,13 +10,17 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "VocabMaster - Learn English Vocabulary",
-  description: "A modern English vocabulary learning app with pronunciation, flashcards, and spaced repetition.",
-  keywords: ["vocabulary", "english", "learning", "pronunciation", "flashcards"],
-  authors: [{ name: "VocabMaster" }],
+  title: "matgoc-voca - Learn English Vocabulary",
+  description: "A modern English vocabulary app with pronunciation, flashcards and spaced repetition.",
+  keywords: ["vocabulary", "english", "learning", "pronunciation", "flashcards", "tieng anh"],
+  authors: [{ name: "matgoc-voca" }],
+  icons: {
+    icon: "/favicon.png",
+    apple: "/apple-touch-icon.png",
+  },
   openGraph: {
-    title: "VocabMaster - Learn English Vocabulary",
-    description: "A modern English vocabulary learning app with pronunciation, flashcards, and spaced repetition.",
+    title: "matgoc-voca - Learn English Vocabulary",
+    description: "A modern English vocabulary app with pronunciation, flashcards and spaced repetition.",
     type: "website",
   },
 };

@@ -20,10 +20,12 @@ export default function Navigation() {
         <div className="flex items-center justify-around md:justify-start md:gap-8 h-16">
           {/* Logo - only on desktop */}
           <div className="hidden md:flex items-center gap-2 mr-8">
-            <div className="w-8 h-8 bg-gradient-to-br from-violet-500 to-fuchsia-500 rounded-lg flex items-center justify-center">
-              <span className="text-white font-bold text-sm">V</span>
-            </div>
-            <span className="font-semibold text-white">VocabMaster</span>
+            <img 
+              src="/logo.jpg" 
+              alt="matgoc-voca" 
+              className="w-8 h-8 rounded-full object-cover"
+            />
+            <span className="font-semibold text-white">matgoc-voca</span>
           </div>
 
           {navItems.map(({ href, label, icon: Icon }) => {

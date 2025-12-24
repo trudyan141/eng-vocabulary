@@ -1,5 +1,5 @@
-// Vietnamese pronunciation service using Gemini API
-const GEMINI_API_URL = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent';
+// Vietnamese pronunciation service using Google Generative AI
+import { GoogleGenerativeAI } from '@google/generative-ai';
 
 interface PronunciationResult {
   vietnamesePronunciation: string;
@@ -28,6 +28,15 @@ export async function getVietnamesePronunciation(
   }
 
   try {
+    // Log API key for debugging (only first/last 4 chars for security)
+    const keyPreview = apiKey.length > 8 
+      ? `${apiKey.slice(0, 4)}...${apiKey.slice(-4)}` 
+      : 'too short';
+    console.log('Using Gemini API key:', keyPreview);
+    
+    const genAI = new GoogleGenerativeAI(apiKey);
+    const model = genAI.getGenerativeModel({ model: 'gemini-2.5-flash' });
+
     const prompt = ipa 
       ? `Hãy viết cách phát âm tiếng Việt cho từ tiếng Anh "${word}" (IPA: ${ipa}).
          
@@ -43,29 +52,8 @@ Ví dụ:
 Trả về CHÍNH XÁC theo format JSON sau (không thêm gì khác):
 {"vietnamesePronunciation": "cách-phát-âm", "stressNote": "nhấn mạnh vào âm nào"}`;
 
-    const response = await fetch(`${GEMINI_API_URL}?key=${apiKey}`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        contents: [{
-          parts: [{ text: prompt }]
-        }],
-        generationConfig: {
-          temperature: 0.2,
-          maxOutputTokens: 200,
-        }
-      }),
-    });
-
-    if (!response.ok) {
-      console.error('Gemini API error:', response.status);
-      return null;
-    }
-
-    const data = await response.json();
-    const textResponse = data.candidates?.[0]?.content?.parts?.[0]?.text;
+    const result = await model.generateContent(prompt);
+    const textResponse = result.response.text();
     
     if (!textResponse) {
       return null;
@@ -74,17 +62,30 @@ Trả về CHÍNH XÁC theo format JSON sau (không thêm gì khác):
     // Parse JSON from response
     const jsonMatch = textResponse.match(/\{[^}]+\}/);
     if (!jsonMatch) {
+      console.error('Failed to parse pronunciation JSON:', textResponse);
       return null;
     }
 
-    const result: PronunciationResult = JSON.parse(jsonMatch[0]);
+    const pronunciationResult: PronunciationResult = JSON.parse(jsonMatch[0]);
     
     // Cache the result
-    sessionCache.set(cacheKey, result);
+    sessionCache.set(cacheKey, pronunciationResult);
     
-    return result;
-  } catch (error) {
-    console.error('Failed to get Vietnamese pronunciation:', error);
+    return pronunciationResult;
+  } catch (error: unknown) {
+    const errorMessage = error instanceof Error ? error.message : String(error);
+    console.error('Failed to get Vietnamese pronunciation:', errorMessage);
+    
+    // Check for rate limit error (429)
+    if (errorMessage.includes('429') || errorMessage.includes('Too Many Requests') || errorMessage.includes('RESOURCE_EXHAUSTED')) {
+      throw new Error('RATE_LIMIT: API đang bị giới hạn. Vui lòng đợi 1-2 phút hoặc dùng API key khác trong Settings.');
+    }
+    
+    // Check for authentication error
+    if (errorMessage.includes('401') || errorMessage.includes('API_KEY_INVALID')) {
+      throw new Error('API_KEY_INVALID: API key không hợp lệ. Vui lòng kiểm tra lại trong Settings.');
+    }
+    
     return null;
   }
 }

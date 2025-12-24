@@ -208,7 +208,7 @@ export default function SettingsPage() {
               <label className="block text-sm font-medium text-gray-300 mb-2">
                 <span className="flex items-center gap-2">
                   <Sparkles size={16} className="text-pink-400" />
-                  Gemini API Key (Phiên âm tiếng Việt)
+                  Gemini API Key (Vietnamese Pronunciation)
                 </span>
               </label>
               <Input
@@ -218,7 +218,7 @@ export default function SettingsPage() {
                 placeholder="Enter your Google Gemini API key"
               />
               <p className="text-xs text-gray-500 mt-1">
-                Dùng để tạo cách phát âm tiếng Việt. Lấy key tại{' '}
+                For Vietnamese pronunciation. Get key at{' '}
                 <a 
                   href="https://aistudio.google.com/app/apikey" 
                   target="_blank" 
@@ -298,7 +298,7 @@ export default function SettingsPage() {
         </CardHeader>
         <CardContent>
           <p className="text-sm text-gray-400">
-            VocabMaster is a modern vocabulary learning app with natural pronunciation 
+            matgoc-voca is a modern vocabulary learning app with natural pronunciation 
             and spaced repetition flashcards.
           </p>
           <p className="text-sm text-gray-500 mt-2">

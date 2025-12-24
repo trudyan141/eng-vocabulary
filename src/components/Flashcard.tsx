@@ -144,6 +144,21 @@ export default function Flashcard({
                   />
                 </div>
               </div>
+
+              {/* Vietnamese Pronunciation */}
+              {word.vietnamesePronunciation ? (
+                <div className="mt-4 text-center">
+                  <span className="text-violet-400 text-sm">🇻🇳 </span>
+                  <span className="text-violet-200 font-medium">
+                    &quot;{word.vietnamesePronunciation}&quot;
+                  </span>
+                  <p className="text-xs text-gray-500 mt-1">*Approximate only</p>
+                </div>
+              ) : (
+                <div className="mt-4 text-center">
+                  <span className="text-gray-500 text-xs">🇻🇳 No Vietnamese pronunciation</span>
+                </div>
+              )}
             </div>
           </div>
 

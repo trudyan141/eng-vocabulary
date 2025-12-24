@@ -5,6 +5,7 @@ import { DictionaryEntry, ExampleSentence, SavedWord } from '@/types';
 import { lookupWord, extractPhonetics, extractExamplesFromEntry } from '@/services/dictionary';
 import { translateToVietnamese } from '@/services/translation';
 import { getVietnamesePronunciation, getCachedPronunciation, cachePronunciation } from '@/services/pronunciation';
+import { getWordSuggestionsDebounced, WordSuggestion } from '@/services/autocomplete';
 import { getWordByText } from '@/services/storage';
 import { useWords } from '@/hooks/useWords';
 import { useSettings } from '@/hooks/useSettings';
@@ -30,6 +31,8 @@ export default function SearchPage() {
   } | null>(null);
   const [isSaved, setIsSaved] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [suggestions, setSuggestions] = useState<WordSuggestion[]>([]);
+  const [showSuggestions, setShowSuggestions] = useState(false);
   
   const { addWord, isWordSaved } = useWords();
   const { settings } = useSettings();
@@ -38,6 +41,24 @@ export default function SearchPage() {
   useEffect(() => {
     inputRef.current?.focus();
   }, []);
+
+  // Autocomplete effect
+  useEffect(() => {
+    if (query.length >= 2) {
+      getWordSuggestionsDebounced(query, (newSuggestions) => {
+        setSuggestions(newSuggestions);
+        setShowSuggestions(newSuggestions.length > 0);
+      });
+    } else {
+      setSuggestions([]);
+      setShowSuggestions(false);
+    }
+  }, [query]);
+
+  const handleSelectSuggestion = (word: string) => {
+    setQuery(word);
+    setShowSuggestions(false);
+  };
 
   const handleSearch = useCallback(async () => {
     const word = query.trim().toLowerCase();
@@ -134,16 +155,30 @@ export default function SearchPage() {
 
         // Get Vietnamese pronunciation from Gemini if not cached
         let pronunciationResult = cachedPronunciation;
+        console.log('Gemini API Key from settings:', settings.geminiApiKey ? 'exists' : 'missing');
         if (!pronunciationResult && settings.geminiApiKey) {
-          pronunciationResult = await getVietnamesePronunciation(
-            word,
-            phonetics.ukIpa || phonetics.usIpa,
-            settings.geminiApiKey
-          );
-          
-          // Cache the pronunciation
-          if (pronunciationResult) {
-            cachePronunciation(word, pronunciationResult);
+          console.log('Calling getVietnamesePronunciation...');
+          try {
+            pronunciationResult = await getVietnamesePronunciation(
+              word,
+              phonetics.ukIpa || phonetics.usIpa,
+              settings.geminiApiKey
+            );
+            console.log('Pronunciation result:', pronunciationResult);
+            
+            // Cache the pronunciation
+            if (pronunciationResult) {
+              cachePronunciation(word, pronunciationResult);
+            }
+          } catch (pronError: unknown) {
+            const errorMsg = pronError instanceof Error ? pronError.message : String(pronError);
+            if (errorMsg.includes('RATE_LIMIT')) {
+              toast.error('⏳ ' + errorMsg.replace('RATE_LIMIT: ', ''), { duration: 6000 });
+            } else if (errorMsg.includes('API_KEY_INVALID')) {
+              toast.error('🔑 ' + errorMsg.replace('API_KEY_INVALID: ', ''), { duration: 6000 });
+            } else {
+              console.error('Pronunciation error:', pronError);
+            }
           }
         }
 
@@ -185,6 +220,8 @@ export default function SearchPage() {
         usIpa: result.usIpa,
         ukAudioUrl: result.ukAudioUrl,
         usAudioUrl: result.usAudioUrl,
+        vietnamesePronunciation: result.vietnamesePronunciation,
+        stressNote: result.stressNote,
         meanings: result.entry.meanings,
         examples: result.examples,
         createdAt: Date.now(),
@@ -223,16 +260,19 @@ export default function SearchPage() {
       <div className="relative space-y-8 pt-8">
         {/* Hero Section */}
         <div className="text-center space-y-4">
+          {/* Logo */}
+          <div className="flex justify-center">
+            <img 
+              src="/logo.png" 
+              alt="matgoc-voca" 
+              className="w-40 h-40 md:w-52 md:h-52 object-cover rounded-full border-4 border-violet-500/30 shadow-2xl shadow-violet-500/20"
+            />
+          </div>
+          
           <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-violet-500/10 border border-violet-500/20 backdrop-blur-sm">
             <Zap className="w-4 h-4 text-violet-400" />
             <span className="text-xs text-violet-300 font-medium">AI-Powered Vocabulary</span>
           </div>
-          
-          <h1 className="text-5xl md:text-6xl font-bold tracking-tight">
-            <span className="bg-gradient-to-r from-violet-400 via-fuchsia-400 to-pink-400 bg-clip-text text-transparent">
-              VocabMaster
-            </span>
-          </h1>
           
           <p className="text-gray-400 text-lg max-w-md mx-auto">
             Master English vocabulary with native pronunciation & smart flashcards
@@ -245,36 +285,52 @@ export default function SearchPage() {
             {/* Glow effect */}
             <div className="absolute -inset-1 bg-gradient-to-r from-violet-600 via-fuchsia-600 to-pink-600 rounded-2xl opacity-30 blur-lg group-hover:opacity-50 transition-opacity duration-500" />
             
-            <div className="relative flex items-center gap-2 p-2 bg-gray-900/80 backdrop-blur-xl border border-gray-700/50 rounded-2xl shadow-2xl">
-              <div className="flex items-center justify-center w-12 h-12 text-gray-400">
-                <Search size={24} />
-              </div>
-              
+            <div className="relative flex items-center gap-2 p-2 pl-4 bg-gray-900/80 backdrop-blur-xl border border-gray-700/50 rounded-2xl shadow-2xl">
               <input
                 ref={inputRef}
                 type="text"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 onKeyDown={handleKeyDown}
+                onFocus={() => suggestions.length > 0 && setShowSuggestions(true)}
+                onBlur={() => setTimeout(() => setShowSuggestions(false), 200)}
                 placeholder="Type a word to explore..."
-                className="flex-1 bg-transparent text-white text-lg placeholder-gray-500 focus:outline-none focus:ring-0 border-0 py-3"
+                className="flex-1 bg-transparent text-white text-lg placeholder-gray-500 py-3 border-none outline-none focus:outline-none focus:ring-0 focus:border-transparent"
+                style={{ boxShadow: 'none', outline: 'none', border: 'none' }}
               />
               
               <button
                 onClick={handleSearch}
                 disabled={loading || !query.trim()}
-                className="flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-500 hover:to-fuchsia-500 disabled:opacity-50 disabled:cursor-not-allowed text-white font-medium rounded-xl transition-all duration-300 hover:scale-105 active:scale-95 shadow-lg shadow-violet-500/25"
+                className="flex items-center justify-center w-12 h-12 bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-500 hover:to-fuchsia-500 disabled:opacity-50 disabled:cursor-not-allowed text-white rounded-xl transition-all duration-300 hover:scale-105 active:scale-95 shadow-lg shadow-violet-500/25"
               >
                 {loading ? (
                   <Loader2 className="w-5 h-5 animate-spin" />
                 ) : (
-                  <>
-                    <Search size={18} />
-                    <span className="hidden sm:inline">Search</span>
-                  </>
+                  <Search size={20} />
                 )}
               </button>
             </div>
+
+            {/* Autocomplete Dropdown */}
+            {showSuggestions && suggestions.length > 0 && (
+              <div className="absolute z-50 left-0 right-0 mt-2 bg-gray-900/95 backdrop-blur-xl border border-gray-700/50 rounded-xl shadow-2xl overflow-hidden">
+                {suggestions.map((suggestion, index) => (
+                  <button
+                    key={`${suggestion.word}-${index}`}
+                    type="button"
+                    onMouseDown={(e) => {
+                      e.preventDefault();
+                      handleSelectSuggestion(suggestion.word);
+                    }}
+                    className="w-full px-4 py-3 text-left text-gray-200 hover:bg-violet-600/30 hover:text-white transition-colors flex items-center gap-3 border-b border-gray-800/50 last:border-b-0"
+                  >
+                    <Search size={16} className="text-gray-500" />
+                    <span>{suggestion.word}</span>
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
         </div>
 
@@ -282,7 +338,7 @@ export default function SearchPage() {
         {translating && (
           <div className="flex items-center justify-center gap-2 text-sm text-violet-400">
             <Loader2 className="animate-spin" size={16} />
-            <span>Đang dịch sang tiếng Việt...</span>
+            <span>Translating to Vietnamese...</span>
           </div>
         )}
 
@@ -308,6 +364,7 @@ export default function SearchPage() {
               usAudioUrl={result.usAudioUrl}
               vietnamesePronunciation={result.vietnamesePronunciation}
               stressNote={result.stressNote}
+              pronunciationLoading={translating && !result.vietnamesePronunciation}
               ttsSettings={settings.tts}
               onSave={handleSave}
               isSaved={isSaved}
@@ -351,7 +408,7 @@ export default function SearchPage() {
             {/* Tip about Gemini API */}
             {!settings.geminiApiKey && (
               <p className="text-xs text-gray-500 mt-4">
-                💡 Thêm Gemini API key trong Settings để có cách phát âm tiếng Việt
+                💡 Add Gemini API key in Settings for Vietnamese pronunciation
               </p>
             )}
           </div>

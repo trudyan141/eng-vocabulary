@@ -18,6 +18,7 @@ interface WordResultProps {
   usAudioUrl?: string;
   vietnamesePronunciation?: string;
   stressNote?: string;
+  pronunciationLoading?: boolean;
   ttsSettings: TTSSettings;
   onSave: () => void;
   isSaved: boolean;
@@ -34,6 +35,7 @@ export default function WordResult({
   usAudioUrl,
   vietnamesePronunciation,
   stressNote,
+  pronunciationLoading,
   ttsSettings,
   onSave,
   isSaved,
@@ -105,12 +107,19 @@ export default function WordResult({
             </div>
 
             {/* Vietnamese Pronunciation */}
-            {vietnamesePronunciation ? (
-              <div className="bg-gradient-to-r from-pink-900/30 to-violet-900/30 border border-pink-500/30 rounded-xl p-3">
-                <div className="flex items-center gap-2 mb-1">
-                  <span className="text-pink-400 font-medium text-sm">🇻🇳 Cách phát âm</span>
+            {pronunciationLoading ? (
+              <div className="bg-violet-900/20 border border-violet-500/30 rounded-xl p-3 animate-pulse">
+                <div className="flex items-center gap-2">
+                  <div className="w-4 h-4 border-2 border-violet-400 border-t-transparent rounded-full animate-spin"></div>
+                  <span className="text-violet-400 font-medium text-sm">🇻🇳 Finding pronunciation...</span>
                 </div>
-                <p className="text-lg text-pink-200 font-medium">
+              </div>
+            ) : vietnamesePronunciation ? (
+              <div className="bg-gradient-to-r from-violet-900/30 to-fuchsia-900/30 border border-violet-500/30 rounded-xl p-3">
+                <div className="flex items-center gap-2 mb-1">
+                  <span className="text-violet-400 font-medium text-sm">🇻🇳 Vietnamese Pronunciation</span>
+                </div>
+                <p className="text-lg text-violet-200 font-medium">
                   &quot;{vietnamesePronunciation}&quot;
                 </p>
                 {stressNote && (
@@ -118,11 +127,12 @@ export default function WordResult({
                     ({stressNote})
                   </p>
                 )}
+                <p className="text-xs text-gray-500 mt-2">*Approximate only</p>
               </div>
             ) : (
               <div className="bg-gray-800/30 border border-gray-700/30 rounded-xl p-3">
                 <p className="text-xs text-gray-500">
-                  💡 Thêm Gemini API key trong Settings để có phiên âm tiếng Việt
+                  💡 Add Gemini API key in Settings for Vietnamese pronunciation
                 </p>
               </div>
             )}

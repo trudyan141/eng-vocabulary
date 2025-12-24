@@ -159,6 +159,27 @@ export default function MyWordsPage() {
                     )}
                   </div>
 
+                  {/* Vietnamese Pronunciation */}
+                  {word.vietnamesePronunciation ? (
+                    <div className="bg-gradient-to-r from-violet-900/30 to-fuchsia-900/30 border border-violet-500/30 rounded-xl p-3">
+                      <div className="flex items-center gap-2 mb-1">
+                        <span className="text-violet-400 font-medium text-sm">🇻🇳 Vietnamese Pronunciation</span>
+                      </div>
+                      <p className="text-lg text-violet-200 font-medium">
+                        &quot;{word.vietnamesePronunciation}&quot;
+                      </p>
+                      {word.stressNote && (
+                        <p className="text-sm text-gray-400 mt-1">
+                          ({word.stressNote})
+                        </p>
+                      )}
+                    </div>
+                  ) : (
+                    <div className="bg-gray-800/30 border border-gray-700/30 rounded-xl p-3">
+                      <span className="text-gray-500 text-sm">🇻🇳 No Vietnamese pronunciation</span>
+                    </div>
+                  )}
+
                   {/* Meanings */}
                   {word.meanings.slice(0, 2).map((meaning, idx) => (
                     <div key={idx}>
