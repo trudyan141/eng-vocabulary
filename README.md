@@ -1,36 +1,81 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# matgoc-voca - Modern English Vocabulary App
 
-## Getting Started
+**matgoc-voca** is a premium, feature-rich web application designed to help users learn English vocabulary effectively. It combines accurate dictionary data with natural text-to-speech (TTS) and smart spaced repetition flashcards.
 
-First, run the development server:
+![Project Banner](/og-image.png)
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+🔗 **Live Demo:** [https://eng-vocabulary-six.vercel.app/](https://eng-vocabulary-six.vercel.app/)
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## ✨ Key Features
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- **Smart Dictionary Lookup**: Instantly fetch definitions, phonetics (UK/US IPA), and examples.
+- **Vietnamese Pronunciation Guide**: Integrated with **Google Gemini AI** to generate approximate Vietnamese pronunciation for easier learning.
+- **Natural Text-to-Speech (TTS)**:
+  - **Browser TTS** (Free, Unlimited) - Optimized with "Aaron" voice by default.
+  - **ElevenLabs & Murf AI** integration for ultra-realistic AI voices (bring your own key).
+- **Spaced Repetition Flashcards**: Review words using the scientific SM-2 algorithm to maximize retention.
+- **Personal Vocabulary List**: Save words to "My Words" and manage your learning progress.
+- **PWA Support**: Installable as a native app on **Android** and **iOS** for offline-first capabilities.
+- **Premium UI**: Sleek dark mode interface with violet/fuchsia aesthetics and smooth animations.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## 🛠️ Tech Stack
 
-## Learn More
+- **Framework**: [Next.js 14](https://nextjs.org/) (App Router)
+- **Language**: TypeScript
+- **Styling**: Tailwind CSS
+- **State Management**: React Hooks & Context
+- **Database**: IndexedDB (Local-first architecture)
+- **Data Source**: Free Dictionary API
+- **AI Integration**: Google Gemini (for pronunciation generation)
 
-To learn more about Next.js, take a look at the following resources:
+## 🚀 Getting Started
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+### Prerequisites
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- Node.js 18+ installed
 
-## Deploy on Vercel
+### Installation
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+1.  Clone the repository:
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+    ```bash
+    git clone https://github.com/trudyan141/eng-vocabulary.git
+    cd eng-vocabulary
+    ```
+
+2.  Install dependencies:
+
+    ```bash
+    npm install
+    ```
+
+3.  Run the development server:
+
+    ```bash
+    npm run dev
+    ```
+
+4.  Open [http://localhost:3000](http://localhost:3000) to view the app.
+
+## 📱 Mobile Installation (PWA)
+
+**Android:**
+
+1.  Open the site in Google Chrome.
+2.  Go to **Settings** > **App Installation** inside the app.
+3.  Click **"Install App"**.
+
+**iOS:**
+
+1.  Open the site in Safari.
+2.  Tap the **Share** button.
+3.  Scroll down and select **"Add to Home Screen"**.
+
+## ⚙️ Configuration
+
+No server-side environment variables are required for basic functionality.
+API Keys (ElevenLabs, Murf AI, Gemini) are securely stored in your browser's local storage via the **Settings** page.
+
+## © Copyright
+
+© 2025 **trudyan141**. All rights reserved.
