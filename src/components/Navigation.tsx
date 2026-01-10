@@ -2,12 +2,13 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Search, BookOpen, Layers, Settings } from 'lucide-react';
+import { Search, BookOpen, Layers, Newspaper, Settings } from 'lucide-react';
 
 const navItems = [
   { href: '/', label: 'Search', icon: Search },
   { href: '/my-words', label: 'My Words', icon: BookOpen },
   { href: '/flashcards', label: 'Flashcards', icon: Layers },
+  { href: '/news', label: 'News', icon: Newspaper },
   { href: '/settings', label: 'Settings', icon: Settings },
 ];
 
