@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import { NewsArticle, ArticleDetail, NewsSite } from '@/data/newsData';
 import { ExternalLink, Newspaper, Loader2, RefreshCw, Clock, ArrowLeft, Volume2, VolumeX, Pause, Play, SkipForward } from 'lucide-react';
 import { getSettings } from '@/services/storage';
+import { speakSentence, stopCurrentAudio } from '@/services/tts';
 import { AppSettings } from '@/types';
 
 export default function NewsPage() {
@@ -23,7 +24,6 @@ export default function NewsPage() {
   const [isPaused, setIsPaused] = useState(false);
   const [currentParagraph, setCurrentParagraph] = useState(0);
   const [ttsSettings, setTtsSettings] = useState<AppSettings['tts'] | null>(null);
-  const speechRef = useRef<SpeechSynthesisUtterance | null>(null);
   const paragraphsRef = useRef<string[]>([]);
 
   // Load TTS settings
@@ -192,85 +192,73 @@ export default function NewsPage() {
       .trim();
   };
 
-  // Speak a specific paragraph or from start
-  const startSpeaking = (fromParagraph = 0) => {
+  // Speak a specific paragraph or from start - using TTS service
+  const startSpeaking = async (fromParagraph = 0) => {
     if (!articleDetail) return;
     
+    // Load settings if not available
+    let settings = ttsSettings;
+    if (!settings) {
+      try {
+        const appSettings = await getSettings();
+        settings = appSettings.tts;
+        setTtsSettings(settings);
+      } catch {
+        console.error('Failed to load TTS settings');
+        return;
+      }
+    }
+    
+    console.log('Starting TTS with settings:', settings);
+    
     // Stop any current speech
+    stopCurrentAudio();
     window.speechSynthesis.cancel();
     
     // Build paragraphs array
     const paragraphs = [articleDetail.title, ...articleDetail.content.split('\n\n').map(p => getPlainText(p))].filter(p => p.trim().length > 0);
     paragraphsRef.current = paragraphs;
     
-    let currentIdx = fromParagraph;
-    setCurrentParagraph(currentIdx);
+    console.log('Speaking', paragraphs.length, 'paragraphs from index', fromParagraph);
     
-    const speakNext = () => {
-      if (currentIdx >= paragraphs.length) {
-        setIsSpeaking(false);
-        setIsPaused(false);
-        setCurrentParagraph(0);
-        return;
+    setIsSpeaking(true);
+    setIsPaused(false);
+    
+    // Speak paragraphs sequentially
+    for (let idx = fromParagraph; idx < paragraphs.length; idx++) {
+      // Check if stopped
+      if (!isSpeakingRef.current) {
+        console.log('Speaking stopped by user');
+        break;
       }
       
-      const text = paragraphs[currentIdx];
-      const utterance = new SpeechSynthesisUtterance(text);
+      setCurrentParagraph(idx);
+      const text = paragraphs[idx];
+      console.log('Speaking paragraph', idx + 1, '/', paragraphs.length);
       
-      // Use voice from settings
-      const voices = window.speechSynthesis.getVoices();
-      
-      if (ttsSettings?.selectedVoice) {
-        // Find voice by name from settings
-        const voiceName = ttsSettings.selectedVoice;
-        const settingsVoice = voices.find(v => v.name === voiceName || v.name.includes(voiceName));
-        if (settingsVoice) {
-          utterance.voice = settingsVoice;
-        }
-      } else {
-        // Fallback to English voice
-        const enVoice = voices.find(v => v.lang.startsWith('en'));
-        if (enVoice) utterance.voice = enVoice;
+      try {
+        // Use TTS service with full settings (supports Murf AI, ElevenLabs, etc.)
+        await speakSentence(text, settings);
+      } catch (err) {
+        console.error('TTS error:', err);
+        break;
       }
-      
-      utterance.lang = 'en-US';
-      utterance.rate = 0.95;
-      utterance.pitch = 1.0;
-      
-      utterance.onstart = () => {
-        setIsSpeaking(true);
-        setIsPaused(false);
-      };
-      
-      utterance.onend = () => {
-        currentIdx++;
-        setCurrentParagraph(currentIdx);
-        speakNext();
-      };
-      
-      utterance.onerror = () => {
-        setIsSpeaking(false);
-        setIsPaused(false);
-      };
-      
-      speechRef.current = utterance;
-      window.speechSynthesis.speak(utterance);
-    };
-    
-    // Check if voices are loaded
-    const voices = window.speechSynthesis.getVoices();
-    if (voices.length > 0) {
-      speakNext();
-    } else {
-      window.speechSynthesis.addEventListener('voiceschanged', speakNext, { once: true });
-      setTimeout(() => {
-        if (!speechRef.current) speakNext();
-      }, 100);
     }
+    
+    setIsSpeaking(false);
+    setIsPaused(false);
+    setCurrentParagraph(0);
   };
+  
+  // Ref to track speaking state for async loop
+  const isSpeakingRef = useRef(false);
+  useEffect(() => {
+    isSpeakingRef.current = isSpeaking;
+  }, [isSpeaking]);
   
   // Skip to next paragraph
   const skipToNextParagraph = () => {
+    stopCurrentAudio();
     window.speechSynthesis.cancel();
     const nextIdx = currentParagraph + 1;
     if (nextIdx < paragraphsRef.current.length) {
@@ -281,16 +269,19 @@ export default function NewsPage() {
   };
 
   const pauseSpeaking = () => {
+    // For browser TTS
     window.speechSynthesis.pause();
     setIsPaused(true);
   };
 
   const resumeSpeaking = () => {
+    // For browser TTS
     window.speechSynthesis.resume();
     setIsPaused(false);
   };
 
   const stopSpeaking = () => {
+    stopCurrentAudio();
     window.speechSynthesis.cancel();
     setIsSpeaking(false);
     setIsPaused(false);
@@ -441,8 +432,11 @@ export default function NewsPage() {
                     )}
                   </div>
                   
-                  {/* Title */}
-                  <h1 className="text-2xl md:text-3xl font-bold text-white leading-tight">
+                  {/* Title - clickable to speak, highlights when speaking */}
+                  <h1 
+                    onClick={() => startSpeaking(0)}
+                    className={`text-2xl md:text-3xl font-bold text-white leading-tight cursor-pointer hover:text-violet-200 transition-colors ${isSpeaking && currentParagraph === 0 ? 'bg-violet-900/30 -mx-2 px-2 py-1 rounded' : ''}`}
+                  >
                     {articleDetail.title || selectedArticle.title}
                   </h1>
                   
