@@ -29,6 +29,7 @@ async function fetchArticleHtml(url: string): Promise<string> {
         'Cache-Control': 'no-cache',
         'Pragma': 'no-cache',
         'Upgrade-Insecure-Requests': '1',
+        'Referer': new URL(url).origin,
       },
       signal: controller.signal,
       redirect: 'follow'
@@ -59,7 +60,8 @@ export async function GET(request: Request) {
 
     const html = await fetchArticleHtml(articleUrl);
     if (!html) {
-      return NextResponse.json({ success: false, error: 'Failed to fetch article content' }, { status: 500 });
+      console.error(`Status 500: No HTML returned for ${articleUrl}`);
+      return NextResponse.json({ success: false, error: 'FETCH_FAILED', details: 'Could not fetch HTML content' }, { status: 500 });
     }
 
     // Use JSDOM to parse HTML
@@ -89,7 +91,8 @@ export async function GET(request: Request) {
     }
     
     if (!article && !ogTitle) {
-      return NextResponse.json({ success: false, error: 'Could not parse article content' }, { status: 422 });
+      console.error(`Status 422: Readability and OG both failed for ${articleUrl}`);
+      return NextResponse.json({ success: false, error: 'PARSE_FAILED', details: 'Readability and OG both failed' }, { status: 422 });
     }
 
     // Process content to just get clean paragraphs
@@ -103,12 +106,12 @@ export async function GET(request: Request) {
     const contentDom = new JSDOM(contentHtml);
     const paragraphs = Array.from(contentDom.window.document.querySelectorAll('p'))
         .map(p => p.textContent?.trim())
-        .filter(text => text && text.length > 30); // Higher threshold for quality
+        .filter(text => text && text.length > 20); // Slightly lower threshold
         
     let cleanContent = paragraphs.join('\n\n');
     
     // If we still have nothing, use Readability's textContent as last resort
-    if (!cleanContent || cleanContent.length < 100) {
+    if (!cleanContent || cleanContent.length < 50) {
       cleanContent = article?.textContent?.trim() || ogDescription || 'No content found';
     }
 

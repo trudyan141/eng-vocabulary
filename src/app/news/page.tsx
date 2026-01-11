@@ -213,7 +213,6 @@ export default function NewsPage() {
     }
     
     try {
-    try {
       let data;
       let fetchedArticles: NewsArticle[] = [];
       let fetchedSources: NewsSite[] = [];
@@ -300,12 +299,6 @@ export default function NewsPage() {
     } finally {
       setLoading(false);
     }
-    } catch (err) {
-      setError('Failed to fetch news. Please try again.');
-      console.error(err);
-    } finally {
-      setLoading(false);
-    }
   }, [customSources]);
 
   // Cache keys for article detail
@@ -338,6 +331,7 @@ export default function NewsPage() {
     } catch { /* ignore */ }
     
     try {
+      setError(null);
       const response = await fetch(`/api/news/article?url=${encodeURIComponent(article.link)}`);
       const data = await response.json();
       if (data.success) {
@@ -347,9 +341,12 @@ export default function NewsPage() {
         try {
           localStorage.setItem(ARTICLE_DETAIL_CACHE_KEY, JSON.stringify(data.article));
         } catch { /* ignore */ }
+      } else {
+        setError(data.error || 'PARSE_FAILED');
       }
     } catch (err) {
       console.error('Failed to fetch article:', err);
+      setError('NETWORK_ERROR');
     } finally {
       setLoadingDetail(false);
     }
@@ -377,8 +374,10 @@ export default function NewsPage() {
   }, []);
 
   const handleSourceChange = (sourceId: string | null) => {
+    if (loading) return;
     setSelectedSource(sourceId);
-    fetchNews(sourceId);
+    setArticles([]); // Clear articles immediately when switching
+    fetchNews(sourceId, true);
   };
 
   // Stop speech when going back and clear reading cache
@@ -815,22 +814,35 @@ export default function NewsPage() {
 
             {/* Error state - show basic info */}
             {!loadingDetail && !articleDetail && (
-              <div className="p-6 space-y-4">
-                <h1 className="text-2xl font-bold text-white">
+              <div className="p-6 space-y-6 text-center">
+                <h1 className="text-2xl font-bold text-white max-w-2xl mx-auto">
                   {selectedArticle.title}
                 </h1>
-                <p className="text-gray-400">
-                  Unable to load article content. Please visit the original page.
-                </p>
-                <a
-                  href={selectedArticle.link}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 px-6 py-3 bg-violet-600 hover:bg-violet-500 text-white rounded-xl transition-colors"
-                >
-                  <span>Read original article</span>
-                  <ExternalLink size={18} />
-                </a>
+                <div className="bg-slate-900/50 rounded-2xl p-8 border border-slate-800">
+                  <p className="text-slate-400 mb-2">
+                    Unable to load article content.
+                  </p>
+                  {error && <p className="text-red-400/60 text-xs mb-6 font-mono uppercase tracking-widest">Error: {error}</p>}
+                  
+                  <div className="flex flex-col sm:flex-row gap-3 items-center justify-center">
+                    <a
+                      href={selectedArticle.link}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-2 px-6 py-3 bg-violet-600 hover:bg-violet-500 text-white rounded-xl transition-colors w-full sm:w-auto justify-center"
+                    >
+                      <ExternalLink size={18} />
+                      <span>Read Original</span>
+                    </a>
+                    
+                    <button
+                      onClick={() => fetchArticleDetail(selectedArticle)}
+                      className="inline-flex items-center gap-2 px-6 py-3 border border-slate-700 hover:bg-slate-800 text-white rounded-xl transition-colors w-full sm:w-auto justify-center"
+                    >
+                      <span>Try Again</span>
+                    </button>
+                  </div>
+                </div>
               </div>
             )}
           </article>
@@ -866,11 +878,12 @@ export default function NewsPage() {
           <div className="flex flex-wrap justify-center gap-2">
             <button
               onClick={() => handleSourceChange(null)}
+              disabled={loading}
               className={`px-4 py-2 rounded-full text-sm font-medium transition-all ${
                 !selectedSource
                   ? 'bg-violet-600 text-white'
                   : 'bg-gray-800/50 text-gray-400 hover:bg-gray-700/50 hover:text-white'
-              }`}
+              } ${loading ? 'opacity-50 cursor-not-allowed' : ''}`}
             >
               All Sources
             </button>
@@ -882,17 +895,19 @@ export default function NewsPage() {
               <div key={source.id} className="relative group">
                 <button
                   onClick={() => handleSourceChange(source.id)}
+                  disabled={loading}
                   className={`pr-8 pl-4 py-2 rounded-full text-sm font-medium transition-all ${
                     selectedSource === source.id
                       ? 'bg-violet-600 text-white'
                       : 'bg-gray-800/50 text-gray-400 hover:bg-gray-700/50 hover:text-white'
-                  }`}
+                  } ${loading ? 'opacity-50 cursor-not-allowed' : ''}`}
                 >
                   {source.name.split(' ')[0]}
                 </button>
                 <button
                   onClick={(e) => handleDeleteSource(e, source.id)}
-                  className="absolute right-1 top-1/2 -translate-y-1/2 p-1.5 bg-gray-700/50 hover:bg-red-500/80 rounded-full text-gray-300 hover:text-white opacity-0 group-hover:opacity-100 transition-all"
+                  disabled={loading}
+                  className={`absolute right-1 top-1/2 -translate-y-1/2 p-1.5 bg-gray-700/50 hover:bg-red-500/80 rounded-full text-gray-300 hover:text-white opacity-0 group-hover:opacity-100 transition-all ${loading ? 'cursor-not-allowed' : ''}`}
                   title="Remove source"
                 >
                   <X size={12} />
@@ -905,17 +920,19 @@ export default function NewsPage() {
               <div key={source.id} className="relative group">
                 <button
                   onClick={() => handleSourceChange(source.id)}
+                  disabled={loading}
                   className={`pr-8 pl-4 py-2 rounded-full text-sm font-medium transition-all ${
                     selectedSource === source.id
                       ? 'bg-violet-600 text-white'
                       : 'bg-gray-800/50 text-gray-400 hover:bg-gray-700/50 hover:text-white'
-                  }`}
+                  } ${loading ? 'opacity-50 cursor-not-allowed' : ''}`}
                 >
                   {source.name.slice(0, 15)}{source.name.length > 15 ? '...' : ''}
                 </button>
                 <button
                   onClick={(e) => handleDeleteSource(e, source.id)}
-                  className="absolute right-1 top-1/2 -translate-y-1/2 p-1.5 bg-gray-700/50 hover:bg-red-500/80 rounded-full text-gray-300 hover:text-white opacity-0 group-hover:opacity-100 transition-all"
+                  disabled={loading}
+                  className={`absolute right-1 top-1/2 -translate-y-1/2 p-1.5 bg-gray-700/50 hover:bg-red-500/80 rounded-full text-gray-300 hover:text-white opacity-0 group-hover:opacity-100 transition-all ${loading ? 'cursor-not-allowed' : ''}`}
                   title="Remove source"
                 >
                   <X size={12} />
@@ -926,7 +943,8 @@ export default function NewsPage() {
             {/* Add Source Button */}
             <button
               onClick={() => setShowAddSource(true)}
-              className="px-3 py-2 rounded-full bg-gray-800/50 text-violet-400 border border-violet-500/30 hover:bg-violet-500/10 hover:text-violet-300 transition-all flex items-center gap-1"
+              disabled={loading}
+              className={`px-3 py-2 rounded-full bg-gray-800/50 text-violet-400 border border-violet-500/30 hover:bg-violet-500/10 hover:text-violet-300 transition-all flex items-center gap-1 ${loading ? 'opacity-50 cursor-not-allowed' : ''}`}
               title="Add News Source"
             >
               <Plus size={16} />
@@ -946,7 +964,8 @@ export default function NewsPage() {
               {(customSources.length > 0 || hiddenDefaultIds.length > 0) && (
                 <button
                   onClick={handleResetSources}
-                  className="p-2 rounded-full text-sm font-medium bg-gray-800/50 text-gray-400 hover:bg-red-900/30 hover:text-red-400 transition-all"
+                  disabled={loading}
+                  className={`p-2 rounded-full text-sm font-medium bg-gray-800/50 text-gray-400 hover:bg-red-900/30 hover:text-red-400 transition-all ${loading ? 'opacity-50 cursor-not-allowed' : ''}`}
                   title="Reset to defaults"
                 >
                   <RotateCcw size={16} />

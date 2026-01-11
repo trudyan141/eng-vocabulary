@@ -168,9 +168,34 @@ export default function RoleplayPage() {
         const currentSessionTranscript = (finalTranscript + interimTranscript).trim();
         sessionFinalTranscriptRef.current = finalTranscript.trim();
         
-        // Combine history with current session
+        // Combine history with current session using overlap deduplication
         const prefix = cumulativeTranscriptRef.current;
-        const fullTranscript = prefix + (prefix && currentSessionTranscript ? ' ' : '') + currentSessionTranscript;
+        let fullTranscript = prefix;
+        
+        if (currentSessionTranscript) {
+          // If the new transcript starts with the end of the history, it's a ghost-loop from restart
+          // We check for an overlap of up to 30 characters
+          const historyEnd = prefix.trim();
+          let overlapFound = false;
+          
+          if (historyEnd) {
+            // Check if current session is already partially in history
+            // We check overlaps from longest possible to shortest
+            for (let len = Math.min(historyEnd.length, currentSessionTranscript.length); len >= 4; len--) {
+              const tail = historyEnd.slice(-len).toLowerCase();
+              const head = currentSessionTranscript.slice(0, len).toLowerCase();
+              if (tail === head) {
+                fullTranscript = prefix + (prefix ? ' ' : '') + currentSessionTranscript.slice(len).trim();
+                overlapFound = true;
+                break;
+              }
+            }
+          }
+          
+          if (!overlapFound) {
+            fullTranscript = prefix + (prefix ? ' ' : '') + currentSessionTranscript;
+          }
+        }
         
         setInputText(fullTranscript);
 
