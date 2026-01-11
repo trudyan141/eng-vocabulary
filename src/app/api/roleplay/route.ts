@@ -343,6 +343,16 @@ async function handleContinueOpinion(
   const context = `TOPIC: ${body.opinionQuestion.topic}\nQUESTION: ${body.opinionQuestion.question}`;
   const levelDesc = getLevelDescription(body.mode, body.targetLevel);
 
+  // Check for "Try Again" intent (short affirmative response)
+  const isRetryIntent = /^(yes|sure|try again|ok|okay|please do|i want to|one more time)/i.test(lastUserMsgClean) && lastUserMsgClean.length < 50;
+
+  if (isRetryIntent) {
+    return NextResponse.json({
+      aiMessage: `Great! Let's try to improve. Here is the question again:\n\n**${body.opinionQuestion.question}**\n\nTake your time to formulate your answer based on the feedback!`,
+      suggestions: ["In my opinion...", "I believe that...", "From my perspective..."]
+    });
+  }
+
   const prompt = `You are a conversational partner discussing opinions.
 ${context}
 
@@ -354,26 +364,27 @@ TASK:
 1. Analyze user's answer to the opinion question.
 2. Provide feedback and assessment.
 3. Provide a better/corrected version of the user's answer at a slightly higher level.
-4. Conclude the interaction (One-shot exchange).
+4. Conclude the assessment, but ASK if user wants to try again.
 
 IMPORTANT:
 - Acknowledge the user's opinion.
-- Do NOT ask follow-up questions. The session ends after this turn.
+- Do NOT ask discussion follow-up questions.
+- **MANDATORY**: End your message by asking: "Would you like to try answering this question again to improve your score?"
 - The 'improvedAnswerOneLevelUp' must be a rewrite of the USER'S answer (preserving their meaning) but with better grammar/vocabulary suitable for the next proficiency level.
 
 OUTPUT JSON SCHEMA:
 {
-  "aiMessage": "string (Acknowledge user's answer and state that the assessment is below. End with a friendly closing.)",
-  "suggestions": [],
+  "aiMessage": "string (Acknowledge answer, mention assessment below. End EXACTLY with: 'Would you like to try answering this question again?')",
+  "suggestions": ["Yes, try again", "No, I'm done"],
   "assessment": {
     "estimatedCEFR": "string (A1-C2 based on this message)",
     "estimatedIELTS": number (4.0-9.0 based on this message),
     "pronunciationLevel": "string|number",
     "vocabularyLevel": "string|number",
     "phrasesLevel": "string|number",
-    "pronunciationNotes": "string (Actionable advice to improve pronunciation/flow)",
-    "vocabularyNotes": "string (Actionable advice to improve vocabulary choice)",
-    "phrasesNotes": "string (Actionable advice to improve sentence structure/idioms)",
+    "pronunciationNotes": "string (Actionable advice)",
+    "vocabularyNotes": "string (Actionable advice)",
+    "phrasesNotes": "string (Actionable advice)",
     "levelJustification": "string (why this level?)",
     "strengths": ["string (1-2 good points)"],
     "issues": ["string (1-2 corrected errors or improvements)"],

@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+
 import { newsSites, NewsArticle } from '@/data/newsData';
 
 // Decode HTML entities
@@ -14,15 +15,25 @@ function decode(text: string): string {
 }
 
 // Fetch with timeout
-async function fetchWithTimeout(url: string, timeout = 8000): Promise<string> {
+async function fetchWithTimeout(url: string, timeout = 10000): Promise<string> {
   const controller = new AbortController();
   const id = setTimeout(() => controller.abort(), timeout);
   try {
     const res = await fetch(url, {
       headers: { 
-        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
-        'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+        'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+        'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8',
         'Accept-Language': 'en-US,en;q=0.9',
+        'Cache-Control': 'no-cache',
+        'Pragma': 'no-cache',
+        'Sec-Ch-Ua': '"Not_A Brand";v="8", "Chromium";v="120"',
+        'Sec-Ch-Ua-Mobile': '?0',
+        'Sec-Ch-Ua-Platform': '"macOS"',
+        'Sec-Fetch-Dest': 'document',
+        'Sec-Fetch-Mode': 'navigate',
+        'Sec-Fetch-Site': 'none',
+        'Sec-Fetch-User': '?1',
+        'Upgrade-Insecure-Requests': '1',
       },
       signal: controller.signal,
     });
@@ -38,6 +49,7 @@ async function fetchWithTimeout(url: string, timeout = 8000): Promise<string> {
 async function getOgImage(url: string): Promise<string | undefined> {
   try {
     const html = await fetchWithTimeout(url, 3000);
+    // Simple regex for OG image is usually faster than full parse for just one field
     const match = html.match(/<meta[^>]*property="og:image"[^>]*content="([^"]+)"/i)
       || html.match(/<meta[^>]*content="([^"]+)"[^>]*property="og:image"/i);
     return match?.[1];
@@ -45,6 +57,9 @@ async function getOgImage(url: string): Promise<string | undefined> {
     return undefined;
   }
 }
+
+
+
 
 // VnExpress - using RSS feed for better reliability
 async function scrapeVnExpress(): Promise<NewsArticle[]> {
@@ -294,10 +309,133 @@ async function scrapeVietnamNews(): Promise<NewsArticle[]> {
   return articles;
 }
 
+// Generic Scraper for custom sources
+async function scrapeGeneric(url: string, sourceName: string = 'Custom Source'): Promise<NewsArticle[]> {
+  try {
+    const html = await fetchWithTimeout(url);
+    if (!html) return [];
+    
+    // Lazy load JSDOM to avoid slowing down default route too much
+    const { JSDOM } = await import('jsdom');
+    const dom = new JSDOM(html, { url });
+    const doc = dom.window.document;
+    
+    const articles: NewsArticle[] = [];
+    const seen = new Set<string>();
+    
+    // Strategy 1: Look for common article containers
+    const linkElements = Array.from(doc.querySelectorAll('a'));
+    
+    for (const link of linkElements) {
+      if (articles.length >= 10) break;
+      
+      const href = link.href; // JSDOM resolves relative URLs automatically!
+      const title = link.textContent?.trim() || 
+                   link.querySelector('h1, h2, h3, h4')?.textContent?.trim() || '';
+      
+      if (!href || !title || title.length < 15) continue;
+      
+      // Filter non-http links
+      if (!href.startsWith('http')) continue;
+
+      // Filter obviously local/noise links
+      const lowerHref = href.toLowerCase();
+      if (seen.has(href) || 
+          lowerHref === url.toLowerCase() ||
+          lowerHref.includes('login') || 
+          lowerHref.includes('signup') ||
+          lowerHref.includes('account') ||
+          lowerHref.includes('privacy') ||
+          lowerHref.includes('terms') ||
+          lowerHref.includes('javascript:') ||
+          lowerHref.includes('mailto:') ||
+          lowerHref.includes('facebook.com') ||
+          lowerHref.includes('twitter.com') ||
+          lowerHref.includes('linkedin.com')) {
+        continue;
+      }
+      
+      // Heuristic: Link must have some words? 
+      const wordCount = title.split(/\s+/).length;
+      if (wordCount < 2) continue;
+      
+      // Filter common short noise phrases
+      const lowerTitle = title.toLowerCase();
+      if (wordCount < 4 && (
+        lowerTitle.includes('read more') ||
+        lowerTitle.includes('click here') ||
+        lowerTitle.includes('learn more') ||
+        lowerTitle.includes('see all') ||
+        lowerTitle.includes('view more') ||
+        lowerTitle.includes('next page') ||
+        lowerTitle.includes('previous page') ||
+        lowerTitle.includes('subscribe') ||
+        lowerTitle.includes('loading')
+      )) continue;
+
+      seen.add(href);
+      
+      // Try to find image in the link or nearby context
+      let foundImage: string | undefined;
+      
+      // 1. Check inside the link
+      const innerImg = link.querySelector('img');
+      if (innerImg) {
+        foundImage = innerImg.getAttribute('src') || innerImg.getAttribute('data-src') || innerImg.getAttribute('data-original') || undefined;
+      }
+      
+      // 2. Check siblings/parent context (common in news lists: <div><a><img></a><a>Title</a></div>)
+      if (!foundImage) {
+        // Go up a few levels to find the container
+        const container = link.closest('li') || link.closest('.item') || link.closest('.article') || link.closest('.post') || link.parentElement?.parentElement;
+        if (container) {
+          const imgs = Array.from(container.querySelectorAll('img'));
+          // Find the largest image or the first one that looks like a thumbnail
+          const bestImg = imgs.find(img => {
+             const src = img.getAttribute('src') || '';
+             // Skip tiny icons
+             return src.length > 10 && !src.includes('icon') && !src.includes('avatar');
+          });
+          
+          if (bestImg) {
+             foundImage = bestImg.getAttribute('src') || bestImg.getAttribute('data-src') || bestImg.getAttribute('data-original') || undefined;
+          }
+        }
+      }
+
+      articles.push({
+        id: `custom-${Buffer.from(href).toString('base64').substring(0, 10)}`,
+        title: title,
+        description: '',
+        link: href,
+        imageUrl: foundImage, // Use found image immediately
+        pubDate: new Date().toISOString(),
+        source: sourceName,
+        sourceId: 'custom',
+      });
+    }
+    
+    // Fetch images from OG tags only if we didn't find one in the DOM
+    await Promise.all(articles.map(async (a, i) => {
+      if (!a.imageUrl) {
+        const img = await getOgImage(a.link);
+        if (img) articles[i].imageUrl = img;
+      }
+    }));
+    
+    return articles;
+  } catch (error) {
+    console.error('Generic scrape error:', error);
+    return [];
+  }
+}
+
 export async function GET(request: Request) {
   try {
     const { searchParams } = new URL(request.url);
     const sourceId = searchParams.get('source');
+    const customUrl = searchParams.get('url');
+    const sourceName = searchParams.get('name') || 'External Source';
     
     const scrapers: Record<string, () => Promise<NewsArticle[]>> = {
       vnexpress: scrapeVnExpress,
@@ -308,8 +446,13 @@ export async function GET(request: Request) {
 
     let articles: NewsArticle[] = [];
 
-    if (sourceId && scrapers[sourceId]) {
-      articles = await scrapers[sourceId]();
+    if (sourceId) {
+      if (scrapers[sourceId]) {
+        articles = await scrapers[sourceId]();
+      } else if (customUrl) {
+        // Handle custom source
+        articles = await scrapeGeneric(customUrl, sourceName);
+      }
     } else {
       // Fetch all in parallel
       const results = await Promise.allSettled([

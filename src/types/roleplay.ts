@@ -171,7 +171,7 @@ export interface GenerateOpinionResponse {
 export interface ContinueRoleplayResponse {
   aiMessage: string;
   suggestions: string[];
-  assessment: {
+  assessment?: {
     estimatedCEFR?: CEFRLevel;
     estimatedIELTS?: number;
     levelJustification?: string;

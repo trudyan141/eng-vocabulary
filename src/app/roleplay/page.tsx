@@ -536,7 +536,7 @@ export default function RoleplayPage() {
 
         const aiMsgId = generateId(); // Generate ID early
         let aiMessageContent = '';
-        let newAssessment: RoleplayAssessment;
+        let newAssessment: RoleplayAssessment | undefined;
         let newSuggestions: string[] = [];
         let updatedScenario = session.scenario;
         const newCompletedIds = [...(session.completedObjectiveIds || [])];
@@ -583,17 +583,16 @@ export default function RoleplayPage() {
           };
 
           // Calculate score
-          const turnScore = calculateFinalScore(
-            session.mode,
-            session.targetLevel,
-            data.assessment.pronunciationLevel,
-            data.assessment.vocabularyLevel,
-            data.assessment.phrasesLevel
-          );
-
-          // Update final score (average of all turns or last turn? Let's use weighted average of turns later, for now last turn score is fine or accumulated)
-          // For simplicity, let's keep the latest score as the "current proficiency"
-          finalScore = turnScore;
+          if (data.assessment) {
+            const turnScore = calculateFinalScore(
+              session.mode,
+              session.targetLevel,
+              data.assessment.pronunciationLevel,
+              data.assessment.vocabularyLevel,
+              data.assessment.phrasesLevel
+            );
+            finalScore = turnScore;
+          }
 
         } else {
           // --- ROLEPLAY MODE ---
@@ -611,28 +610,30 @@ export default function RoleplayPage() {
           aiMessageContent = data.aiMessage;
           newSuggestions = data.suggestions;
           
-          newAssessment = {
-            id: generateId(),
-            messageId: userMessage.id,
-            estimatedCEFR: data.assessment.estimatedCEFR,
-            estimatedIELTS: data.assessment.estimatedIELTS,
-            levelJustification: data.assessment.levelJustification,
-            strengths: data.assessment.strengths,
-            issues: data.assessment.issues,
-            quickFixes: data.assessment.quickFixes,
-            improvedAnswerOneLevelUp: data.assessment.improvedAnswerOneLevelUp,
-            whyThisIsHigher: data.assessment.whyThisIsHigher,
-            improvedAnswerTwoLevelsUp: data.assessment.improvedAnswerTwoLevelsUp,
-            improvedAnswerNative: data.assessment.improvedAnswerNative,
-            detailedBreakdown: {
-              pronunciationLevel: (data.assessment.pronunciationLevel || data.assessment.estimatedCEFR || 'A1') as CEFRLevel | number,
-              vocabularyLevel: (data.assessment.vocabularyLevel || data.assessment.estimatedCEFR || 'A1') as CEFRLevel | number,
-              phrasesLevel: (data.assessment.phrasesLevel || data.assessment.estimatedCEFR || 'A1') as CEFRLevel | number,
-              pronunciationNotes: data.assessment.pronunciationNotes || '',
-              vocabularyNotes: data.assessment.vocabularyNotes || '',
-              phrasesNotes: data.assessment.phrasesNotes || '',
-            }
-          };
+          if (data.assessment) {
+            newAssessment = {
+              id: generateId(),
+              messageId: userMessage.id,
+              estimatedCEFR: data.assessment.estimatedCEFR,
+              estimatedIELTS: data.assessment.estimatedIELTS,
+              levelJustification: data.assessment.levelJustification,
+              strengths: data.assessment.strengths,
+              issues: data.assessment.issues,
+              quickFixes: data.assessment.quickFixes,
+              improvedAnswerOneLevelUp: data.assessment.improvedAnswerOneLevelUp,
+              whyThisIsHigher: data.assessment.whyThisIsHigher,
+              improvedAnswerTwoLevelsUp: data.assessment.improvedAnswerTwoLevelsUp,
+              improvedAnswerNative: data.assessment.improvedAnswerNative,
+              detailedBreakdown: {
+                pronunciationLevel: (data.assessment.pronunciationLevel || data.assessment.estimatedCEFR || 'A1') as CEFRLevel | number,
+                vocabularyLevel: (data.assessment.vocabularyLevel || data.assessment.estimatedCEFR || 'A1') as CEFRLevel | number,
+                phrasesLevel: (data.assessment.phrasesLevel || data.assessment.estimatedCEFR || 'A1') as CEFRLevel | number,
+                pronunciationNotes: data.assessment.pronunciationNotes || '',
+                vocabularyNotes: data.assessment.vocabularyNotes || '',
+                phrasesNotes: data.assessment.phrasesNotes || '',
+              }
+            };
+          }
 
           // Handle objectives
           if (data.objectiveCompleted) {
@@ -656,15 +657,15 @@ export default function RoleplayPage() {
           role: 'ai',
           content: aiMessageContent,
           timestamp: Date.now(),
-          assessmentId: session.speakingType === 'opinions' ? newAssessment.id : undefined,
+          assessmentId: (session.speakingType === 'opinions' && newAssessment) ? newAssessment.id : undefined,
         };
 
         setSession(prev => ({
           ...prev,
           messages: prev.messages.map(m =>
-            (m.id === userMessage.id && session.speakingType !== 'opinions') ? { ...m, assessmentId: newAssessment.id } : m
+            (m.id === userMessage.id && session.speakingType !== 'opinions' && newAssessment) ? { ...m, assessmentId: newAssessment.id } : m
           ).concat(aiMessage),
-          assessments: [...prev.assessments, newAssessment],
+          assessments: newAssessment ? [...prev.assessments, newAssessment] : prev.assessments,
           suggestions: newSuggestions,
           completedObjectiveIds: newCompletedIds,
           allObjectivesCompleted: allObjectivesDone,
@@ -673,7 +674,9 @@ export default function RoleplayPage() {
           updatedAt: Date.now(),
         }));
 
-        setExpandedAssessments(prev => new Set(prev).add(newAssessment.id));
+        if (newAssessment) {
+          setExpandedAssessments(prev => new Set(prev).add(newAssessment!.id));
+        }
 
         if (autoSpeak && ttsSettings) {
           speakMessage(aiMessageContent);

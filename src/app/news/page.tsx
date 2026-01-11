@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { NewsArticle, ArticleDetail, NewsSite } from '@/data/newsData';
-import { ExternalLink, Newspaper, Loader2, RefreshCw, Clock, ArrowLeft, Volume2, VolumeX, Pause, Play, SkipForward, Languages } from 'lucide-react';
+import { ExternalLink, Newspaper, Loader2, RefreshCw, Clock, ArrowLeft, Volume2, VolumeX, Pause, Play, SkipForward, Languages, Plus, X, RotateCcw, AlertTriangle } from 'lucide-react';
 import { getSettings } from '@/services/storage';
 import { speakSentence, stopCurrentAudio } from '@/services/tts';
 import { AppSettings } from '@/types';
@@ -10,9 +10,120 @@ import { AppSettings } from '@/types';
 export default function NewsPage() {
   const [articles, setArticles] = useState<NewsArticle[]>([]);
   const [sources, setSources] = useState<NewsSite[]>([]);
+  const [customSources, setCustomSources] = useState<NewsSite[]>([]); // User added sources
+  const [hiddenDefaultIds, setHiddenDefaultIds] = useState<string[]>([]); // User deleted default sources
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [selectedSource, setSelectedSource] = useState<string | null>(null);
+  
+  // Add Source Modal State
+  const [showAddSource, setShowAddSource] = useState(false);
+  const [newSourceUrl, setNewSourceUrl] = useState('');
+  const [addingSource, setAddingSource] = useState(false);
+  const [addSourceError, setAddSourceError] = useState<string | null>(null);
+
+  // Load custom configs from storage
+  useEffect(() => {
+    const savedCustom = localStorage.getItem('custom_news_sources');
+    const savedHidden = localStorage.getItem('hidden_default_sources');
+    
+    if (savedCustom) {
+      try {
+        setCustomSources(JSON.parse(savedCustom));
+      } catch { /* ignore */ }
+    }
+    
+    if (savedHidden) {
+      try {
+        setHiddenDefaultIds(JSON.parse(savedHidden));
+      } catch { /* ignore */ }
+    }
+  }, []);
+
+  // Save custom sources
+  const saveCustomSources = (newSources: NewsSite[]) => {
+    setCustomSources(newSources);
+    localStorage.setItem('custom_news_sources', JSON.stringify(newSources));
+  };
+
+  // Save hidden defaults
+  const saveHiddenDefaults = (ids: string[]) => {
+    setHiddenDefaultIds(ids);
+    localStorage.setItem('hidden_default_sources', JSON.stringify(ids));
+  };
+  
+  const handleAddSource = async () => {
+    if (!newSourceUrl) return;
+    
+    // Basic URL validation
+    let url = newSourceUrl.trim();
+    if (!url.startsWith('http')) {
+      url = 'https://' + url;
+    }
+    
+    setAddingSource(true);
+    setAddSourceError(null);
+    
+    try {
+      // Fetch metadata
+      const res = await fetch(`/api/news/meta?url=${encodeURIComponent(url)}`);
+      const data = await res.json();
+      
+      if (data.success) {
+        const newSite: NewsSite = {
+          id: `custom-${Date.now()}`,
+          name: data.data.name,
+          description: data.data.description,
+          url: data.data.url,
+          imageUrl: data.data.imageUrl,
+        };
+        
+        const updated = [...customSources, newSite];
+        saveCustomSources(updated);
+        setShowAddSource(false);
+        setNewSourceUrl('');
+        // Refresh to include new source content
+        fetchNews(null, true);
+      } else {
+        setAddSourceError(data.error || 'Failed to fetch site info');
+      }
+    } catch {
+      setAddSourceError('Failed to add source. Please check the URL.');
+    } finally {
+      setAddingSource(false);
+    }
+  };
+
+  const handleDeleteSource = (e: React.MouseEvent, id: string) => {
+    e.stopPropagation();
+    if (confirm('Remove this news source?')) {
+      // Check if it's a custom source
+      if (customSources.some(s => s.id === id)) {
+        const updated = customSources.filter(s => s.id !== id);
+        saveCustomSources(updated);
+      } else {
+        // It's a default source, hide it
+        const updated = [...hiddenDefaultIds, id];
+        saveHiddenDefaults(updated);
+      }
+      
+      if (selectedSource === id) {
+        setSelectedSource(null);
+        fetchNews(null, true);
+      }
+    }
+  };
+
+  const handleResetSources = () => {
+    if (confirm('Reset to default sources list?')) {
+      setCustomSources([]);
+      setHiddenDefaultIds([]);
+      localStorage.removeItem('custom_news_sources');
+      localStorage.removeItem('hidden_default_sources');
+      setSelectedSource(null);
+      fetchNews(null, true);
+    }
+  };
   
   // Article detail state
   const [selectedArticle, setSelectedArticle] = useState<NewsArticle | null>(null);
@@ -102,13 +213,72 @@ export default function NewsPage() {
     }
     
     try {
-      const url = sourceId ? `/api/news?source=${sourceId}` : '/api/news';
-      const response = await fetch(url);
-      const data = await response.json();
-      if (data.success) {
-        setArticles(data.articles);
+    try {
+      let data;
+      let fetchedArticles: NewsArticle[] = [];
+      let fetchedSources: NewsSite[] = [];
+      
+      // Check if selecting a custom source
+      const customSource = customSources.find(s => s.id === sourceId);
+      
+      if (customSource) {
+        // Fetch specific custom source
+        const url = `/api/news?source=custom&url=${encodeURIComponent(customSource.url)}&name=${encodeURIComponent(customSource.name)}`;
+        const response = await fetch(url);
+        data = await response.json();
+        if (data.success) {
+          fetchedArticles = data.articles;
+          fetchedSources = data.sources; // defaults
+        }
+      } else if (sourceId) {
+        // Fetch specific default source
+        const url = `/api/news?source=${sourceId}`;
+        const response = await fetch(url);
+        data = await response.json();
+        if (data.success) {
+          fetchedArticles = data.articles;
+          fetchedSources = data.sources;
+        }
+      } else {
+        // Fetch ALL (Default + Custom)
+        // 1. Fetch defaults
+        const defaultRes = await fetch('/api/news');
+        const defaultData = await defaultRes.json();
+        
+        if (defaultData.success) {
+          fetchedArticles = defaultData.articles;
+          fetchedSources = defaultData.sources;
+          
+          // 2. Fetch custom sources in parallel
+          if (customSources.length > 0) {
+            const customPromises = customSources.map(s => 
+              fetch(`/api/news?source=custom&url=${encodeURIComponent(s.url)}&name=${encodeURIComponent(s.name)}`)
+                .then(r => r.json())
+                .then(d => d.success ? d.articles : [])
+                .catch(() => [])
+            );
+            
+            const customResults = await Promise.all(customPromises);
+            customResults.forEach(articles => {
+              fetchedArticles = [...fetchedArticles, ...articles];
+            });
+            
+            // Deduplicate by link if needed, or sort
+            fetchedArticles.sort((a, b) => new Date(b.pubDate).getTime() - new Date(a.pubDate).getTime());
+          }
+        }
+        
+        // Mock data object for consistency
+        data = { success: true, articles: fetchedArticles, sources: fetchedSources };
+      }
+
+      if (data && data.success) {
+        setArticles(fetchedArticles);
+        // Merge defaults + custom for the UI list
+        // Note: data.sources usually contains just the defaults from API
+        // We'll trust local customSources state for the custom ones
         if (data.sources) {
-          setSources(data.sources);
+          setSources(data.sources); // Only defaults
         }
         
         // Save to cache
@@ -130,7 +300,13 @@ export default function NewsPage() {
     } finally {
       setLoading(false);
     }
-  }, []);
+    } catch (err) {
+      setError('Failed to fetch news. Please try again.');
+      console.error(err);
+    } finally {
+      setLoading(false);
+    }
+  }, [customSources]);
 
   // Cache keys for article detail
   const ARTICLE_CACHE_KEY = 'reading_article';
@@ -685,40 +861,156 @@ export default function NewsPage() {
         </div>
 
         {/* Source Filter */}
-        <div className="flex flex-wrap justify-center gap-2 px-4">
-          <button
-            onClick={() => handleSourceChange(null)}
-            className={`px-4 py-2 rounded-full text-sm font-medium transition-all ${
-              !selectedSource
-                ? 'bg-violet-600 text-white'
-                : 'bg-gray-800/50 text-gray-400 hover:bg-gray-700/50 hover:text-white'
-            }`}
-          >
-            All Sources
-          </button>
-          {sources.map((source) => (
+        <div className="flex flex-col items-center gap-4 px-4">
+          {/* Source Tabs */}
+          <div className="flex flex-wrap justify-center gap-2">
             <button
-              key={source.id}
-              onClick={() => handleSourceChange(source.id)}
+              onClick={() => handleSourceChange(null)}
               className={`px-4 py-2 rounded-full text-sm font-medium transition-all ${
-                selectedSource === source.id
+                !selectedSource
                   ? 'bg-violet-600 text-white'
                   : 'bg-gray-800/50 text-gray-400 hover:bg-gray-700/50 hover:text-white'
               }`}
             >
-              {source.name.split(' ')[0]}
+              All Sources
             </button>
-          ))}
-          
-          <button
-            onClick={() => fetchNews(selectedSource)}
-            disabled={loading}
-            className="px-4 py-2 rounded-full text-sm font-medium bg-gray-800/50 text-gray-400 hover:bg-gray-700/50 hover:text-white transition-all disabled:opacity-50"
-            title="Refresh"
-          >
-            <RefreshCw size={16} className={loading ? 'animate-spin' : ''} />
-          </button>
+            
+            {/* Default Sources */}
+            {sources
+              .filter(s => !hiddenDefaultIds.includes(s.id))
+              .map((source) => (
+              <div key={source.id} className="relative group">
+                <button
+                  onClick={() => handleSourceChange(source.id)}
+                  className={`pr-8 pl-4 py-2 rounded-full text-sm font-medium transition-all ${
+                    selectedSource === source.id
+                      ? 'bg-violet-600 text-white'
+                      : 'bg-gray-800/50 text-gray-400 hover:bg-gray-700/50 hover:text-white'
+                  }`}
+                >
+                  {source.name.split(' ')[0]}
+                </button>
+                <button
+                  onClick={(e) => handleDeleteSource(e, source.id)}
+                  className="absolute right-1 top-1/2 -translate-y-1/2 p-1.5 bg-gray-700/50 hover:bg-red-500/80 rounded-full text-gray-300 hover:text-white opacity-0 group-hover:opacity-100 transition-all"
+                  title="Remove source"
+                >
+                  <X size={12} />
+                </button>
+              </div>
+            ))}
+            
+            {/* Custom Sources */}
+            {customSources.map((source) => (
+              <div key={source.id} className="relative group">
+                <button
+                  onClick={() => handleSourceChange(source.id)}
+                  className={`pr-8 pl-4 py-2 rounded-full text-sm font-medium transition-all ${
+                    selectedSource === source.id
+                      ? 'bg-violet-600 text-white'
+                      : 'bg-gray-800/50 text-gray-400 hover:bg-gray-700/50 hover:text-white'
+                  }`}
+                >
+                  {source.name.slice(0, 15)}{source.name.length > 15 ? '...' : ''}
+                </button>
+                <button
+                  onClick={(e) => handleDeleteSource(e, source.id)}
+                  className="absolute right-1 top-1/2 -translate-y-1/2 p-1.5 bg-gray-700/50 hover:bg-red-500/80 rounded-full text-gray-300 hover:text-white opacity-0 group-hover:opacity-100 transition-all"
+                  title="Remove source"
+                >
+                  <X size={12} />
+                </button>
+              </div>
+            ))}
+            
+            {/* Add Source Button */}
+            <button
+              onClick={() => setShowAddSource(true)}
+              className="px-3 py-2 rounded-full bg-gray-800/50 text-violet-400 border border-violet-500/30 hover:bg-violet-500/10 hover:text-violet-300 transition-all flex items-center gap-1"
+              title="Add News Source"
+            >
+              <Plus size={16} />
+            </button>
+            
+            {/* Controls */}
+            <div className="flex items-center gap-2 pl-2 border-l border-gray-700/50">
+              <button
+                onClick={() => fetchNews(selectedSource, true)}
+                disabled={loading}
+                className="p-2 rounded-full text-sm font-medium bg-gray-800/50 text-gray-400 hover:bg-gray-700/50 hover:text-white transition-all disabled:opacity-50"
+                title="Refresh"
+              >
+                <RefreshCw size={16} className={loading ? 'animate-spin' : ''} />
+              </button>
+              
+              {(customSources.length > 0 || hiddenDefaultIds.length > 0) && (
+                <button
+                  onClick={handleResetSources}
+                  className="p-2 rounded-full text-sm font-medium bg-gray-800/50 text-gray-400 hover:bg-red-900/30 hover:text-red-400 transition-all"
+                  title="Reset to defaults"
+                >
+                  <RotateCcw size={16} />
+                </button>
+              )}
+            </div>
+          </div>
         </div>
+
+        {/* Add Source Modal */}
+        {showAddSource && (
+          <div className="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4" onClick={() => setShowAddSource(false)}>
+            <div className="bg-gray-900 border border-violet-500/30 rounded-2xl max-w-md w-full p-6 shadow-2xl shadow-violet-500/10" onClick={e => e.stopPropagation()}>
+              <h2 className="text-xl font-bold text-white mb-4 flex items-center gap-2">
+                <Plus size={20} className="text-violet-400" />
+                Add News Source
+              </h2>
+              
+              <div className="space-y-4">
+                {/* Warning */}
+                <div className="bg-amber-500/10 border border-amber-500/20 rounded-lg p-3 flex gap-3 text-sm">
+                  <AlertTriangle className="text-amber-400 shrink-0" size={18} />
+                  <p className="text-amber-200/80">
+                    Recommended: <strong>Vietnamese-English</strong> sites (e.g., Saigoneer) or <strong>free international</strong> news (e.g., Reuters).
+                    <br />
+                    Note: Paid sites like <strong>CNN, BBC, NYT</strong> may block access.
+                  </p>
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-400 mb-1">Website URL</label>
+                  <input
+                    type="url"
+                    placeholder="example.com"
+                    value={newSourceUrl}
+                    onChange={(e) => setNewSourceUrl(e.target.value)}
+                    className="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-3 text-white focus:ring-2 focus:ring-violet-500 focus:border-transparent outline-none transition-all"
+                    autoFocus
+                  />
+                </div>
+
+                {addSourceError && (
+                  <p className="text-red-400 text-sm">{addSourceError}</p>
+                )}
+
+                <div className="flex gap-3 pt-2">
+                  <button
+                    onClick={() => setShowAddSource(false)}
+                    className="flex-1 px-4 py-2 bg-gray-800 hover:bg-gray-700 text-gray-300 rounded-lg transition-colors"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    onClick={handleAddSource}
+                    disabled={addingSource || !newSourceUrl}
+                    className="flex-1 px-4 py-2 bg-violet-600 hover:bg-violet-500 text-white rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                  >
+                    {addingSource ? <Loader2 size={16} className="animate-spin" /> : 'Add Source'}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
 
         {/* Loading State */}
         {loading && (

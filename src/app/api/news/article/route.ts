@@ -1,258 +1,51 @@
 import { NextResponse } from 'next/server';
 import { ArticleDetail } from '@/data/newsData';
+import { JSDOM } from 'jsdom';
+import { Readability } from '@mozilla/readability';
 
-// Decode HTML entities
-function decode(text: string): string {
-  if (!text) return '';
-  return text
-    .replace(/&#x([0-9A-Fa-f]+);/g, (_, hex) => String.fromCharCode(parseInt(hex, 16)))
-    .replace(/&#(\d+);/g, (_, dec) => String.fromCharCode(parseInt(dec, 10)))
-    .replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'")
-    .replace(/&rsquo;/g, "'").replace(/&lsquo;/g, "'").replace(/&rdquo;/g, '"')
-    .replace(/&ldquo;/g, '"').replace(/&hellip;/g, '...').trim();
-}
-
-
-
-// Clean HTML - remove scripts and junk before processing
-function cleanHtml(html: string): string {
-  return html
-    // Remove script tags and content
-    .replace(/<script[\s\S]*?<\/script>/gi, '')
-    // Remove style tags
-    .replace(/<style[\s\S]*?<\/style>/gi, '')
-    // Remove comments
-    .replace(/<!--[\s\S]*?-->/g, '')
-    // Remove noscript
-    .replace(/<noscript[\s\S]*?<\/noscript>/gi, '');
-}
-
-// Extract paragraphs properly
-function extractParagraphs(html: string): string[] {
-  // First clean the HTML
-  const cleanedHtml = cleanHtml(html);
-  
-  const paragraphs: string[] = [];
-  const pMatches = cleanedHtml.matchAll(/<p[^>]*>([\s\S]*?)<\/p>/gi);
-  
-  for (const match of pMatches) {
-    let text = match[1]
-      .replace(/<[^>]+>/g, '') // Remove nested tags
-      .replace(/&nbsp;/g, ' ')
-      .trim();
-    
-    text = decode(text);
-    
-    // Filter out short, irrelevant, or code-like paragraphs
-    const isJunk = 
-      text.length < 30 ||
-      text.toLowerCase().includes('read more') ||
-      text.toLowerCase().includes('related articles') ||
-      text.toLowerCase().includes('click here') ||
-      text.toLowerCase().includes('advertisement') ||
-      text.toLowerCase().includes('copy link') ||
-      text.toLowerCase().includes('most read') ||
-      // JavaScript code patterns
-      text.includes('window.') ||
-      text.includes('_taboola') ||
-      text.includes('function(') ||
-      text.includes('{mode:') ||
-      text.includes('container:') ||
-      // Navigation patterns  
-      /^(News|Politics|Education|Sports|World|Travel|Life|Business|Entertainment)\s/i.test(text) ||
-      // Very short words repeated (likely nav menu)
-      text.split(' ').length > 5 && text.split(' ').every(w => w.length < 15) && !text.includes('.');
-    
-    if (!isJunk) {
-      paragraphs.push(text);
-    }
-  }
-  
-  return paragraphs;
-}
-
-async function fetchArticle(url: string): Promise<string> {
+function isValidUrl(urlString: string): boolean {
   try {
+    const fullUrl = urlString.startsWith('http') ? urlString : `https://${urlString}`;
+    const url = new URL(fullUrl);
+    if (url.protocol !== 'http:' && url.protocol !== 'https:') return false;
+    const hostname = url.hostname.toLowerCase();
+    if (['localhost', '127.0.0.1', '0.0.0.0', '::1'].includes(hostname)) return false;
+    if (hostname.startsWith('10.') || hostname.startsWith('192.168.') || /^172\.(1[6-9]|2[0-9]|3[0-1])\./.test(hostname)) return false;
+    return true;
+  } catch { return false; }
+}
+
+async function fetchArticleHtml(url: string): Promise<string> {
+  if (!isValidUrl(url)) return '';
+  try {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 10000); // 10s timeout
+
     const res = await fetch(url, {
       headers: { 
-        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
-        'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+        'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+        'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8',
+        'Accept-Language': 'en-US,en;q=0.9',
+        'Cache-Control': 'no-cache',
+        'Pragma': 'no-cache',
+        'Sec-Ch-Ua': '"Not_A Brand";v="8", "Chromium";v="120"',
+        'Sec-Ch-Ua-Mobile': '?0',
+        'Sec-Ch-Ua-Platform': '"macOS"',
+        'Sec-Fetch-Dest': 'document',
+        'Sec-Fetch-Mode': 'navigate',
+        'Sec-Fetch-Site': 'none',
+        'Sec-Fetch-User': '?1',
+        'Upgrade-Insecure-Requests': '1',
       },
+      signal: controller.signal,
     });
+    
+    clearTimeout(timeout);
     return res.ok ? await res.text() : '';
-  } catch {
+  } catch (error) {
+    console.error('Fetch error:', error);
     return '';
   }
-}
-
-// VnExpress article scraper
-function scrapeVnExpressArticle(html: string): string {
-  // Try multiple content selectors
-  const selectors = [
-    /<article[^>]*class="[^"]*fck_detail[^"]*"[^>]*>([\s\S]*?)<\/article>/i,
-    /<div[^>]*class="[^"]*fck_detail[^"]*"[^>]*>([\s\S]*?)<\/div>/i,
-    /<div[^>]*class="[^"]*sidebar_[^"]*"[^>]*>([\s\S]*?)<\/div>/i,
-  ];
-  
-  for (const selector of selectors) {
-    const match = html.match(selector);
-    if (match && match[1].length > 200) {
-      const paragraphs = extractParagraphs(match[1]);
-      if (paragraphs.length > 0) {
-        return paragraphs.join('\n\n');
-      }
-    }
-  }
-  
-  // Fallback: extract all paragraphs from body
-  const bodyMatch = html.match(/<body[\s\S]*?>([\s\S]*)<\/body>/i);
-  if (bodyMatch) {
-    const paragraphs = extractParagraphs(bodyMatch[1]);
-    if (paragraphs.length > 2) {
-      return paragraphs.slice(0, 20).join('\n\n');
-    }
-  }
-  
-  return '';
-}
-
-// Tuoi Tre article scraper
-function scrapeTuoiTreArticle(html: string): string {
-  const selectors = [
-    /<div[^>]*class="[^"]*detail-content[^"]*"[^>]*>([\s\S]*?)<\/div>/i,
-    /<article[^>]*>([\s\S]*?)<\/article>/i,
-    /<div[^>]*class="[^"]*content[^"]*"[^>]*>([\s\S]*?)<\/div>/i,
-  ];
-  
-  for (const selector of selectors) {
-    const match = html.match(selector);
-    if (match && match[1].length > 200) {
-      const paragraphs = extractParagraphs(match[1]);
-      if (paragraphs.length > 0) {
-        return paragraphs.join('\n\n');
-      }
-    }
-  }
-  
-  // Fallback
-  const paragraphs = extractParagraphs(html);
-  if (paragraphs.length > 2) {
-    return paragraphs.slice(0, 20).join('\n\n');
-  }
-  
-  return '';
-}
-
-// VietNamNet article scraper
-function scrapeVietNamNetArticle(html: string): string {
-  const selectors = [
-    /<div[^>]*class="[^"]*maincontent[^"]*"[^>]*>([\s\S]*?)<\/div>/i,
-    /<div[^>]*class="[^"]*content-detail[^"]*"[^>]*>([\s\S]*?)<\/div>/i,
-    /<article[^>]*>([\s\S]*?)<\/article>/i,
-  ];
-  
-  for (const selector of selectors) {
-    const match = html.match(selector);
-    if (match && match[1].length > 200) {
-      const paragraphs = extractParagraphs(match[1]);
-      if (paragraphs.length > 0) {
-        return paragraphs.join('\n\n');
-      }
-    }
-  }
-  
-  const paragraphs = extractParagraphs(html);
-  return paragraphs.length > 2 ? paragraphs.slice(0, 20).join('\n\n') : '';
-}
-
-// Vietnam News article scraper
-function scrapeVietnamNewsArticle(html: string): string {
-  const selectors = [
-    /<div[^>]*class="[^"]*article-body[^"]*"[^>]*>([\s\S]*?)<\/div>/i,
-    /<div[^>]*class="[^"]*news-content[^"]*"[^>]*>([\s\S]*?)<\/div>/i,
-    /<div[^>]*class="[^"]*content[^"]*"[^>]*>([\s\S]*?)<\/div>/i,
-  ];
-  
-  for (const selector of selectors) {
-    const match = html.match(selector);
-    if (match && match[1].length > 200) {
-      const paragraphs = extractParagraphs(match[1]);
-      if (paragraphs.length > 0) {
-        return paragraphs.join('\n\n');
-      }
-    }
-  }
-  
-  const paragraphs = extractParagraphs(html);
-  return paragraphs.length > 2 ? paragraphs.slice(0, 20).join('\n\n') : '';
-}
-
-async function scrapeArticle(url: string): Promise<ArticleDetail | null> {
-  const html = await fetchArticle(url);
-  if (!html) return null;
-
-  // Title - from og:title or h1
-  let title = '';
-  const titleMatch = html.match(/<meta[^>]*property="og:title"[^>]*content="([^"]+)"/i)
-    || html.match(/<meta[^>]*content="([^"]+)"[^>]*property="og:title"/i)
-    || html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i);
-  if (titleMatch) title = decode(titleMatch[1].replace(/<[^>]+>/g, ''));
-
-  // Image - from og:image
-  let imageUrl = '';
-  const imgMatch = html.match(/<meta[^>]*property="og:image"[^>]*content="([^"]+)"/i)
-    || html.match(/<meta[^>]*content="([^"]+)"[^>]*property="og:image"/i);
-  if (imgMatch) imageUrl = imgMatch[1];
-
-  // Author
-  let author = '';
-  const authorMatch = html.match(/class="[^"]*author[^"]*"[^>]*>([^<]+)</i)
-    || html.match(/<meta[^>]*name="author"[^>]*content="([^"]+)"/i);
-  if (authorMatch) author = decode(authorMatch[1]);
-
-  // Date
-  let pubDate = '';
-  const dateMatch = html.match(/<meta[^>]*property="article:published_time"[^>]*content="([^"]+)"/i)
-    || html.match(/<time[^>]*datetime="([^"]+)"/i);
-  if (dateMatch) pubDate = dateMatch[1];
-
-  // Source detection and content extraction
-  let source = 'Unknown';
-  let content = '';
-  
-  if (url.includes('vnexpress')) {
-    source = 'VnExpress International';
-    content = scrapeVnExpressArticle(html);
-  } else if (url.includes('tuoitre')) {
-    source = 'Tuoi Tre News';
-    content = scrapeTuoiTreArticle(html);
-  } else if (url.includes('vietnamnet')) {
-    source = 'VietNamNet';
-    content = scrapeVietNamNetArticle(html);
-  } else if (url.includes('vietnamnews')) {
-    source = 'Vietnam News';
-    content = scrapeVietnamNewsArticle(html);
-  } else {
-    // Generic extraction
-    const paragraphs = extractParagraphs(html);
-    content = paragraphs.slice(0, 20).join('\n\n');
-  }
-
-  // Fallback to og:description if no content
-  if (!content || content.length < 100) {
-    const descMatch = html.match(/<meta[^>]*property="og:description"[^>]*content="([^"]+)"/i);
-    if (descMatch) content = decode(descMatch[1]);
-  }
-
-  return {
-    title,
-    content: content || 'Unable to load article content. Please visit the original page.',
-    imageUrl,
-    author,
-    pubDate,
-    source,
-  };
 }
 
 export async function GET(request: Request) {
@@ -264,14 +57,73 @@ export async function GET(request: Request) {
       return NextResponse.json({ success: false, error: 'URL required' }, { status: 400 });
     }
 
-    const article = await scrapeArticle(articleUrl);
-    if (!article) {
-      return NextResponse.json({ success: false, error: 'Failed to scrape' }, { status: 500 });
+    const html = await fetchArticleHtml(articleUrl);
+    if (!html) {
+      return NextResponse.json({ success: false, error: 'Failed to fetch article content' }, { status: 500 });
     }
 
-    return NextResponse.json({ success: true, article });
+    // Use JSDOM to parse HTML
+    const dom = new JSDOM(html, { url: articleUrl });
+    const reader = new Readability(dom.window.document);
+    const article = reader.parse();
+
+    // Determine source name from domain or OG site_name
+    let source = 'Unknown Source';
+    try {
+      const urlObj = new URL(articleUrl);
+      const siteName = dom.window.document.querySelector('meta[property="og:site_name"]')?.getAttribute('content');
+      source = siteName || urlObj.hostname.replace('www.', '');
+    } catch { /* ignore */ }
+
+    // Fallback image extraction if Readability misses it
+    let imageUrl = article?.siteName ? undefined : undefined; // Readability doesn't always get image
+    if (!imageUrl) {
+        imageUrl = dom.window.document.querySelector('meta[property="og:image"]')?.getAttribute('content') || undefined;
+    }
+
+    // Fallback date
+    let pubDate = article?.publishedTime;
+    if (!pubDate) {
+        pubDate = dom.window.document.querySelector('meta[property="article:published_time"]')?.getAttribute('content') || undefined;
+    }
+    
+    if (!article) {
+       // Manual fallback if Readability fails entirely (rare)
+       return NextResponse.json({ 
+         success: false, 
+         error: 'Could not parse article content' 
+       }, { status: 422 });
+    }
+
+    // Process content to just get clean paragraphs
+    // Readability returns HTML in .content, we might want to strip to text or keep basic tags?
+    // User's frontend expects textContent split by \n\n usually, or basic HTML.
+    // Let's strip tags but keep structure using textContent logic.
+    // Actually, the current frontend splits by \n\n. 
+    // Let's convert the Readability HTML content into the format the frontend expects.
+    
+    const contentDom = new JSDOM(article.content);
+    const paragraphs = Array.from(contentDom.window.document.querySelectorAll('p'))
+        .map(p => p.textContent?.trim())
+        .filter(text => text && text.length > 20); // Filter empty/short lines
+        
+    const cleanContent = paragraphs.join('\n\n');
+
+    return NextResponse.json({ 
+      success: true, 
+      article: {
+        title: article.title,
+        content: cleanContent || article.textContent, // Fallback to raw text
+        imageUrl: imageUrl, 
+        author: article.byline,
+        pubDate: pubDate,
+        source: source,
+      } 
+    });
+
   } catch (error) {
     console.error('Error:', error);
     return NextResponse.json({ success: false, error: 'Failed to fetch article' }, { status: 500 });
   }
 }
+

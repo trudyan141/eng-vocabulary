@@ -38,8 +38,18 @@ export async function POST(request: NextRequest) {
   try {
     const { text, from = 'en', to = 'vi' } = await request.json();
     
-    if (!text) {
+    if (!text || typeof text !== 'string') {
       return NextResponse.json({ error: 'Text is required' }, { status: 400 });
+    }
+
+    if (text.length > 5000) {
+      return NextResponse.json({ error: 'Text too long (max 5000 chars)' }, { status: 400 });
+    }
+
+    // Validate language codes (2-3 lowercase letters)
+    const langRegex = /^[a-z]{2,3}$/;
+    if (!langRegex.test(from) || !langRegex.test(to)) {
+      return NextResponse.json({ error: 'Invalid language code' }, { status: 400 });
     }
     
     const translated = await translateText(text, from, to);
