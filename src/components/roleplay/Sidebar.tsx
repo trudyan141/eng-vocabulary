@@ -55,7 +55,7 @@ export default function Sidebar({
               className="w-full flex items-center gap-2 px-4 py-3 bg-violet-600 hover:bg-violet-500 text-white rounded-xl transition-colors"
             >
               <Plus size={18} />
-              New Roleplay
+              New Speaking
             </button>
           </div>
           
@@ -78,10 +78,24 @@ export default function Sidebar({
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex-1 min-w-0">
-                      <p className="text-sm font-medium text-white truncate">
-                        {item.title}
-                      </p>
-                      <div className="flex items-center gap-2 mt-1">
+                      <div className="flex items-center gap-2">
+                        <span className="text-sm" title={item.speakingType === 'opinions' ? 'Opinions' : 'Role Play'}>
+                          {item.speakingType === 'opinions' ? '💬' : '🎭'}
+                        </span>
+                        <p className="text-sm font-medium text-white truncate flex-1">
+                          {item.title}
+                        </p>
+                        {item.score !== undefined && (
+                          <span className={`text-xs px-1.5 py-0.5 rounded font-medium ${
+                            item.score >= 80 ? 'bg-green-500/20 text-green-400' :
+                            item.score >= 50 ? 'bg-yellow-500/20 text-yellow-400' :
+                            'bg-red-500/20 text-red-400'
+                          }`}>
+                            {Math.round(item.score)}
+                          </span>
+                        )}
+                      </div>
+                      <div className="flex items-center gap-2 mt-1 ml-6">
                         <span className="text-xs px-1.5 py-0.5 bg-gray-700 text-gray-300 rounded">
                           {item.mode} {item.level}
                         </span>

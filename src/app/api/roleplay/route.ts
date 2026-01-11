@@ -9,6 +9,7 @@ import {
   CEFRLevel,
   IELTSBand,
   RoleplayScenario,
+  OpinionQuestion,
 } from '@/types/roleplay';
 
 // =============================================================================
@@ -88,6 +89,19 @@ function getNextLevel(mode: RoleplayMode, current: CEFRLevel | number): string {
   }
 }
 
+function getTwoStepsLevel(mode: RoleplayMode, current: CEFRLevel | number): string {
+  if (mode === 'CEFR') {
+    const order: CEFRLevel[] = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
+    const idx = order.indexOf(current as CEFRLevel);
+    // +2 steps (Next + Next)
+    return idx >= 0 && idx < order.length - 2 ? order[idx + 2] : 'C2';
+  } else {
+    const band = typeof current === 'number' ? current : 6.0;
+    // IELTS + 1.0
+    return String(Math.min(band + 1.0, 9.0));
+  }
+}
+
 async function callGemini(
   apiKey: string,
   userPrompt: string,
@@ -149,6 +163,10 @@ export async function POST(request: NextRequest) {
         return await handleContinueRoleplay(apiKey, body);
       case 'regenerateSuggestions':
         return await handleRegenerateSuggestions(apiKey, body);
+      case 'generateOpinionQuestion':
+        return await handleGenerateOpinionQuestion(apiKey, body);
+      case 'continueOpinion':
+        return await handleContinueOpinion(apiKey, body);
       default:
         return NextResponse.json({ error: 'Invalid action' }, { status: 400 });
     }
@@ -262,6 +280,116 @@ OUTPUT JSON SCHEMA (follow exactly):
   return NextResponse.json(data);
 }
 
+// Generate opinion question (simple Q&A, no roleplay scenario)
+async function handleGenerateOpinionQuestion(
+  apiKey: string,
+  body: {
+    mode: RoleplayMode;
+    targetLevel: CEFRLevel | IELTSBand;
+    topic: string;
+  }
+): Promise<NextResponse> {
+  const topic = sanitizeUserInput(body.topic, 200);
+  const levelDesc = getLevelDescription(body.mode, body.targetLevel);
+
+  const prompt = `Generate a speaking practice opinion question.
+
+TOPIC: ${topic}
+TARGET LEVEL: ${body.targetLevel} (${levelDesc})
+
+TASK:
+Generate ONE thought-provoking opinion question about the topic that is appropriate for the target level.
+
+LEVEL-APPROPRIATE QUESTIONS:
+
+CEFR:
+- A1-A2: Simple yes/no or preference questions ("Do you like...?", "Which do you prefer...?")
+- B1: Basic opinion questions ("What do you think about...?", "Why is... important?")
+- B2: Complex opinion questions requiring reasoning ("What are the advantages and disadvantages of...?")
+- C1-C2: Abstract/nuanced questions ("To what extent do you agree that...?", "How might... affect society?")
+
+IELTS:
+- Band 4-4.5: Simple preference questions, basic likes/dislikes
+- Band 5-5.5: Opinion questions with simple reasons ("Why do you like...?", "What's good about...?")
+- Band 6-6.5: Compare/contrast questions, advantages/disadvantages
+- Band 7+: Abstract concepts, hypothetical scenarios, nuanced debate questions
+
+OUTPUT JSON SCHEMA:
+{
+  "question": "string (the opinion question)",
+  "topic": "string (short topic title, 3-5 words)",
+  "aiMessage": "string (friendly intro + the question, e.g., 'Let\\'s discuss about ${topic}! Here\\'s a question for you: [question]')",
+  "suggestions": ["string (3-4 possible answer starters appropriate for the level)"]
+}`;
+
+  const response = await callGemini(apiKey, prompt);
+  const data = JSON.parse(response);
+  
+  return NextResponse.json(data);
+}
+
+// Handle opinion discussion continuation
+async function handleContinueOpinion(
+  apiKey: string,
+  body: {
+    mode: RoleplayMode;
+    targetLevel: CEFRLevel | IELTSBand;
+    opinionQuestion: OpinionQuestion;
+    conversationHistory: { role: 'user' | 'ai'; content: string }[];
+    lastUserMessage: string;
+  }
+): Promise<NextResponse> {
+  const lastUserMsgClean = sanitizeUserInput(body.lastUserMessage);
+  const context = `TOPIC: ${body.opinionQuestion.topic}\nQUESTION: ${body.opinionQuestion.question}`;
+  const levelDesc = getLevelDescription(body.mode, body.targetLevel);
+
+  const prompt = `You are a conversational partner discussing opinions.
+${context}
+
+TARGET LEVEL: ${body.targetLevel} (${levelDesc})
+
+USER MESSAGE: "${lastUserMsgClean}"
+
+TASK:
+1. Analyze user's answer to the opinion question.
+2. Provide feedback and assessment.
+3. Provide a better/corrected version of the user's answer at a slightly higher level.
+4. Conclude the interaction (One-shot exchange).
+
+IMPORTANT:
+- Acknowledge the user's opinion.
+- Do NOT ask follow-up questions. The session ends after this turn.
+- The 'improvedAnswerOneLevelUp' must be a rewrite of the USER'S answer (preserving their meaning) but with better grammar/vocabulary suitable for the next proficiency level.
+
+OUTPUT JSON SCHEMA:
+{
+  "aiMessage": "string (Acknowledge user's answer and state that the assessment is below. End with a friendly closing.)",
+  "suggestions": [],
+  "assessment": {
+    "estimatedCEFR": "string (A1-C2 based on this message)",
+    "estimatedIELTS": number (4.0-9.0 based on this message),
+    "pronunciationLevel": "string|number",
+    "vocabularyLevel": "string|number",
+    "phrasesLevel": "string|number",
+    "pronunciationNotes": "string (Actionable advice to improve pronunciation/flow)",
+    "vocabularyNotes": "string (Actionable advice to improve vocabulary choice)",
+    "phrasesNotes": "string (Actionable advice to improve sentence structure/idioms)",
+    "levelJustification": "string (why this level?)",
+    "strengths": ["string (1-2 good points)"],
+    "issues": ["string (1-2 corrected errors or improvements)"],
+    "quickFixes": ["string (formatted as 'Incorrect -> Correct')"],
+    "improvedAnswerOneLevelUp": "string (The rewritten better response)",
+    "whyThisIsHigher": ["string (Reason 1)", "string (Reason 2)"],
+    "improvedAnswerTwoLevelsUp": "string (A version of the answer 2 levels higher than current, e.g. A1->B1, or IELTS +1.0)",
+    "improvedAnswerNative": "string (A natural, native-speaker C2 version)"
+  }
+}`;
+
+  const response = await callGemini(apiKey, prompt);
+  const data = JSON.parse(response);
+  return NextResponse.json(data);
+}
+
 async function handleContinueRoleplay(
   apiKey: string,
   body: {
@@ -288,6 +416,11 @@ async function handleContinueRoleplay(
     : '"estimatedIelts": number (4.0-9.0 in 0.5 steps)';
 
   const nextLevel = getNextLevel(
+    body.mode,
+    body.mode === 'CEFR' ? (body.targetLevel as CEFRLevel) : Number(body.targetLevel)
+  );
+
+  const twoStepsLevel = getTwoStepsLevel(
     body.mode,
     body.mode === 'CEFR' ? (body.targetLevel as CEFRLevel) : Number(body.targetLevel)
   );
@@ -364,6 +497,9 @@ ASSESSMENT RULES - BE HONEST AND ACCURATE:
   IELTS 7+: Flexible, accurate, wide vocabulary range
   `}
 
+CRITICAL: If the user's proficiency is HIGHER than the target level, give them the HIGHER score.
+Example: If Target is A1, but user speaks at C1 level, Assess as C1. Do NOT cap the score at A1.
+
 OUTPUT JSON SCHEMA:
 {
   "aiMessage": "string",
@@ -379,18 +515,26 @@ OUTPUT JSON SCHEMA:
   ] | null (only if user wants to continue),` : ''}
   "assessment": {
     ${assessmentFields},
+    "pronunciationLevel": "string|number (Estimate based on text/spelling)",
+    "vocabularyLevel": "string|number",
+    "phrasesLevel": "string|number",
+    "pronunciationNotes": "string (Actionable advice)",
+    "vocabularyNotes": "string (Actionable advice)",
+    "phrasesNotes": "string (Actionable advice)",
     "levelJustification": "string (why this level - cite specific words/phrases from user's message)",
     "strengths": ["string (2-3 specific positives)"],
     "issues": ["string (1-3 specific areas to improve)"],
     "quickFixes": ["string (1-2 immediate corrections)"],
     "improvedAnswerOneLevelUp": "string (same meaning at ${nextLevel} level)",
-    "whyThisIsHigher": ["string (2-3 specific features that make it higher level)"]
+    "whyThisIsHigher": ["string (2-3 specific features that make it higher level)"],
+    "improvedAnswerTwoLevelsUp": "string (same meaning at ${twoStepsLevel} level)",
+    "improvedAnswerNative": "string (A natural, native-speaker C2 version)"
   }
 }`;
 
   const response = await callGemini(apiKey, prompt);
   const data: ContinueRoleplayResponse = JSON.parse(response);
-  
+
   return NextResponse.json(data);
 }
 

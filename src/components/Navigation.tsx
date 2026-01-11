@@ -9,7 +9,7 @@ const navItems = [
   { href: '/my-words', label: 'Words', icon: BookOpen },
   { href: '/flashcards', label: 'Cards', icon: Layers },
   { href: '/news', label: 'News', icon: Newspaper },
-  { href: '/roleplay', label: 'Roleplay', icon: MessageCircle },
+  { href: '/roleplay', label: 'Speaking', icon: MessageCircle },
   { href: '/settings', label: 'Settings', icon: Settings },
 ];
 

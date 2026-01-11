@@ -1,4 +1,7 @@
-// Role Play Speaking Practice Types
+// Speaking Practice Types (Roleplay + Opinions)
+
+// Speaking type selection
+export type SpeakingType = 'roleplay' | 'opinions';
 
 // Mode selection
 export type RoleplayMode = 'CEFR' | 'IELTS';
@@ -33,6 +36,13 @@ export interface RoleplayScenario {
   rules: ScenarioRules;
 }
 
+// Opinion question (for opinions mode)
+export interface OpinionQuestion {
+  question: string;
+  topic: string;
+  followUpQuestions: string[];
+}
+
 // Message in conversation
 export interface RoleplayMessage {
   id: string;
@@ -42,6 +52,16 @@ export interface RoleplayMessage {
   assessmentId?: string; // Links to assessment for user messages
 }
 
+// Detailed breakdown assessment
+export interface DetailedAssessment {
+  pronunciationLevel: CEFRLevel | number;
+  vocabularyLevel: CEFRLevel | number;
+  phrasesLevel: CEFRLevel | number;
+  pronunciationNotes: string;
+  vocabularyNotes: string;
+  phrasesNotes: string;
+}
+
 // Assessment of user answer
 export interface RoleplayAssessment {
   id: string;
@@ -49,11 +69,14 @@ export interface RoleplayAssessment {
   estimatedCEFR?: CEFRLevel; // For CEFR mode
   estimatedIELTS?: number; // For IELTS mode (band score)
   levelJustification?: string; // Why this level was estimated
+  detailedBreakdown?: DetailedAssessment; // Detailed pronunciation/vocab/phrases
   strengths: string[];
   issues: string[];
   quickFixes: string[];
   improvedAnswerOneLevelUp: string;
   whyThisIsHigher: string[];
+  improvedAnswerTwoLevelsUp?: string;
+  improvedAnswerNative?: string;
 }
 
 // Full session
@@ -61,17 +84,22 @@ export interface RoleplaySession {
   id: string;
   createdAt: number;
   updatedAt: number;
+  speakingType: SpeakingType; // 'roleplay' or 'opinions'
   mode: RoleplayMode;
   targetLevel: CEFRLevel | IELTSBand;
   topic: string;
   userRoleInput?: string;
   aiRoleInput?: string;
   scenario: RoleplayScenario | null;
+  opinionQuestion?: OpinionQuestion; // For opinions mode
   messages: RoleplayMessage[];
   assessments: RoleplayAssessment[];
   suggestions: string[];
   completedObjectiveIds: string[]; // Track completed objectives
   allObjectivesCompleted?: boolean; // Flag when all done
+  // Scoring
+  finalScore?: number; // 0-100 based on breakdown
+  isCompleted?: boolean;
 }
 
 // API Request/Response types
@@ -104,13 +132,38 @@ export interface RegenerateSuggestionsRequest {
   lastAiMessage: string;
 }
 
+export interface GenerateOpinionRequest {
+  action: 'generateOpinionQuestion';
+  mode: RoleplayMode;
+  targetLevel: CEFRLevel | IELTSBand;
+  topic: string;
+}
+
+export interface ContinueOpinionRequest {
+  action: 'continueOpinion';
+  mode: RoleplayMode;
+  targetLevel: CEFRLevel | IELTSBand;
+  opinionQuestion: OpinionQuestion;
+  conversationHistory: { role: 'user' | 'ai'; content: string }[];
+  lastUserMessage: string;
+}
+
 export type RoleplayAPIRequest = 
   | GenerateScenarioRequest 
   | ContinueRoleplayRequest 
-  | RegenerateSuggestionsRequest;
+  | RegenerateSuggestionsRequest
+  | GenerateOpinionRequest
+  | ContinueOpinionRequest;
 
 export interface GenerateScenarioResponse {
   scenario: RoleplayScenario;
+  aiMessage: string;
+  suggestions: string[];
+}
+
+export interface GenerateOpinionResponse {
+  question: string;
+  topic: string;
   aiMessage: string;
   suggestions: string[];
 }
@@ -127,6 +180,14 @@ export interface ContinueRoleplayResponse {
     quickFixes: string[];
     improvedAnswerOneLevelUp: string;
     whyThisIsHigher: string[];
+    improvedAnswerTwoLevelsUp?: string;
+    improvedAnswerNative?: string;
+    pronunciationLevel?: string | number;
+    vocabularyLevel?: string | number;
+    phrasesLevel?: string | number;
+    pronunciationNotes?: string;
+    vocabularyNotes?: string;
+    phrasesNotes?: string;
   };
   objectiveCompleted?: {
     id: string;

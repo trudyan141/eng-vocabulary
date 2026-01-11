@@ -84,7 +84,7 @@ export default function ChatView({
             </button>
             <MessageCircle className="text-violet-400 hidden sm:block" size={20} />
             <span className="font-medium text-white truncate max-w-[120px] sm:max-w-none">
-              {session.scenario?.title || 'Role Play'}
+              {session.scenario?.title || session.opinionQuestion?.topic || 'Speaking Practice'}
             </span>
             <span className="px-2 py-0.5 bg-violet-500/20 text-violet-400 rounded text-xs font-medium">
               {session.mode} {session.targetLevel}
@@ -140,6 +140,7 @@ export default function ChatView({
                 assessment={assessment}
                 isExpanded={isExpanded}
                 mode={session.mode}
+                targetLevel={session.targetLevel}
                 isSpeaking={isSpeaking}
                 onToggleAssessment={onToggleAssessment}
                 onSpeak={onSpeak}

@@ -143,6 +143,10 @@ const DEFAULT_SETTINGS: AppSettings = {
   tts: {
     provider: 'browser',
   },
+  roleplay: {
+    autoSubmit: false,
+    silenceDuration: 2000,
+  },
   theme: 'system',
 };
 

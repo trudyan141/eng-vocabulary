@@ -10,6 +10,10 @@ const DEFAULT_SETTINGS: AppSettings = {
     provider: 'browser',
     selectedVoice: 'Aaron', // Default to Aaron (en-US)
   },
+  roleplay: {
+    autoSubmit: false,
+    silenceDuration: 2000,
+  },
   theme: 'system',
 };
 

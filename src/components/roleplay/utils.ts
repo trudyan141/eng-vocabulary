@@ -1,16 +1,19 @@
 // Roleplay types
-export { type RoleplayMode, type CEFRLevel, type IELTSBand } from '@/types/roleplay';
-import { RoleplayMode, CEFRLevel, IELTSBand, RoleplaySession, RoleplayAssessment } from '@/types/roleplay';
+export { type RoleplayMode, type CEFRLevel, type IELTSBand, type SpeakingType } from '@/types/roleplay';
+import { RoleplayMode, CEFRLevel, IELTSBand, RoleplaySession, RoleplayAssessment, SpeakingType } from '@/types/roleplay';
 
 // History item type
 export interface HistoryItem {
   id: string;
   title: string;
   topic: string;
+  speakingType: SpeakingType;
   mode: RoleplayMode;
   level: CEFRLevel | IELTSBand;
   createdAt: number;
   messageCount: number;
+  score?: number; // 0-100 based on assessment
+  isCompleted?: boolean;
 }
 
 // Web Speech Recognition types
@@ -72,6 +75,15 @@ export const QUICK_PROMPTS = [
   '🏥 Doctor appointment',
 ];
 
+export const QUICK_PROMPTS_OPINIONS = [
+  '💬 Opinion: Benefits of learning languages',
+  '🤔 Opinion: Should children use smartphones?',
+  '🌍 Opinion: Is travel important for education?',
+  '📚 Opinion: Reading books vs watching movies',
+  '🏠 Opinion: Living in city vs countryside',
+  '🎓 Opinion: Online vs traditional education',
+];
+
 // Helper functions
 export function generateId(): string {
   return `${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
@@ -82,6 +94,7 @@ export function createEmptySession(): RoleplaySession {
     id: generateId(),
     createdAt: Date.now(),
     updatedAt: Date.now(),
+    speakingType: 'roleplay',
     mode: 'CEFR',
     targetLevel: 'B1',
     topic: '',
@@ -129,19 +142,23 @@ export function saveHistory(history: HistoryItem[]): void {
 }
 
 export function saveSessionToHistory(session: RoleplaySession): void {
-  if (!session.scenario || session.messages.length < 2) return;
+  // Save if session has scenario (roleplay) or opinionQuestion (opinions) and messages
+  if ((!session.scenario && !session.opinionQuestion) || session.messages.length < 2) return;
   
   const history = loadHistory();
   const existingIndex = history.findIndex(h => h.id === session.id);
   
   const historyItem: HistoryItem = {
     id: session.id,
-    title: session.scenario.title,
+    title: session.scenario?.title || session.opinionQuestion?.topic || session.topic,
     topic: session.topic,
+    speakingType: session.speakingType,
     mode: session.mode,
     level: session.targetLevel,
     createdAt: session.createdAt,
     messageCount: session.messages.length,
+    score: session.finalScore,
+    isCompleted: session.isCompleted,
   };
   
   if (existingIndex >= 0) {
@@ -151,6 +168,76 @@ export function saveSessionToHistory(session: RoleplaySession): void {
   }
   
   saveHistory(history);
+}
+
+// Calculate final score based on detailed assessment
+// CEFR: A1=1, A2=2, B1=3, B2=4, C1=5, C2=6
+// IELTS: Use actual band score (4.0-9.0)
+// Weights: Pronunciation 30%, Vocabulary 40%, Phrases 30%
+export function calculateFinalScore(
+  mode: RoleplayMode,
+  targetLevel: CEFRLevel | IELTSBand,
+  pronunciationLevel: string | number, // Allow string (API response)
+  vocabularyLevel: string | number,
+  phrasesLevel: string | number
+): number {
+  const CEFR_POINTS: Record<string, number> = {
+    'A1': 1, 'A2': 2, 'B1': 3, 'B2': 4, 'C1': 5, 'C2': 6
+  };
+
+  const getPoints = (lvl: string | number): number | null => {
+    if (typeof lvl === 'number') return lvl;
+    if (typeof lvl === 'string' && CEFR_POINTS[lvl]) return CEFR_POINTS[lvl];
+    return null; // Invalid or Not applicable
+  };
+
+  let targetPoints: number;
+  if (mode === 'CEFR') {
+    targetPoints = CEFR_POINTS[targetLevel as string] || 3;
+  } else {
+    targetPoints = typeof targetLevel === 'number' ? targetLevel : 6.0;
+  }
+
+  const pronPoints = getPoints(pronunciationLevel);
+  const vocabPoints = getPoints(vocabularyLevel);
+  const phrasePoints = getPoints(phrasesLevel);
+
+  // Determine weights based on availability
+  // If Pronunciation is N/A (e.g. text input), redistribute weights
+  const isPronAvailable = pronPoints !== null;
+  
+  const weightPron = isPronAvailable ? 30 : 0;
+  const weightVocab = isPronAvailable ? 40 : 50;
+  const weightPhrase = isPronAvailable ? 30 : 50;
+
+  // Calculate weighted score (max 100 per component within its weight slice? No, scale to 100 total)
+  // Formula: (Points / Target) * Weight
+  // Example: (1/1) * 30 = 30.
+  // Warning: If Points > Target, score > Weight. Cap it?
+  // Logic: "Perfect match = 100% of weight". "Exceed = >100%?"
+  // Usually score is capped at 100 TOTAL.
+  // Individual components shouldn't be capped strictly at weight if we want to allow bonus?
+  // User got 100 because of bonus.
+  // Let's cap individual ratio at 1.2? (Bonus 20%). Or strict cap at 1.0?
+  // "Standard" is cap at 1.0 (Meeting level = perfect score).
+  
+  const pronScore = isPronAvailable ? Math.min(weightPron, (pronPoints! / targetPoints) * weightPron) : 0;
+  // Actually, Math.min(weightPron, ...) caps it at the weight contribution.
+  // So if Weight=30, max score is 30.
+  
+  const vocabScore = Math.min(weightVocab, ((vocabPoints || 0) / targetPoints) * weightVocab);
+  const phraseScore = Math.min(weightPhrase, ((phrasePoints || 0) / targetPoints) * weightPhrase);
+  
+  // If vocab/phrase also invalid (null), they contribute 0.
+
+  const totalScore = pronScore + vocabScore + phraseScore;
+  
+  return Math.round(Math.min(100, totalScore * (100 / (weightPron + weightVocab + weightPhrase))));
+  // Wait, weights sum to 100. So `totalScore` is already 0-100?
+  // Yes.
+  // If vocab invalid -> 0.
+  
+  return Math.round(totalScore);
 }
 
 export function loadSessionFromHistory(id: string): RoleplaySession | null {
@@ -286,6 +373,13 @@ export function getNextCEFRLevel(current?: CEFRLevel): string {
   if (!current) return 'B2';
   const idx = order.indexOf(current);
   return idx >= 0 && idx < order.length - 1 ? order[idx + 1] : 'C2';
+}
+
+export function getTwoStepsCEFRLevel(current?: CEFRLevel): string {
+  const order: CEFRLevel[] = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
+  if (!current) return 'C1';
+  const idx = order.indexOf(current);
+  return idx >= 0 && idx < order.length - 2 ? order[idx + 2] : 'C2';
 }
 
 export function getAssessment(

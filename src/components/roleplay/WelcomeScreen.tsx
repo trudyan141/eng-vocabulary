@@ -1,18 +1,19 @@
 'use client';
 
-import { Sparkles, AlertCircle, ExternalLink, Send, Loader2, Mic, MicOff } from 'lucide-react';
-import { QUICK_PROMPTS } from './utils';
+import { useState } from 'react';
+import { Sparkles, AlertCircle, ExternalLink, Send, Loader2, Mic, MicOff, ChevronDown } from 'lucide-react';
+import { QUICK_PROMPTS, QUICK_PROMPTS_OPINIONS, SpeakingType } from './utils';
 
 interface WelcomeScreenProps {
   apiKey: string | null;
   inputText: string;
   onInputChange: (value: string) => void;
-  onSend: () => void;
+  onSend: (speakingType: SpeakingType) => void;
   isLoading: boolean;
   isListening: boolean;
   speechSupported: boolean;
   onToggleListening: () => void;
-  onQuickPrompt: (prompt: string) => void;
+  onQuickPrompt: (prompt: string, speakingType: SpeakingType) => void;
   error: string | null;
   inputRef: React.RefObject<HTMLTextAreaElement | null>;
 }
@@ -30,13 +31,33 @@ export default function WelcomeScreen({
   error,
   inputRef,
 }: WelcomeScreenProps) {
+  const [speakingType, setSpeakingType] = useState<SpeakingType>('roleplay');
+  const [dropdownOpen, setDropdownOpen] = useState(false);
+
+  const quickPrompts = speakingType === 'opinions' ? QUICK_PROMPTS_OPINIONS : QUICK_PROMPTS;
+
+  const handleSend = () => {
+    // Text detection priority: check for "opinion" and common typos in input
+    const lowerInput = inputText.toLowerCase();
+    // Regex to match 'opinion' and common typos: opninion, opinon, opnion, etc.
+    const opinionPattern = /op[in]+[io]+n/i;
+    const detectedType: SpeakingType = 
+      opinionPattern.test(lowerInput) || 
+      lowerInput.includes('do you think') || 
+      lowerInput.includes('what are') ||
+      lowerInput.includes('what do you')
+        ? 'opinions' 
+        : speakingType;
+    onSend(detectedType);
+  };
+
   return (
     <div className="flex-1 flex flex-col items-center justify-center px-4 pb-32">
       {/* Greeting */}
       <div className="text-center mb-8">
         <div className="inline-flex items-center gap-2 mb-4">
           <Sparkles className="text-violet-400" size={24} />
-          <span className="text-violet-400 font-medium">Role Play Practice</span>
+          <span className="text-violet-400 font-medium">Speaking Practice</span>
         </div>
         <h1 className="text-3xl md:text-4xl font-bold text-white mb-2">
           What would you like to practice?
@@ -67,6 +88,36 @@ export default function WelcomeScreen({
         </div>
       )}
 
+      {/* Speaking Type Toggle */}
+      <div className="flex items-center gap-3 mb-4">
+        <span className="text-gray-400 text-sm">Mode:</span>
+        <div className="relative">
+          <button
+            onClick={() => setDropdownOpen(!dropdownOpen)}
+            className="flex items-center gap-2 px-4 py-2 bg-gray-800 border border-gray-700 rounded-lg text-white hover:bg-gray-700 transition-colors"
+          >
+            <span>{speakingType === 'opinions' ? '💬 Opinions' : '🎭 Role Play'}</span>
+            <ChevronDown size={16} className={`transition-transform ${dropdownOpen ? 'rotate-180' : ''}`} />
+          </button>
+          {dropdownOpen && (
+            <div className="absolute top-full left-0 mt-1 w-full bg-gray-800 border border-gray-700 rounded-lg overflow-hidden z-10">
+              <button
+                onClick={() => { setSpeakingType('roleplay'); setDropdownOpen(false); }}
+                className={`w-full px-4 py-2 text-left hover:bg-gray-700 ${speakingType === 'roleplay' ? 'text-violet-400' : 'text-white'}`}
+              >
+                🎭 Role Play
+              </button>
+              <button
+                onClick={() => { setSpeakingType('opinions'); setDropdownOpen(false); }}
+                className={`w-full px-4 py-2 text-left hover:bg-gray-700 ${speakingType === 'opinions' ? 'text-violet-400' : 'text-white'}`}
+              >
+                💬 Opinions
+              </button>
+            </div>
+          )}
+        </div>
+      </div>
+
       {/* Input Box */}
       <div className="w-full max-w-2xl">
         <div className="relative bg-gray-800/60 border border-gray-700 rounded-2xl overflow-hidden focus-within:border-violet-500 transition-colors">
@@ -77,10 +128,13 @@ export default function WelcomeScreen({
             onKeyDown={(e) => {
               if (e.key === 'Enter' && !e.shiftKey) {
                 e.preventDefault();
-                onSend();
+                handleSend();
               }
             }}
-            placeholder="e.g., Job interview at B2 level, Hotel booking IELTS 6.0..."
+            placeholder={speakingType === 'opinions' 
+              ? "e.g., Opinion about social media B1, What do you think about online learning..."
+              : "e.g., Job interview at B2 level, Hotel booking IELTS 6.0..."
+            }
             rows={2}
             className="w-full px-4 py-4 bg-transparent text-white placeholder-gray-500 focus:outline-none resize-none"
           />
@@ -105,7 +159,7 @@ export default function WelcomeScreen({
               )}
             </div>
             <button
-              onClick={onSend}
+              onClick={handleSend}
               disabled={!inputText.trim() || isLoading || !apiKey}
               className="px-4 py-2 bg-violet-600 hover:bg-violet-500 disabled:bg-gray-700 text-white rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
             >
@@ -127,10 +181,10 @@ export default function WelcomeScreen({
 
         {/* Quick Prompts */}
         <div className="flex flex-wrap justify-center gap-2 mt-6">
-          {QUICK_PROMPTS.map((prompt, idx) => (
+          {quickPrompts.map((prompt, idx) => (
             <button
               key={idx}
-              onClick={() => onQuickPrompt(prompt)}
+              onClick={() => onQuickPrompt(prompt, speakingType)}
               className="px-4 py-2 bg-gray-800/50 hover:bg-violet-500/20 border border-gray-700 hover:border-violet-500/50 rounded-full text-sm text-gray-300 hover:text-white transition-all"
             >
               {prompt}

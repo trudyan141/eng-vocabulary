@@ -4,7 +4,7 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import { Menu } from 'lucide-react';
 import { getSettings } from '@/services/storage';
 import { speakSentence, stopCurrentAudio } from '@/services/tts';
-import { TTSSettings } from '@/types';
+import { TTSSettings, RoleplaySettings } from '@/types';
 import {
   RoleplaySession,
   RoleplayMessage,
@@ -12,6 +12,8 @@ import {
   GenerateScenarioResponse,
   ContinueRoleplayResponse,
   RegenerateSuggestionsResponse,
+  SpeakingType,
+  CEFRLevel,
 } from '@/types/roleplay';
 import {
   Sidebar,
@@ -26,10 +28,12 @@ import {
   loadHistory,
   loadSessionFromHistory,
   saveSessionWithId,
+  saveSessionToHistory,
   deleteFromHistory,
   parseUserRequest,
   extractPlainText,
   generateId,
+  calculateFinalScore,
 } from '@/components/roleplay';
 
 export default function RoleplayPage() {
@@ -46,6 +50,7 @@ export default function RoleplayPage() {
   
   // TTS state
   const [ttsSettings, setTtsSettings] = useState<TTSSettings | null>(null);
+  const [roleplaySettings, setRoleplaySettings] = useState<RoleplaySettings | null>(null);
   const [autoSpeak, setAutoSpeak] = useState(true);
   const [isSpeaking, setIsSpeaking] = useState(false);
   
@@ -84,10 +89,16 @@ export default function RoleplayPage() {
   const startSilenceTimeout = useCallback((transcript: string) => {
     clearSilenceTimeout();
     
+    // Check setting: Only detecting silence if Auto-Submit is enabled
+    if (!roleplaySettings?.autoSubmit) return;
+    
     if (!transcript.trim() || !autoSubmitEnabledRef.current) return;
     
     finalTranscriptRef.current = transcript;
-    let remaining = SILENCE_TIMEOUT_MS;
+    
+    // Use configured duration or default 2s
+    const timeoutMs = roleplaySettings?.silenceDuration || 2000;
+    let remaining = timeoutMs;
     
     // Update countdown every 100ms
     const countdownInterval = setInterval(() => {
@@ -113,8 +124,9 @@ export default function RoleplayPage() {
         // Trigger auto-submit via state
         setPendingAutoSubmit(true);
       }
-    }, SILENCE_TIMEOUT_MS);
-  }, [clearSilenceTimeout]);
+    }, timeoutMs);
+  }, [clearSilenceTimeout, roleplaySettings]);
+
 
   // Check for Speech Recognition support
   useEffect(() => {
@@ -135,7 +147,7 @@ export default function RoleplayPage() {
         for (let i = 0; i < results.length; i++) {
           const transcript = results[i][0].transcript;
           if (results[i].isFinal) {
-            finalTranscript += transcript;
+            finalTranscript += (finalTranscript ? ' ' : '') + transcript;
           } else {
             interimTranscript += transcript;
           }
@@ -189,12 +201,13 @@ export default function RoleplayPage() {
         const settings = await getSettings();
         setApiKey(settings.geminiApiKey || null);
         setTtsSettings(settings.tts);
+        setRoleplaySettings(settings.roleplay || { autoSubmit: false, silenceDuration: 2000 });
       } catch {
         console.error('Failed to load settings');
       }
 
       const saved = loadSession();
-      if (saved && saved.scenario) {
+      if (saved && (saved.scenario || saved.opinionQuestion)) {
         setSession(saved);
       }
       
@@ -210,8 +223,10 @@ export default function RoleplayPage() {
 
   // Save session on changes
   useEffect(() => {
-    if (session.scenario) {
+    if (session.scenario || session.opinionQuestion) {
       saveSessionWithId(session);
+      saveSessionToHistory(session);
+      setHistory(loadHistory());
     }
   }, [session]);
 
@@ -281,9 +296,13 @@ export default function RoleplayPage() {
       
       // Always start mic after speaking (or attempting to speak)
       // Small delay to ensure audio has fully stopped
-      setTimeout(startMicAfterSpeaking, 300);
+      // Always start mic after speaking (or attempting to speak)
+      // Small delay to ensure audio has fully stopped
+      if (session.speakingType !== 'opinions') {
+        setTimeout(startMicAfterSpeaking, 300);
+      }
     }
-  }, [ttsSettings, isSpeaking, speechSupported]);
+  }, [ttsSettings, isSpeaking, speechSupported, session.speakingType]);
 
   // Stop speaking
   const stopSpeaking = useCallback(() => {
@@ -295,22 +314,21 @@ export default function RoleplayPage() {
   const startListeningAfterAI = useCallback(() => {
     if (!speechSupported || !recognitionRef.current || isListening) return;
     
-    // Small delay to let any TTS start first, then start mic
     const delay = autoSpeak && ttsSettings ? 500 : 100;
     
     setTimeout(() => {
-      // Only start if we're not already speaking or listening
-      if (!isSpeaking && !isListening && recognitionRef.current) {
+      if (recognitionRef.current && !isListening) {
         try {
           recognitionRef.current.start();
           setIsListening(true);
           setInputText('');
         } catch {
-          // Ignore if already listening or other error
+          // Ignore
         }
       }
     }, delay);
-  }, [speechSupported, isListening, autoSpeak, ttsSettings, isSpeaking]);
+  }, [speechSupported, isListening, autoSpeak, ttsSettings]);
+
 
   // API call helper
   const callAPI = useCallback(async (body: object): Promise<Response> => {
@@ -333,6 +351,9 @@ export default function RoleplayPage() {
   }, [apiKey]);
 
   // Handle sending message
+  // Use ref to track speakingType for immediate access in async flow
+  const speakingTypeRef = useRef<SpeakingType>('roleplay');
+  
   const handleSend = useCallback(async () => {
     const text = inputText.trim();
     if (!text || isLoading) return;
@@ -346,7 +367,11 @@ export default function RoleplayPage() {
     setIsLoading(true);
     setInputText('');
 
-    if (!session.scenario) {
+    // Get speaking type from ref (set by handleWelcomeSend)
+    const currentSpeakingType = speakingTypeRef.current;
+
+    // New session - check speaking type
+    if (!session.scenario && !session.opinionQuestion) {
       const { topic, mode, level, objectiveCount, customObjectives } = parseUserRequest(text);
 
       const userMessage: RoleplayMessage = {
@@ -365,54 +390,131 @@ export default function RoleplayPage() {
       }));
 
       try {
-        const response = await callAPI({
-          action: 'generateScenario',
-          mode,
-          targetLevel: level,
-          topic,
-          objectiveCount,
-          customObjectives,
-        });
+        // Check speaking type from ref (not state, which may not be updated yet)
+        if (currentSpeakingType === 'opinions') {
+          // Opinions mode - simple Q&A
+          const response = await callAPI({
+            action: 'generateOpinionQuestion',
+            mode,
+            targetLevel: level,
+            topic,
+          });
 
-        const data: GenerateScenarioResponse = await response.json();
+          const data = await response.json();
 
-        const scenarioIntro = `**${data.scenario.title}**\n\n` +
-          `📍 *${data.scenario.context}*\n\n` +
-          `You will play as: **${data.scenario.userRole}**\n` +
-          `I will play as: **${data.scenario.aiRole}**\n\n` +
-          `---\n\n` +
-          data.aiMessage;
+          const aiMessage: RoleplayMessage = {
+            id: generateId(),
+            role: 'ai',
+            content: `💬 **Opinion Question**\n\n${data.aiMessage}`,
+            timestamp: Date.now(),
+          };
 
-        const aiMessage: RoleplayMessage = {
-          id: generateId(),
-          role: 'ai',
-          content: scenarioIntro,
-          timestamp: Date.now(),
-        };
+          setSession(prev => ({
+            ...prev,
+            opinionQuestion: {
+              question: data.question,
+              topic: data.topic,
+              followUpQuestions: [],
+            },
+            messages: [...prev.messages, aiMessage],
+            suggestions: data.suggestions,
+            updatedAt: Date.now(),
+          }));
 
-        setSession(prev => ({
-          ...prev,
-          scenario: data.scenario,
-          messages: [...prev.messages, aiMessage],
-          suggestions: data.suggestions,
-          updatedAt: Date.now(),
-        }));
+          setTimeout(() => setHistory(loadHistory()), 100);
 
-        setTimeout(() => setHistory(loadHistory()), 100);
-
-        if (autoSpeak && ttsSettings) {
-          speakMessage(data.aiMessage);
+          if (autoSpeak && ttsSettings) {
+            speakMessage(data.aiMessage);
+          } else {
+            startListeningAfterAI();
+          }
         } else {
-          // No TTS, start listening immediately
-          startListeningAfterAI();
+          // Roleplay mode - scenario with objectives
+          const response = await callAPI({
+            action: 'generateScenario',
+            mode,
+            targetLevel: level,
+            topic,
+            objectiveCount,
+            customObjectives,
+          });
+
+          const data: GenerateScenarioResponse = await response.json();
+
+          const scenarioIntro = `**${data.scenario.title}**\n\n` +
+            `📍 *${data.scenario.context}*\n\n` +
+            `You will play as: **${data.scenario.userRole}**\n` +
+            `I will play as: **${data.scenario.aiRole}**\n\n` +
+            `---\n\n` +
+            data.aiMessage;
+
+          const aiMessage: RoleplayMessage = {
+            id: generateId(),
+            role: 'ai',
+            content: scenarioIntro,
+            timestamp: Date.now(),
+          };
+
+          setSession(prev => ({
+            ...prev,
+            scenario: data.scenario,
+            messages: [...prev.messages, aiMessage],
+            suggestions: data.suggestions,
+            updatedAt: Date.now(),
+          }));
+
+          setTimeout(() => setHistory(loadHistory()), 100);
+
+          if (autoSpeak && ttsSettings) {
+            speakMessage(data.aiMessage);
+          } else {
+            startListeningAfterAI();
+          }
         }
       } catch (err) {
-        setError(err instanceof Error ? err.message : 'Failed to start roleplay');
+        setError(err instanceof Error ? err.message : 'Failed to start speaking practice');
         setSession(prev => ({ ...prev, messages: [] }));
       } finally {
         setIsLoading(false);
       }
     } else {
+      // Check for "Try Again" command
+      const normalizedText = text.trim().toLowerCase();
+      if (normalizedText === 'try again' || normalizedText.includes('try again') || normalizedText === 'retry') {
+         const lastAiMsg = session.messages.slice().reverse().find(m => m.role === 'ai');
+         if (lastAiMsg) {
+            // Clean up "Let's try" prefix if it exists to avoid infinite recursion
+            const contentToRepeat = lastAiMsg.content.split('\n\nLet\'s try')[0]
+              .replace(/^Okay, let's try that again\.\s*/i, '');
+
+            const retryMsg: RoleplayMessage = {
+               id: generateId(),
+               role: 'ai',
+               content: `Okay, let's try that again.\n\n${contentToRepeat}`,
+               timestamp: Date.now()
+            };
+            
+            setSession(prev => ({
+               ...prev,
+               messages: [...prev.messages, 
+                  { id: generateId(), role: 'user', content: text, timestamp: Date.now() }, 
+                  retryMsg
+               ]
+            }));
+            
+            if (autoSpeak && ttsSettings) {
+               speakMessage(retryMsg.content);
+            } else if (session.speakingType !== 'opinions' && speechSupported) {
+               // For roleplay, auto-listen
+               setTimeout(() => startListeningAfterAI(), 500);
+            }
+            
+            setIsLoading(false);
+            setInputText('');
+            return;
+         }
+      }
+
       const userMessage: RoleplayMessage = {
         id: generateId(),
         role: 'user',
@@ -432,75 +534,150 @@ export default function RoleplayPage() {
           content: m.content,
         }));
 
-        const response = await callAPI({
-          action: 'continueRoleplayAndAssess',
-          mode: session.mode,
-          targetLevel: session.targetLevel,
-          scenario: session.scenario,
-          conversationHistory,
-          lastUserMessage: text,
-          completedObjectiveIds: session.completedObjectiveIds || [],
-        });
-
-        const data: ContinueRoleplayResponse = await response.json();
-
-        const assessmentId = generateId();
-        const assessment: RoleplayAssessment = {
-          id: assessmentId,
-          messageId: userMessage.id,
-          estimatedCEFR: data.assessment.estimatedCEFR,
-          estimatedIELTS: data.assessment.estimatedIELTS,
-          levelJustification: data.assessment.levelJustification,
-          strengths: data.assessment.strengths,
-          issues: data.assessment.issues,
-          quickFixes: data.assessment.quickFixes,
-          improvedAnswerOneLevelUp: data.assessment.improvedAnswerOneLevelUp,
-          whyThisIsHigher: data.assessment.whyThisIsHigher,
-        };
-
-        const aiMessage: RoleplayMessage = {
-          id: generateId(),
-          role: 'ai',
-          content: data.aiMessage,
-          timestamp: Date.now(),
-        };
-
-        // Handle objective completion
+        const aiMsgId = generateId(); // Generate ID early
+        let aiMessageContent = '';
+        let newAssessment: RoleplayAssessment;
+        let newSuggestions: string[] = [];
+        let updatedScenario = session.scenario;
         const newCompletedIds = [...(session.completedObjectiveIds || [])];
-        if (data.objectiveCompleted) {
-          newCompletedIds.push(data.objectiveCompleted.id);
-          // Show toast notification
-          setObjectiveToast(data.objectiveCompleted.description);
-          setTimeout(() => setObjectiveToast(null), 3000);
-        }
+        let allObjectivesDone = session.allObjectivesCompleted;
+        let finalScore = session.finalScore;
 
-        // Handle new objectives when user continues after completion
-        const updatedScenario = data.newObjectives && data.newObjectives.length > 0 && session.scenario
-          ? {
+        if (session.speakingType === 'opinions' && session.opinionQuestion) {
+          // --- OPINIONS MODE ---
+          const response = await callAPI({
+            action: 'continueOpinion',
+            mode: session.mode,
+            targetLevel: session.targetLevel,
+            opinionQuestion: session.opinionQuestion,
+            conversationHistory,
+            lastUserMessage: text,
+          });
+          
+          const data = await response.json();
+          aiMessageContent = data.aiMessage;
+          newSuggestions = data.suggestions;
+
+          // Create assessment with detailed breakdown
+          newAssessment = {
+            id: generateId(),
+            messageId: aiMsgId, // Attach to AI message for Opinions
+            estimatedCEFR: data.assessment.estimatedCEFR,
+            estimatedIELTS: data.assessment.estimatedIELTS,
+            levelJustification: data.assessment.levelJustification,
+            strengths: data.assessment.strengths,
+            issues: data.assessment.issues,
+            quickFixes: data.assessment.quickFixes,
+            improvedAnswerOneLevelUp: data.assessment.improvedAnswerOneLevelUp || '',
+            whyThisIsHigher: data.assessment.whyThisIsHigher || [],
+            improvedAnswerTwoLevelsUp: data.assessment.improvedAnswerTwoLevelsUp || '',
+          improvedAnswerNative: data.assessment.improvedAnswerNative || '',
+          detailedBreakdown: {
+              pronunciationLevel: data.assessment.pronunciationLevel,
+              vocabularyLevel: data.assessment.vocabularyLevel,
+              phrasesLevel: data.assessment.phrasesLevel,
+              pronunciationNotes: data.assessment.pronunciationNotes || 'Good flow.',
+              vocabularyNotes: data.assessment.vocabularyNotes || 'Appropriate vocabulary.',
+              phrasesNotes: data.assessment.phrasesNotes || 'Clear sentences.',
+            }
+          };
+
+          // Calculate score
+          const turnScore = calculateFinalScore(
+            session.mode,
+            session.targetLevel,
+            data.assessment.pronunciationLevel,
+            data.assessment.vocabularyLevel,
+            data.assessment.phrasesLevel
+          );
+
+          // Update final score (average of all turns or last turn? Let's use weighted average of turns later, for now last turn score is fine or accumulated)
+          // For simplicity, let's keep the latest score as the "current proficiency"
+          finalScore = turnScore;
+
+        } else {
+          // --- ROLEPLAY MODE ---
+          const response = await callAPI({
+            action: 'continueRoleplayAndAssess',
+            mode: session.mode,
+            targetLevel: session.targetLevel,
+            scenario: session.scenario, // Existing scenario
+            conversationHistory,
+            lastUserMessage: text,
+            completedObjectiveIds: session.completedObjectiveIds || [],
+          });
+
+          const data: ContinueRoleplayResponse = await response.json();
+          aiMessageContent = data.aiMessage;
+          newSuggestions = data.suggestions;
+          
+          newAssessment = {
+            id: generateId(),
+            messageId: userMessage.id,
+            estimatedCEFR: data.assessment.estimatedCEFR,
+            estimatedIELTS: data.assessment.estimatedIELTS,
+            levelJustification: data.assessment.levelJustification,
+            strengths: data.assessment.strengths,
+            issues: data.assessment.issues,
+            quickFixes: data.assessment.quickFixes,
+            improvedAnswerOneLevelUp: data.assessment.improvedAnswerOneLevelUp,
+            whyThisIsHigher: data.assessment.whyThisIsHigher,
+            improvedAnswerTwoLevelsUp: data.assessment.improvedAnswerTwoLevelsUp,
+            improvedAnswerNative: data.assessment.improvedAnswerNative,
+            detailedBreakdown: {
+              pronunciationLevel: (data.assessment.pronunciationLevel || data.assessment.estimatedCEFR || 'A1') as CEFRLevel | number,
+              vocabularyLevel: (data.assessment.vocabularyLevel || data.assessment.estimatedCEFR || 'A1') as CEFRLevel | number,
+              phrasesLevel: (data.assessment.phrasesLevel || data.assessment.estimatedCEFR || 'A1') as CEFRLevel | number,
+              pronunciationNotes: data.assessment.pronunciationNotes || '',
+              vocabularyNotes: data.assessment.vocabularyNotes || '',
+              phrasesNotes: data.assessment.phrasesNotes || '',
+            }
+          };
+
+          // Handle objectives
+          if (data.objectiveCompleted) {
+            newCompletedIds.push(data.objectiveCompleted.id);
+            setObjectiveToast(data.objectiveCompleted.description);
+            setTimeout(() => setObjectiveToast(null), 3000);
+          }
+
+          if (data.newObjectives && data.newObjectives.length > 0 && session.scenario) {
+            updatedScenario = {
               ...session.scenario,
               objectives: [...session.scenario.objectives, ...data.newObjectives],
-            }
-          : session.scenario;
+            };
+          }
+          allObjectivesDone = data.allObjectivesCompleted;
+        }
+
+        // Common update logic
+        const aiMessage: RoleplayMessage = {
+          id: aiMsgId,
+          role: 'ai',
+          content: aiMessageContent,
+          timestamp: Date.now(),
+          assessmentId: session.speakingType === 'opinions' ? newAssessment.id : undefined,
+        };
 
         setSession(prev => ({
           ...prev,
           messages: prev.messages.map(m =>
-            m.id === userMessage.id ? { ...m, assessmentId } : m
+            (m.id === userMessage.id && session.speakingType !== 'opinions') ? { ...m, assessmentId: newAssessment.id } : m
           ).concat(aiMessage),
-          assessments: [...prev.assessments, assessment],
-          suggestions: data.suggestions,
+          assessments: [...prev.assessments, newAssessment],
+          suggestions: newSuggestions,
           completedObjectiveIds: newCompletedIds,
-          allObjectivesCompleted: data.allObjectivesCompleted || false,
+          allObjectivesCompleted: allObjectivesDone,
           scenario: updatedScenario,
+          finalScore: finalScore,
           updatedAt: Date.now(),
         }));
 
-        setExpandedAssessments(prev => new Set(prev).add(assessmentId));
+        setExpandedAssessments(prev => new Set(prev).add(newAssessment.id));
 
         if (autoSpeak && ttsSettings) {
-          speakMessage(data.aiMessage);
-        } else {
-          // No TTS, start listening immediately
+          speakMessage(aiMessageContent);
+        } else if (session.speakingType !== 'opinions') {
           startListeningAfterAI();
         }
       } catch (err) {
@@ -514,7 +691,7 @@ export default function RoleplayPage() {
         inputRef.current?.focus();
       }
     }
-  }, [inputText, isLoading, isListening, session, callAPI, autoSpeak, ttsSettings, speakMessage, startListeningAfterAI]);
+  }, [inputText, isLoading, isListening, session, callAPI, autoSpeak, ttsSettings, speakMessage, startListeningAfterAI, speechSupported]);
 
   // Keep handleSendRef updated for auto-submit
   useEffect(() => {
@@ -522,10 +699,22 @@ export default function RoleplayPage() {
   }, [handleSend]);
 
   // Handle quick prompt click
-  const handleQuickPrompt = useCallback((prompt: string) => {
+  const handleQuickPrompt = useCallback((prompt: string, type?: SpeakingType) => {
     setInputText(prompt);
+    // If type is provided (from WelcomeScreen), save it to session
+    if (type) {
+      setSession(prev => ({ ...prev, speakingType: type }));
+    }
     inputRef.current?.focus();
   }, []);
+
+  // Handle send from WelcomeScreen with speakingType
+  const handleWelcomeSend = useCallback((type: SpeakingType) => {
+    // Update ref immediately for handleSend to use
+    speakingTypeRef.current = type;
+    setSession(prev => ({ ...prev, speakingType: type }));
+    handleSend();
+  }, [handleSend]);
 
   // Handle suggestion click
   const handleSuggestionClick = useCallback((suggestion: string) => {
@@ -658,7 +847,7 @@ export default function RoleplayPage() {
               apiKey={apiKey}
               inputText={inputText}
               onInputChange={setInputText}
-              onSend={handleSend}
+              onSend={handleWelcomeSend}
               isLoading={isLoading}
               isListening={isListening}
               speechSupported={speechSupported}

@@ -105,8 +105,14 @@ export interface AudioCacheEntry {
 }
 
 // App Settings
+export interface RoleplaySettings {
+  autoSubmit: boolean; // Auto-send message after silence
+  silenceDuration: number; // Duration of silence to trigger send (ms)
+}
+
 export interface AppSettings {
   tts: TTSSettings;
+  roleplay: RoleplaySettings;
   theme: "light" | "dark" | "system";
   geminiApiKey?: string;
 }
