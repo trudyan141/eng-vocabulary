@@ -2,7 +2,9 @@
 
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { NewsArticle, ArticleDetail, NewsSite } from '@/data/newsData';
-import { ExternalLink, Newspaper, Loader2, RefreshCw, Clock, ArrowLeft, Volume2, VolumeX, Pause, Play } from 'lucide-react';
+import { ExternalLink, Newspaper, Loader2, RefreshCw, Clock, ArrowLeft, Volume2, VolumeX, Pause, Play, SkipForward } from 'lucide-react';
+import { getSettings } from '@/services/storage';
+import { AppSettings } from '@/types';
 
 export default function NewsPage() {
   const [articles, setArticles] = useState<NewsArticle[]>([]);
@@ -19,7 +21,23 @@ export default function NewsPage() {
   // Text-to-speech state
   const [isSpeaking, setIsSpeaking] = useState(false);
   const [isPaused, setIsPaused] = useState(false);
+  const [currentParagraph, setCurrentParagraph] = useState(0);
+  const [ttsSettings, setTtsSettings] = useState<AppSettings['tts'] | null>(null);
   const speechRef = useRef<SpeechSynthesisUtterance | null>(null);
+  const paragraphsRef = useRef<string[]>([]);
+
+  // Load TTS settings
+  useEffect(() => {
+    const loadTtsSettings = async () => {
+      try {
+        const settings = await getSettings();
+        setTtsSettings(settings.tts);
+      } catch {
+        // Use defaults
+      }
+    };
+    loadTtsSettings();
+  }, []);
 
   const fetchNews = useCallback(async (sourceId?: string | null, forceRefresh = false) => {
     const CACHE_KEY = 'news_cache';
@@ -174,43 +192,45 @@ export default function NewsPage() {
       .trim();
   };
 
-  const startSpeaking = () => {
+  // Speak a specific paragraph or from start
+  const startSpeaking = (fromParagraph = 0) => {
     if (!articleDetail) return;
     
     // Stop any current speech
     window.speechSynthesis.cancel();
     
-    const speak = () => {
-      const textToRead = `${articleDetail.title}. ${getPlainText(articleDetail.content)}`;
-      const utterance = new SpeechSynthesisUtterance(textToRead);
-      
-      // Find the best English voice available
-      const voices = window.speechSynthesis.getVoices();
-      const preferredVoices = [
-        'Google US English',
-        'Google UK English Female', 
-        'Google UK English Male',
-        'Microsoft Zira',
-        'Microsoft David',
-        'Samantha',
-        'Karen',
-        'Daniel',
-        'Alex',
-      ];
-      
-      let selectedVoice = voices.find(v => v.lang.startsWith('en'));
-      
-      // Try to find a premium/natural voice
-      for (const preferred of preferredVoices) {
-        const found = voices.find(v => v.name.includes(preferred));
-        if (found) {
-          selectedVoice = found;
-          break;
-        }
+    // Build paragraphs array
+    const paragraphs = [articleDetail.title, ...articleDetail.content.split('\n\n').map(p => getPlainText(p))].filter(p => p.trim().length > 0);
+    paragraphsRef.current = paragraphs;
+    
+    let currentIdx = fromParagraph;
+    setCurrentParagraph(currentIdx);
+    
+    const speakNext = () => {
+      if (currentIdx >= paragraphs.length) {
+        setIsSpeaking(false);
+        setIsPaused(false);
+        setCurrentParagraph(0);
+        return;
       }
       
-      if (selectedVoice) {
-        utterance.voice = selectedVoice;
+      const text = paragraphs[currentIdx];
+      const utterance = new SpeechSynthesisUtterance(text);
+      
+      // Use voice from settings
+      const voices = window.speechSynthesis.getVoices();
+      
+      if (ttsSettings?.selectedVoice) {
+        // Find voice by name from settings
+        const voiceName = ttsSettings.selectedVoice;
+        const settingsVoice = voices.find(v => v.name === voiceName || v.name.includes(voiceName));
+        if (settingsVoice) {
+          utterance.voice = settingsVoice;
+        }
+      } else {
+        // Fallback to English voice
+        const enVoice = voices.find(v => v.lang.startsWith('en'));
+        if (enVoice) utterance.voice = enVoice;
       }
       
       utterance.lang = 'en-US';
@@ -223,8 +243,9 @@ export default function NewsPage() {
       };
       
       utterance.onend = () => {
-        setIsSpeaking(false);
-        setIsPaused(false);
+        currentIdx++;
+        setCurrentParagraph(currentIdx);
+        speakNext();
       };
       
       utterance.onerror = () => {
@@ -239,14 +260,23 @@ export default function NewsPage() {
     // Check if voices are loaded
     const voices = window.speechSynthesis.getVoices();
     if (voices.length > 0) {
-      speak();
+      speakNext();
     } else {
-      // Wait for voices to load
-      window.speechSynthesis.addEventListener('voiceschanged', speak, { once: true });
-      // Fallback timeout
+      window.speechSynthesis.addEventListener('voiceschanged', speakNext, { once: true });
       setTimeout(() => {
-        if (!speechRef.current) speak();
+        if (!speechRef.current) speakNext();
       }, 100);
+    }
+  };
+  
+  // Skip to next paragraph
+  const skipToNextParagraph = () => {
+    window.speechSynthesis.cancel();
+    const nextIdx = currentParagraph + 1;
+    if (nextIdx < paragraphsRef.current.length) {
+      startSpeaking(nextIdx);
+    } else {
+      stopSpeaking();
     }
   };
 
@@ -290,23 +320,23 @@ export default function NewsPage() {
         <div className="absolute inset-0 -z-10 bg-gradient-to-b from-violet-950/20 via-gray-950 to-gray-950" />
         
         <div className="max-w-3xl mx-auto space-y-6 pt-4">
-          {/* Header with Back, TTS controls, and Original link */}
-          <div className="flex items-center justify-between gap-2">
+          {/* Sticky Header with Back, TTS controls, and Original link */}
+          <div className="sticky top-0 z-50 bg-gray-950/95 backdrop-blur-sm py-3 px-2 -mx-2 rounded-lg flex items-center justify-between gap-2">
             <button
               onClick={handleBack}
               className="flex items-center gap-2 px-4 py-2 bg-violet-600 hover:bg-violet-500 text-white rounded-lg transition-colors"
             >
               <ArrowLeft size={18} />
-              <span className="font-medium">Back</span>
+              <span className="font-medium hidden sm:inline">Back</span>
             </button>
             
             {/* TTS Controls */}
             {articleDetail && (
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-1 sm:gap-2">
                 {!isSpeaking ? (
                   <button
-                    onClick={startSpeaking}
-                    className="flex items-center gap-2 px-4 py-2 bg-green-600 hover:bg-green-500 text-white rounded-lg transition-colors"
+                    onClick={() => startSpeaking(0)}
+                    className="flex items-center gap-2 px-3 py-2 bg-green-600 hover:bg-green-500 text-white rounded-lg transition-colors"
                     title="Read article aloud"
                   >
                     <Volume2 size={18} />
@@ -332,12 +362,22 @@ export default function NewsPage() {
                       </button>
                     )}
                     <button
+                      onClick={skipToNextParagraph}
+                      className="flex items-center gap-2 px-3 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-lg transition-colors"
+                      title="Skip to next paragraph"
+                    >
+                      <SkipForward size={18} />
+                    </button>
+                    <button
                       onClick={stopSpeaking}
                       className="flex items-center gap-2 px-3 py-2 bg-red-600 hover:bg-red-500 text-white rounded-lg transition-colors"
                       title="Stop"
                     >
                       <VolumeX size={18} />
                     </button>
+                    <span className="text-xs text-gray-400 hidden sm:inline ml-1">
+                      {currentParagraph + 1}/{paragraphsRef.current.length || '?'}
+                    </span>
                   </>
                 )}
               </div>
@@ -403,27 +443,43 @@ export default function NewsPage() {
                     {articleDetail.title || selectedArticle.title}
                   </h1>
                   
-                  {/* Content with markdown styling */}
+                  {/* Content with markdown styling - click to speak from position */}
                   <div className="space-y-4">
                     {articleDetail.content.split('\n\n').map((paragraph, idx) => {
+                      // idx + 1 because title is paragraph 0
+                      const paragraphIndex = idx + 1;
+                      const isCurrentParagraph = isSpeaking && currentParagraph === paragraphIndex;
+                      
                       // Check if it's a heading (## or ###)
                       if (paragraph.startsWith('## ')) {
                         return (
-                          <h2 key={idx} className="text-xl md:text-2xl font-bold text-violet-300 mt-6 mb-2">
+                          <h2 
+                            key={idx} 
+                            onClick={() => startSpeaking(paragraphIndex)}
+                            className={`text-xl md:text-2xl font-bold text-violet-300 mt-6 mb-2 cursor-pointer hover:text-violet-200 transition-colors ${isCurrentParagraph ? 'bg-violet-900/30 -mx-2 px-2 rounded' : ''}`}
+                          >
                             {paragraph.replace('## ', '')}
                           </h2>
                         );
                       }
                       if (paragraph.startsWith('### ')) {
                         return (
-                          <h3 key={idx} className="text-lg md:text-xl font-semibold text-violet-200 mt-4 mb-2">
+                          <h3 
+                            key={idx}
+                            onClick={() => startSpeaking(paragraphIndex)}
+                            className={`text-lg md:text-xl font-semibold text-violet-200 mt-4 mb-2 cursor-pointer hover:text-violet-100 transition-colors ${isCurrentParagraph ? 'bg-violet-900/30 -mx-2 px-2 rounded' : ''}`}
+                          >
                             {paragraph.replace('### ', '')}
                           </h3>
                         );
                       }
                       if (paragraph.startsWith('#### ')) {
                         return (
-                          <h4 key={idx} className="text-base md:text-lg font-semibold text-gray-200 mt-3 mb-1">
+                          <h4 
+                            key={idx}
+                            onClick={() => startSpeaking(paragraphIndex)} 
+                            className={`text-base md:text-lg font-semibold text-gray-200 mt-3 mb-1 cursor-pointer hover:text-white transition-colors ${isCurrentParagraph ? 'bg-violet-900/30 -mx-2 px-2 rounded' : ''}`}
+                          >
                             {paragraph.replace('#### ', '')}
                           </h4>
                         );
@@ -432,7 +488,11 @@ export default function NewsPage() {
                       // Regular paragraph - render bold text
                       const parts = paragraph.split(/(\*\*[^*]+\*\*)/g);
                       return (
-                        <p key={idx} className="text-gray-300 text-lg leading-relaxed">
+                        <p 
+                          key={idx} 
+                          onClick={() => startSpeaking(paragraphIndex)}
+                          className={`text-gray-300 text-lg leading-relaxed cursor-pointer hover:text-white transition-colors ${isCurrentParagraph ? 'bg-violet-900/30 -mx-2 px-2 py-1 rounded text-white' : ''}`}
+                        >
                           {parts.map((part, i) => {
                             if (part.startsWith('**') && part.endsWith('**')) {
                               return <strong key={i} className="text-white font-semibold">{part.slice(2, -2)}</strong>;
