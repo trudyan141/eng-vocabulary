@@ -15,10 +15,26 @@ function decode(text: string): string {
 
 
 
+// Clean HTML - remove scripts and junk before processing
+function cleanHtml(html: string): string {
+  return html
+    // Remove script tags and content
+    .replace(/<script[\s\S]*?<\/script>/gi, '')
+    // Remove style tags
+    .replace(/<style[\s\S]*?<\/style>/gi, '')
+    // Remove comments
+    .replace(/<!--[\s\S]*?-->/g, '')
+    // Remove noscript
+    .replace(/<noscript[\s\S]*?<\/noscript>/gi, '');
+}
+
 // Extract paragraphs properly
 function extractParagraphs(html: string): string[] {
+  // First clean the HTML
+  const cleanedHtml = cleanHtml(html);
+  
   const paragraphs: string[] = [];
-  const pMatches = html.matchAll(/<p[^>]*>([\s\S]*?)<\/p>/gi);
+  const pMatches = cleanedHtml.matchAll(/<p[^>]*>([\s\S]*?)<\/p>/gi);
   
   for (const match of pMatches) {
     let text = match[1]
@@ -28,12 +44,27 @@ function extractParagraphs(html: string): string[] {
     
     text = decode(text);
     
-    // Filter out short or irrelevant paragraphs
-    if (text.length > 30 && 
-        !text.toLowerCase().includes('read more') &&
-        !text.toLowerCase().includes('related articles') &&
-        !text.toLowerCase().includes('click here') &&
-        !text.toLowerCase().includes('advertisement')) {
+    // Filter out short, irrelevant, or code-like paragraphs
+    const isJunk = 
+      text.length < 30 ||
+      text.toLowerCase().includes('read more') ||
+      text.toLowerCase().includes('related articles') ||
+      text.toLowerCase().includes('click here') ||
+      text.toLowerCase().includes('advertisement') ||
+      text.toLowerCase().includes('copy link') ||
+      text.toLowerCase().includes('most read') ||
+      // JavaScript code patterns
+      text.includes('window.') ||
+      text.includes('_taboola') ||
+      text.includes('function(') ||
+      text.includes('{mode:') ||
+      text.includes('container:') ||
+      // Navigation patterns  
+      /^(News|Politics|Education|Sports|World|Travel|Life|Business|Entertainment)\s/i.test(text) ||
+      // Very short words repeated (likely nav menu)
+      text.split(' ').length > 5 && text.split(' ').every(w => w.length < 15) && !text.includes('.');
+    
+    if (!isJunk) {
       paragraphs.push(text);
     }
   }
