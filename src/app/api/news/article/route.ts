@@ -99,7 +99,7 @@ export async function GET(request: Request) {
     // Actually, the current frontend splits by \n\n. 
     // Let's convert the Readability HTML content into the format the frontend expects.
     
-    const contentHtml = article.content || dom.window.document.body.innerHTML;
+    const contentHtml = article?.content || dom.window.document.body.innerHTML;
     const contentDom = new JSDOM(contentHtml);
     const paragraphs = Array.from(contentDom.window.document.querySelectorAll('p'))
         .map(p => p.textContent?.trim())
@@ -109,7 +109,7 @@ export async function GET(request: Request) {
     
     // If we still have nothing, use Readability's textContent as last resort
     if (!cleanContent || cleanContent.length < 100) {
-      cleanContent = article.textContent?.trim() || ogDescription || 'No content found';
+      cleanContent = article?.textContent?.trim() || ogDescription || 'No content found';
     }
 
     return NextResponse.json({ 
