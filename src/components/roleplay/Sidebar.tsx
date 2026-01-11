@@ -1,6 +1,7 @@
 'use client';
 
 import { Plus, X, Clock, Trash2 } from 'lucide-react';
+import { CircularProgress } from '@/components/ui/CircularProgress';
 import { HistoryItem, formatTimeAgo } from './utils';
 
 interface SidebarProps {
@@ -86,13 +87,9 @@ export default function Sidebar({
                           {item.title}
                         </p>
                         {item.score !== undefined && (
-                          <span className={`text-xs px-1.5 py-0.5 rounded font-medium ${
-                            item.score >= 80 ? 'bg-green-500/20 text-green-400' :
-                            item.score >= 50 ? 'bg-yellow-500/20 text-yellow-400' :
-                            'bg-red-500/20 text-red-400'
-                          }`}>
-                            {Math.round(item.score)}
-                          </span>
+                          <div className="shrink-0 ml-1">
+                            <CircularProgress value={item.score} size={30} strokeWidth={3} />
+                          </div>
                         )}
                       </div>
                       <div className="flex items-center gap-2 mt-1 ml-6">

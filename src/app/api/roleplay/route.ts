@@ -337,6 +337,7 @@ async function handleContinueOpinion(
     opinionQuestion: OpinionQuestion;
     conversationHistory: { role: 'user' | 'ai'; content: string }[];
     lastUserMessage: string;
+    speechScore?: number;
   }
 ): Promise<NextResponse> {
   const lastUserMsgClean = sanitizeUserInput(body.lastUserMessage);
@@ -359,6 +360,7 @@ ${context}
 TARGET LEVEL: ${body.targetLevel} (${levelDesc})
 
 USER MESSAGE: "${lastUserMsgClean}"
+${body.speechScore !== undefined ? `USER SPEECH CONFIDENCE: ${(body.speechScore * 100).toFixed(1)}% (Use this to evaluate Pronunciation clarity. <80% = Unclear, >90% = Clear)` : 'USER INPUT TYPE: Text (Pronunciation Not Applicable)'}
 
 TASK:
 1. Analyze user's answer to the opinion question.
@@ -410,6 +412,7 @@ async function handleContinueRoleplay(
     conversationHistory: { role: 'user' | 'ai'; content: string }[];
     lastUserMessage: string;
     completedObjectiveIds?: string[];
+    speechScore?: number;
   }
 ): Promise<NextResponse<ContinueRoleplayResponse | { error: string }>> {
   const lastUserMessage = sanitizeUserInput(body.lastUserMessage, 500);
@@ -464,6 +467,7 @@ CONVERSATION SO FAR:
 ${historyText}
 
 USER'S LATEST MESSAGE: "${lastUserMessage}"
+${body.speechScore !== undefined ? `USER SPEECH CONFIDENCE: ${(body.speechScore * 100).toFixed(1)}% (Use this to evaluate Pronunciation clarity. <80% = Unclear, >90% = Clear)` : 'USER INPUT TYPE: Text (Pronunciation Not Applicable)'}
 
 TASK: 
 1. Check if the user's message completes any PENDING objective

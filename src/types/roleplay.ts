@@ -121,6 +121,7 @@ export interface ContinueRoleplayRequest {
   scenario: RoleplayScenario;
   conversationHistory: { role: 'user' | 'ai'; content: string }[];
   lastUserMessage: string;
+  speechScore?: number;
 }
 
 export interface RegenerateSuggestionsRequest {
@@ -146,6 +147,7 @@ export interface ContinueOpinionRequest {
   opinionQuestion: OpinionQuestion;
   conversationHistory: { role: 'user' | 'ai'; content: string }[];
   lastUserMessage: string;
+  speechScore?: number;
 }
 
 export type RoleplayAPIRequest = 

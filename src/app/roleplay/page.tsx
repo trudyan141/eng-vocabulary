@@ -59,6 +59,7 @@ export default function RoleplayPage() {
   const [speechSupported, setSpeechSupported] = useState(false);
   const [silenceCountdown, setSilenceCountdown] = useState<number | null>(null);
   const [pendingAutoSubmit, setPendingAutoSubmit] = useState(false);
+  const [speechConfidence, setSpeechConfidence] = useState<number | undefined>(undefined);
   const recognitionRef = useRef<SpeechRecognition | null>(null);
   const silenceTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const finalTranscriptRef = useRef<string>('');
@@ -143,11 +144,15 @@ export default function RoleplayPage() {
         const results = event.results;
         let interimTranscript = '';
         let finalTranscript = '';
+        let totalConfidence = 0;
+        let finalSegmentsCount = 0;
         
         for (let i = 0; i < results.length; i++) {
           const transcript = results[i][0].transcript;
           if (results[i].isFinal) {
             finalTranscript += (finalTranscript ? ' ' : '') + transcript;
+            totalConfidence += results[i][0].confidence;
+            finalSegmentsCount++;
           } else {
             interimTranscript += transcript;
           }
@@ -155,6 +160,10 @@ export default function RoleplayPage() {
         
         const fullTranscript = finalTranscript + interimTranscript;
         setInputText(fullTranscript);
+
+        if (finalSegmentsCount > 0) {
+          setSpeechConfidence(totalConfidence / finalSegmentsCount);
+        }
         
         // If we have final result, start silence timeout
         if (finalTranscript) {
@@ -478,42 +487,7 @@ export default function RoleplayPage() {
         setIsLoading(false);
       }
     } else {
-      // Check for "Try Again" command
-      const normalizedText = text.trim().toLowerCase();
-      if (normalizedText === 'try again' || normalizedText.includes('try again') || normalizedText === 'retry') {
-         const lastAiMsg = session.messages.slice().reverse().find(m => m.role === 'ai');
-         if (lastAiMsg) {
-            // Clean up "Let's try" prefix if it exists to avoid infinite recursion
-            const contentToRepeat = lastAiMsg.content.split('\n\nLet\'s try')[0]
-              .replace(/^Okay, let's try that again\.\s*/i, '');
 
-            const retryMsg: RoleplayMessage = {
-               id: generateId(),
-               role: 'ai',
-               content: `Okay, let's try that again.\n\n${contentToRepeat}`,
-               timestamp: Date.now()
-            };
-            
-            setSession(prev => ({
-               ...prev,
-               messages: [...prev.messages, 
-                  { id: generateId(), role: 'user', content: text, timestamp: Date.now() }, 
-                  retryMsg
-               ]
-            }));
-            
-            if (autoSpeak && ttsSettings) {
-               speakMessage(retryMsg.content);
-            } else if (session.speakingType !== 'opinions' && speechSupported) {
-               // For roleplay, auto-listen
-               setTimeout(() => startListeningAfterAI(), 500);
-            }
-            
-            setIsLoading(false);
-            setInputText('');
-            return;
-         }
-      }
 
       const userMessage: RoleplayMessage = {
         id: generateId(),
@@ -552,6 +526,7 @@ export default function RoleplayPage() {
             opinionQuestion: session.opinionQuestion,
             conversationHistory,
             lastUserMessage: text,
+            speechScore: speechConfidence, // Pass confidence
           });
           
           const data = await response.json();
@@ -559,31 +534,31 @@ export default function RoleplayPage() {
           newSuggestions = data.suggestions;
 
           // Create assessment with detailed breakdown
-          newAssessment = {
-            id: generateId(),
-            messageId: aiMsgId, // Attach to AI message for Opinions
-            estimatedCEFR: data.assessment.estimatedCEFR,
-            estimatedIELTS: data.assessment.estimatedIELTS,
-            levelJustification: data.assessment.levelJustification,
-            strengths: data.assessment.strengths,
-            issues: data.assessment.issues,
-            quickFixes: data.assessment.quickFixes,
-            improvedAnswerOneLevelUp: data.assessment.improvedAnswerOneLevelUp || '',
-            whyThisIsHigher: data.assessment.whyThisIsHigher || [],
-            improvedAnswerTwoLevelsUp: data.assessment.improvedAnswerTwoLevelsUp || '',
-          improvedAnswerNative: data.assessment.improvedAnswerNative || '',
-          detailedBreakdown: {
-              pronunciationLevel: data.assessment.pronunciationLevel,
-              vocabularyLevel: data.assessment.vocabularyLevel,
-              phrasesLevel: data.assessment.phrasesLevel,
-              pronunciationNotes: data.assessment.pronunciationNotes || 'Good flow.',
-              vocabularyNotes: data.assessment.vocabularyNotes || 'Appropriate vocabulary.',
-              phrasesNotes: data.assessment.phrasesNotes || 'Clear sentences.',
-            }
-          };
-
-          // Calculate score
           if (data.assessment) {
+            newAssessment = {
+              id: generateId(),
+              messageId: aiMsgId, // Attach to AI message for Opinions
+              estimatedCEFR: data.assessment.estimatedCEFR,
+              estimatedIELTS: data.assessment.estimatedIELTS,
+              levelJustification: data.assessment.levelJustification,
+              strengths: data.assessment.strengths,
+              issues: data.assessment.issues,
+              quickFixes: data.assessment.quickFixes,
+              improvedAnswerOneLevelUp: data.assessment.improvedAnswerOneLevelUp || '',
+              whyThisIsHigher: data.assessment.whyThisIsHigher || [],
+              improvedAnswerTwoLevelsUp: data.assessment.improvedAnswerTwoLevelsUp || '',
+              improvedAnswerNative: data.assessment.improvedAnswerNative || '',
+              detailedBreakdown: {
+                pronunciationLevel: data.assessment.pronunciationLevel,
+                vocabularyLevel: data.assessment.vocabularyLevel,
+                phrasesLevel: data.assessment.phrasesLevel,
+                pronunciationNotes: data.assessment.pronunciationNotes || 'Good flow.',
+                vocabularyNotes: data.assessment.vocabularyNotes || 'Appropriate vocabulary.',
+                phrasesNotes: data.assessment.phrasesNotes || 'Clear sentences.',
+              }
+            };
+  
+            // Calculate score
             const turnScore = calculateFinalScore(
               session.mode,
               session.targetLevel,
@@ -604,6 +579,7 @@ export default function RoleplayPage() {
             conversationHistory,
             lastUserMessage: text,
             completedObjectiveIds: session.completedObjectiveIds || [],
+            speechScore: speechConfidence, // Pass confidence
           });
 
           const data: ContinueRoleplayResponse = await response.json();
@@ -692,9 +668,10 @@ export default function RoleplayPage() {
       } finally {
         setIsLoading(false);
         inputRef.current?.focus();
+        setSpeechConfidence(undefined);
       }
     }
-  }, [inputText, isLoading, isListening, session, callAPI, autoSpeak, ttsSettings, speakMessage, startListeningAfterAI, speechSupported]);
+  }, [inputText, isLoading, isListening, session, callAPI, autoSpeak, ttsSettings, speakMessage, startListeningAfterAI, speechSupported, speechConfidence]);
 
   // Keep handleSendRef updated for auto-submit
   useEffect(() => {

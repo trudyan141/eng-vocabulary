@@ -31,6 +31,18 @@ export default function MessageBubble({
   return (
     <div className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}>
       <div className={`max-w-[85%] space-y-2 ${message.role === 'user' ? 'items-end' : 'items-start'} flex flex-col`}>
+        {/* For AI: Assessment typically comes first in the flow of "Here is your result", then "Next question" */}
+        {message.role === 'ai' && assessment && (
+          <AssessmentCard
+            assessment={assessment}
+            isExpanded={isExpanded}
+            mode={mode}
+            targetLevel={targetLevel}
+            onToggle={() => onToggleAssessment(assessment.id)}
+          />
+        )}
+
+        {/* Message Content */}
         <div
           className={`px-4 py-3 rounded-2xl ${
             message.role === 'user'
@@ -64,12 +76,35 @@ export default function MessageBubble({
           )}
         </div>
 
-        {assessment && (
-          <AssessmentCard
+        {/* For User: Assessment usually appears attached to their bubble, or if we want consistent UI, keep it consistent.
+            But user request specifically was about the AI's response text being below the assessment.
+            Let's keep User assessments below for now (or hide them if not needed, but usually they are on AI side?).
+            Actually, the assessment is linked to the USER message but displayed on the AI side often?
+            Wait, the logic in Page.tsx assigns assessment to the USER message ID, but the UI might render it differently.
+            MessageBubble receives `assessment`. If it's the USER's message bubble, existing logic put it below.
+            If it's the AI's message (which contains the "Assessment" text often), it's separate.
+            The user said "cai cau chat nay" (this chat sentence) referring to the AI's reply.
+            So I swapped only for AI messages above.
+            But wait, `assessment` prop is passed to the bubble that OWNS the assessment.
+            In `Page.tsx`, we create `newAssessment` and assign `messageId: userMessage.id` (User Message! not AI message).
+            BUT we also map: `messages: prev.messages.map(m => (m.id === userMessage.id ...) ? { ...m, assessmentId: ... }`.
+            So the AssessmentCard is rendered INSIDE the User's MessageBubble.
+            Wait, the screenshot shows the AI bubble (Dark gray) and the Assessment Card below it?
+            Actually, looking at the screenshot: The Assessment Card is dark, the "That's a very clear answer" bubble is grayish.
+            User messages are Violet.
+            So the Assessment Card is appearing alongside the AI response?
+            Let's check `RoleplayPage` again.
+            Line 660: `assessmentId: session.speakingType === 'opinions' ? newAssessment.id : undefined`.
+            In Opinions Mode, the AI message gets the `assessmentId` attached!
+            Ah! So in Opinions mode, the Assessment belongs to the AI message.
+            So my change to swap valid for `message.role === 'ai'` is correct.
+        */}
+        {message.role === 'user' && assessment && (
+           <AssessmentCard
             assessment={assessment}
             isExpanded={isExpanded}
             mode={mode}
-            targetLevel={targetLevel} // Pass target level
+            targetLevel={targetLevel}
             onToggle={() => onToggleAssessment(assessment.id)}
           />
         )}

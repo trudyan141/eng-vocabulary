@@ -3,6 +3,7 @@ import { Inter } from "next/font/google";
 import "./globals.css";
 import Navigation from "@/components/Navigation";
 import { Toaster } from "sonner";
+import Script from "next/script";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -91,6 +92,21 @@ export default function RootLayout({
             `,
           }}
         />
+
+        {/* Google Analytics */}
+        <Script
+          src="https://www.googletagmanager.com/gtag/js?id=G-Q03XCPM2ZQ"
+          strategy="afterInteractive"
+        />
+        <Script id="google-analytics" strategy="afterInteractive">
+          {`
+            window.dataLayer = window.dataLayer || [];
+            function gtag(){dataLayer.push(arguments);}
+            gtag('js', new Date());
+
+            gtag('config', 'G-Q03XCPM2ZQ');
+          `}
+        </Script>
       </body>
     </html>
   );
