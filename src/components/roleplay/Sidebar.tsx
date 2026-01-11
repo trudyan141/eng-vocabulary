@@ -93,7 +93,7 @@ export default function Sidebar({
                     </div>
                     <button
                       onClick={(e) => onDeleteHistory(item.id, e)}
-                      className="p-1 text-gray-500 hover:text-red-400 opacity-0 group-hover:opacity-100 transition-opacity"
+                      className="p-1 text-gray-500 hover:text-red-400 opacity-100 lg:opacity-0 lg:group-hover:opacity-100 transition-opacity"
                     >
                       <Trash2 size={14} />
                     </button>
