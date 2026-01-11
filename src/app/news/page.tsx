@@ -29,6 +29,7 @@ export default function NewsPage() {
   // Auto-translate state
   const [autoTranslate, setAutoTranslate] = useState(false);
   const [currentTranslation, setCurrentTranslation] = useState<string | null>(null);
+  const [translationLoading, setTranslationLoading] = useState(false);
 
   // Load TTS settings
   useEffect(() => {
@@ -42,6 +43,29 @@ export default function NewsPage() {
     };
     loadTtsSettings();
   }, []);
+  
+  // Fetch translation when autoTranslate is enabled mid-speech
+  useEffect(() => {
+    if (autoTranslate && isSpeaking && paragraphsRef.current[currentParagraph]) {
+      const text = paragraphsRef.current[currentParagraph];
+      setTranslationLoading(true);
+      setCurrentTranslation(null);
+      
+      fetch('/api/translate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text, from: 'en', to: 'vi' }),
+      })
+        .then(res => res.ok ? res.json() : null)
+        .then(data => {
+          if (data) setCurrentTranslation(data.translated);
+        })
+        .catch(() => {})
+        .finally(() => setTranslationLoading(false));
+    } else if (!autoTranslate) {
+      setCurrentTranslation(null);
+    }
+  }, [autoTranslate, isSpeaking, currentParagraph]);
 
   const fetchNews = useCallback(async (sourceId?: string | null, forceRefresh = false) => {
     const CACHE_KEY = 'news_cache';
@@ -159,12 +183,20 @@ export default function NewsPage() {
     fetchNews();
   }, [fetchNews]);
 
-  // Cleanup: stop speech when component unmounts
+
+  // Cleanup: stop speech when component unmounts or page refreshes
   useEffect(() => {
-    return () => {
+    const handleBeforeUnload = () => {
       isSpeakingRef.current = false;
       stopCurrentAudio();
       window.speechSynthesis.cancel();
+    };
+    
+    window.addEventListener('beforeunload', handleBeforeUnload);
+    
+    return () => {
+      window.removeEventListener('beforeunload', handleBeforeUnload);
+      handleBeforeUnload();
     };
   }, []);
 
@@ -251,6 +283,8 @@ export default function NewsPage() {
       
       // Fetch translation if auto-translate is enabled
       if (autoTranslate && text.length > 0) {
+        setTranslationLoading(true);
+        setCurrentTranslation(null);
         try {
           const res = await fetch('/api/translate', {
             method: 'POST',
@@ -263,9 +297,12 @@ export default function NewsPage() {
           }
         } catch {
           // Ignore translation errors
+        } finally {
+          setTranslationLoading(false);
         }
       } else {
         setCurrentTranslation(null);
+        setTranslationLoading(false);
       }
       
       try {
@@ -406,19 +443,26 @@ export default function NewsPage() {
                     </span>
                   </>
                 )}
-                
-                {/* Auto-translate toggle */}
+              </div>
+            )}
+            
+            {/* Auto-translate toggle - separate from TTS controls */}
+            {articleDetail && (
+              <div className="flex items-center gap-1 bg-gray-800/50 px-2 py-1.5 rounded-lg">
+                <Languages size={14} className="text-gray-400" />
+                <span className="text-xs text-gray-400 hidden sm:inline">VI</span>
                 <button
                   onClick={() => setAutoTranslate(!autoTranslate)}
-                  className={`flex items-center gap-1 px-2 py-2 rounded-lg transition-colors ${
-                    autoTranslate 
-                      ? 'bg-blue-600 hover:bg-blue-500 text-white' 
-                      : 'bg-gray-700 hover:bg-gray-600 text-gray-300'
+                  className={`relative w-10 h-5 rounded-full transition-colors ${
+                    autoTranslate ? 'bg-blue-600' : 'bg-gray-600'
                   }`}
-                  title={autoTranslate ? 'Disable auto-translate' : 'Enable auto-translate to Vietnamese'}
+                  title={autoTranslate ? 'Tắt dịch tự động' : 'Bật dịch tự động sang tiếng Việt'}
                 >
-                  <Languages size={16} />
-                  <span className="text-xs hidden sm:inline">VI</span>
+                  <span 
+                    className={`absolute top-0.5 left-0.5 w-4 h-4 bg-white rounded-full transition-transform shadow ${
+                      autoTranslate ? 'translate-x-5' : 'translate-x-0'
+                    }`}
+                  />
                 </button>
               </div>
             )}
@@ -430,7 +474,7 @@ export default function NewsPage() {
               className="flex items-center gap-2 px-4 py-2 bg-gray-800 hover:bg-gray-700 text-gray-300 hover:text-white rounded-lg transition-colors"
             >
               <ExternalLink size={16} />
-              <span className="text-sm">Original</span>
+              <span className="text-sm hidden sm:inline">Original</span>
             </a>
           </div>
         </div>
@@ -489,10 +533,17 @@ export default function NewsPage() {
                     {articleDetail.title || selectedArticle.title}
                   </h1>
                   {/* Translation for title */}
-                  {isSpeaking && currentParagraph === 0 && autoTranslate && currentTranslation && (
-                    <p className="text-blue-300 text-lg italic mt-2 -mx-2 px-2 py-2 bg-blue-900/20 rounded border-l-2 border-blue-500">
-                      🇻🇳 {currentTranslation}
-                    </p>
+                  {isSpeaking && currentParagraph === 0 && autoTranslate && (
+                    <div className="text-blue-300 text-base italic mt-2 -mx-2 px-2 py-2 bg-blue-900/20 rounded border-l-2 border-blue-500">
+                      {translationLoading ? (
+                        <span className="flex items-center gap-2">
+                          <Loader2 size={14} className="animate-spin" />
+                          Translating to Vietnamese...
+                        </span>
+                      ) : currentTranslation ? (
+                        <span>🇻🇳 {currentTranslation}</span>
+                      ) : null}
+                    </div>
                   )}
                   
                   {/* Content with markdown styling - click to speak from position */}
@@ -553,10 +604,17 @@ export default function NewsPage() {
                             })}
                           </p>
                           {/* Show Vietnamese translation below highlighted paragraph */}
-                          {isCurrentParagraph && autoTranslate && currentTranslation && (
-                            <p className="text-blue-300 text-base italic mt-2 -mx-2 px-2 py-2 bg-blue-900/20 rounded border-l-2 border-blue-500">
-                              🇻🇳 {currentTranslation}
-                            </p>
+                          {isCurrentParagraph && autoTranslate && (
+                            <div className="text-blue-300 text-base italic mt-2 -mx-2 px-2 py-2 bg-blue-900/20 rounded border-l-2 border-blue-500">
+                              {translationLoading ? (
+                                <span className="flex items-center gap-2">
+                                  <Loader2 size={14} className="animate-spin" />
+                                  Translating to Vietnamese...
+                                </span>
+                              ) : currentTranslation ? (
+                                <span>🇻🇳 {currentTranslation}</span>
+                              ) : null}
+                            </div>
                           )}
                         </div>
                       );
