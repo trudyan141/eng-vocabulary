@@ -41,8 +41,8 @@ export async function speakSentence(
   settings: TTSSettings,
   voiceConfig?: VoiceConfig
 ): Promise<void> {
-  // Stop any currently playing audio
-  stopCurrentAudio();
+  // Note: removed stopCurrentAudio() - caller should manage stopping if needed
+  // This allows sequential sentences to be spoken without interruption
 
   const provider = settings.provider;
   

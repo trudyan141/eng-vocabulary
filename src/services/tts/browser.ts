@@ -46,8 +46,8 @@ export function speak(text: string, config?: VoiceConfig): Promise<void> {
   }
 
   return new Promise((resolve, reject) => {
-    // Cancel any ongoing speech
-    synthesis.cancel();
+    // Note: Don't cancel here - let caller manage stopping if needed
+    // This allows sequential speech to work properly
 
     const utterance = new SpeechSynthesisUtterance(text);
     
@@ -74,8 +74,10 @@ export function speak(text: string, config?: VoiceConfig): Promise<void> {
 
     utterance.onend = () => resolve();
     utterance.onerror = (event) => {
-      if (event.error === 'canceled') {
-        resolve(); // Don't treat cancellation as error
+      // Don't treat cancellation or interruption as fatal errors
+      // These happen when user skips to another paragraph
+      if (event.error === 'canceled' || event.error === 'interrupted') {
+        resolve(); 
       } else {
         reject(new Error(`Speech synthesis error: ${event.error}`));
       }

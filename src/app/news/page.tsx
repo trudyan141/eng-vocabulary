@@ -158,6 +158,8 @@ export default function NewsPage() {
   // Cleanup: stop speech when component unmounts
   useEffect(() => {
     return () => {
+      isSpeakingRef.current = false;
+      stopCurrentAudio();
       window.speechSynthesis.cancel();
     };
   }, []);
@@ -196,6 +198,14 @@ export default function NewsPage() {
   const startSpeaking = async (fromParagraph = 0) => {
     if (!articleDetail) return;
     
+    // First stop any existing speech
+    isSpeakingRef.current = false;
+    stopCurrentAudio();
+    window.speechSynthesis.cancel();
+    
+    // Small delay to let previous loop exit
+    await new Promise(r => setTimeout(r, 50));
+    
     // Load settings if not available
     let settings = ttsSettings;
     if (!settings) {
@@ -211,24 +221,22 @@ export default function NewsPage() {
     
     console.log('Starting TTS with settings:', settings);
     
-    // Stop any current speech
-    stopCurrentAudio();
-    window.speechSynthesis.cancel();
-    
     // Build paragraphs array
     const paragraphs = [articleDetail.title, ...articleDetail.content.split('\n\n').map(p => getPlainText(p))].filter(p => p.trim().length > 0);
     paragraphsRef.current = paragraphs;
     
     console.log('Speaking', paragraphs.length, 'paragraphs from index', fromParagraph);
     
+    // Set ref directly (state update is async and won't be ready for loop)
+    isSpeakingRef.current = true;
     setIsSpeaking(true);
     setIsPaused(false);
     
     // Speak paragraphs sequentially
     for (let idx = fromParagraph; idx < paragraphs.length; idx++) {
-      // Check if stopped
+      // Check if stopped (must check ref, not state)
       if (!isSpeakingRef.current) {
-        console.log('Speaking stopped by user');
+        console.log('Speaking stopped');
         break;
       }
       
@@ -241,25 +249,24 @@ export default function NewsPage() {
         await speakSentence(text, settings);
       } catch (err) {
         console.error('TTS error:', err);
-        break;
+        // Don't break on error - might just be interrupted
       }
     }
     
-    setIsSpeaking(false);
-    setIsPaused(false);
-    setCurrentParagraph(0);
+    // Clean up only if we weren't interrupted by another call
+    if (isSpeakingRef.current) {
+      isSpeakingRef.current = false;
+      setIsSpeaking(false);
+      setIsPaused(false);
+      setCurrentParagraph(0);
+    }
   };
   
-  // Ref to track speaking state for async loop
+  // Ref to track speaking state for async loop (manually managed)
   const isSpeakingRef = useRef(false);
-  useEffect(() => {
-    isSpeakingRef.current = isSpeaking;
-  }, [isSpeaking]);
   
   // Skip to next paragraph
   const skipToNextParagraph = () => {
-    stopCurrentAudio();
-    window.speechSynthesis.cancel();
     const nextIdx = currentParagraph + 1;
     if (nextIdx < paragraphsRef.current.length) {
       startSpeaking(nextIdx);
@@ -281,10 +288,13 @@ export default function NewsPage() {
   };
 
   const stopSpeaking = () => {
+    // CRITICAL: Set ref to false to stop async loop
+    isSpeakingRef.current = false;
     stopCurrentAudio();
     window.speechSynthesis.cancel();
     setIsSpeaking(false);
     setIsPaused(false);
+    setCurrentParagraph(0);
   };
 
   const formatDate = (dateStr: string) => {
