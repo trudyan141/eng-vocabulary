@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { ArticleDetail } from '@/data/newsData';
+
 import { JSDOM } from 'jsdom';
 import { Readability } from '@mozilla/readability';
 
@@ -76,7 +76,7 @@ export async function GET(request: Request) {
     } catch { /* ignore */ }
 
     // Fallback image extraction if Readability misses it
-    let imageUrl = article?.siteName ? undefined : undefined; // Readability doesn't always get image
+    let imageUrl: string | undefined = undefined; 
     if (!imageUrl) {
         imageUrl = dom.window.document.querySelector('meta[property="og:image"]')?.getAttribute('content') || undefined;
     }
@@ -102,7 +102,7 @@ export async function GET(request: Request) {
     // Actually, the current frontend splits by \n\n. 
     // Let's convert the Readability HTML content into the format the frontend expects.
     
-    const contentDom = new JSDOM(article.content);
+    const contentDom = new JSDOM(article.content || '');
     const paragraphs = Array.from(contentDom.window.document.querySelectorAll('p'))
         .map(p => p.textContent?.trim())
         .filter(text => text && text.length > 20); // Filter empty/short lines
@@ -112,10 +112,10 @@ export async function GET(request: Request) {
     return NextResponse.json({ 
       success: true, 
       article: {
-        title: article.title,
-        content: cleanContent || article.textContent, // Fallback to raw text
+        title: article.title || 'Untitled',
+        content: cleanContent || article.textContent || 'No content available', 
         imageUrl: imageUrl, 
-        author: article.byline,
+        author: article.byline || undefined,
         pubDate: pubDate,
         source: source,
       } 

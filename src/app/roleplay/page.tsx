@@ -2,9 +2,8 @@
 
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { Menu } from 'lucide-react';
-import { getSettings } from '@/services/storage';
+import { useSettings } from '@/hooks/useSettings';
 import { speakSentence, stopCurrentAudio } from '@/services/tts';
-import { TTSSettings, RoleplaySettings } from '@/types';
 import {
   RoleplaySession,
   RoleplayMessage,
@@ -44,15 +43,16 @@ export default function RoleplayPage() {
   const [isRegenerating, setIsRegenerating] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [inputText, setInputText] = useState('');
-  const [apiKey, setApiKey] = useState<string | null>(null);
   const [expandedAssessments, setExpandedAssessments] = useState<Set<string>>(new Set());
   const [objectiveToast, setObjectiveToast] = useState<string | null>(null);
   
-  // TTS state
-  const [ttsSettings, setTtsSettings] = useState<TTSSettings | null>(null);
-  const [roleplaySettings, setRoleplaySettings] = useState<RoleplaySettings | null>(null);
-  const [autoSpeak, setAutoSpeak] = useState(true);
+  const { settings } = useSettings();
+  const ttsSettings = settings.tts;
+  const roleplaySettings = settings.roleplay;
+  const apiKey = settings.geminiApiKey;
+  
   const [isSpeaking, setIsSpeaking] = useState(false);
+  const [autoSpeak, setAutoSpeak] = useState(true);
   
   // Voice input state
   const [isListening, setIsListening] = useState(false);
@@ -66,15 +66,13 @@ export default function RoleplayPage() {
   const autoSubmitEnabledRef = useRef(true);
   const handleSendRef = useRef<(() => void) | null>(null);
   
-  // Sidebar state
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   // Refs
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
 
-  // Constants for silence detection
-  const SILENCE_TIMEOUT_MS = 2000; // 2 seconds - industry standard for conversation
+  // Constants for silence detection (legacy)
   const COUNTDOWN_INTERVAL_MS = 100;
 
   // Clear silence timeout
@@ -182,16 +180,10 @@ export default function RoleplayPage() {
         }
       };
       
-      recognition.onerror = () => {
-        setIsListening(false);
-        clearSilenceTimeout();
-      };
-      
       recognition.onend = () => {
         setIsListening(false);
         clearSilenceTimeout();
       };
-      
       recognitionRef.current = recognition;
     }
     
@@ -206,15 +198,6 @@ export default function RoleplayPage() {
   // Load settings and session on mount
   useEffect(() => {
     const init = async () => {
-      try {
-        const settings = await getSettings();
-        setApiKey(settings.geminiApiKey || null);
-        setTtsSettings(settings.tts);
-        setRoleplaySettings(settings.roleplay || { autoSubmit: false, silenceDuration: 2000 });
-      } catch {
-        console.error('Failed to load settings');
-      }
-
       const saved = loadSession();
       if (saved && (saved.scenario || saved.opinionQuestion)) {
         setSession(saved);
@@ -824,7 +807,7 @@ export default function RoleplayPage() {
             </button>
 
             <WelcomeScreen
-              apiKey={apiKey}
+              apiKey={apiKey || null}
               inputText={inputText}
               onInputChange={setInputText}
               onSend={handleWelcomeSend}

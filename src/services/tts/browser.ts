@@ -51,12 +51,21 @@ export function speak(text: string, config?: VoiceConfig): Promise<void> {
 
     const utterance = new SpeechSynthesisUtterance(text);
     
-    // Find voice by ID (name)
-    if (config?.voiceId) {
+    const voiceId = config?.voiceId;
+    if (voiceId) {
       const voices = synthesis.getVoices();
-      const voice = voices.find(v => v.name === config.voiceId);
+      let voice = voices.find(v => v.name === voiceId);
+      
+      // Strict fallback: if name doesn't match exactly, try case-insensitive or partial
+      if (!voice) {
+        voice = voices.find(v => v.name.toLowerCase() === voiceId.toLowerCase());
+      }
+
       if (voice) {
         utterance.voice = voice;
+        utterance.lang = voice.lang; // Use voice's native language
+      } else {
+        utterance.lang = 'en-US'; // Fallback lang if voice not found
       }
     } else {
       // Default to English voice
@@ -65,12 +74,14 @@ export function speak(text: string, config?: VoiceConfig): Promise<void> {
                           voices.find(v => v.lang.startsWith('en'));
       if (englishVoice) {
         utterance.voice = englishVoice;
+        utterance.lang = englishVoice.lang;
+      } else {
+        utterance.lang = 'en-US';
       }
     }
 
     utterance.rate = config?.speed || 1;
     utterance.pitch = config?.pitch || 1;
-    utterance.lang = 'en-US';
 
     utterance.onend = () => resolve();
     utterance.onerror = (event) => {

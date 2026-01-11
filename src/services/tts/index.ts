@@ -87,7 +87,7 @@ export async function speakSentence(
         break;
       default:
         // Fallback to browser
-        await browserTTS.speak(text, voiceConfig);
+        await browserTTS.speak(text, effectiveVoiceConfig);
         return;
     }
 
@@ -100,7 +100,7 @@ export async function speakSentence(
     console.error(`TTS error with ${provider}:`, error);
     // Fallback to browser TTS
     console.log('Falling back to browser TTS');
-    await browserTTS.speak(text, voiceConfig);
+    await browserTTS.speak(text, effectiveVoiceConfig);
   }
 }
 
