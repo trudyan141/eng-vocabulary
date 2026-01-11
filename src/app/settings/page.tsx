@@ -424,7 +424,7 @@ export default function SettingsPage() {
           </p>
           <div className="flex items-center gap-3 mt-2">
             <p className="text-sm text-gray-500">
-              Version 2.0.0
+              Version 2.1.0
             </p>
             <button
               onClick={() => setShowChangelog(true)}
@@ -457,13 +457,43 @@ export default function SettingsPage() {
             </div>
             
             <div className="px-6 py-4 space-y-6">
-              {/* Version 2.0.0 */}
+              {/* Version 2.1.0 */}
               <div>
                 <div className="flex items-center gap-2 mb-3">
-                  <span className="px-2 py-1 bg-violet-500/20 text-violet-400 rounded text-sm font-bold">v2.0.0</span>
+                  <span className="px-2 py-1 bg-violet-500/20 text-violet-400 rounded text-sm font-bold">v2.1.0</span>
                   <span className="text-xs text-gray-500">Current</span>
                 </div>
                 <div className="space-y-3 pl-3 border-l-2 border-violet-500/30">
+                  <div>
+                    <h4 className="text-sm font-medium text-white">🗣️ Speaking Mode</h4>
+                    <p className="text-xs text-gray-400 mt-1">
+                      Unified speaking practice with two powerful modes:
+                    </p>
+                    <ul className="list-disc list-inside text-xs text-gray-400 mt-1 space-y-1">
+                      <li>
+                        <span className="text-gray-300 font-medium">Role Play:</span> Practice conversations in specific scenarios (shopping, traveling, etc.)
+                      </li>
+                      <li>
+                        <span className="text-gray-300 font-medium">Opinions:</span> Answer thought-provoking questions and get feedback on your reasoning
+                      </li>
+                    </ul>
+                  </div>
+                  <div>
+                    <h4 className="text-sm font-medium text-white">✨ Enhanced Assessment</h4>
+                    <p className="text-xs text-gray-400 mt-1">
+                      New detailed analysis including <strong>2 Levels Up</strong> and <strong>Native Level (C2)</strong> sample answers to help you improve faster.
+                      Improved scoring logic for more accurate assessment.
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Version 2.0.0 */}
+              <div>
+                <div className="flex items-center gap-2 mb-3">
+                  <span className="px-2 py-1 bg-gray-800 text-gray-400 rounded text-sm font-bold">v2.0.0</span>
+                </div>
+                <div className="space-y-3 pl-3 border-l-2 border-gray-800">
                   <div>
                     <h4 className="text-sm font-medium text-white">📰 News Reader</h4>
                     <p className="text-xs text-gray-400 mt-1">
