@@ -45,6 +45,7 @@ export default function RoleplayPage() {
   const [inputText, setInputText] = useState('');
   const [expandedAssessments, setExpandedAssessments] = useState<Set<string>>(new Set());
   const [objectiveToast, setObjectiveToast] = useState<string | null>(null);
+  const isListeningRef = useRef(false);
   
   const { settings } = useSettings();
   const ttsSettings = settings.tts;
@@ -117,6 +118,7 @@ export default function RoleplayPage() {
       if (finalTranscriptRef.current.trim() && autoSubmitEnabledRef.current) {
         // Stop recognition
         if (recognitionRef.current) {
+          isListeningRef.current = false;
           recognitionRef.current.stop();
         }
         setIsListening(false);
@@ -132,11 +134,15 @@ export default function RoleplayPage() {
     const SpeechRecognitionAPI = window.SpeechRecognition || window.webkitSpeechRecognition;
     setSpeechSupported(!!SpeechRecognitionAPI);
     
+    // Check if on mobile (especially Android where 'continuous' is unreliable)
+    const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+    const isAndroid = /Android/i.test(navigator.userAgent);
+    
     if (SpeechRecognitionAPI) {
       const recognition = new SpeechRecognitionAPI();
-      recognition.continuous = true; // Keep listening for multiple phrases
+      recognition.continuous = true;
       recognition.interimResults = true;
-      recognition.lang = 'en-US';
+      recognition.lang = 'en-US'; // Default to en-US
       
       recognition.onresult = (event: SpeechRecognitionEvent) => {
         const results = event.results;
@@ -174,6 +180,10 @@ export default function RoleplayPage() {
       
       // onspeechend fires when user stops speaking
       recognition.onspeechend = () => {
+        // On Android, this fires very aggressively. 
+        // We prefer to wait for the actual silence defined in settings.
+        if (isAndroid) return;
+
         // Start countdown if we have text
         if (finalTranscriptRef.current.trim() || inputRef.current?.value.trim()) {
           startSilenceTimeout(finalTranscriptRef.current || inputRef.current?.value || '');
@@ -181,8 +191,25 @@ export default function RoleplayPage() {
       };
       
       recognition.onend = () => {
-        setIsListening(false);
-        clearSilenceTimeout();
+        // Only stop listening if we're not supposed to be listening anymore
+        // On Android, recognition often ends prematurely even with continuous: true
+        if (isMobile && isListeningRef.current) {
+          try {
+            // Small delay to prevent rapid-fire restart loops or CPU spikes
+            setTimeout(() => {
+              if (isListeningRef.current && recognitionRef.current) {
+                recognitionRef.current.start();
+              }
+            }, 100);
+          } catch (e) {
+            console.error('Failed to restart recognition:', e);
+            setIsListening(false);
+          }
+        } else {
+          isListeningRef.current = false;
+          setIsListening(false);
+          clearSilenceTimeout();
+        }
       };
       recognitionRef.current = recognition;
     }
@@ -239,23 +266,26 @@ export default function RoleplayPage() {
     }
   }, [pendingAutoSubmit, inputText, isLoading]);
 
-  // Toggle voice input
+  // Toggle listening
   const toggleListening = useCallback(() => {
-    if (!recognitionRef.current) return;
-    
+    if (!speechSupported || !recognitionRef.current) return;
+
     if (isListening) {
+      isListeningRef.current = false;
       recognitionRef.current.stop();
       setIsListening(false);
+      clearSilenceTimeout();
     } else {
       try {
+        isListeningRef.current = true;
         recognitionRef.current.start();
         setIsListening(true);
-        setInputText('');
-      } catch {
-        setError('Could not start voice recognition. Please try again.');
+        inputRef.current?.focus();
+      } catch (err) {
+        console.error('Speech recognition error:', err);
       }
     }
-  }, [isListening]);
+  }, [isListening, speechSupported, clearSilenceTimeout]);
 
   // Speak AI message (and auto-start mic when done)
   const speakMessage = useCallback(async (text: string) => {
@@ -270,6 +300,7 @@ export default function RoleplayPage() {
     const startMicAfterSpeaking = () => {
       if (speechSupported && recognitionRef.current) {
         try {
+          isListeningRef.current = true;
           recognitionRef.current.start();
           setIsListening(true);
           setInputText('');
@@ -311,11 +342,12 @@ export default function RoleplayPage() {
     setTimeout(() => {
       if (recognitionRef.current && !isListening) {
         try {
+          isListeningRef.current = true;
           recognitionRef.current.start();
           setIsListening(true);
           setInputText('');
-        } catch {
-          // Ignore
+        } catch (err) {
+          console.error('Failed to auto-start mic:', err);
         }
       }
     }, delay);
@@ -351,6 +383,7 @@ export default function RoleplayPage() {
     if (!text || isLoading) return;
 
     if (isListening && recognitionRef.current) {
+      isListeningRef.current = false;
       recognitionRef.current.stop();
       setIsListening(false);
     }

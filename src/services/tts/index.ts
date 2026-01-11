@@ -115,7 +115,7 @@ async function playBlob(blob: Blob): Promise<void> {
       resolve();
     };
 
-    currentAudio.onerror = (e) => {
+    currentAudio.onerror = () => {
       URL.revokeObjectURL(url);
       currentAudio = null;
       reject(new Error('Failed to play audio'));
