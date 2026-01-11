@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { NewsArticle, ArticleDetail, NewsSite } from '@/data/newsData';
-import { ExternalLink, Newspaper, Loader2, RefreshCw, Clock, ArrowLeft, Volume2, VolumeX, Pause, Play, SkipForward } from 'lucide-react';
+import { ExternalLink, Newspaper, Loader2, RefreshCw, Clock, ArrowLeft, Volume2, VolumeX, Pause, Play, SkipForward, Languages } from 'lucide-react';
 import { getSettings } from '@/services/storage';
 import { speakSentence, stopCurrentAudio } from '@/services/tts';
 import { AppSettings } from '@/types';
@@ -25,6 +25,10 @@ export default function NewsPage() {
   const [currentParagraph, setCurrentParagraph] = useState(0);
   const [ttsSettings, setTtsSettings] = useState<AppSettings['tts'] | null>(null);
   const paragraphsRef = useRef<string[]>([]);
+  
+  // Auto-translate state
+  const [autoTranslate, setAutoTranslate] = useState(false);
+  const [currentTranslation, setCurrentTranslation] = useState<string | null>(null);
 
   // Load TTS settings
   useEffect(() => {
@@ -231,6 +235,7 @@ export default function NewsPage() {
     isSpeakingRef.current = true;
     setIsSpeaking(true);
     setIsPaused(false);
+    setCurrentTranslation(null);
     
     // Speak paragraphs sequentially
     for (let idx = fromParagraph; idx < paragraphs.length; idx++) {
@@ -243,6 +248,25 @@ export default function NewsPage() {
       setCurrentParagraph(idx);
       const text = paragraphs[idx];
       console.log('Speaking paragraph', idx + 1, '/', paragraphs.length);
+      
+      // Fetch translation if auto-translate is enabled
+      if (autoTranslate && text.length > 0) {
+        try {
+          const res = await fetch('/api/translate', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ text, from: 'en', to: 'vi' }),
+          });
+          if (res.ok) {
+            const data = await res.json();
+            setCurrentTranslation(data.translated);
+          }
+        } catch {
+          // Ignore translation errors
+        }
+      } else {
+        setCurrentTranslation(null);
+      }
       
       try {
         // Use TTS service with full settings (supports Murf AI, ElevenLabs, etc.)
@@ -295,6 +319,7 @@ export default function NewsPage() {
     setIsSpeaking(false);
     setIsPaused(false);
     setCurrentParagraph(0);
+    setCurrentTranslation(null);
   };
 
   const formatDate = (dateStr: string) => {
@@ -381,6 +406,20 @@ export default function NewsPage() {
                     </span>
                   </>
                 )}
+                
+                {/* Auto-translate toggle */}
+                <button
+                  onClick={() => setAutoTranslate(!autoTranslate)}
+                  className={`flex items-center gap-1 px-2 py-2 rounded-lg transition-colors ${
+                    autoTranslate 
+                      ? 'bg-blue-600 hover:bg-blue-500 text-white' 
+                      : 'bg-gray-700 hover:bg-gray-600 text-gray-300'
+                  }`}
+                  title={autoTranslate ? 'Disable auto-translate' : 'Enable auto-translate to Vietnamese'}
+                >
+                  <Languages size={16} />
+                  <span className="text-xs hidden sm:inline">VI</span>
+                </button>
               </div>
             )}
             
@@ -449,6 +488,12 @@ export default function NewsPage() {
                   >
                     {articleDetail.title || selectedArticle.title}
                   </h1>
+                  {/* Translation for title */}
+                  {isSpeaking && currentParagraph === 0 && autoTranslate && currentTranslation && (
+                    <p className="text-blue-300 text-lg italic mt-2 -mx-2 px-2 py-2 bg-blue-900/20 rounded border-l-2 border-blue-500">
+                      🇻🇳 {currentTranslation}
+                    </p>
+                  )}
                   
                   {/* Content with markdown styling - click to speak from position */}
                   <div className="space-y-4">
@@ -495,18 +540,25 @@ export default function NewsPage() {
                       // Regular paragraph - render bold text
                       const parts = paragraph.split(/(\*\*[^*]+\*\*)/g);
                       return (
-                        <p 
-                          key={idx} 
-                          onClick={() => startSpeaking(paragraphIndex)}
-                          className={`text-gray-300 text-lg leading-relaxed cursor-pointer hover:text-white transition-colors ${isCurrentParagraph ? 'bg-violet-900/30 -mx-2 px-2 py-1 rounded text-white' : ''}`}
-                        >
-                          {parts.map((part, i) => {
-                            if (part.startsWith('**') && part.endsWith('**')) {
-                              return <strong key={i} className="text-white font-semibold">{part.slice(2, -2)}</strong>;
-                            }
-                            return part;
-                          })}
-                        </p>
+                        <div key={idx}>
+                          <p 
+                            onClick={() => startSpeaking(paragraphIndex)}
+                            className={`text-gray-300 text-lg leading-relaxed cursor-pointer hover:text-white transition-colors ${isCurrentParagraph ? 'bg-violet-900/30 -mx-2 px-2 py-1 rounded text-white' : ''}`}
+                          >
+                            {parts.map((part, i) => {
+                              if (part.startsWith('**') && part.endsWith('**')) {
+                                return <strong key={i} className="text-white font-semibold">{part.slice(2, -2)}</strong>;
+                              }
+                              return part;
+                            })}
+                          </p>
+                          {/* Show Vietnamese translation below highlighted paragraph */}
+                          {isCurrentParagraph && autoTranslate && currentTranslation && (
+                            <p className="text-blue-300 text-base italic mt-2 -mx-2 px-2 py-2 bg-blue-900/20 rounded border-l-2 border-blue-500">
+                              🇻🇳 {currentTranslation}
+                            </p>
+                          )}
+                        </div>
                       );
                     })}
                   </div>
