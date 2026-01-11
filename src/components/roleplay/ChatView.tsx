@@ -113,13 +113,14 @@ export default function ChatView({
         </div>
       </div>
 
-      {/* Objectives Panel */}
+      {/* Objectives Panel - collapsed by default on mobile */}
       {session.scenario?.objectives && session.scenario.objectives.length > 0 && (
-        <div className="px-4 pt-3">
+        <div className="px-4 pt-2 flex-shrink-0">
           <div className="max-w-4xl mx-auto">
             <ObjectivesPanel
               objectives={session.scenario.objectives}
               completedIds={session.completedObjectiveIds || []}
+              isExpanded={false}
             />
           </div>
         </div>

@@ -55,9 +55,9 @@ export default function ObjectivesPanel({
         </div>
       </button>
 
-      {/* Expanded content */}
+      {/* Expanded content - limited height with scroll */}
       {expanded && (
-        <div className="px-4 pb-4 space-y-2">
+        <div className="px-4 pb-4 space-y-2 max-h-48 overflow-y-auto">
           {objectives.map((obj, idx) => {
             const isCompleted = completedIds.includes(obj.id);
             return (

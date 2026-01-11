@@ -628,7 +628,7 @@ export default function RoleplayPage() {
   // RENDER - Full width layout that breaks out of default container
   // =============================================================================
   return (
-    <div className="fixed inset-0 top-[64px] md:top-[64px] flex bg-gray-950">
+    <div className="fixed inset-0 md:pt-16 flex bg-gray-950">
       {/* Sidebar */}
       <Sidebar
         isOpen={sidebarOpen}
