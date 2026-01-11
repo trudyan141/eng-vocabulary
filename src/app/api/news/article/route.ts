@@ -23,25 +23,25 @@ async function fetchArticleHtml(url: string): Promise<string> {
 
     const res = await fetch(url, {
       headers: { 
-        'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
         'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8',
-        'Accept-Language': 'en-US,en;q=0.9',
+        'Accept-Language': 'en-US,en;q=0.9,vi;q=0.8',
         'Cache-Control': 'no-cache',
         'Pragma': 'no-cache',
-        'Sec-Ch-Ua': '"Not_A Brand";v="8", "Chromium";v="120"',
-        'Sec-Ch-Ua-Mobile': '?0',
-        'Sec-Ch-Ua-Platform': '"macOS"',
-        'Sec-Fetch-Dest': 'document',
-        'Sec-Fetch-Mode': 'navigate',
-        'Sec-Fetch-Site': 'none',
-        'Sec-Fetch-User': '?1',
         'Upgrade-Insecure-Requests': '1',
       },
       signal: controller.signal,
+      redirect: 'follow'
     });
     
     clearTimeout(timeout);
-    return res.ok ? await res.text() : '';
+    
+    if (!res.ok) {
+      console.error(`Fetch failed for ${url}: ${res.status} ${res.statusText}`);
+      return '';
+    }
+    
+    return await res.text();
   } catch (error) {
     console.error('Fetch error:', error);
     return '';
@@ -64,22 +64,23 @@ export async function GET(request: Request) {
 
     // Use JSDOM to parse HTML
     const dom = new JSDOM(html, { url: articleUrl });
-    const reader = new Readability(dom.window.document);
+    const doc = dom.window.document;
+    
+    // Check for OG meta tags before Readability potentially strips them
+    const ogImage = doc.querySelector('meta[property="og:image"]')?.getAttribute('content');
+    const ogTitle = doc.querySelector('meta[property="og:title"]')?.getAttribute('content');
+    const ogSiteName = doc.querySelector('meta[property="og:site_name"]')?.getAttribute('content');
+    const ogDescription = doc.querySelector('meta[property="og:description"]')?.getAttribute('content');
+
+    const reader = new Readability(doc);
     const article = reader.parse();
 
     // Determine source name from domain or OG site_name
     let source = 'Unknown Source';
     try {
       const urlObj = new URL(articleUrl);
-      const siteName = dom.window.document.querySelector('meta[property="og:site_name"]')?.getAttribute('content');
-      source = siteName || urlObj.hostname.replace('www.', '');
+      source = ogSiteName || urlObj.hostname.replace('www.', '');
     } catch { /* ignore */ }
-
-    // Fallback image extraction if Readability misses it
-    let imageUrl: string | undefined = undefined; 
-    if (!imageUrl) {
-        imageUrl = dom.window.document.querySelector('meta[property="og:image"]')?.getAttribute('content') || undefined;
-    }
 
     // Fallback date
     let pubDate = article?.publishedTime;
@@ -87,12 +88,8 @@ export async function GET(request: Request) {
         pubDate = dom.window.document.querySelector('meta[property="article:published_time"]')?.getAttribute('content') || undefined;
     }
     
-    if (!article) {
-       // Manual fallback if Readability fails entirely (rare)
-       return NextResponse.json({ 
-         success: false, 
-         error: 'Could not parse article content' 
-       }, { status: 422 });
+    if (!article && !ogTitle) {
+      return NextResponse.json({ success: false, error: 'Could not parse article content' }, { status: 422 });
     }
 
     // Process content to just get clean paragraphs
@@ -102,20 +99,26 @@ export async function GET(request: Request) {
     // Actually, the current frontend splits by \n\n. 
     // Let's convert the Readability HTML content into the format the frontend expects.
     
-    const contentDom = new JSDOM(article.content || '');
+    const contentHtml = article.content || dom.window.document.body.innerHTML;
+    const contentDom = new JSDOM(contentHtml);
     const paragraphs = Array.from(contentDom.window.document.querySelectorAll('p'))
         .map(p => p.textContent?.trim())
-        .filter(text => text && text.length > 20); // Filter empty/short lines
+        .filter(text => text && text.length > 30); // Higher threshold for quality
         
-    const cleanContent = paragraphs.join('\n\n');
+    let cleanContent = paragraphs.join('\n\n');
+    
+    // If we still have nothing, use Readability's textContent as last resort
+    if (!cleanContent || cleanContent.length < 100) {
+      cleanContent = article.textContent?.trim() || ogDescription || 'No content found';
+    }
 
     return NextResponse.json({ 
       success: true, 
       article: {
-        title: article.title || 'Untitled',
-        content: cleanContent || article.textContent || 'No content available', 
-        imageUrl: imageUrl, 
-        author: article.byline || undefined,
+        title: article?.title || ogTitle || 'Untitled',
+        content: cleanContent || 'No content found', 
+        imageUrl: ogImage || article?.textContent?.match(/https?:\/\/[^\s"]+\.(jpg|jpeg|png|webp)/i)?.[0] || undefined, 
+        author: article?.byline || undefined,
         pubDate: pubDate,
         source: source,
       } 

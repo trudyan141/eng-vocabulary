@@ -46,6 +46,9 @@ export default function RoleplayPage() {
   const [expandedAssessments, setExpandedAssessments] = useState<Set<string>>(new Set());
   const [objectiveToast, setObjectiveToast] = useState<string | null>(null);
   const isListeningRef = useRef(false);
+  const recognitionActiveRef = useRef(false); // New safety ref
+  const cumulativeTranscriptRef = useRef('');
+  const sessionFinalTranscriptRef = useRef('');
   
   const { settings } = useSettings();
   const ttsSettings = settings.tts;
@@ -162,7 +165,13 @@ export default function RoleplayPage() {
           }
         }
         
-        const fullTranscript = finalTranscript + interimTranscript;
+        const currentSessionTranscript = (finalTranscript + interimTranscript).trim();
+        sessionFinalTranscriptRef.current = finalTranscript.trim();
+        
+        // Combine history with current session
+        const prefix = cumulativeTranscriptRef.current;
+        const fullTranscript = prefix + (prefix && currentSessionTranscript ? ' ' : '') + currentSessionTranscript;
+        
         setInputText(fullTranscript);
 
         if (finalSegmentsCount > 0) {
@@ -194,6 +203,13 @@ export default function RoleplayPage() {
         // Only stop listening if we're not supposed to be listening anymore
         // On Android, recognition often ends prematurely even with continuous: true
         if (isMobile && isListeningRef.current) {
+          // Before restarting, append the current session's final transcript to history
+          if (sessionFinalTranscriptRef.current) {
+             const segment = sessionFinalTranscriptRef.current;
+             cumulativeTranscriptRef.current += (cumulativeTranscriptRef.current ? ' ' : '') + segment;
+             sessionFinalTranscriptRef.current = '';
+          }
+          
           try {
             // Small delay to prevent rapid-fire restart loops or CPU spikes
             setTimeout(() => {
@@ -207,6 +223,8 @@ export default function RoleplayPage() {
           }
         } else {
           isListeningRef.current = false;
+          cumulativeTranscriptRef.current = '';
+          sessionFinalTranscriptRef.current = '';
           setIsListening(false);
           clearSilenceTimeout();
         }
@@ -268,21 +286,38 @@ export default function RoleplayPage() {
 
   // Toggle listening
   const toggleListening = useCallback(() => {
-    if (!speechSupported || !recognitionRef.current) return;
+    if (!speechSupported || !recognitionRef.current || recognitionActiveRef.current) return;
 
     if (isListening) {
-      isListeningRef.current = false;
-      recognitionRef.current.stop();
-      setIsListening(false);
-      clearSilenceTimeout();
+      try {
+        recognitionActiveRef.current = true;
+        isListeningRef.current = false;
+        cumulativeTranscriptRef.current = '';
+        sessionFinalTranscriptRef.current = '';
+        recognitionRef.current.stop();
+        setIsListening(false);
+        clearSilenceTimeout();
+      } catch (err) {
+        console.error('Stop error:', err);
+      } finally {
+        // Stop usually finishes almost instantly, but let's be safe
+        setTimeout(() => { recognitionActiveRef.current = false; }, 300);
+      }
     } else {
       try {
+        recognitionActiveRef.current = true;
         isListeningRef.current = true;
+        cumulativeTranscriptRef.current = '';
+        sessionFinalTranscriptRef.current = '';
         recognitionRef.current.start();
         setIsListening(true);
         inputRef.current?.focus();
       } catch (err) {
         console.error('Speech recognition error:', err);
+        recognitionActiveRef.current = false;
+      } finally {
+        // Recognition start is usually async, but the object state updates
+        setTimeout(() => { recognitionActiveRef.current = false; }, 300);
       }
     }
   }, [isListening, speechSupported, clearSilenceTimeout]);
