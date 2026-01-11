@@ -1,9 +1,7 @@
 import { NextResponse } from 'next/server';
 import { ArticleDetail } from '@/data/newsData';
-import { JSDOM } from 'jsdom';
-import { Readability } from '@mozilla/readability';
 
-// ========== LEGACY REGEX-BASED SCRAPERS (FALLBACK) ==========
+console.log('[ARTICLE API] Module loaded');
 
 // Decode HTML entities
 function decode(text: string): string {
@@ -77,6 +75,7 @@ function scrapeVnExpressArticle(html: string): string {
     if (match && match[1].length > 200) {
       const paragraphs = extractParagraphs(match[1]);
       if (paragraphs.length > 0) {
+        console.log(`[VnExpress] Extracted ${paragraphs.length} paragraphs`);
         return paragraphs.join('\n\n');
       }
     }
@@ -86,6 +85,7 @@ function scrapeVnExpressArticle(html: string): string {
   if (bodyMatch) {
     const paragraphs = extractParagraphs(bodyMatch[1]);
     if (paragraphs.length > 2) {
+      console.log(`[VnExpress] Fallback: Extracted ${paragraphs.length} paragraphs from body`);
       return paragraphs.slice(0, 20).join('\n\n');
     }
   }
@@ -106,6 +106,7 @@ function scrapeTuoiTreArticle(html: string): string {
     if (match && match[1].length > 200) {
       const paragraphs = extractParagraphs(match[1]);
       if (paragraphs.length > 0) {
+        console.log(`[TuoiTre] Extracted ${paragraphs.length} paragraphs`);
         return paragraphs.join('\n\n');
       }
     }
@@ -113,6 +114,7 @@ function scrapeTuoiTreArticle(html: string): string {
   
   const paragraphs = extractParagraphs(html);
   if (paragraphs.length > 2) {
+    console.log(`[TuoiTre] Fallback: Extracted ${paragraphs.length} paragraphs`);
     return paragraphs.slice(0, 20).join('\n\n');
   }
   
@@ -132,13 +134,16 @@ function scrapeVietNamNetArticle(html: string): string {
     if (match && match[1].length > 200) {
       const paragraphs = extractParagraphs(match[1]);
       if (paragraphs.length > 0) {
+        console.log(`[VietNamNet] Extracted ${paragraphs.length} paragraphs`);
         return paragraphs.join('\n\n');
       }
     }
   }
   
   const paragraphs = extractParagraphs(html);
-  return paragraphs.length > 2 ? paragraphs.slice(0, 20).join('\n\n') : '';
+  const result = paragraphs.length > 2 ? paragraphs.slice(0, 20).join('\n\n') : '';
+  if (result) console.log(`[VietNamNet] Fallback: Extracted ${paragraphs.length} paragraphs`);
+  return result;
 }
 
 // Vietnam News article scraper  
@@ -154,29 +159,75 @@ function scrapeVietnamNewsArticle(html: string): string {
     if (match && match[1].length > 200) {
       const paragraphs = extractParagraphs(match[1]);
       if (paragraphs.length > 0) {
+        console.log(`[VietnamNews] Extracted ${paragraphs.length} paragraphs`);
         return paragraphs.join('\n\n');
       }
     }
   }
   
   const paragraphs = extractParagraphs(html);
-  return paragraphs.length > 2 ? paragraphs.slice(0, 20).join('\n\n') : '';
+  const result = paragraphs.length > 2 ? paragraphs.slice(0, 20).join('\n\n') : '';
+  if (result) console.log(`[VietnamNews] Fallback: Extracted ${paragraphs.length} paragraphs`);
+  return result;
 }
 
-// Legacy fallback scraper (regex-based)
-function legacyFallbackScraper(html: string, url: string): ArticleDetail | null {
+async function fetchArticle(url: string): Promise<string> {
+  console.log(`[FETCH] Starting fetch: ${url}`);
+  
+  try {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => {
+      console.log(`[FETCH] Timeout after 10s`);
+      controller.abort();
+    }, 10000);
+
+    const res = await fetch(url, {
+      headers: { 
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+        'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+      },
+      signal: controller.signal,
+    });
+    
+    clearTimeout(timeout);
+    
+    if (!res.ok) {
+      console.error(`[FETCH] Failed: HTTP ${res.status}`);
+      return '';
+    }
+    
+    const html = await res.text();
+    console.log(`[FETCH] ✓ Success: ${html.length} bytes`);
+    return html;
+  } catch (error) {
+    console.error('[FETCH] ✗ Error:', error);
+    return '';
+  }
+}
+
+async function scrapeArticle(url: string): Promise<ArticleDetail | null> {
+  console.log(`[SCRAPE] Starting scrape for: ${url}`);
+  
+  const html = await fetchArticle(url);
+  if (!html) {
+    console.error('[SCRAPE] No HTML received');
+    return null;
+  }
+
   // Title - from og:title or h1
   let title = '';
   const titleMatch = html.match(/<meta[^>]*property="og:title"[^>]*content="([^"]+)"/i)
     || html.match(/<meta[^>]*content="([^"]+)"[^>]*property="og:title"/i)
     || html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i);
   if (titleMatch) title = decode(titleMatch[1].replace(/<[^>]+>/g, ''));
+  console.log(`[SCRAPE] Title: "${title}"`);
 
   // Image - from og:image
   let imageUrl = '';
   const imgMatch = html.match(/<meta[^>]*property="og:image"[^>]*content="([^"]+)"/i)
     || html.match(/<meta[^>]*content="([^"]+)"[^>]*property="og:image"/i);
   if (imgMatch) imageUrl = imgMatch[1];
+  console.log(`[SCRAPE] Image: ${imageUrl ? 'Found' : 'Not found'}`);
 
   // Author
   let author = '';
@@ -195,31 +246,43 @@ function legacyFallbackScraper(html: string, url: string): ArticleDetail | null 
   let content = '';
   
   if (url.includes('vnexpress')) {
+    console.log('[SCRAPE] Detected: VnExpress');
     source = 'VnExpress International';
     content = scrapeVnExpressArticle(html);
   } else if (url.includes('tuoitre')) {
+    console.log('[SCRAPE] Detected: Tuoi Tre');
     source = 'Tuoi Tre News';
     content = scrapeTuoiTreArticle(html);
   } else if (url.includes('vietnamnet')) {
+    console.log('[SCRAPE] Detected: VietNamNet');
     source = 'VietNamNet';
     content = scrapeVietNamNetArticle(html);
   } else if (url.includes('vietnamnews')) {
+    console.log('[SCRAPE] Detected: Vietnam News');
     source = 'Vietnam News';
     content = scrapeVietnamNewsArticle(html);
   } else {
+    console.log('[SCRAPE] Using generic extractor');
     const paragraphs = extractParagraphs(html);
     content = paragraphs.slice(0, 20).join('\n\n');
+    console.log(`[SCRAPE] Generic: Extracted ${paragraphs.length} paragraphs`);
   }
 
   // Fallback to og:description if no content
   if (!content || content.length < 100) {
+    console.log('[SCRAPE] Content too short, trying OG description');
     const descMatch = html.match(/<meta[^>]*property="og:description"[^>]*content="([^"]+)"/i);
-    if (descMatch) content = decode(descMatch[1]);
+    if (descMatch) {
+      content = decode(descMatch[1]);
+      console.log(`[SCRAPE] Using OG description: ${content.length} chars`);
+    }
   }
+
+  console.log(`[SCRAPE] Final content length: ${content.length} chars`);
 
   return {
     title,
-    content: content || 'Unable to load article content.',
+    content: content || 'Unable to load article content. Please visit the original page.',
     imageUrl,
     author,
     pubDate,
@@ -227,148 +290,36 @@ function legacyFallbackScraper(html: string, url: string): ArticleDetail | null 
   };
 }
 
-// ========== MODERN READABILITY APPROACH ==========
-
-function isValidUrl(urlString: string): boolean {
-  try {
-    const fullUrl = urlString.startsWith('http') ? urlString : `https://${urlString}`;
-    const url = new URL(fullUrl);
-    if (url.protocol !== 'http:' && url.protocol !== 'https:') return false;
-    const hostname = url.hostname.toLowerCase();
-    if (['localhost', '127.0.0.1', '0.0.0.0', '::1'].includes(hostname)) return false;
-    if (hostname.startsWith('10.') || hostname.startsWith('192.168.') || /^172\.(1[6-9]|2[0-9]|3[0-1])\./.test(hostname)) return false;
-    return true;
-  } catch { return false; }
-}
-
-async function fetchArticleHtml(url: string): Promise<string> {
-  if (!isValidUrl(url)) return '';
-  try {
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 10000);
-
-    const res = await fetch(url, {
-      headers: { 
-        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
-        'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8',
-        'Accept-Language': 'en-US,en;q=0.9,vi;q=0.8',
-        'Cache-Control': 'no-cache',
-        'Pragma': 'no-cache',
-        'Upgrade-Insecure-Requests': '1',
-        'Referer': new URL(url).origin,
-      },
-      signal: controller.signal,
-      redirect: 'follow'
-    });
-    
-    clearTimeout(timeout);
-    
-    if (!res.ok) {
-      console.error(`Fetch failed for ${url}: ${res.status} ${res.statusText}`);
-      return '';
-    }
-    
-    return await res.text();
-  } catch (error) {
-    console.error('Fetch error:', error);
-    return '';
-  }
-}
-
 export async function GET(request: Request) {
+  console.log('[API] === NEW REQUEST ===');
+  
   try {
     const { searchParams } = new URL(request.url);
     const articleUrl = searchParams.get('url');
 
+    console.log(`[API] URL param: ${articleUrl}`);
+
     if (!articleUrl) {
+      console.error('[API] No URL provided');
       return NextResponse.json({ success: false, error: 'URL required' }, { status: 400 });
     }
 
-    const html = await fetchArticleHtml(articleUrl);
-    if (!html) {
-      console.error(`Status 500: No HTML returned for ${articleUrl}`);
-      return NextResponse.json({ success: false, error: 'FETCH_FAILED', details: 'Could not fetch HTML content' }, { status: 500 });
-    }
-
-    // ========== STRATEGY 1: Try Modern Readability First ==========
-    let article: ArticleDetail | null = null;
-    let readabilitySuccess = false;
+    const article = await scrapeArticle(articleUrl);
     
-    try {
-      const dom = new JSDOM(html, { url: articleUrl });
-      const doc = dom.window.document;
-      
-      const ogImage = doc.querySelector('meta[property="og:image"]')?.getAttribute('content');
-      const ogTitle = doc.querySelector('meta[property="og:title"]')?.getAttribute('content');
-      const ogSiteName = doc.querySelector('meta[property="og:site_name"]')?.getAttribute('content');
-      const ogDescription = doc.querySelector('meta[property="og:description"]')?.getAttribute('content');
-
-      const reader = new Readability(doc);
-      const parsedArticle = reader.parse();
-
-      let source = 'Unknown Source';
-      try {
-        const urlObj = new URL(articleUrl);
-        source = ogSiteName || urlObj.hostname.replace('www.', '');
-      } catch { /* ignore */ }
-
-      let pubDate = parsedArticle?.publishedTime;
-      if (!pubDate) {
-        pubDate = dom.window.document.querySelector('meta[property="article:published_time"]')?.getAttribute('content') || undefined;
-      }
-      
-      // Try to extract content
-      const contentHtml = parsedArticle?.content || dom.window.document.body.innerHTML;
-      const contentDom = new JSDOM(contentHtml);
-      const paragraphs = Array.from(contentDom.window.document.querySelectorAll('p'))
-        .map(p => p.textContent?.trim())
-        .filter(text => text && text.length > 20);
-          
-      let cleanContent = paragraphs.join('\n\n');
-      
-      if (!cleanContent || cleanContent.length < 50) {
-        cleanContent = parsedArticle?.textContent?.trim() || ogDescription || '';
-      }
-
-      // Consider Readability successful if we have a title and reasonable content
-      if ((parsedArticle?.title || ogTitle) && cleanContent && cleanContent.length >= 100) {
-        readabilitySuccess = true;
-        article = {
-          title: parsedArticle?.title || ogTitle || 'Untitled',
-          content: cleanContent,
-          imageUrl: ogImage || parsedArticle?.textContent?.match(/https?:\/\/[^\s"]+\.(jpg|jpeg|png|webp)/i)?.[0] || undefined,
-          author: parsedArticle?.byline || undefined,
-          pubDate: pubDate,
-          source: source,
-        };
-        
-        console.log(`✓ Readability succeeded for ${articleUrl}`);
-      }
-    } catch (error) {
-      console.error('Readability parsing error:', error);
+    if (!article) {
+      console.error('[API] Scraping returned null');
+      return NextResponse.json({ success: false, error: 'Failed to scrape' }, { status: 500 });
     }
 
-    // ========== STRATEGY 2: Fallback to Legacy Regex Scraper ==========
-    if (!readabilitySuccess) {
-      console.log(`⟳ Falling back to legacy scraper for ${articleUrl}`);
-      article = legacyFallbackScraper(html, articleUrl);
-      
-      if (!article || !article.content || article.content.length < 100) {
-        console.error(`Status 422: Both strategies failed for ${articleUrl}`);
-        return NextResponse.json({ 
-          success: false, 
-          error: 'PARSE_FAILED', 
-          details: 'Both Readability and legacy scraper failed' 
-        }, { status: 422 });
-      }
-      
-      console.log(`✓ Legacy scraper succeeded for ${articleUrl}`);
-    }
-
+    console.log(`[API] ✓ SUCCESS: Returning article "${article.title}"`);
     return NextResponse.json({ success: true, article });
-
+    
   } catch (error) {
-    console.error('Error:', error);
-    return NextResponse.json({ success: false, error: 'Failed to fetch article' }, { status: 500 });
+    console.error('[API] ✗ EXCEPTION:', error);
+    return NextResponse.json({ 
+      success: false, 
+      error: 'Failed to fetch article',
+      details: error instanceof Error ? error.message : 'Unknown error'
+    }, { status: 500 });
   }
 }
