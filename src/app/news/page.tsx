@@ -319,9 +319,9 @@ export default function NewsPage() {
       <div className="min-h-screen relative">
         <div className="absolute inset-0 -z-10 bg-gradient-to-b from-violet-950/20 via-gray-950 to-gray-950" />
         
-        <div className="max-w-3xl mx-auto space-y-6 pt-4">
-          {/* Sticky Header with Back, TTS controls, and Original link */}
-          <div className="sticky top-0 z-50 bg-gray-950/95 backdrop-blur-sm py-3 px-2 -mx-2 rounded-lg flex items-center justify-between gap-2">
+        {/* Fixed Sticky Header - outside scroll container */}
+        <div className="sticky top-0 z-50 bg-gray-950/95 backdrop-blur-sm border-b border-gray-800/50">
+          <div className="max-w-3xl mx-auto py-3 px-4 flex items-center justify-between gap-2">
             <button
               onClick={handleBack}
               className="flex items-center gap-2 px-4 py-2 bg-violet-600 hover:bg-violet-500 text-white rounded-lg transition-colors"
@@ -393,7 +393,10 @@ export default function NewsPage() {
               <span className="text-sm">Original</span>
             </a>
           </div>
+        </div>
 
+        {/* Article content container */}
+        <div className="max-w-3xl mx-auto px-4 pt-6 space-y-6">
           {/* Article content */}
           <article className="bg-gray-900/60 backdrop-blur-sm border border-gray-800/50 rounded-2xl overflow-hidden">
             {/* Loading state */}
