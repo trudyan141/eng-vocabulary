@@ -13,6 +13,12 @@
 - **Natural Text-to-Speech (TTS)**:
   - **Browser TTS** (Free, Unlimited) - Optimized with "Aaron" voice by default.
   - **ElevenLabs & Murf AI** integration for ultra-realistic AI voices (bring your own key).
+- **Role Play Speaking Practice**: Interactive AI-powered conversations to practice English speaking:
+  - Choose CEFR level (A1–C2) or IELTS target band (4.0–9.0)
+  - Various scenarios: ordering food, job interviews, hotel check-in, etc.
+  - Real-time assessment with feedback on grammar, vocabulary, and coherence
+  - Suggestion chips to help when you're stuck
+  - Improved answer examples one level higher with explanations
 - **Spaced Repetition Flashcards**: Review words using the scientific SM-2 algorithm to maximize retention.
 - **Personal Vocabulary List**: Save words to "My Words" and manage your learning progress.
 - **PWA Support**: Installable as a native app on **Android** and **iOS** for offline-first capabilities.

@@ -9,21 +9,23 @@ import Card, { CardHeader, CardTitle, CardContent } from '@/components/ui/Card';
 import Button from '@/components/ui/Button';
 import Input from '@/components/ui/Input';
 import { toast } from 'sonner';
-import { Volume2, Key, Trash2, Check, Sparkles, Save, Smartphone } from 'lucide-react';
+import { Volume2, Key, Trash2, Check, Sparkles, Save, Smartphone, ExternalLink } from 'lucide-react';
 import InstallPWA from '@/components/InstallPWA';
 
-const providers: { id: TTSProvider; name: string; description: string; requiresKey: boolean }[] = [
+const providers: { id: TTSProvider; name: string; description: string; requiresKey: boolean; keyUrl?: string }[] = [
   { 
     id: 'elevenlabs', 
     name: 'ElevenLabs', 
     description: 'Most natural AI voices (10k chars/month free)',
-    requiresKey: true 
+    requiresKey: true,
+    keyUrl: 'https://elevenlabs.io/app/settings/api-keys'
   },
   { 
     id: 'murf', 
     name: 'Murf AI', 
     description: 'High-quality voices (free tier available)',
-    requiresKey: true 
+    requiresKey: true,
+    keyUrl: 'https://murf.ai/api'
   },
   { 
     id: 'speechma', 
@@ -46,6 +48,7 @@ export default function SettingsPage() {
   const [murfKey, setMurfKey] = useState('');
   const [geminiKey, setGeminiKey] = useState('');
   const [showApiKeys, setShowApiKeys] = useState(false);
+  const [showChangelog, setShowChangelog] = useState(false);
 
   // Sync local state with settings when loaded
   useEffect(() => {
@@ -124,12 +127,24 @@ export default function SettingsPage() {
                   className="mt-1 w-4 h-4 text-violet-600 bg-gray-800 border-gray-600 focus:ring-violet-500"
                 />
                 <div className="flex-1">
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-2 flex-wrap">
                     <span className="font-medium text-white">{provider.name}</span>
                     {provider.requiresKey && (
-                      <span className="text-xs px-2 py-0.5 bg-amber-500/20 text-amber-400 rounded-full">
-                        API Key Required
-                      </span>
+                      provider.keyUrl ? (
+                        <a
+                          href={provider.keyUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          onClick={(e) => e.stopPropagation()}
+                          className="text-xs px-2 py-0.5 bg-amber-500/20 text-amber-400 rounded-full hover:bg-amber-500/30 transition-colors inline-flex items-center gap-1"
+                        >
+                          Get API Key <ExternalLink size={10} />
+                        </a>
+                      ) : (
+                        <span className="text-xs px-2 py-0.5 bg-amber-500/20 text-amber-400 rounded-full">
+                          API Key Required
+                        </span>
+                      )
                     )}
                     {settings.tts.provider === provider.id && (
                       <Check size={16} className="text-violet-400" />
@@ -264,12 +279,12 @@ export default function SettingsPage() {
         </Card>
       )}
 
-      {/* Vietnamese Pronunciation - Separate container */}
+      {/* Google Gemini AI */}
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Sparkles size={20} className="text-violet-400" />
-            Vietnamese Pronunciation
+            Google Gemini AI
           </CardTitle>
           <button
             onClick={() => setShowApiKeys(!showApiKeys)}
@@ -280,7 +295,7 @@ export default function SettingsPage() {
         </CardHeader>
         <CardContent>
           <p className="text-sm text-gray-400 mb-4">
-            Enable Vietnamese pronunciation guide for English words using Google Gemini AI.
+            Powers AI features: Vietnamese pronunciation guide and Role Play speaking practice.
           </p>
           <div className="space-y-3">
             <Input
@@ -352,11 +367,100 @@ export default function SettingsPage() {
             matgoc-voca is a modern vocabulary learning app with natural pronunciation 
             and spaced repetition flashcards.
           </p>
-          <p className="text-sm text-gray-500 mt-2">
-            Version 1.0.0
-          </p>
+          <div className="flex items-center gap-3 mt-2">
+            <p className="text-sm text-gray-500">
+              Version 2.0.0
+            </p>
+            <button
+              onClick={() => setShowChangelog(true)}
+              className="text-sm text-violet-400 hover:text-violet-300 hover:underline transition-colors"
+            >
+              Changelog
+            </button>
+          </div>
         </CardContent>
       </Card>
+
+      {/* Changelog Modal */}
+      {showChangelog && (
+        <div 
+          className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4"
+          onClick={() => setShowChangelog(false)}
+        >
+          <div 
+            className="bg-gray-900 border border-gray-700 rounded-2xl max-w-lg w-full max-h-[80vh] overflow-y-auto"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="sticky top-0 bg-gray-900 border-b border-gray-700 px-6 py-4 flex items-center justify-between">
+              <h2 className="text-xl font-bold text-white">Changelog</h2>
+              <button
+                onClick={() => setShowChangelog(false)}
+                className="p-1 text-gray-400 hover:text-white transition-colors"
+              >
+                ✕
+              </button>
+            </div>
+            
+            <div className="px-6 py-4 space-y-6">
+              {/* Version 2.0.0 */}
+              <div>
+                <div className="flex items-center gap-2 mb-3">
+                  <span className="px-2 py-1 bg-violet-500/20 text-violet-400 rounded text-sm font-bold">v2.0.0</span>
+                  <span className="text-xs text-gray-500">Current</span>
+                </div>
+                <div className="space-y-3 pl-3 border-l-2 border-violet-500/30">
+                  <div>
+                    <h4 className="text-sm font-medium text-white">📰 News Reader</h4>
+                    <p className="text-xs text-gray-400 mt-1">
+                      Read English news articles with AI-powered text-to-speech. Features auto-translate to Vietnamese, 
+                      paragraph-by-paragraph reading, and vocabulary lookup integration.
+                    </p>
+                  </div>
+                  <div>
+                    <h4 className="text-sm font-medium text-white">🎭 Role Play Speaking Practice</h4>
+                    <p className="text-xs text-gray-400 mt-1">
+                      AI-powered conversational practice with real-time assessment. Supports CEFR (A1-C2) and IELTS 
+                      (4.0-9.0) levels. Features voice input, auto-speak responses, conversation history, 
+                      and personalized feedback with improvement suggestions.
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Version 1.0.0 */}
+              <div>
+                <div className="flex items-center gap-2 mb-3">
+                  <span className="px-2 py-1 bg-gray-700 text-gray-300 rounded text-sm font-bold">v1.0.0</span>
+                  <span className="text-xs text-gray-500">Initial Release</span>
+                </div>
+                <div className="space-y-3 pl-3 border-l-2 border-gray-700">
+                  <div>
+                    <h4 className="text-sm font-medium text-white">🔍 Word Search</h4>
+                    <p className="text-xs text-gray-400 mt-1">
+                      Search and learn English vocabulary with definitions, pronunciations, and examples. 
+                      Powered by Free Dictionary API with both US and UK audio pronunciations.
+                    </p>
+                  </div>
+                  <div>
+                    <h4 className="text-sm font-medium text-white">📚 My Words</h4>
+                    <p className="text-xs text-gray-400 mt-1">
+                      Save and organize your vocabulary collection. Track learning progress with status 
+                      indicators (New, Learning, Reviewing, Mastered) and filter words by categories.
+                    </p>
+                  </div>
+                  <div>
+                    <h4 className="text-sm font-medium text-white">🃏 Flashcards</h4>
+                    <p className="text-xs text-gray-400 mt-1">
+                      Study with interactive flashcards using spaced repetition algorithm. Flip cards to 
+                      reveal meanings, mark as correct/incorrect, and focus on words you need to practice most.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

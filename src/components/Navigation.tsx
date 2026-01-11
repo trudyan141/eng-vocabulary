@@ -2,13 +2,14 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Search, BookOpen, Layers, Newspaper, Settings } from 'lucide-react';
+import { Search, BookOpen, Layers, Newspaper, MessageCircle, Settings } from 'lucide-react';
 
 const navItems = [
   { href: '/', label: 'Search', icon: Search },
-  { href: '/my-words', label: 'My Words', icon: BookOpen },
-  { href: '/flashcards', label: 'Flashcards', icon: Layers },
+  { href: '/my-words', label: 'Words', icon: BookOpen },
+  { href: '/flashcards', label: 'Cards', icon: Layers },
   { href: '/news', label: 'News', icon: Newspaper },
+  { href: '/roleplay', label: 'Roleplay', icon: MessageCircle },
   { href: '/settings', label: 'Settings', icon: Settings },
 ];
 
@@ -17,10 +18,10 @@ export default function Navigation() {
 
   return (
     <nav className="fixed bottom-0 left-0 right-0 bg-gray-900/95 backdrop-blur-sm border-t border-gray-800 md:top-0 md:bottom-auto md:border-t-0 md:border-b z-50">
-      <div className="max-w-4xl mx-auto px-4">
-        <div className="flex items-center justify-around md:justify-start md:gap-8 h-16">
+      <div className="max-w-4xl mx-auto px-2 md:px-4">
+        <div className="flex items-center justify-between md:justify-start md:gap-6 h-16">
           {/* Logo - only on desktop */}
-          <div className="hidden md:flex items-center gap-2 mr-8">
+          <div className="hidden md:flex items-center gap-2 mr-6">
             <img 
               src="/logo.jpg" 
               alt="matgoc-voca" 
@@ -35,14 +36,14 @@ export default function Navigation() {
               <Link
                 key={href}
                 href={href}
-                className={`flex flex-col md:flex-row items-center gap-1 md:gap-2 px-3 py-2 rounded-lg transition-all duration-200 ${
+                className={`flex flex-col md:flex-row items-center gap-0.5 md:gap-2 px-2 md:px-3 py-2 rounded-lg transition-all duration-200 ${
                   isActive
                     ? 'text-violet-400 bg-violet-500/10'
                     : 'text-gray-400 hover:text-gray-200 hover:bg-gray-800/50'
                 }`}
               >
-                <Icon size={20} className={isActive ? 'text-violet-400' : ''} />
-                <span className="text-xs md:text-sm font-medium">{label}</span>
+                <Icon size={18} className={`md:w-5 md:h-5 ${isActive ? 'text-violet-400' : ''}`} />
+                <span className="text-[10px] md:text-sm font-medium">{label}</span>
               </Link>
             );
           })}
