@@ -183,30 +183,78 @@ export function deleteFromHistory(id: string): void {
   }
 }
 
-export function parseUserRequest(input: string): { topic: string; mode: RoleplayMode; level: CEFRLevel | IELTSBand } {
+export function parseUserRequest(input: string): { 
+  topic: string; 
+  mode: RoleplayMode; 
+  level: CEFRLevel | IELTSBand;
+  objectiveCount?: number;
+  customObjectives?: string[];
+} {
   const lowerInput = input.toLowerCase();
+  let topic = input;
+  let mode: RoleplayMode = 'CEFR';
+  let level: CEFRLevel | IELTSBand = 'B1';
+  let objectiveCount: number | undefined;
+  let customObjectives: string[] | undefined;
   
+  // Extract IELTS level
   const ieltsMatch = lowerInput.match(/ielts\s*(\d\.?\d?)/i);
   if (ieltsMatch) {
     const band = parseFloat(ieltsMatch[1]);
     const validBand = Math.round(band * 2) / 2;
-    return {
-      topic: input.replace(/ielts\s*\d\.?\d?/gi, '').trim(),
-      mode: 'IELTS',
-      level: Math.max(4, Math.min(9, validBand)) as IELTSBand,
-    };
+    mode = 'IELTS';
+    level = Math.max(4, Math.min(9, validBand)) as IELTSBand;
+    topic = topic.replace(/ielts\s*\d\.?\d?/gi, '').trim();
   }
   
+  // Extract CEFR level
   const cefrMatch = lowerInput.match(/\b(a1|a2|b1|b2|c1|c2)\b/i);
-  if (cefrMatch) {
-    return {
-      topic: input.replace(/\b(a1|a2|b1|b2|c1|c2)\b/gi, '').trim(),
-      mode: 'CEFR',
-      level: cefrMatch[1].toUpperCase() as CEFRLevel,
-    };
+  if (cefrMatch && !ieltsMatch) {
+    mode = 'CEFR';
+    level = cefrMatch[1].toUpperCase() as CEFRLevel;
+    topic = topic.replace(/\b(a1|a2|b1|b2|c1|c2)\b/gi, '').trim();
   }
   
-  return { topic: input, mode: 'CEFR', level: 'B1' };
+  // Extract objective count (e.g., "with 3 objectives", "one objective", "a very simple object")
+  const wordNumbers: Record<string, number> = {
+    'one': 1, 'a': 1, 'single': 1,
+    'two': 2, 'three': 3, 'four': 4, 'five': 5
+  };
+  
+  // Match digit numbers - support both "object" and "objective"
+  const digitCountMatch = lowerInput.match(/(?:with\s+)?(\d+)\s+(?:simple\s+)?(?:object|objective)s?/i);
+  // Match word numbers - support both "object" and "objective", with optional "very simple"
+  const wordCountMatch = lowerInput.match(/(?:with\s+)?(one|a|single|two|three|four|five)\s+(?:very\s+)?(?:simple\s+)?(?:object|objective)s?/i);
+  
+  if (digitCountMatch) {
+    objectiveCount = Math.min(5, Math.max(1, parseInt(digitCountMatch[1])));
+    topic = topic.replace(/(?:with\s+)?\d+\s+(?:simple\s+)?(?:object|objective)s?/gi, '').trim();
+  } else if (wordCountMatch) {
+    const word = wordCountMatch[1].toLowerCase();
+    objectiveCount = wordNumbers[word] || 1;
+    topic = topic.replace(/(?:with\s+)?(one|a|single|two|three|four|five)\s+(?:very\s+)?(?:simple\s+)?(?:object|objective)s?/gi, '').trim();
+  }
+  
+  // Extract custom objectives (e.g., "objectives: greet, order, pay" or "with objectives: task1, task2")
+  const objectivesMatch = input.match(/(?:with\s+)?objectives?\s*[:：]\s*(.+?)(?:\.|$)/i);
+  if (objectivesMatch) {
+    const objectivesStr = objectivesMatch[1];
+    customObjectives = objectivesStr
+      .split(/[,،;]/)
+      .map(s => s.trim())
+      .filter(s => s.length > 0 && s.length < 100);
+    
+    if (customObjectives.length > 0) {
+      objectiveCount = customObjectives.length;
+      topic = topic.replace(/(?:with\s+)?objectives?\s*[:：]\s*.+?(?:\.|$)/gi, '').trim();
+    }
+  }
+  
+  // Clean up topic
+  topic = topic.replace(/\s+/g, ' ').trim();
+  if (!topic) topic = 'General conversation practice';
+  
+  return { topic, mode, level, objectiveCount, customObjectives };
 }
 
 export function extractPlainText(content: string): string {

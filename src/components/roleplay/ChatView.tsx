@@ -71,7 +71,7 @@ export default function ChatView({
     !isLoading;
 
   return (
-    <div className="flex-1 flex flex-col h-full">
+    <div className="flex-1 flex flex-col h-full min-h-0 overflow-hidden">
       {/* Header */}
       <div className="sticky top-0 z-40 bg-gray-950/95 backdrop-blur-sm border-b border-gray-800/50">
         <div className="px-4 py-3 flex items-center justify-between">
@@ -126,7 +126,7 @@ export default function ChatView({
       )}
 
       {/* Messages */}
-      <div className="flex-1 overflow-y-auto pb-48">
+      <div className="flex-1 min-h-0 overflow-y-auto pb-56 md:pb-48">
         <div className="max-w-4xl mx-auto px-4 py-4 space-y-4">
           {messages.map((message) => {
             const assessment = getAssessment(message.assessmentId, assessments);

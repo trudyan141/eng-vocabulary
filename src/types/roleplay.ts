@@ -48,6 +48,7 @@ export interface RoleplayAssessment {
   messageId: string;
   estimatedCEFR?: CEFRLevel; // For CEFR mode
   estimatedIELTS?: number; // For IELTS mode (band score)
+  levelJustification?: string; // Why this level was estimated
   strengths: string[];
   issues: string[];
   quickFixes: string[];
@@ -81,6 +82,8 @@ export interface GenerateScenarioRequest {
   topic: string;
   userRole?: string;
   aiRole?: string;
+  objectiveCount?: number; // User-specified number of objectives (1-5)
+  customObjectives?: string[]; // User-defined objective descriptions
 }
 
 export interface ContinueRoleplayRequest {
@@ -118,6 +121,7 @@ export interface ContinueRoleplayResponse {
   assessment: {
     estimatedCEFR?: CEFRLevel;
     estimatedIELTS?: number;
+    levelJustification?: string;
     strengths: string[];
     issues: string[];
     quickFixes: string[];

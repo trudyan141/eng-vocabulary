@@ -180,12 +180,44 @@ export async function POST(request: NextRequest) {
 
 async function handleGenerateScenario(
   apiKey: string,
-  body: { mode: RoleplayMode; targetLevel: CEFRLevel | IELTSBand; topic: string; userRole?: string; aiRole?: string }
+  body: { 
+    mode: RoleplayMode; 
+    targetLevel: CEFRLevel | IELTSBand; 
+    topic: string; 
+    userRole?: string; 
+    aiRole?: string;
+    objectiveCount?: number;
+    customObjectives?: string[];
+  }
 ): Promise<NextResponse<GenerateScenarioResponse | { error: string }>> {
   const topic = sanitizeUserInput(body.topic, 300);
   const userRole = body.userRole ? sanitizeUserInput(body.userRole, 100) : '';
   const aiRole = body.aiRole ? sanitizeUserInput(body.aiRole, 100) : '';
   const levelDesc = getLevelDescription(body.mode, body.targetLevel);
+  
+  // Prepare objectives instruction
+  console.log('[API] objectiveCount received:', body.objectiveCount, 'customObjectives:', body.customObjectives);
+  const objectiveCount = body.objectiveCount || 3;
+  const hasCustomObjectives = body.customObjectives && body.customObjectives.length > 0;
+  
+  let objectivesInstruction = '';
+  if (hasCustomObjectives) {
+    const customObjs = body.customObjectives!.map((obj, i) => 
+      `  ${i + 1}. ${sanitizeUserInput(obj, 100)}`
+    ).join('\n');
+    objectivesInstruction = `
+USER HAS SPECIFIED THESE OBJECTIVES (use exactly these, add hints):
+${customObjs}
+
+Generate exactly ${body.customObjectives!.length} objectives matching the above descriptions.`;
+  } else {
+    objectivesInstruction = `
+Generate exactly ${objectiveCount} objectives that are:
+- Achievable within a conversation
+- Progressive (easy → harder)
+- Clear success criteria
+- Examples: "Greet appropriately", "Order your meal", "Ask for the bill"`;
+  }
 
   const prompt = `Generate a role-play scenario for English learners.
 
@@ -196,13 +228,8 @@ CONTEXT:
 ${userRole ? `- User wants to play: ${userRole}` : ''}
 ${aiRole ? `- AI should play: ${aiRole}` : ''}
 
-TASK: Create an engaging scenario with 2-3 clear objectives for the learner to achieve.
-
-OBJECTIVES should be:
-- Achievable within a conversation
-- Progressive (easy → harder)
-- Clear success criteria
-- Examples: "Greet appropriately", "Order your meal", "Ask for the bill"
+TASK: Create an engaging scenario with clear objectives for the learner to achieve.
+${objectivesInstruction}
 
 OUTPUT JSON SCHEMA (follow exactly):
 {
@@ -214,19 +241,10 @@ OUTPUT JSON SCHEMA (follow exactly):
     "objectives": [
       {
         "id": "obj_1",
-        "description": "string (clear objective, e.g., 'Greet the waiter properly')",
-        "hint": "string (optional tip, e.g., 'Use formal greetings')"
-      },
-      {
-        "id": "obj_2", 
-        "description": "string (main task)",
-        "hint": "string"
-      },
-      {
-        "id": "obj_3",
-        "description": "string (closing task)",
-        "hint": "string"
+        "description": "string (clear objective)",
+        "hint": "string (helpful tip for completing)"
       }
+      // ... repeat for each objective
     ],
     "rules": {
       "tone": "friendly|formal|casual|professional|neutral",
@@ -329,6 +347,23 @@ OBJECTIVE COMPLETION: Carefully check if user's message achieves a pending objec
 - Natural demonstration of the skill described in the objective
 - Only mark ONE objective per message (the first one achieved)
 
+ASSESSMENT RULES - BE HONEST AND ACCURATE:
+- IGNORE the target level when estimating - assess based ONLY on what user actually wrote
+- A user targeting B1 may actually perform at A1/A2 level - be truthful
+- Look for these indicators:
+  ${body.mode === 'CEFR' ? `
+  A1: Single words, very basic phrases, many errors, can't form sentences
+  A2: Simple sentences, frequent errors, limited vocabulary, basic connectors
+  B1: Can form correct sentences, some errors, uses some complex structures
+  B2: Fluent expression, rare errors, varied vocabulary, complex sentences
+  C1/C2: Near-native accuracy, sophisticated vocabulary, nuanced expression
+  ` : `
+  IELTS 4-4.5: Basic communication, many errors, limited vocabulary
+  IELTS 5-5.5: Can communicate, regular errors, simple sentences
+  IELTS 6-6.5: Good control, occasional errors, can extend ideas
+  IELTS 7+: Flexible, accurate, wide vocabulary range
+  `}
+
 OUTPUT JSON SCHEMA:
 {
   "aiMessage": "string",
@@ -344,6 +379,7 @@ OUTPUT JSON SCHEMA:
   ] | null (only if user wants to continue),` : ''}
   "assessment": {
     ${assessmentFields},
+    "levelJustification": "string (why this level - cite specific words/phrases from user's message)",
     "strengths": ["string (2-3 specific positives)"],
     "issues": ["string (1-3 specific areas to improve)"],
     "quickFixes": ["string (1-2 immediate corrections)"],

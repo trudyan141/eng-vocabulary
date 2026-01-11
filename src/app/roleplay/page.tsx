@@ -347,7 +347,7 @@ export default function RoleplayPage() {
     setInputText('');
 
     if (!session.scenario) {
-      const { topic, mode, level } = parseUserRequest(text);
+      const { topic, mode, level, objectiveCount, customObjectives } = parseUserRequest(text);
 
       const userMessage: RoleplayMessage = {
         id: generateId(),
@@ -370,6 +370,8 @@ export default function RoleplayPage() {
           mode,
           targetLevel: level,
           topic,
+          objectiveCount,
+          customObjectives,
         });
 
         const data: GenerateScenarioResponse = await response.json();
@@ -448,6 +450,7 @@ export default function RoleplayPage() {
           messageId: userMessage.id,
           estimatedCEFR: data.assessment.estimatedCEFR,
           estimatedIELTS: data.assessment.estimatedIELTS,
+          levelJustification: data.assessment.levelJustification,
           strengths: data.assessment.strengths,
           issues: data.assessment.issues,
           quickFixes: data.assessment.quickFixes,
