@@ -8,6 +8,19 @@ const nextConfig: NextConfig = {
         source: '/:path*',
         headers: [
           {
+            key: 'Content-Security-Policy',
+            value: `
+              default-src 'self';
+              script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.googletagmanager.com;
+              connect-src 'self' https://api.elevenlabs.io https://api.murf.ai https://*.murf.ai https://api.speechma.com https://api.streamelements.com https://www.google-analytics.com https://api.dictionaryapi.dev https://stats.g.doubleclick.net;
+              style-src 'self' 'unsafe-inline';
+              img-src 'self' data: https:;
+              media-src 'self' https: data: blob:;
+              font-src 'self' data:;
+              worker-src 'self' blob:;
+            `.replace(/\s{2,}/g, ' ').trim()
+          },
+          {
             key: 'X-DNS-Prefetch-Control',
             value: 'on'
           },

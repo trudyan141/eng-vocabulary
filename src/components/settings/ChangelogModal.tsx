@@ -1,0 +1,188 @@
+interface ChangelogModalProps {
+  onClose: () => void;
+}
+
+export default function ChangelogModal({ onClose }: ChangelogModalProps) {
+  return (
+    <div 
+      className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4"
+      onClick={onClose}
+    >
+      <div 
+        className="bg-gray-900 border border-gray-700 rounded-2xl max-w-lg w-full max-h-[80vh] overflow-y-auto"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="sticky top-0 bg-gray-900 border-b border-gray-700 px-6 py-4 flex items-center justify-between">
+          <h2 className="text-xl font-bold text-white">Changelog</h2>
+          <button
+            onClick={onClose}
+            className="p-1 text-gray-400 hover:text-white transition-colors"
+          >
+            ✕
+          </button>
+        </div>
+        
+        <div className="px-6 py-4 space-y-6">
+          {/* Version 2.2.0 */}
+          <div>
+            <div className="flex items-center gap-2 mb-3">
+              <span className="px-2 py-1 bg-violet-500/20 text-violet-400 rounded text-sm font-bold">v2.2.0</span>
+              <span className="text-xs text-gray-500">Current</span>
+            </div>
+            <div className="space-y-3 pl-3 border-l-2 border-violet-500/30">
+              <div>
+                <h4 className="text-sm font-medium text-white">💾 Backup & Restore</h4>
+                <p className="text-xs text-gray-400 mt-1">
+                   Added <strong>Data Export/Import</strong> functionality. 
+                   Easily <strong>backup your progress</strong> and transfer learning data (history, vocabulary, settings) between devices.
+                   Smart merge ensures <strong>no data loss</strong> and automatic deduplication.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {/* Version 2.1.3 */}
+          <div>
+            <div className="flex items-center gap-2 mb-3">
+              <span className="px-2 py-1 bg-gray-700 text-gray-300 rounded text-sm font-bold">v2.1.3</span>
+            </div>
+            <div className="space-y-3 pl-3 border-l-2 border-violet-500/30">
+              <div>
+                <h4 className="text-sm font-medium text-white">🎚️ Voice Speed Control</h4>
+                <p className="text-xs text-gray-400 mt-1">
+                   New <strong>reading speed adjustment</strong> capability. 
+                   Customize speaking rate from <strong>0.5x to 2.0x</strong> for better listening comprehension.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div className="flex items-center gap-2 mb-3">
+              <span className="px-2 py-1 bg-gray-700 text-gray-300 rounded text-sm font-bold">v2.1.2</span>
+            </div>
+            <div className="space-y-3 pl-3 border-l-2 border-violet-500/30">
+              <div>
+                <h4 className="text-sm font-medium text-white">📰 Enhanced Reading News</h4>
+                <p className="text-xs text-gray-400 mt-1">
+                   Added <strong>instant word lookup</strong> directly on news articles with two modes: Quick Meaning (Vietnamese only) and Study Mode. 
+                   Seamlessly <strong>add words to your collection</strong> for future learning without leaving the article. 
+                   Improved tooltip positioning and performance.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {/* Version 2.1.1 */}
+          <div>
+            <div className="flex items-center gap-2 mb-3">
+              <span className="px-2 py-1 bg-gray-700 text-gray-300 rounded text-sm font-bold">v2.1.1</span>
+            </div>
+            <div className="space-y-3 pl-3 border-l-2 border-violet-500/30">
+              <div>
+                <h4 className="text-sm font-medium text-white">🔊 Volume Control</h4>
+                <p className="text-xs text-gray-400 mt-1">
+                  Real-time volume control for news reading with mute toggle, visual slider (0-100%), 
+                  and persistent settings saved to localStorage.
+                </p>
+              </div>
+              <div>
+                <h4 className="text-sm font-medium text-white">✨ Enhanced Browser TTS</h4>
+                <p className="text-xs text-gray-400 mt-1">
+                  Intelligent neural voice detection (Google Neural, Microsoft Premium, Apple Enhanced). 
+                  Auto-selection of highest quality voices with optimized speech parameters for clearer, 
+                  more natural sound.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {/* Version 2.1.0 */}
+          <div>
+            <div className="flex items-center gap-2 mb-3">
+              <span className="px-2 py-1 bg-gray-700 text-gray-300 rounded text-sm font-bold">v2.1.0</span>
+            </div>
+            <div className="space-y-3 pl-3 border-l-2 border-violet-500/30">
+              <div>
+                <h4 className="text-sm font-medium text-white">🗣️ Speaking Mode</h4>
+                <p className="text-xs text-gray-400 mt-1">
+                  Unified speaking practice with two powerful modes:
+                </p>
+                <ul className="list-disc list-inside text-xs text-gray-400 mt-1 space-y-1">
+                  <li>
+                    <span className="text-gray-300 font-medium">Role Play:</span> Practice conversations in specific scenarios (shopping, traveling, etc.)
+                  </li>
+                  <li>
+                    <span className="text-gray-300 font-medium">Opinions:</span> Answer thought-provoking questions and get feedback on your reasoning
+                  </li>
+                </ul>
+              </div>
+              <div>
+                <h4 className="text-sm font-medium text-white">✨ Enhanced Assessment</h4>
+                <p className="text-xs text-gray-400 mt-1">
+                  New detailed analysis including <strong>2 Levels Up</strong> and <strong>Native Level (C2)</strong> sample answers to help you improve faster.
+                  Improved scoring logic for more accurate assessment.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {/* Version 2.0.0 */}
+          <div>
+            <div className="flex items-center gap-2 mb-3">
+              <span className="px-2 py-1 bg-gray-800 text-gray-400 rounded text-sm font-bold">v2.0.0</span>
+            </div>
+            <div className="space-y-3 pl-3 border-l-2 border-gray-800">
+              <div>
+                <h4 className="text-sm font-medium text-white">📰 News Reader</h4>
+                <p className="text-xs text-gray-400 mt-1">
+                  Read English news articles with AI-powered text-to-speech. Features auto-translate to Vietnamese, 
+                  paragraph-by-paragraph reading, and vocabulary lookup integration.
+                </p>
+              </div>
+              <div>
+                <h4 className="text-sm font-medium text-white">🎭 Role Play Speaking Practice</h4>
+                <p className="text-xs text-gray-400 mt-1">
+                  AI-powered conversational practice with real-time assessment. Supports CEFR (A1-C2) and IELTS 
+                  (4.0-9.0) levels. Features voice input, auto-speak responses, conversation history, 
+                  and personalized feedback with improvement suggestions.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {/* Version 1.0.0 */}
+          <div>
+            <div className="flex items-center gap-2 mb-3">
+              <span className="px-2 py-1 bg-gray-700 text-gray-300 rounded text-sm font-bold">v1.0.0</span>
+              <span className="text-xs text-gray-500">Initial Release</span>
+            </div>
+            <div className="space-y-3 pl-3 border-l-2 border-gray-700">
+              <div>
+                <h4 className="text-sm font-medium text-white">🔍 Word Search</h4>
+                <p className="text-xs text-gray-400 mt-1">
+                  Search and learn English vocabulary with definitions, pronunciations, and examples. 
+                  Powered by Free Dictionary API with both US and UK audio pronunciations.
+                </p>
+              </div>
+              <div>
+                <h4 className="text-sm font-medium text-white">📚 My Words</h4>
+                <p className="text-xs text-gray-400 mt-1">
+                  Save and organize your vocabulary collection. Track learning progress with status 
+                  indicators (New, Learning, Reviewing, Mastered) and filter words by categories.
+                </p>
+              </div>
+              <div>
+                <h4 className="text-sm font-medium text-white">🃏 Flashcards</h4>
+                <p className="text-xs text-gray-400 mt-1">
+                  Study with interactive flashcards using spaced repetition algorithm. Flip cards to 
+                  reveal meanings, mark as correct/incorrect, and focus on words you need to practice most.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,175 @@
+import { 
+  getAllWords, 
+  getAllFlashcards, 
+  getSettings, 
+  saveWord, 
+  saveFlashcard, 
+  saveSettings 
+} from './storage';
+import { 
+  STORAGE_KEY, 
+  HistoryItem, 
+  loadHistory, 
+  saveHistory 
+} from '@/components/roleplay/utils';
+import { AppSettings, SavedWord, FlashcardState } from '@/types';
+import { RoleplaySession } from '@/types/roleplay';
+
+interface ExportData {
+  version: number;
+  timestamp: number;
+  settings: AppSettings;
+  roleplay: {
+    history: HistoryItem[];
+    sessions: Record<string, RoleplaySession>;
+  };
+  vocabulary: {
+    words: SavedWord[];
+    flashcards: FlashcardState[];
+  };
+}
+
+// Helper to get all stored sessions from localStorage
+function getAllSessions(): Record<string, RoleplaySession> {
+  const sessions: Record<string, RoleplaySession> = {};
+  
+  if (typeof window === 'undefined') return sessions;
+
+  // Find all keys starting with STORAGE_KEY + "_"
+  for (let i = 0; i < localStorage.length; i++) {
+    const key = localStorage.key(i);
+    if (key && key.startsWith(`${STORAGE_KEY}_`)) {
+      try {
+        const value = localStorage.getItem(key);
+        if (value) {
+          const session = JSON.parse(value);
+          // Use ID from key to be safe, e.g. roleplay_session_123 -> 123
+          const id = key.replace(`${STORAGE_KEY}_`, '');
+          sessions[id] = session;
+        }
+      } catch (e) {
+        console.warn('Failed to parse session', key, e);
+      }
+    }
+  }
+  return sessions;
+}
+
+export async function exportData(): Promise<string> {
+  const settings = await getSettings();
+  const words = await getAllWords();
+  const flashcards = await getAllFlashcards();
+  const history = loadHistory();
+  const sessions = getAllSessions();
+
+  // Sanitize settings to remove API keys before export
+  const safeSettings = { ...settings };
+  
+  // Remove sensitive keys
+  delete safeSettings.geminiApiKey;
+  if (safeSettings.tts) {
+    // Create a new tts object to avoid mutating the original deep reference if any
+    safeSettings.tts = { ...safeSettings.tts };
+    delete safeSettings.tts.elevenLabsApiKey;
+    delete safeSettings.tts.murfApiKey;
+    // @ts-expect-error - Handle potential legacy keys or keys not in current interface
+    delete safeSettings.tts.voiceRssApiKey;
+  }
+
+  const data: ExportData = {
+    version: 1,
+    timestamp: Date.now(),
+    settings: safeSettings,
+    roleplay: {
+      history,
+      sessions,
+    },
+    vocabulary: {
+      words,
+      flashcards,
+    },
+  };
+
+  return JSON.stringify(data, null, 2);
+}
+
+export async function importData(jsonContent: string): Promise<{ success: boolean; message: string }> {
+  try {
+    const data: ExportData = JSON.parse(jsonContent);
+
+    if (!data.version || !data.roleplay || !data.vocabulary) {
+      throw new Error('Invalid data format');
+    }
+
+    // 1. Import Settings (Optional: Merge or Overwrite? Let's overwrite as it's config)
+    // Preserving ID is handled by saveSettings
+    if (data.settings) {
+      await saveSettings(data.settings);
+    }
+
+    // 2. Import Vocabulary (Merge)
+    // Fetch all existing words first to check for duplicates by TEXT, not just ID
+    const existingWords = await getAllWords();
+    const existingWordSet = new Set(existingWords.map(w => w.word.toLowerCase()));
+    
+    let newWords = 0;
+    for (const word of data.vocabulary.words) {
+      // Check if word text already exists (case-insensitive)
+      if (existingWordSet.has(word.word.toLowerCase())) {
+        continue; // Skip duplicate
+      }
+      
+      await saveWord(word);
+      existingWordSet.add(word.word.toLowerCase()); // Add to set to prevent duplicates within the import file itself
+      newWords++;
+    }
+
+    if (data.vocabulary.flashcards) {
+      for (const fc of data.vocabulary.flashcards) {
+        await saveFlashcard(fc);
+      }
+    }
+
+    // 3. Import Roleplay History (Merge)
+    const currentHistory = loadHistory();
+    const importedHistory = data.roleplay.history || [];
+    const mergedHistory = [...currentHistory];
+    
+    let newHistoryItems = 0;
+    importedHistory.forEach(importedItem => {
+      const exists = currentHistory.some(h => h.id === importedItem.id);
+      if (!exists) {
+        mergedHistory.push(importedItem);
+        newHistoryItems++;
+      }
+    });
+    
+    // Sort by createdAt desc
+    mergedHistory.sort((a, b) => b.createdAt - a.createdAt);
+    saveHistory(mergedHistory);
+
+    // 4. Import Roleplay Sessions
+    const importedSessions = data.roleplay.sessions || {};
+    let newSessions = 0;
+    Object.entries(importedSessions).forEach(([id, session]) => {
+      // Check if exists in localStorage
+      const key = `${STORAGE_KEY}_${id}`;
+      // Only import if NOT exists to prevent overwriting local progress?
+      // Or overwrite?
+      // "ko làm mất data đang có" -> If I have a session, keep mine.
+      if (!localStorage.getItem(key)) {
+        localStorage.setItem(key, JSON.stringify(session));
+        newSessions++;
+      }
+    });
+
+    return { 
+      success: true, 
+      message: `Imported successfully!\nAdded: ${newHistoryItems} conversations, ${newSessions} sessions, ${newWords} words.` 
+    };
+
+  } catch (error) {
+    console.error('Import error:', error);
+    return { success: false, message: 'Failed to import data. Invalid file format.' };
+  }
+}
