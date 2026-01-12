@@ -131,7 +131,7 @@ async function playBlob(blob: Blob): Promise<void> {
 }
 
 // Play audio from a URL (for dictionary API audio)
-export async function playAudioFromUrl(url: string): Promise<void> {
+export async function playURL(url: string): Promise<void> {
   if (!url) return;
 
   stopCurrentAudio();
@@ -152,3 +152,6 @@ export async function playAudioFromUrl(url: string): Promise<void> {
     currentAudio.play().catch(reject);
   });
 }
+
+// Alias for backward compatibility if needed, though we just renamed the main function
+export const playAudioFromUrl = playURL;

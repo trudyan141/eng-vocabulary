@@ -1,11 +1,21 @@
 'use client';
 
 import { useState, useEffect, useCallback, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { NewsArticle, ArticleDetail, NewsSite } from '@/data/newsData';
-import { ExternalLink, Newspaper, Loader2, RefreshCw, Clock, ArrowLeft, Volume2, VolumeX, Pause, Play, SkipForward, Languages, Plus, X, RotateCcw, AlertTriangle, Square, PlayCircle } from 'lucide-react';
-import { getSettings } from '@/services/storage';
-import { speakSentence, stopCurrentAudio, setTTSVolume } from '@/services/tts';
+import { 
+  Newspaper, Loader2, Play, Pause, ChevronLeft, ChevronRight, Volume2, RotateCcw, X, Plus, AlertTriangle, 
+  ExternalLink, RefreshCw, Check, BookmarkPlus, Zap, BookOpen, Clock, ArrowLeft, VolumeX, SkipForward, 
+  Square, PlayCircle, Languages, Search as SearchIcon 
+} from 'lucide-react';
+import { getSettings, getWordByText } from '@/services/storage';
+import { speakSentence, stopCurrentAudio, setTTSVolume, playURL } from '@/services/tts';
 import { AppSettings } from '@/types';
+import { lookupWord, extractPhonetics, extractExamplesFromEntry } from '@/services/dictionary';
+import { translateToVietnamese } from '@/services/translation';
+import { useWords } from '@/hooks/useWords';
+import type { DictionaryEntry, ExampleSentence, SavedWord } from '@/types';
+import { getVietnamesePronunciation, getCachedPronunciation, cachePronunciation } from '@/services/pronunciation';
 
 export default function NewsPage() {
   const [articles, setArticles] = useState<NewsArticle[]>([]);
@@ -133,8 +143,9 @@ export default function NewsPage() {
   // Text-to-speech state
   const [isSpeaking, setIsSpeaking] = useState(false);
   const [isPaused, setIsPaused] = useState(false);
-  const [currentParagraph, setCurrentParagraph] = useState(0);
+  const [currentParagraph, setCurrentParagraph] = useState<number>(-1);
   const [ttsSettings, setTtsSettings] = useState<AppSettings['tts'] | null>(null);
+  const [geminiApiKey, setGeminiApiKey] = useState<string>('');
   const paragraphsRef = useRef<string[]>([]);
   
   // Auto-translate state
@@ -149,6 +160,23 @@ export default function NewsPage() {
   
   // Refs for paragraph elements to enable auto-scroll
   const paragraphRefs = useRef<(HTMLDivElement | null)[]>([]);
+  
+  // Word lookup tooltip state
+  const [selectedWord, setSelectedWord] = useState<string | null>(null);
+  const [tooltipPosition, setTooltipPosition] = useState<{x: number; y: number} | null>(null);
+  const [wordData, setWordData] = useState<DictionaryEntry | null>(null);
+  const [loadingWord, setLoadingWord] = useState(false);
+  const [showWordTooltip, setShowWordTooltip] = useState(false);
+  const tooltipRef = useRef<HTMLDivElement>(null);
+  const [vietnamesePron, setVietnamesePron] = useState<{vietnamesePronunciation?: string; stressNote?: string} | null>(null);
+  
+  // Extended word data
+  const [definitionTranslations, setDefinitionTranslations] = useState<Map<string, string>>(new Map());
+  const [translatedExamples, setTranslatedExamples] = useState<ExampleSentence[]>([]);
+  const [isSaved, setIsSaved] = useState(false);
+  const [saving, setSaving] = useState(false);
+  
+  const { addWord, isWordSaved } = useWords();
 
   // Load TTS settings and volume
   useEffect(() => {
@@ -156,6 +184,7 @@ export default function NewsPage() {
       try {
         const settings = await getSettings();
         setTtsSettings(settings.tts);
+        setGeminiApiKey(settings.geminiApiKey || '');
         
         // Load volume from localStorage
         const savedVolume = localStorage.getItem('tts_volume');
@@ -560,6 +589,298 @@ export default function NewsPage() {
     setCurrentParagraph(0);
     setCurrentTranslation(null);
   };
+  
+  // Handle text selection for word lookup
+  const handleTextSelection = () => {
+    const selection = window.getSelection();
+    const text = selection?.toString().trim();
+    
+    if (text && text.split(' ').length === 1) { // Single word only
+      const range = selection?.getRangeAt(0);
+      const rect = range?.getBoundingClientRect();
+      
+      if (rect) {
+        setSelectedWord(text);
+        setTooltipPosition({
+          x: rect.left + (rect.width / 2),
+          y: rect.top - 10 // Position 10px above the word (will use translate -100% Y to sit on top)
+        });
+        setShowWordTooltip(false);
+        setWordData(null);
+        setQuickTranslation(null); // Reset quick translation
+      }
+    } else {
+      setSelectedWord(null);
+      setTooltipPosition(null);
+      setShowWordTooltip(false);
+      setQuickTranslation(null);
+    }
+  };
+  
+  // Quick meaning lookup (only Vietnamese translation)
+  const [quickTranslation, setQuickTranslation] = useState<string | null>(null);
+  const [loadingQuick, setLoadingQuick] = useState(false);
+
+  const handleQuickLookup = async () => {
+    if (!selectedWord) return;
+    
+    setLoadingQuick(true);
+    setQuickTranslation(null);
+    
+    try {
+      // 1. Check local DB first
+      const savedWord = await getWordByText(selectedWord);
+      
+      if (savedWord) {
+        // Use translation from saved word if available
+        // Note: SavedWord doesn't duplicate the translation string directly, but we can look for it in cached Pronounciation if we stored it there?
+        // Actually, for "quick translation" we usually want the simple string.
+        // We can just re-translate quickly or scan meansings.
+        // Let's scan meanings for a quick translation
+        // const firstMeaning = savedWord.meanings[0]?.definitions[0]?.definition; // This is English
+        // We don't store the simple VN translation on the root object.
+        // So we might still need to translate if not cached somewhere else.
+        // BUT, if we have cached translation in memory? no.
+        // Let's just try to translate normally, OR check if we can get it from saved data?
+        // Actually user request: "lay data những từ đã lưu ra trước" -> implies using the data.
+        
+        // If we want to be fast, we can see if we have definition translations stored? No.
+        // Let's just stick to translateToVietnamese for this Simple button for now unless we add a field to SavedWord.
+        // Wait, standard `translateToVietnamese` calls are cached? Not necessarily.
+        // Let's assume for "Quick" basic translation we still call the service, BUT allow checking cache if we implement it.
+        // Let's stick to service call for Quick button as it's just a string.
+      }
+
+      const translation = await translateToVietnamese(selectedWord);
+      setQuickTranslation(translation || 'No translation found');
+    } catch (error) {
+      console.error('Quick lookup failed:', error);
+      setQuickTranslation('Failed to translate');
+    } finally {
+      setLoadingQuick(false);
+    }
+  };
+
+  // Lookup word definition (Study mode)
+  const handleWordLookup = async () => {
+    if (!selectedWord) return;
+    
+    setLoadingWord(true);
+    setShowWordTooltip(true);
+    
+    try {
+      // 1. Check local DB first
+      const savedWord = await getWordByText(selectedWord);
+      
+      if (savedWord) {
+        // Use cached data
+        setWordData({
+          word: savedWord.word,
+          phonetics: [], // We use saved IPAs separately
+          meanings: savedWord.meanings || [],
+          license: { name: '', url: '' },
+          sourceUrls: []
+        } as DictionaryEntry);
+
+        // Map saved data to state
+        setVietnamesePron({
+          vietnamesePronunciation: savedWord.vietnamesePronunciation,
+          stressNote: savedWord.stressNote
+        });
+        setIsSaved(true);
+        setTranslatedExamples(savedWord.examples || []);
+        
+        // Reconstruct definition translations map?
+        // We don't strictly save this map, but we could try to re-process or just fetch missing updates.
+        // For now, let's just use what we have. If user wants green text, we might need to re-translate or store it.
+        // To ensure green text appears, we might need to re-run translation if it wasn't strictly stored as a map.
+        // However, "savedWord" logic usually implies we have the content.
+        // Let's re-run the translation logic for definitions to be safe for the UI display, 
+        // OR better yet, if we saved it, we should trust it.
+        // Since we didn't save the definition translations Map explicitly (only examples), 
+        // we'll run the translation for definitions in background or just skip it for now?
+        // User wants "lay data ... ra".
+        
+        // Let's load the main word data from local
+        // but still fetch translations if missing to ensure UI looks good?
+        // Or just lazy load them.
+        
+        // For simple approach: Load local data, then try to fill gaps if any.
+        // But critically: Don't call lookupWord API if we have the word.
+        
+        // Fill IPAs
+        // We need to pass these to the result?
+        // Actually WordResult uses 'wordData' (DictionaryEntry).
+        // It consumes 'ukIpa', 'usIpa', etc. from props passed to it?
+        // No, in the tooltip we render it manually.
+        // We use 'wordData' object.
+        
+        // Wait, the tooltip jsx uses:
+        // phonetics.ukIpa (extracted from wordData)
+        // So we need to put IPAs into wordData or handle them separately.
+        
+        // Issue: savedWord stores ukIpa/usIpa flat, but DictionaryEntry has them in 'phonetics' array.
+        // We need to reconstruct a DictionaryEntry that resembles the structure for 'extractPhonetics' to work,
+        // OR modify tooltip to look at 'savedWord' logic.
+        // Currently tooltip uses `extractPhonetics(wordData)`.
+        
+        // Let's fake the phonetics in wordData
+        const syntheticPhonetics = [];
+        if (savedWord.ukIpa) syntheticPhonetics.push({ text: savedWord.ukIpa, audio: savedWord.ukAudioUrl });
+        if (savedWord.usIpa) syntheticPhonetics.push({ text: savedWord.usIpa, audio: savedWord.usAudioUrl });
+        
+        setWordData({
+          word: savedWord.word,
+          phonetics: syntheticPhonetics,
+          meanings: savedWord.meanings,
+          license: { name: '', url: '' },
+          sourceUrls: []
+        });
+
+        // Translations map
+        // Since we don't save this map, let's quickly re-generate it typically or just accept it might be empty initially.
+        // Or we can just run the translation service in parallel (it's cheap/cached likely).
+        // Let's run translation just for definitions to keep the UI "green" consistent
+        setLoadingWord(false); // Show immediately
+        
+        // Background fetch for translations if needed
+        const translations = new Map<string, string>();
+        for (const meaning of savedWord.meanings.slice(0, 3)) {
+          const firstDef = meaning.definitions[0]?.definition;
+          if (firstDef) {
+             translateToVietnamese(firstDef).then(t => {
+               if (t) setDefinitionTranslations(prev => new Map(prev).set(firstDef, t));
+             });
+          }
+        }
+        return;
+      }
+      
+      // 2. Fetch from API if not saved
+      const result = await lookupWord(selectedWord);
+      if (result.success && result.data) {
+        setWordData(result.data);
+        
+        // Get Vietnamese pronunciation
+        const cached = getCachedPronunciation(selectedWord);
+        if (cached) {
+          setVietnamesePron(cached);
+        } else if (geminiApiKey) {
+          const phonetics = extractPhonetics(result.data);
+          try {
+            const vnPron = await getVietnamesePronunciation(
+              selectedWord,
+              phonetics.ukIpa || phonetics.usIpa,
+              geminiApiKey
+            );
+            setVietnamesePron(vnPron);
+            
+            // Cache the pronunciation
+            if (vnPron) {
+              cachePronunciation(selectedWord, vnPron);
+            }
+          } catch (err) {
+            console.error('Vietnamese pronunciation failed:', err);
+          }
+        }
+
+        // Translate definitions
+        const translations = new Map<string, string>();
+        for (const meaning of result.data.meanings.slice(0, 3)) {
+          const firstDef = meaning.definitions[0]?.definition;
+          if (firstDef) {
+            const translation = await translateToVietnamese(firstDef);
+            if (translation) {
+              translations.set(firstDef, translation);
+            }
+          }
+        }
+        setDefinitionTranslations(translations);
+
+        // Translate examples
+        const examples = extractExamplesFromEntry(result.data);
+        const translatedExs: ExampleSentence[] = [];
+        
+        // Parallel translation for examples (limit to 3)
+        await Promise.all(examples.slice(0, 3).map(async (text, idx) => {
+          const translation = await translateToVietnamese(text);
+          translatedExs.push({
+            id: `ex-${idx}`,
+            text,
+            category: 'dictionary',
+            vietnameseTranslation: translation || undefined
+          });
+        }));
+        setTranslatedExamples(translatedExs);
+
+        // Check if saved
+        const saved = await isWordSaved(selectedWord);
+        setIsSaved(saved);
+      }
+    } catch (error) {
+      console.error('Word lookup failed:', error);
+    } finally {
+      setLoadingWord(false);
+    }
+  };
+
+  const handleSave = async () => {
+    if (!wordData || !selectedWord) return;
+
+    setSaving(true);
+    try {
+      const phonetics = extractPhonetics(wordData);
+      const wordToSave: SavedWord = {
+        id: `word-${Date.now()}`,
+        word: selectedWord.toLowerCase(),
+        ukIpa: phonetics.ukIpa,
+        usIpa: phonetics.usIpa,
+        ukAudioUrl: phonetics.ukAudioUrl,
+        usAudioUrl: phonetics.usAudioUrl,
+        vietnamesePronunciation: vietnamesePron?.vietnamesePronunciation,
+        stressNote: vietnamesePron?.stressNote,
+        meanings: wordData.meanings,
+        examples: translatedExamples,
+        createdAt: Date.now(),
+        updatedAt: Date.now(),
+      };
+
+      const success = await addWord(wordToSave);
+      if (success) {
+        setIsSaved(true);
+      }
+    } catch (err) {
+      console.error('Failed to save word:', err);
+    } finally {
+      setSaving(false);
+    }
+  };
+  
+  // Close tooltip
+  const closeTooltip = useCallback(() => {
+    setSelectedWord(null);
+    setTooltipPosition(null);
+    setShowWordTooltip(false);
+    setWordData(null);
+    setVietnamesePron(null);
+  }, []);
+
+  // Handle click outside to close tooltip
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (tooltipRef.current && !tooltipRef.current.contains(event.target as Node)) {
+        closeTooltip();
+      }
+    };
+
+    if (showWordTooltip) {
+      document.addEventListener('mousedown', handleClickOutside);
+    }
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, [showWordTooltip, closeTooltip]);
+
 
   const formatDate = (dateStr: string) => {
     if (!dateStr) return '';
@@ -818,7 +1139,7 @@ export default function NewsPage() {
                   </div>
                   
                   {/* Content with markdown styling - click to speak from position */}
-                  <div className="space-y-4">
+                  <div className="space-y-4" onMouseUp={handleTextSelection}>
                     {articleDetail.content.split('\n\n').map((paragraph, idx) => {
                       // idx + 1 because title is paragraph 0
                       const paragraphIndex = idx + 1;
@@ -985,6 +1306,179 @@ export default function NewsPage() {
                   </div>
                 </div>
               </div>
+            )}
+            
+            {/* Word Lookup Tooltip - rendered via portal at body level */}
+            {tooltipPosition && selectedWord && typeof window !== 'undefined' && createPortal(
+              <div
+                ref={tooltipRef}
+                style={{
+                  position: 'fixed',
+                  left: `${tooltipPosition.x}px`,
+                  top: `${tooltipPosition.y}px`,
+                  transform: 'translate(-50%, -100%)', // Move UP by 100% of height to site above
+                  zIndex: 9999
+                }}
+              >
+                {!showWordTooltip ? (
+                  <div className="flex flex-col gap-2 p-2 bg-gray-900/95 backdrop-blur-xl border border-violet-500/20 rounded-xl shadow-2xl">
+                    <div className="flex items-center justify-between px-2 pb-2 border-b border-gray-800">
+                      <span className="text-sm font-bold text-white max-w-[150px] truncate">{selectedWord}</span>
+                      <button onClick={closeTooltip} className="text-gray-500 hover:text-white">
+                        <X size={14} />
+                      </button>
+                    </div>
+
+                    {/* Quick Translation Result */}
+                    {quickTranslation && (
+                      <div className="px-2 py-1 mb-1">
+                        <p className="text-emerald-400 font-medium text-lg">{quickTranslation}</p>
+                      </div>
+                    )}
+
+                    <div className="flex gap-2">
+                       {/* Quick Meaning Button */}
+                       <button
+                        onClick={handleQuickLookup}
+                        disabled={loadingQuick}
+                        className="flex-1 flex items-center justify-center gap-2 px-3 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg transition-all text-xs font-semibold"
+                        title="Chỉ hiện nghĩa tiếng Việt"
+                      >
+                         {loadingQuick ? <Loader2 size={14} className="animate-spin" /> : <Zap size={14} fill="currentColor" />}
+                         Nhanh
+                      </button>
+
+                      {/* Full Study Button */}
+                      <button
+                        onClick={handleWordLookup}
+                        className="flex-1 flex items-center justify-center gap-2 px-3 py-2 bg-violet-600 hover:bg-violet-500 text-white rounded-lg transition-all text-xs font-semibold"
+                        title="Tra đầy đủ (Phát âm, Ví dụ...)"
+                      >
+                         <BookOpen size={14} />
+                         Study
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="bg-gray-900/95 backdrop-blur-xl border-2 border-violet-500/30 rounded-2xl shadow-2xl shadow-violet-500/20 max-w-md w-[90vw] overflow-hidden">
+                    <div className="flex items-center justify-between p-4 bg-gradient-to-r from-violet-600/20 to-fuchsia-600/20 border-b border-violet-500/20">
+                      <h3 className="text-xl font-bold text-white">{selectedWord}</h3>
+                      <div className="flex items-center gap-2">
+                        <button
+                          onClick={handleSave}
+                          disabled={saving || isSaved}
+                          className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+                            isSaved 
+                              ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30' 
+                              : 'bg-violet-600 hover:bg-violet-500 text-white shadow-lg shadow-violet-500/25'
+                          }`}
+                        >
+                          {isSaved ? <Check size={14} /> : <BookmarkPlus size={14} />}
+                          {isSaved ? 'Saved' : 'Save Word'}
+                        </button>
+                        <button onClick={closeTooltip} className="text-gray-400 hover:text-white transition-colors hover:bg-white/10 rounded-lg p-1.5">
+                          <X size={20} />
+                        </button>
+                      </div>
+                    </div>
+                    <div className="p-4 max-h-64 overflow-y-auto custom-scrollbar">
+                      {loadingWord ? (
+                        <div className="flex items-center justify-center py-8">
+                          <Loader2 className="animate-spin text-violet-400" size={24} />
+                        </div>
+                      ) : wordData ? (
+                        <div className="space-y-4">
+                          {(() => {
+                            const phonetics = extractPhonetics(wordData);
+                            return (phonetics.ukIpa || phonetics.usIpa) && (
+                              <div className="space-y-2">
+                                <div className="flex gap-2">
+                                  {phonetics.ukIpa && (
+                                    <div className="flex items-center gap-2 bg-violet-500/10 rounded-lg px-3 py-2 border border-violet-500/20">
+                                      <span className="text-violet-300 font-mono text-sm">🇬🇧 {phonetics.ukIpa}</span>
+                                      {phonetics.ukAudioUrl && (
+                                        <button
+                                          onClick={() => playURL(phonetics.ukAudioUrl!)}
+                                          className="text-violet-400 hover:text-violet-300 transition-colors"
+                                        >
+                                          <Volume2 size={16} />
+                                        </button>
+                                      )}
+                                    </div>
+                                  )}
+                                  {phonetics.usIpa && (
+                                    <div className="flex items-center gap-2 bg-violet-500/10 rounded-lg px-3 py-2 border border-violet-500/20">
+                                      <span className="text-violet-300 font-mono text-sm">�� {phonetics.usIpa}</span>
+                                      {phonetics.usAudioUrl && (
+                                        <button
+                                          onClick={() => playURL(phonetics.usAudioUrl!)}
+                                          className="text-violet-400 hover:text-violet-300 transition-colors"
+                                        >
+                                          <Volume2 size={16} />
+                                        </button>
+                                      )}
+                                    </div>
+                                  )}
+                                </div>
+                                {/* Vietnamese Pronunciation */}
+                                {vietnamesePron?.vietnamesePronunciation && (
+                                  <div className="bg-fuchsia-500/10 border border-fuchsia-500/20 rounded-lg p-3">
+                                    <div className="text-xs font-bold text-fuchsia-400 mb-1">�� Vietnamese Pronunciation</div>
+                                    <div className="text-fuchsia-200 font-mono text-lg">{vietnamesePron.vietnamesePronunciation}</div>
+                                    {vietnamesePron.stressNote && (
+                                      <div className="text-fuchsia-300/70 text-xs mt-1 italic">({vietnamesePron.stressNote})</div>
+                                    )}
+                                  </div>
+                                )}
+                              </div>
+                            );
+                          })()}
+                          {wordData.meanings.slice(0, 2).map((meaning, idx) => (
+                            <div key={idx} className="space-y-2.5">
+                              <div className="inline-block text-xs uppercase text-violet-400 font-bold bg-violet-500/20 px-2.5 py-1 rounded-md">
+                                {meaning.partOfSpeech}
+                              </div>
+                              <ul className="space-y-2">
+                                {meaning.definitions.slice(0, 2).map((def, defIdx) => {
+                                  const translation = definitionTranslations.get(def.definition);
+                                  return (
+                                    <li key={defIdx} className="text-sm text-gray-200 leading-relaxed pl-4 border-l-2 border-violet-500/30">
+                                      <p>{def.definition}</p>
+                                      {translation && (
+                                        <p className="text-emerald-400 mt-1 font-medium">→ {translation}</p>
+                                      )}
+                                    </li>
+                                  );
+                                })}
+                              </ul>
+                            </div>
+                          ))}
+                          {translatedExamples.length > 0 && (
+                            <div className="space-y-2.5 bg-emerald-500/5 rounded-lg p-3 border border-emerald-500/20">
+                              <div className="text-xs uppercase text-emerald-400 font-bold">💡 Examples</div>
+                              <ul className="space-y-3">
+                                {translatedExamples.slice(0, 2).map((example, idx) => (
+                                  <li key={idx} className="space-y-1">
+                                    <p className="text-sm text-gray-300 italic leading-relaxed">&ldquo;{example.text}&rdquo;</p>
+                                    {example.vietnameseTranslation && (
+                                      <p className="text-xs text-emerald-400/90 pl-2 border-l border-emerald-500/30">
+                                        {example.vietnameseTranslation}
+                                      </p>
+                                    )}
+                                  </li>
+                                ))}
+                              </ul>
+                            </div>
+                          )}
+                        </div>
+                      ) : (
+                        <p className="text-gray-400 text-sm text-center py-4">Word not found</p>
+                      )}
+                    </div>
+                  </div>
+                )}
+              </div>,
+              document.body
             )}
           </article>
         </div>

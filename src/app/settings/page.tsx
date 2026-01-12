@@ -379,7 +379,7 @@ export default function SettingsPage() {
         </CardHeader>
         <CardContent>
           <p className="text-sm text-gray-400 mb-4">
-            Audio files are cached locally for faster playback. Clear the cache if you're running low on storage.
+            Audio files are cached locally for faster playback. Clear the cache if you&apos;re running low on storage.
           </p>
           <Button
             variant="danger"
@@ -419,7 +419,7 @@ export default function SettingsPage() {
           </p>
           <div className="flex items-center gap-3 mt-2">
             <p className="text-sm text-gray-500">
-              Version 2.1.1
+              Version 2.1.2
             </p>
             <button
               onClick={() => setShowChangelog(true)}
@@ -452,11 +452,28 @@ export default function SettingsPage() {
             </div>
             
             <div className="px-6 py-4 space-y-6">
+              {/* Version 2.1.2 */}
+              <div>
+                <div className="flex items-center gap-2 mb-3">
+                  <span className="px-2 py-1 bg-violet-500/20 text-violet-400 rounded text-sm font-bold">v2.1.2</span>
+                  <span className="text-xs text-gray-500">Current</span>
+                </div>
+                <div className="space-y-3 pl-3 border-l-2 border-violet-500/30">
+                  <div>
+                    <h4 className="text-sm font-medium text-white">📰 Enhanced Reading News</h4>
+                    <p className="text-xs text-gray-400 mt-1">
+                       Added <strong>instant word lookup</strong> directly on news articles with two modes: Quick Meaning (Vietnamese only) and Study Mode. 
+                       Seamlessly <strong>add words to your collection</strong> for future learning without leaving the article. 
+                       Improved tooltip positioning and performance.
+                    </p>
+                  </div>
+                </div>
+              </div>
+
               {/* Version 2.1.1 */}
               <div>
                 <div className="flex items-center gap-2 mb-3">
-                  <span className="px-2 py-1 bg-violet-500/20 text-violet-400 rounded text-sm font-bold">v2.1.1</span>
-                  <span className="text-xs text-gray-500">Current</span>
+                  <span className="px-2 py-1 bg-gray-700 text-gray-300 rounded text-sm font-bold">v2.1.1</span>
                 </div>
                 <div className="space-y-3 pl-3 border-l-2 border-violet-500/30">
                   <div>
