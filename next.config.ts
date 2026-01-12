@@ -12,7 +12,7 @@ const nextConfig: NextConfig = {
             value: `
               default-src 'self';
               script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.googletagmanager.com;
-              connect-src 'self' https://api.elevenlabs.io https://api.murf.ai https://*.murf.ai https://api.speechma.com https://api.streamelements.com https://www.google-analytics.com https://api.dictionaryapi.dev https://stats.g.doubleclick.net;
+              connect-src 'self' https://api.elevenlabs.io https://api.murf.ai https://*.murf.ai https://api.speechma.com https://api.streamelements.com https://www.google-analytics.com https://api.dictionaryapi.dev https://stats.g.doubleclick.net https://api.datamuse.com https://api.mymemory.translated.net https://generativelanguage.googleapis.com;
               style-src 'self' 'unsafe-inline';
               img-src 'self' data: https:;
               media-src 'self' https: data: blob:;

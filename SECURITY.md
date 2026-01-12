@@ -31,6 +31,9 @@ Currently allowed domains:
 - **TTS:** `https://api.elevenlabs.io`, `https://api.murf.ai`, `https://*.murf.ai`, `https://api.speechma.com`, `https://api.streamelements.com`
 - **Analytics:** `https://www.google-analytics.com`, `https://stats.g.doubleclick.net`
 - **Dictionary:** `https://api.dictionaryapi.dev`
+- **Autocomplete:** `https://api.datamuse.com`
+- **Translation:** `https://api.mymemory.translated.net` (Used for quick translation)
+- **AI/LLM:** `https://generativelanguage.googleapis.com` (Used for Gemini Pronunciation)
 
 ---
 
