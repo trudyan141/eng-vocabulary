@@ -15,7 +15,25 @@ let currentUtterance: SpeechSynthesisUtterance | null = null;
 let currentText: string = '';
 let currentConfig: VoiceConfig | undefined = undefined;
 
-// Detect high-quality neural voices
+// Detect if we're on mobile
+function isMobile(): boolean {
+  return /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+}
+
+// Novelty/bad voices to exclude on mobile (iOS/Safari in particular has many)
+const MOBILE_EXCLUDED_VOICES = [
+  'flo', 'bahh', 'albert', 'fred', 'bells', 'boing', 'bubbles', 'cellos', 
+  'jester', 'organ', 'zarvox', 'rocko', 'shelley', 'superstar', 'grandma',
+  'eddy', 'reed', 'sandy', 'junior', 'kathy', 'ralph', 'princess', 'trinoids',
+  'whisper', 'good news', 'bad news', 'deranged'
+];
+
+// Good quality default voices on mobile
+const MOBILE_PREFERRED_VOICES = [
+  'samantha', 'karen', 'daniel', 'moira', 'tessa', 'alex', 'nicky', 'victoria'
+];
+
+// Detect high-quality neural voices (for desktop)
 function isNeuralVoice(voice: SpeechSynthesisVoice): boolean {
   const name = voice.name.toLowerCase();
   const neural = name.includes('neural') || 
@@ -64,17 +82,49 @@ export async function getVoices(): Promise<Voice[]> {
       const allVoices = synthesis.getVoices();
       const englishVoices = allVoices.filter(v => v.lang.startsWith('en'));
       
-      // Filter for high-quality voices only
-      let qualityVoices = englishVoices.filter(isNeuralVoice);
+      let qualityVoices: SpeechSynthesisVoice[];
       
-      // If no neural voices found, use all English voices
+      if (isMobile()) {
+        // Mobile: exclude novelty voices, prefer standard good ones
+        qualityVoices = englishVoices.filter(v => {
+          const name = v.name.toLowerCase();
+          // Exclude novelty voices
+          if (MOBILE_EXCLUDED_VOICES.some(bad => name.includes(bad))) {
+            return false;
+          }
+          // Keep preferred voices
+          if (MOBILE_PREFERRED_VOICES.some(good => name.includes(good))) {
+            return true;
+          }
+          // Keep any voice that seems standard (not compact, not novelty)
+          return !name.includes('compact') && 
+                 (name.includes('english') || name.includes('us') || 
+                  name.includes('gb') || name.includes('au'));
+        });
+        
+        // Sort preferred voices first
+        qualityVoices.sort((a, b) => {
+          const aPreferred = MOBILE_PREFERRED_VOICES.some(p => a.name.toLowerCase().includes(p));
+          const bPreferred = MOBILE_PREFERRED_VOICES.some(p => b.name.toLowerCase().includes(p));
+          if (aPreferred && !bPreferred) return -1;
+          if (!aPreferred && bPreferred) return 1;
+          return 0;
+        });
+      } else {
+        // Desktop: filter for high-quality neural voices only
+        qualityVoices = englishVoices.filter(isNeuralVoice);
+      }
+      
+      // If no quality voices found, use all English voices
       if (qualityVoices.length === 0) {
-        console.warn('[BrowserTTS] No neural voices found, using all English voices');
+        console.warn('[BrowserTTS] No quality voices found, using all English voices');
         qualityVoices = englishVoices;
       }
       
-      // Sort by quality
-      qualityVoices.sort((a, b) => getVoiceQuality(b) - getVoiceQuality(a));
+      // Sort by quality (desktop) or preference (mobile)
+      if (!isMobile()) {
+        qualityVoices.sort((a, b) => getVoiceQuality(b) - getVoiceQuality(a));
+      }
       
       // Log top recommendations
       if (qualityVoices.length > 0) {
