@@ -1,7 +1,6 @@
 'use client';
 
 import { useState, useEffect, useRef, useCallback } from 'react';
-import { Menu } from 'lucide-react';
 import { useSettings } from '@/hooks/useSettings';
 import { speakSentence, stopCurrentAudio } from '@/services/tts';
 import {
@@ -138,7 +137,6 @@ export default function RoleplayPage() {
     setSpeechSupported(!!SpeechRecognitionAPI);
     
     // Check if on mobile (especially Android where 'continuous' is unreliable)
-    const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
     const isAndroid = /Android/i.test(navigator.userAgent);
     
     if (SpeechRecognitionAPI) {
@@ -226,14 +224,13 @@ export default function RoleplayPage() {
       
       recognition.onend = () => {
         // Only stop listening if we're not supposed to be listening anymore
-        // On Android, recognition often ends prematurely even with continuous: true
-        if (isMobile && isListeningRef.current) {
-          // Before restarting, append the current session's final transcript to history
-          if (sessionFinalTranscriptRef.current) {
-             const segment = sessionFinalTranscriptRef.current;
-             cumulativeTranscriptRef.current += (cumulativeTranscriptRef.current ? ' ' : '') + segment;
-             sessionFinalTranscriptRef.current = '';
-          }
+        // We allow auto-restart on all devices to support "Edit & Continue" flow
+        // (Aborting recognition updates transcript base, then we restart)
+        if (isListeningRef.current) {
+          // Update cumulative transcript from current input to ensure we capture everything
+          // including manual edits or previous session results
+          cumulativeTranscriptRef.current = inputRef.current?.value || '';
+          sessionFinalTranscriptRef.current = '';
           
           try {
             // Small delay to prevent rapid-fire restart loops or CPU spikes
@@ -248,7 +245,7 @@ export default function RoleplayPage() {
           }
         } else {
           isListeningRef.current = false;
-          cumulativeTranscriptRef.current = '';
+          // Don't clear cumulative here to avoid flashing/loss if we restart manually
           sessionFinalTranscriptRef.current = '';
           setIsListening(false);
           clearSilenceTimeout();
@@ -317,7 +314,7 @@ export default function RoleplayPage() {
       try {
         recognitionActiveRef.current = true;
         isListeningRef.current = false;
-        cumulativeTranscriptRef.current = '';
+        // Don't clear cumulative here either
         sessionFinalTranscriptRef.current = '';
         recognitionRef.current.stop();
         setIsListening(false);
@@ -332,7 +329,8 @@ export default function RoleplayPage() {
       try {
         recognitionActiveRef.current = true;
         isListeningRef.current = true;
-        cumulativeTranscriptRef.current = '';
+        // Sync cumulative with current input text to support appending after edit
+        cumulativeTranscriptRef.current = inputRef.current?.value || '';
         sessionFinalTranscriptRef.current = '';
         recognitionRef.current.start();
         setIsListening(true);
@@ -363,6 +361,8 @@ export default function RoleplayPage() {
           isListeningRef.current = true;
           recognitionRef.current.start();
           setIsListening(true);
+          cumulativeTranscriptRef.current = '';
+          sessionFinalTranscriptRef.current = '';
           setInputText('');
         } catch {
           // Ignore if already listening
@@ -405,6 +405,8 @@ export default function RoleplayPage() {
           isListeningRef.current = true;
           recognitionRef.current.start();
           setIsListening(true);
+          cumulativeTranscriptRef.current = '';
+          sessionFinalTranscriptRef.current = '';
           setInputText('');
         } catch (err) {
           console.error('Failed to auto-start mic:', err);
@@ -824,7 +826,6 @@ export default function RoleplayPage() {
     setSidebarOpen(false);
   }, [stopSpeaking]);
 
-  // Load history item
   const handleLoadHistory = useCallback((item: HistoryItem) => {
     const loaded = loadSessionFromHistory(item.id);
     if (loaded) {
@@ -833,22 +834,33 @@ export default function RoleplayPage() {
     }
   }, []);
 
-  // Delete history item
   const handleDeleteHistory = useCallback((id: string, e: React.MouseEvent) => {
     e.stopPropagation();
     deleteFromHistory(id);
     setHistory(loadHistory());
-    
-    // If deleting the current session, reset to empty
     if (session.id === id) {
-      stopSpeaking();
-      setSession(createEmptySession());
-      setExpandedAssessments(new Set());
-      setError(null);
-      setInputText('');
-      localStorage.removeItem(STORAGE_KEY);
+      handleNewSession();
     }
-  }, [session.id, stopSpeaking]);
+  }, [session.id, handleNewSession]);
+
+  // Handle manual input change during speech recognition
+  const handleManualInputChange = useCallback((value: string) => {
+    setInputText(value);
+    
+    // If user edits text while listening, we must reset the recognition context
+    // otherwise the browser's speech engine will append new speech to its internal (old) history
+    // causing deleted words to reappear.
+    if (isListeningRef.current && recognitionRef.current) {
+      // Update the base text reference immediately
+      cumulativeTranscriptRef.current = value;
+      sessionFinalTranscriptRef.current = '';
+      
+      // Abort current session. 
+      // Since isListeningRef is still TRUE, onend() will auto-restart it 
+      // with the new cumulativeTranscriptRef as base.
+      recognitionRef.current.abort();
+    }
+  }, []);
 
   // Toggle assessment expansion
   const toggleAssessment = useCallback((id: string) => {
@@ -862,12 +874,6 @@ export default function RoleplayPage() {
       return next;
     });
   }, []);
-
-  // Toggle auto speak
-  const handleToggleAutoSpeak = useCallback(() => {
-    if (isSpeaking) stopSpeaking();
-    setAutoSpeak(prev => !prev);
-  }, [isSpeaking, stopSpeaking]);
 
   // =============================================================================
   // RENDER - Full width layout that breaks out of default container
@@ -889,30 +895,20 @@ export default function RoleplayPage() {
       <div className="flex-1 flex flex-col relative overflow-hidden">
         <div className="absolute inset-0 -z-10 bg-gradient-to-b from-violet-950/20 via-gray-950 to-gray-950" />
 
-        {session.messages.length === 0 ? (
-          <>
-            {/* Mobile menu button */}
-            <button
-              onClick={() => setSidebarOpen(true)}
-              className="fixed top-20 md:top-14 left-4 z-30 p-2 bg-gray-800 rounded-lg text-gray-400 hover:text-white lg:hidden"
-            >
-              <Menu size={20} />
-            </button>
-
-            <WelcomeScreen
-              apiKey={apiKey || null}
-              inputText={inputText}
-              onInputChange={setInputText}
-              onSend={handleWelcomeSend}
-              isLoading={isLoading}
-              isListening={isListening}
-              speechSupported={speechSupported}
-              onToggleListening={toggleListening}
-              onQuickPrompt={handleQuickPrompt}
-              error={error}
-              inputRef={inputRef}
-            />
-          </>
+        {!session.scenario && !session.opinionQuestion ? (
+          <WelcomeScreen
+            apiKey={apiKey || null}
+            inputText={inputText}
+            onInputChange={handleManualInputChange}
+            onSend={handleWelcomeSend}
+            isLoading={isLoading}
+            isListening={isListening}
+            speechSupported={speechSupported}
+            onToggleListening={toggleListening}
+            onQuickPrompt={handleQuickPrompt}
+            error={error}
+            inputRef={inputRef}
+          />
         ) : (
           <ChatView
             session={session}
@@ -928,7 +924,7 @@ export default function RoleplayPage() {
             speechSupported={speechSupported}
             isSpeaking={isSpeaking}
             autoSpeak={autoSpeak}
-            onInputChange={setInputText}
+            onInputChange={handleManualInputChange}
             onSend={handleSend}
             onToggleListening={toggleListening}
             onToggleAssessment={toggleAssessment}
@@ -936,7 +932,7 @@ export default function RoleplayPage() {
             onRegenerateSuggestions={handleRegenerateSuggestions}
             onSpeak={speakMessage}
             onStopSpeaking={stopSpeaking}
-            onToggleAutoSpeak={handleToggleAutoSpeak}
+            onToggleAutoSpeak={() => setAutoSpeak(!autoSpeak)}
             onNewSession={handleNewSession}
             onOpenSidebar={() => setSidebarOpen(true)}
             messagesEndRef={messagesEndRef}
