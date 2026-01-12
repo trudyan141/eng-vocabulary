@@ -17,6 +17,11 @@ export function stopCurrentAudio(): void {
   browserTTS.cancel();
 }
 
+// Real-time volume control for browser TTS
+export function setTTSVolume(volume: number): void {
+  browserTTS.setVolume(volume);
+}
+
 export async function getVoices(
   provider: TTSProvider,
   settings: TTSSettings

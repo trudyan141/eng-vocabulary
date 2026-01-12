@@ -50,20 +50,15 @@ export default function SettingsPage() {
   const [showApiKeys, setShowApiKeys] = useState(false);
   const [showChangelog, setShowChangelog] = useState(false);
 
-  // Sync local state with settings when loaded
+  // Initialize API keys from settings only once when loaded
   useEffect(() => {
-    if (!loading) {
-      const { tElevenLabsKey, tMurfKey, tGeminiKey } = {
-        tElevenLabsKey: settings.tts.elevenLabsApiKey || '',
-        tMurfKey: settings.tts.murfApiKey || '',
-        tGeminiKey: settings.geminiApiKey || ''
-      };
-      
-      setElevenLabsKey(tElevenLabsKey);
-      setMurfKey(tMurfKey);
-      setGeminiKey(tGeminiKey);
+    if (!loading && elevenLabsKey === '' && murfKey === '' && geminiKey === '') {
+      setElevenLabsKey(settings.tts.elevenLabsApiKey || '');
+      setMurfKey(settings.tts.murfApiKey || '');
+      setGeminiKey(settings.geminiApiKey || '');
     }
-  }, [loading, settings.tts.elevenLabsApiKey, settings.tts.murfApiKey, settings.geminiApiKey]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [loading]);
 
   const handleProviderChange = async (provider: TTSProvider) => {
     await updateTTSSettings({ provider });
@@ -424,7 +419,7 @@ export default function SettingsPage() {
           </p>
           <div className="flex items-center gap-3 mt-2">
             <p className="text-sm text-gray-500">
-              Version 2.1.0
+              Version 2.1.1
             </p>
             <button
               onClick={() => setShowChangelog(true)}
@@ -457,11 +452,35 @@ export default function SettingsPage() {
             </div>
             
             <div className="px-6 py-4 space-y-6">
+              {/* Version 2.1.1 */}
+              <div>
+                <div className="flex items-center gap-2 mb-3">
+                  <span className="px-2 py-1 bg-violet-500/20 text-violet-400 rounded text-sm font-bold">v2.1.1</span>
+                  <span className="text-xs text-gray-500">Current</span>
+                </div>
+                <div className="space-y-3 pl-3 border-l-2 border-violet-500/30">
+                  <div>
+                    <h4 className="text-sm font-medium text-white">🔊 Volume Control</h4>
+                    <p className="text-xs text-gray-400 mt-1">
+                      Real-time volume control for news reading with mute toggle, visual slider (0-100%), 
+                      and persistent settings saved to localStorage.
+                    </p>
+                  </div>
+                  <div>
+                    <h4 className="text-sm font-medium text-white">✨ Enhanced Browser TTS</h4>
+                    <p className="text-xs text-gray-400 mt-1">
+                      Intelligent neural voice detection (Google Neural, Microsoft Premium, Apple Enhanced). 
+                      Auto-selection of highest quality voices with optimized speech parameters for clearer, 
+                      more natural sound.
+                    </p>
+                  </div>
+                </div>
+              </div>
+
               {/* Version 2.1.0 */}
               <div>
                 <div className="flex items-center gap-2 mb-3">
-                  <span className="px-2 py-1 bg-violet-500/20 text-violet-400 rounded text-sm font-bold">v2.1.0</span>
-                  <span className="text-xs text-gray-500">Current</span>
+                  <span className="px-2 py-1 bg-gray-700 text-gray-300 rounded text-sm font-bold">v2.1.0</span>
                 </div>
                 <div className="space-y-3 pl-3 border-l-2 border-violet-500/30">
                   <div>

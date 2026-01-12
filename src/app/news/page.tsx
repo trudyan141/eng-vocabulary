@@ -2,9 +2,9 @@
 
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { NewsArticle, ArticleDetail, NewsSite } from '@/data/newsData';
-import { ExternalLink, Newspaper, Loader2, RefreshCw, Clock, ArrowLeft, Volume2, VolumeX, Pause, Play, SkipForward, Languages, Plus, X, RotateCcw, AlertTriangle } from 'lucide-react';
+import { ExternalLink, Newspaper, Loader2, RefreshCw, Clock, ArrowLeft, Volume2, VolumeX, Pause, Play, SkipForward, Languages, Plus, X, RotateCcw, AlertTriangle, Square } from 'lucide-react';
 import { getSettings } from '@/services/storage';
-import { speakSentence, stopCurrentAudio } from '@/services/tts';
+import { speakSentence, stopCurrentAudio, setTTSVolume } from '@/services/tts';
 import { AppSettings } from '@/types';
 
 export default function NewsPage() {
@@ -141,19 +141,42 @@ export default function NewsPage() {
   const [autoTranslate, setAutoTranslate] = useState(false);
   const [currentTranslation, setCurrentTranslation] = useState<string | null>(null);
   const [translationLoading, setTranslationLoading] = useState(false);
+  
+  // Volume control state
+  const [volume, setVolume] = useState(1); // 0-1
+  const [isMuted, setIsMuted] = useState(false);
+  const [showVolumeSlider, setShowVolumeSlider] = useState(false);
 
-  // Load TTS settings
+  // Load TTS settings and volume
   useEffect(() => {
     const loadTtsSettings = async () => {
       try {
         const settings = await getSettings();
         setTtsSettings(settings.tts);
+        
+        // Load volume from localStorage
+        const savedVolume = localStorage.getItem('tts_volume');
+        const savedMuted = localStorage.getItem('tts_muted');
+        if (savedVolume) setVolume(parseFloat(savedVolume));
+        if (savedMuted) setIsMuted(savedMuted === 'true');
       } catch {
         // Use defaults
       }
     };
     loadTtsSettings();
   }, []);
+  
+  // Save volume to localStorage and update TTS volume in real-time
+  useEffect(() => {
+    localStorage.setItem('tts_volume', volume.toString());
+    const currentVolume = isMuted ? 0 : volume;
+    console.log('[Volume Control] Setting volume to:', currentVolume);
+    setTTSVolume(currentVolume); // Update volume immediately for currently playing audio
+  }, [volume, isMuted]);
+  
+  useEffect(() => {
+    localStorage.setItem('tts_muted', isMuted.toString());
+  }, [isMuted]);
   
   // Fetch translation when autoTranslate is enabled mid-speech
   useEffect(() => {
@@ -482,7 +505,8 @@ export default function NewsPage() {
       
       try {
         // Use TTS service with full settings (supports Murf AI, ElevenLabs, etc.)
-        await speakSentence(text, settings);
+        const currentVolume = isMuted ? 0 : volume;
+        await speakSentence(text, settings, { volume: currentVolume });
       } catch (err) {
         console.error('TTS error:', err);
         // Don't break on error - might just be interrupted
@@ -611,12 +635,71 @@ export default function NewsPage() {
                       className="flex items-center gap-2 px-3 py-2 bg-red-600 hover:bg-red-500 text-white rounded-lg transition-colors"
                       title="Stop"
                     >
-                      <VolumeX size={18} />
+                      <Square size={18} fill="currentColor" />
                     </button>
                     <span className="text-xs text-gray-400 hidden sm:inline ml-1">
                       {currentParagraph + 1}/{paragraphsRef.current.length || '?'}
                     </span>
                   </>
+                )}
+                
+                {/* Volume Control - Only show when speaking */}
+                {articleDetail && (isSpeaking || isPaused) && (
+                  <div className="relative flex items-center gap-1">
+                    <button
+                      onClick={() => setShowVolumeSlider(!showVolumeSlider)}
+                      className="flex items-center gap-1 px-2.5 py-2 bg-gray-700 hover:bg-gray-600 text-white rounded-lg transition-colors"
+                      title="Volume Control"
+                    >
+                      {isMuted || volume === 0 ? (
+                        <VolumeX size={16} className="text-red-400" />
+                      ) : volume < 0.5 ? (
+                        <Volume2 size={16} className="opacity-60" />
+                      ) : (
+                        <Volume2 size={16} />
+                      )}
+                      <span className="text-xs hidden sm:inline">{Math.round((isMuted ? 0 : volume) * 100)}%</span>
+                    </button>
+                    
+                    {/* Volume Slider Tooltip */}
+                    {showVolumeSlider && (
+                      <div 
+                        className="absolute left-0 top-full mt-1 z-10 bg-gray-800 border border-gray-700 rounded-lg p-3 shadow-xl flex flex-col items-center gap-2"
+                        onClick={(e) => e.stopPropagation()}
+                      >
+                        {/* Mute Button Inside Tooltip */}
+                        <button
+                          onClick={() => setIsMuted(!isMuted)}
+                          className="p-2 hover:bg-gray-700 rounded-lg transition-colors"
+                          title={isMuted ? 'Unmute' : 'Mute'}
+                        >
+                          {isMuted ? (
+                            <VolumeX size={20} className="text-red-400" />
+                          ) : (
+                            <Volume2 size={20} className="text-violet-400" />
+                          )}
+                        </button>
+                        
+                        {/* Volume Slider */}
+                        <input
+                          type="range"
+                          min="0"
+                          max="100"
+                          value={Math.round(volume * 100)}
+                          onChange={(e) => {
+                            const newVolume = parseInt(e.target.value) / 100;
+                            setVolume(newVolume);
+                            if (newVolume > 0 && isMuted) setIsMuted(false);
+                          }}
+                          className="w-24 sm:w-32 h-1 bg-gray-600 rounded-lg appearance-none cursor-pointer"
+                          style={{
+                            background: `linear-gradient(to right, #8b5cf6 0%, #8b5cf6 ${volume * 100}%, #4b5563 ${volume * 100}%, #4b5563 100%)`
+                          }}
+                        />
+                        <span className="text-xs text-gray-400">{Math.round(volume * 100)}%</span>
+                      </div>
+                    )}
+                  </div>
                 )}
               </div>
             )}

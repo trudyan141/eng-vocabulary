@@ -85,6 +85,7 @@ export interface VoiceConfig {
   voiceId?: string;
   speed?: number;
   pitch?: number;
+  volume?: number; // 0-1
 }
 
 export interface Voice {

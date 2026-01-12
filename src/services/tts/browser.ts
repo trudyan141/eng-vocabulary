@@ -1,4 +1,4 @@
-// Browser Web Speech API TTS Provider
+// Browser Web Speech API TTS Provider - Enhanced for Quality
 import { Voice, VoiceConfig } from '@/types';
 
 let synth: SpeechSynthesis | null = null;
@@ -11,29 +11,91 @@ function getSynth(): SpeechSynthesis | null {
   return synth;
 }
 
+let currentUtterance: SpeechSynthesisUtterance | null = null;
+let currentText: string = '';
+let currentConfig: VoiceConfig | undefined = undefined;
+
+// Detect high-quality neural voices
+function isNeuralVoice(voice: SpeechSynthesisVoice): boolean {
+  const name = voice.name.toLowerCase();
+  const neural = name.includes('neural') || 
+                 name.includes('premium') || 
+                 name.includes('enhanced') ||
+                 name.includes('natural');
+  
+  // High-quality voice providers
+  const isHighQuality = 
+    name.includes('google') || 
+    name.includes('microsoft') || 
+    name.includes('apple') ||
+    name.includes('wavenet');
+  
+  return neural || isHighQuality;
+}
+
+// Get voice quality score (higher = better)
+function getVoiceQuality(voice: SpeechSynthesisVoice): number {
+  const name = voice.name.toLowerCase();
+  let score = 0;
+  
+  // Neural voices are highest quality
+  if (name.includes('neural')) score += 100;
+  if (name.includes('wavenet')) score += 90;
+  if (name.includes('premium') || name.includes('enhanced')) score += 80;
+  
+  // Prefer certain providers
+  if (name.includes('google')) score += 50;
+  if (name.includes('microsoft')) score += 40;
+  if (name.includes('apple')) score += 30;
+  
+  // Prefer US English
+  if (voice.lang === 'en-US') score += 20;
+  else if (voice.lang.startsWith('en-')) score += 10;
+  
+  return score;
+}
+
 export async function getVoices(): Promise<Voice[]> {
   const synthesis = getSynth();
   if (!synthesis) return [];
 
   return new Promise((resolve) => {
     const loadVoices = () => {
-      const voices = synthesis.getVoices();
-      const englishVoices = voices
-        .filter(v => v.lang.startsWith('en'))
-        .map(v => ({
-          id: v.name,
-          name: v.name,
-          language: v.lang,
-          gender: undefined,
-        }));
-      resolve(englishVoices);
+      const allVoices = synthesis.getVoices();
+      const englishVoices = allVoices.filter(v => v.lang.startsWith('en'));
+      
+      // Filter for high-quality voices only
+      let qualityVoices = englishVoices.filter(isNeuralVoice);
+      
+      // If no neural voices found, use all English voices
+      if (qualityVoices.length === 0) {
+        console.warn('[BrowserTTS] No neural voices found, using all English voices');
+        qualityVoices = englishVoices;
+      }
+      
+      // Sort by quality
+      qualityVoices.sort((a, b) => getVoiceQuality(b) - getVoiceQuality(a));
+      
+      // Log top recommendations
+      if (qualityVoices.length > 0) {
+        console.log('[BrowserTTS] Recommended voices:', 
+          qualityVoices.slice(0, 3).map(v => `${v.name} (${v.lang})`));
+      }
+      
+      const voices = qualityVoices.map(v => ({
+        id: v.name,
+        name: v.name,
+        language: v.lang,
+        gender: undefined,
+      }));
+      
+      resolve(voices);
     };
 
     if (synthesis.getVoices().length > 0) {
       loadVoices();
     } else {
       synthesis.addEventListener('voiceschanged', loadVoices, { once: true });
-      // Fallback timeout
       setTimeout(loadVoices, 1000);
     }
   });
@@ -46,47 +108,60 @@ export function speak(text: string, config?: VoiceConfig): Promise<void> {
   }
 
   return new Promise((resolve, reject) => {
-    // Note: Don't cancel here - let caller manage stopping if needed
-    // This allows sequential speech to work properly
-
     const utterance = new SpeechSynthesisUtterance(text);
+    currentUtterance = utterance;
+    currentText = text; // Store for restart
+    currentConfig = config; // Store config
     
     const voiceId = config?.voiceId;
     if (voiceId) {
       const voices = synthesis.getVoices();
       let voice = voices.find(v => v.name === voiceId);
       
-      // Strict fallback: if name doesn't match exactly, try case-insensitive or partial
       if (!voice) {
         voice = voices.find(v => v.name.toLowerCase() === voiceId.toLowerCase());
       }
 
       if (voice) {
         utterance.voice = voice;
-        utterance.lang = voice.lang; // Use voice's native language
-      } else {
-        utterance.lang = 'en-US'; // Fallback lang if voice not found
-      }
-    } else {
-      // Default to English voice
-      const voices = synthesis.getVoices();
-      const englishVoice = voices.find(v => v.lang.startsWith('en-US')) || 
-                          voices.find(v => v.lang.startsWith('en'));
-      if (englishVoice) {
-        utterance.voice = englishVoice;
-        utterance.lang = englishVoice.lang;
+        utterance.lang = voice.lang;
       } else {
         utterance.lang = 'en-US';
       }
+    } else {
+      // Auto-select best voice
+      const voices = synthesis.getVoices();
+      const englishVoices = voices.filter(v => v.lang.startsWith('en'));
+      const neuralVoices = englishVoices.filter(isNeuralVoice);
+      
+      if (neuralVoices.length > 0) {
+        neuralVoices.sort((a, b) => getVoiceQuality(b) - getVoiceQuality(a));
+        utterance.voice = neuralVoices[0];
+        utterance.lang = neuralVoices[0].lang;
+        console.log('[BrowserTTS] Auto-selected:', neuralVoices[0].name);
+      } else {
+        const usVoice = englishVoices.find(v => v.lang.startsWith('en-US')) || 
+                       englishVoices.find(v => v.lang.startsWith('en'));
+        if (usVoice) {
+          utterance.voice = usVoice;
+          utterance.lang = usVoice.lang;
+        } else {
+          utterance.lang = 'en-US';
+        }
+      }
     }
 
-    utterance.rate = config?.speed || 1;
-    utterance.pitch = config?.pitch || 1;
+    // Optimized settings for natural speech
+    utterance.rate = config?.speed || 0.95;  // Slightly slower for clarity
+    utterance.pitch = config?.pitch || 1.05; // Slightly higher for friendliness
+    utterance.volume = config?.volume !== undefined ? config.volume : 1; // Support volume control
 
-    utterance.onend = () => resolve();
+    utterance.onend = () => {
+      if (currentUtterance === utterance) currentUtterance = null;
+      resolve();
+    };
     utterance.onerror = (event) => {
-      // Don't treat cancellation or interruption as fatal errors
-      // These happen when user skips to another paragraph
+      if (currentUtterance === utterance) currentUtterance = null;
       if (event.error === 'canceled' || event.error === 'interrupted') {
         resolve(); 
       } else {
@@ -102,5 +177,73 @@ export function cancel(): void {
   const synthesis = getSynth();
   if (synthesis) {
     synthesis.cancel();
+  }
+  currentUtterance = null;
+}
+
+// Real-time volume control - restarts speech with new volume
+export function setVolume(volume: number): void {
+  console.log('[Browser TTS] setVolume called:', volume, 'currentUtterance:', !!currentUtterance);
+  
+  const synthesis = getSynth();
+  if (!synthesis || !currentUtterance) {
+    console.warn('[Browser TTS] No current utterance or synthesis');
+    return;
+  }
+  
+  // Browser TTS doesn't support changing volume mid-speech
+  // We need to restart the current utterance with new volume
+  if (currentText && currentConfig) {
+    console.log('[Browser TTS] Restarting speech with new volume:', volume);
+    
+    // Cancel current speech
+    synthesis.cancel();
+    
+    // Restart with new volume
+    const newConfig = { ...currentConfig, volume };
+    const newUtterance = new SpeechSynthesisUtterance(currentText);
+    currentUtterance = newUtterance;
+    
+    // Apply all config
+    const voiceId = newConfig?.voiceId;
+    if (voiceId) {
+      const voices = synthesis.getVoices();
+      const voice = voices.find(v => v.name === voiceId || v.name.toLowerCase() === voiceId.toLowerCase());
+      if (voice) {
+        newUtterance.voice = voice;
+        newUtterance.lang = voice.lang;
+      } else {
+        newUtterance.lang = 'en-US';
+      }
+    } else {
+      // Auto-select best voice
+      const voices = synthesis.getVoices();
+      const englishVoices = voices.filter(v => v.lang.startsWith('en'));
+      const neuralVoices = englishVoices.filter(isNeuralVoice);
+      
+      if (neuralVoices.length > 0) {
+        neuralVoices.sort((a, b) => getVoiceQuality(b) - getVoiceQuality(a));
+        newUtterance.voice = neuralVoices[0];
+        newUtterance.lang = neuralVoices[0].lang;
+      } else {
+        const usVoice = englishVoices.find(v => v.lang.startsWith('en-US')) || 
+                       englishVoices.find(v => v.lang.startsWith('en'));
+        if (usVoice) {
+          newUtterance.voice = usVoice;
+          newUtterance.lang = usVoice.lang;
+        } else {
+          newUtterance.lang = 'en-US';
+        }
+      }
+    }
+    
+    newUtterance.rate = newConfig?.speed || 0.95;
+    newUtterance.pitch = newConfig?.pitch || 1.05;
+    newUtterance.volume = volume;
+    
+    currentConfig = newConfig; // Update stored config
+    
+    console.log('[Browser TTS] Restarted with volume:', newUtterance.volume);
+    synthesis.speak(newUtterance);
   }
 }
