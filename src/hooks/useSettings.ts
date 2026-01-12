@@ -55,7 +55,9 @@ export function useSettings() {
     if (!loading) {
       loadVoices(settings.tts.provider, settings.tts);
     }
-  }, [loading, settings.tts.provider, loadVoices]);
+    // Only depend on provider string, not the whole tts object to avoid infinite loop
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [loading, settings.tts.provider]);
 
   const updateSettings = async (newSettings: Partial<AppSettings>): Promise<void> => {
     try {

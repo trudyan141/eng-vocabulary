@@ -28,8 +28,9 @@ const MOBILE_EXCLUDED_VOICES = [
   'whisper', 'good news', 'bad news', 'deranged'
 ];
 
-// Good quality default voices on mobile
+// Good quality default voices on mobile (prioritize Google, then iOS defaults)
 const MOBILE_PREFERRED_VOICES = [
+  'google us english', 'google uk english', 'google us english female', 'google uk english male',
   'samantha', 'karen', 'daniel', 'moira', 'tessa', 'alex', 'nicky', 'victoria'
 ];
 
