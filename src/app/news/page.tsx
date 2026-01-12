@@ -1139,7 +1139,7 @@ export default function NewsPage() {
                   </div>
                   
                   {/* Content with markdown styling - click to speak from position */}
-                  <div className="space-y-4" onMouseUp={handleTextSelection}>
+                  <div className="space-y-4" onMouseUp={handleTextSelection} onTouchEnd={handleTextSelection}>
                     {articleDetail.content.split('\n\n').map((paragraph, idx) => {
                       // idx + 1 because title is paragraph 0
                       const paragraphIndex = idx + 1;
