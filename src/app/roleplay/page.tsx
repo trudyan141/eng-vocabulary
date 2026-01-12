@@ -636,7 +636,10 @@ export default function RoleplayPage() {
               }
             };
   
-            // Calculate score
+          }
+          
+          // Calculate score for this turn (Opinions is single turn, but let's keep it consistent if continued)
+          if (newAssessment) {
             const turnScore = calculateFinalScore(
               session.mode,
               session.targetLevel,
@@ -687,6 +690,28 @@ export default function RoleplayPage() {
                 phrasesNotes: data.assessment.phrasesNotes || '',
               }
             };
+          }
+
+          // Calculate score for this turn and update session finalScore
+          if (newAssessment) {
+             const turnScore = calculateFinalScore(
+               session.mode,
+               session.targetLevel,
+               newAssessment.detailedBreakdown?.pronunciationLevel || 0,
+               newAssessment.detailedBreakdown?.vocabularyLevel || 0,
+               newAssessment.detailedBreakdown?.phrasesLevel || 0
+             );
+             
+             // Average with history
+             const oldDetails = session.assessments.map(a => calculateFinalScore(
+                session.mode, 
+                session.targetLevel, 
+                a.detailedBreakdown?.pronunciationLevel || 0,
+                a.detailedBreakdown?.vocabularyLevel || 0,
+                a.detailedBreakdown?.phrasesLevel || 0
+             ));
+             const sum = oldDetails.reduce((a, b) => a + b, 0) + turnScore;
+             finalScore = Math.round(sum / (oldDetails.length + 1));
           }
 
           // Handle objectives

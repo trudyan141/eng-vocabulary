@@ -317,7 +317,25 @@ function BreakdownItem({
       <div className="flex items-center justify-between mb-1">
         <span className="text-xs font-semibold text-gray-300">{label}</span>
         <span className={`text-xs font-bold ${getLevelColor(level)}`}>
-          {mode === 'CEFR' ? level : `Band ${level}`}
+          {(() => {
+             // Check if level is a standard code
+             const safeLevel = String(level).toUpperCase();
+             const isStandard = /^(A1|A2|B1|B2|C1|C2|BAND\s*[\d.]+)$/.test(safeLevel) || typeof level === 'number';
+             
+             if (isStandard) {
+               return mode === 'CEFR' ? level : `Band ${level}`;
+             } else {
+               // If it's a description (e.g. "Clear..."), show it + Target Level
+               return (
+                 <span>
+                   {level} 
+                   <span className="opacity-70 font-normal ml-1">
+                     (Target: {mode === 'CEFR' ? targetLevel : `Band ${targetLevel}`})
+                   </span>
+                 </span>
+               );
+             }
+          })()}
         </span>
       </div>
       {notes && <p className="text-xs text-gray-400">{notes}</p>}
