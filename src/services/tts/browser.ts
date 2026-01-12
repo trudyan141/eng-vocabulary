@@ -133,7 +133,15 @@ export async function getVoices(): Promise<Voice[]> {
           qualityVoices.slice(0, 3).map(v => `${v.name} (${v.lang})`));
       }
       
-      const voices = qualityVoices.map(v => ({
+      // Deduplicate by name to prevent duplicate entries
+      const uniqueVoices = new Map<string, SpeechSynthesisVoice>();
+      qualityVoices.forEach(v => {
+        if (!uniqueVoices.has(v.name)) {
+          uniqueVoices.set(v.name, v);
+        }
+      });
+      
+      const voices = Array.from(uniqueVoices.values()).map(v => ({
         id: v.name,
         name: v.name,
         language: v.lang,
