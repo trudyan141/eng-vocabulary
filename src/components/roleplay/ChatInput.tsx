@@ -1,7 +1,7 @@
 'use client';
 
 import { RefreshCw, Send, Loader2, Mic, MicOff, AlertCircle, Lightbulb, ChevronDown, ChevronUp } from 'lucide-react';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 
 interface ChatInputProps {
   inputText: string;
@@ -42,6 +42,16 @@ export default function ChatInput({
 }: ChatInputProps) {
   const [showSuggestions, setShowSuggestions] = useState(false);
   
+  // Auto-resize textarea
+  useEffect(() => {
+    if (inputRef?.current) {
+      inputRef.current.style.height = 'auto';
+      inputRef.current.style.height = Math.min(inputRef.current.scrollHeight, 180) + 'px';
+      
+      // Auto-scroll to bottom of textarea
+      inputRef.current.scrollTop = inputRef.current.scrollHeight;
+    }
+  }, [inputText, inputRef]);
   return (
     <div className="space-y-3">
       {error && (
@@ -95,7 +105,7 @@ export default function ChatInput({
         </div>
       )}
 
-      <div className="flex gap-2">
+      <div className="flex gap-2 items-center">
         <div className="relative flex-shrink-0">
           <button 
             onClick={onToggleListening}
@@ -139,7 +149,7 @@ export default function ChatInput({
                   : placeholder
             }
             rows={1}
-            className={`w-full px-4 py-3 bg-gray-800/50 border rounded-xl text-white placeholder-gray-500 focus:border-violet-500 focus:ring-1 focus:ring-violet-500 transition-colors resize-none min-h-[48px] max-h-[120px] ${
+            className={`w-full px-4 py-3 bg-gray-800/50 border rounded-xl text-white placeholder-gray-500 focus:border-violet-500 focus:ring-1 focus:ring-violet-500 transition-colors resize-none min-h-[48px] max-h-[180px] ${
               silenceCountdown !== null && silenceCountdown !== undefined && silenceCountdown > 0 
                 ? 'border-orange-500/50' 
                 : 'border-gray-700'
