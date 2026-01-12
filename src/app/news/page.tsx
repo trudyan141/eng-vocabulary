@@ -233,6 +233,17 @@ export default function NewsPage() {
     }
   }, [autoTranslate, isSpeaking, currentParagraph]);
 
+  // Auto-scroll to active paragraph
+  useEffect(() => {
+    if (currentParagraph >= 0 && paragraphRefs.current[currentParagraph]) {
+      paragraphRefs.current[currentParagraph]?.scrollIntoView({
+        behavior: 'smooth',
+        block: 'center',
+        inline: 'nearest'
+      });
+    }
+  }, [currentParagraph]);
+
   const fetchNews = useCallback(async (sourceId?: string | null, forceRefresh = false) => {
     const CACHE_KEY = 'news_cache';
     const CACHE_TTL = 5 * 60 * 1000; // 5 minutes
