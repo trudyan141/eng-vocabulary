@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { NewsArticle, ArticleDetail, NewsSite } from '@/data/newsData';
-import { ExternalLink, Newspaper, Loader2, RefreshCw, Clock, ArrowLeft, Volume2, VolumeX, Pause, Play, SkipForward, Languages, Plus, X, RotateCcw, AlertTriangle, Square } from 'lucide-react';
+import { ExternalLink, Newspaper, Loader2, RefreshCw, Clock, ArrowLeft, Volume2, VolumeX, Pause, Play, SkipForward, Languages, Plus, X, RotateCcw, AlertTriangle, Square, PlayCircle } from 'lucide-react';
 import { getSettings } from '@/services/storage';
 import { speakSentence, stopCurrentAudio, setTTSVolume } from '@/services/tts';
 import { AppSettings } from '@/types';
@@ -146,6 +146,9 @@ export default function NewsPage() {
   const [volume, setVolume] = useState(1); // 0-1
   const [isMuted, setIsMuted] = useState(false);
   const [showVolumeSlider, setShowVolumeSlider] = useState(false);
+  
+  // Refs for paragraph elements to enable auto-scroll
+  const paragraphRefs = useRef<(HTMLDivElement | null)[]>([]);
 
   // Load TTS settings and volume
   useEffect(() => {
@@ -784,25 +787,35 @@ export default function NewsPage() {
                   </div>
                   
                   {/* Title - clickable to speak, highlights when speaking */}
-                  <h1 
-                    onClick={() => startSpeaking(0)}
-                    className={`text-2xl md:text-3xl font-bold text-white leading-tight cursor-pointer hover:text-violet-200 transition-colors ${isSpeaking && currentParagraph === 0 ? 'bg-violet-900/30 -mx-2 px-2 py-1 rounded' : ''}`}
-                  >
-                    {articleDetail.title || selectedArticle.title}
-                  </h1>
-                  {/* Translation for title */}
-                  {isSpeaking && currentParagraph === 0 && autoTranslate && (
-                    <div className="text-blue-300 text-base italic mt-2 -mx-2 px-2 py-2 bg-blue-900/20 rounded border-l-2 border-blue-500">
-                      {translationLoading ? (
-                        <span className="flex items-center gap-2">
-                          <Loader2 size={14} className="animate-spin" />
-                          Translating to Vietnamese...
-                        </span>
-                      ) : currentTranslation ? (
-                        <span>🇻🇳 {currentTranslation}</span>
-                      ) : null}
+                  <div className="flex items-start gap-2 group mb-4">
+                    <button
+                      onClick={() => startSpeaking(0)}
+                      className="flex-shrink-0 mt-2 text-violet-400 hover:text-violet-300 transition-colors"
+                      title="Play"
+                    >
+                      <PlayCircle size={24} />
+                    </button>
+                    <div className="flex-1 min-w-0">
+                      <h1 
+                        className={`text-2xl md:text-3xl font-bold text-white leading-tight break-words transition-colors ${isSpeaking && currentParagraph === 0 ? 'bg-violet-900/30 -mx-2 px-2 py-1 rounded' : ''}`}
+                      >
+                        {articleDetail.title || selectedArticle.title}
+                      </h1>
+                      {/* Translation for title */}
+                      {isSpeaking && currentParagraph === 0 && autoTranslate && (
+                        <div className="text-blue-300 text-base italic mt-2 -mx-2 px-2 py-2 bg-blue-900/20 rounded border-l-2 border-blue-500">
+                          {translationLoading ? (
+                            <span className="flex items-center gap-2">
+                              <Loader2 size={14} className="animate-spin" />
+                              Translating to Vietnamese...
+                            </span>
+                          ) : currentTranslation ? (
+                            <span>🇻🇳 {currentTranslation}</span>
+                          ) : null}
+                        </div>
+                      )}
                     </div>
-                  )}
+                  </div>
                   
                   {/* Content with markdown styling - click to speak from position */}
                   <div className="space-y-4">
@@ -814,66 +827,111 @@ export default function NewsPage() {
                       // Check if it's a heading (## or ###)
                       if (paragraph.startsWith('## ')) {
                         return (
-                          <h2 
-                            key={idx} 
-                            onClick={() => startSpeaking(paragraphIndex)}
-                            className={`text-xl md:text-2xl font-bold text-violet-300 mt-6 mb-2 cursor-pointer hover:text-violet-200 transition-colors ${isCurrentParagraph ? 'bg-violet-900/30 -mx-2 px-2 rounded' : ''}`}
+                          <div 
+                            key={idx}
+                            ref={el => { paragraphRefs.current[paragraphIndex] = el; }}
+                            className="flex items-start gap-2 group mt-6 mb-2"
                           >
-                            {paragraph.replace('## ', '')}
-                          </h2>
+                            <button
+                              onClick={() => startSpeaking(paragraphIndex)}
+                              className="flex-shrink-0 mt-1.5 text-violet-400 hover:text-violet-300 transition-colors"
+                              title="Play"
+                            >
+                              <PlayCircle size={20} />
+                            </button>
+                            <h2
+                              className={`flex-1 min-w-0 text-xl md:text-2xl font-bold text-violet-300 break-words transition-colors ${isCurrentParagraph ? 'bg-violet-900/30 -mx-2 px-2 rounded' : ''}`}
+                            >
+                              {paragraph.replace('## ', '')}
+                            </h2>
+                          </div>
                         );
                       }
                       if (paragraph.startsWith('### ')) {
                         return (
-                          <h3 
+                          <div 
                             key={idx}
-                            onClick={() => startSpeaking(paragraphIndex)}
-                            className={`text-lg md:text-xl font-semibold text-violet-200 mt-4 mb-2 cursor-pointer hover:text-violet-100 transition-colors ${isCurrentParagraph ? 'bg-violet-900/30 -mx-2 px-2 rounded' : ''}`}
+                            ref={el => { paragraphRefs.current[paragraphIndex] = el; }}
+                            className="flex items-start gap-2 group mt-4 mb-2"
                           >
-                            {paragraph.replace('### ', '')}
-                          </h3>
+                            <button
+                              onClick={() => startSpeaking(paragraphIndex)}
+                              className="flex-shrink-0 mt-1 text-violet-400 hover:text-violet-300 transition-colors"
+                              title="Play"
+                            >
+                              <PlayCircle size={18} />
+                            </button>
+                            <h3
+                              className={`flex-1 min-w-0 text-lg md:text-xl font-semibold text-violet-200 break-words transition-colors ${isCurrentParagraph ? 'bg-violet-900/30 -mx-2 px-2 rounded' : ''}`}
+                            >
+                              {paragraph.replace('### ', '')}
+                            </h3>
+                          </div>
                         );
                       }
                       if (paragraph.startsWith('#### ')) {
                         return (
-                          <h4 
+                          <div 
                             key={idx}
-                            onClick={() => startSpeaking(paragraphIndex)} 
-                            className={`text-base md:text-lg font-semibold text-gray-200 mt-3 mb-1 cursor-pointer hover:text-white transition-colors ${isCurrentParagraph ? 'bg-violet-900/30 -mx-2 px-2 rounded' : ''}`}
+                            ref={el => { paragraphRefs.current[paragraphIndex] = el; }}
+                            className="flex items-start gap-2 group mt-3 mb-1"
                           >
-                            {paragraph.replace('#### ', '')}
-                          </h4>
+                            <button
+                              onClick={() => startSpeaking(paragraphIndex)}
+                              className="flex-shrink-0 mt-0.5 text-violet-400 hover:text-violet-300 transition-colors"
+                              title="Play"
+                            >
+                              <PlayCircle size={16} />
+                            </button>
+                            <h4
+                              className={`flex-1 min-w-0 text-base md:text-lg font-semibold text-gray-200 break-words transition-colors ${isCurrentParagraph ? 'bg-violet-900/30 -mx-2 px-2 rounded' : ''}`}
+                            >
+                              {paragraph.replace('#### ', '')}
+                            </h4>
+                          </div>
                         );
                       }
                       
                       // Regular paragraph - render bold text
                       const parts = paragraph.split(/(\*\*[^*]+\*\*)/g);
                       return (
-                        <div key={idx}>
-                          <p 
+                        <div 
+                          key={idx}
+                          ref={el => { paragraphRefs.current[paragraphIndex] = el; }}
+                          className="flex items-start gap-2 group"
+                        >
+                          <button
                             onClick={() => startSpeaking(paragraphIndex)}
-                            className={`text-gray-300 text-lg leading-relaxed cursor-pointer hover:text-white transition-colors ${isCurrentParagraph ? 'bg-violet-900/30 -mx-2 px-2 py-1 rounded text-white' : ''}`}
+                            className="flex-shrink-0 mt-1.5 text-gray-500 hover:text-violet-400 transition-colors"
+                            title="Play"
                           >
-                            {parts.map((part, i) => {
-                              if (part.startsWith('**') && part.endsWith('**')) {
-                                return <strong key={i} className="text-white font-semibold">{part.slice(2, -2)}</strong>;
-                              }
-                              return part;
-                            })}
-                          </p>
-                          {/* Show Vietnamese translation below highlighted paragraph */}
-                          {isCurrentParagraph && autoTranslate && (
-                            <div className="text-blue-300 text-base italic mt-2 -mx-2 px-2 py-2 bg-blue-900/20 rounded border-l-2 border-blue-500">
-                              {translationLoading ? (
-                                <span className="flex items-center gap-2">
-                                  <Loader2 size={14} className="animate-spin" />
-                                  Translating to Vietnamese...
-                                </span>
-                              ) : currentTranslation ? (
-                                <span>🇻🇳 {currentTranslation}</span>
-                              ) : null}
-                            </div>
-                          )}
+                            <PlayCircle size={18} />
+                          </button>
+                          <div className="flex-1 min-w-0">
+                            <p 
+                              className={`text-gray-300 text-base md:text-lg leading-relaxed break-words transition-colors ${isCurrentParagraph ? 'bg-violet-900/30 -mx-2 px-2 py-1 rounded text-white' : ''}`}
+                            >
+                              {parts.map((part, i) => {
+                                if (part.startsWith('**') && part.endsWith('**')) {
+                                  return <strong key={i} className="text-white font-semibold">{part.slice(2, -2)}</strong>;
+                                }
+                                return part;
+                              })}
+                            </p>
+                            {/* Show Vietnamese translation below highlighted paragraph */}
+                            {isCurrentParagraph && autoTranslate && (
+                              <div className="text-blue-300 text-base italic mt-2 -mx-2 px-2 py-2 bg-blue-900/20 rounded border-l-2 border-blue-500">
+                                {translationLoading ? (
+                                  <span className="flex items-center gap-2">
+                                    <Loader2 size={14} className="animate-spin" />
+                                    Translating to Vietnamese...
+                                  </span>
+                                ) : currentTranslation ? (
+                                  <span>🇻🇳 {currentTranslation}</span>
+                                ) : null}
+                              </div>
+                            )}
+                          </div>
                         </div>
                       );
                     })}
