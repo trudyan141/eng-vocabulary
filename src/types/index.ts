@@ -79,6 +79,7 @@ export interface TTSSettings {
   elevenLabsApiKey?: string;
   murfApiKey?: string;
   selectedVoice?: string;
+  speed?: number;
 }
 
 export interface VoiceConfig {

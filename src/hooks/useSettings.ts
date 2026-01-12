@@ -9,6 +9,7 @@ const DEFAULT_SETTINGS: AppSettings = {
   tts: {
     provider: 'browser',
     selectedVoice: 'Aaron', // Default to Aaron (en-US)
+    speed: 1.0,
   },
   roleplay: {
     autoSubmit: false,

@@ -483,17 +483,16 @@ export default function NewsPage() {
     // Small delay to let previous loop exit
     await new Promise(r => setTimeout(r, 50));
     
-    // Load settings if not available
-    let settings = ttsSettings;
-    if (!settings) {
-      try {
-        const appSettings = await getSettings();
-        settings = appSettings.tts;
-        setTtsSettings(settings);
-      } catch {
-        console.error('Failed to load TTS settings');
-        return;
-      }
+    // Always load fresh settings to catch speed/voice changes
+    let settings: AppSettings['tts'] | null;
+    try {
+      const appSettings = await getSettings();
+      settings = appSettings.tts;
+      setTtsSettings(settings); // Update state as well
+    } catch {
+      console.error('Failed to load TTS settings');
+      settings = ttsSettings; // Fallback to state
+      if (!settings) return;
     }
     
     console.log('Starting TTS with settings:', settings);

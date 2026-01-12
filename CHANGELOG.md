@@ -2,6 +2,15 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.1.3] - 2026-01-12
+
+### Added
+
+- **Voice Speed Control**
+  - Adjustable reading speed from 0.5x (slow) to 2.0x (fast).
+  - Persistence setting saved to local storage.
+  - Real-time application for news reading.
+
 ## [2.1.1] - 2026-01-12
 
 ### Enhanced

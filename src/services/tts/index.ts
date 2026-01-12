@@ -51,10 +51,11 @@ export async function speakSentence(
 
   const provider = settings.provider;
   
-  // Merge selectedVoice from settings into voiceConfig
+  // Merge selectedVoice and speed from settings into voiceConfig
   const effectiveVoiceConfig: VoiceConfig = {
     ...voiceConfig,
     voiceId: voiceConfig?.voiceId || settings.selectedVoice,
+    speed: voiceConfig?.speed || settings.speed || 1.0,
   };
 
   // For browser TTS, speak directly (no caching needed)

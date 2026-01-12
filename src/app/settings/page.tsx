@@ -270,6 +270,31 @@ export default function SettingsPage() {
                 </div>
               ))}
             </div>
+
+            {/* Speed Control */}
+            <div className="mt-6 pt-4 border-t border-gray-700">
+               <div className="flex items-center justify-between mb-2">
+                  <div className="flex items-center gap-2">
+                    <span className="text-sm font-medium text-gray-300">Voice Speed</span>
+                    <span className="text-xs text-violet-400 font-mono bg-violet-500/10 px-2 py-0.5 rounded">
+                      {settings.tts.speed?.toFixed(1) || '1.0'}x
+                    </span>
+                  </div>
+               </div>
+               <div className="flex items-center gap-3">
+                  <span className="text-xs text-gray-500 font-mono">0.5x</span>
+                  <input
+                    type="range"
+                    min="0.5"
+                    max="2.0"
+                    step="0.1"
+                    value={settings.tts.speed || 1.0}
+                    onChange={(e) => updateTTSSettings({ speed: parseFloat(e.target.value) })}
+                    className="flex-1 h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer accent-violet-500 hover:accent-violet-400"
+                  />
+                  <span className="text-xs text-gray-500 font-mono">2.0x</span>
+               </div>
+            </div>
           </CardContent>
         </Card>
       )}
@@ -419,7 +444,7 @@ export default function SettingsPage() {
           </p>
           <div className="flex items-center gap-3 mt-2">
             <p className="text-sm text-gray-500">
-              Version 2.1.2
+              Version 2.1.3
             </p>
             <button
               onClick={() => setShowChangelog(true)}
@@ -452,11 +477,26 @@ export default function SettingsPage() {
             </div>
             
             <div className="px-6 py-4 space-y-6">
-              {/* Version 2.1.2 */}
+              {/* Version 2.1.3 */}
               <div>
                 <div className="flex items-center gap-2 mb-3">
-                  <span className="px-2 py-1 bg-violet-500/20 text-violet-400 rounded text-sm font-bold">v2.1.2</span>
+                  <span className="px-2 py-1 bg-violet-500/20 text-violet-400 rounded text-sm font-bold">v2.1.3</span>
                   <span className="text-xs text-gray-500">Current</span>
+                </div>
+                <div className="space-y-3 pl-3 border-l-2 border-violet-500/30">
+                  <div>
+                    <h4 className="text-sm font-medium text-white">🎚️ Voice Speed Control</h4>
+                    <p className="text-xs text-gray-400 mt-1">
+                       New <strong>reading speed adjustment</strong> capability. 
+                       Customize speaking rate from <strong>0.5x to 2.0x</strong> for better listening comprehension.
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div>
+                <div className="flex items-center gap-2 mb-3">
+                  <span className="px-2 py-1 bg-gray-700 text-gray-300 rounded text-sm font-bold">v2.1.2</span>
                 </div>
                 <div className="space-y-3 pl-3 border-l-2 border-violet-500/30">
                   <div>
