@@ -1314,10 +1314,14 @@ export default function NewsPage() {
                 ref={tooltipRef}
                 style={{
                   position: 'fixed',
-                  left: `${tooltipPosition.x}px`,
-                  top: `${tooltipPosition.y}px`,
-                  transform: 'translate(-50%, -100%)', // Move UP by 100% of height to site above
-                  zIndex: 9999
+                  left: (window.innerWidth < 768 && showWordTooltip) ? '50%' : `${tooltipPosition.x}px`,
+                  top: (window.innerWidth < 768 && showWordTooltip) ? '50%' : `${tooltipPosition.y}px`,
+                  transform: (window.innerWidth < 768 && showWordTooltip) 
+                    ? 'translate(-50%, -50%)' // Center on screen for mobile study mode
+                    : 'translate(-50%, -100%)', // Normal position above word
+                  zIndex: 9999,
+                  width: (window.innerWidth < 768 && showWordTooltip) ? '95vw' : 'auto',
+                  maxWidth: '100vw'
                 }}
               >
                 {!showWordTooltip ? (
