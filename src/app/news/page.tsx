@@ -479,6 +479,14 @@ export default function NewsPage() {
     isSpeakingRef.current = false;
     stopCurrentAudio();
     window.speechSynthesis.cancel();
+
+    // MOBILE FIX: Immediately trigger a silent, empty utterance to "wake up" the TTS engine
+    // This must happen synchronously within the user's click event handler
+    if (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)) {
+      const wakeUp = new SpeechSynthesisUtterance('');
+      wakeUp.volume = 0;
+      window.speechSynthesis.speak(wakeUp);
+    }
     
     // Small delay to let previous loop exit
     await new Promise(r => setTimeout(r, 50));
