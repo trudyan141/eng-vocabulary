@@ -1230,13 +1230,49 @@ export default function NewsPage() {
                           </button>
                           <div className="flex-1 min-w-0">
                             <p 
-                              className={`text-gray-300 text-base md:text-lg leading-relaxed break-words transition-colors ${isCurrentParagraph ? 'bg-violet-900/30 -mx-2 px-2 py-1 rounded text-white' : ''}`}
+                              className={`text-gray-300 text-base md:text-lg leading-relaxed break-words transition-colors select-none ${isCurrentParagraph ? 'bg-violet-900/30 -mx-2 px-2 py-1 rounded text-white' : ''}`}
                             >
                               {parts.map((part, i) => {
-                                if (part.startsWith('**') && part.endsWith('**')) {
-                                  return <strong key={i} className="text-white font-semibold">{part.slice(2, -2)}</strong>;
-                                }
-                                return part;
+                                const isBold = part.startsWith('**') && part.endsWith('**');
+                                const textContent = isBold ? part.slice(2, -2) : part;
+                                
+                                // Split by spaces but preserve them for layout
+                                const words = textContent.split(/(\s+)/);
+                                
+                                return (
+                                  <span key={i} className={isBold ? "text-white font-semibold" : ""}>
+                                    {words.map((word, wIdx) => {
+                                      // If it's just whitespace, render it as is
+                                      if (word.match(/^\s+$/)) return <span key={wIdx}>{word}</span>;
+                                      
+                                      // Render clickable word
+                                      return (
+                                        <span 
+                                          key={wIdx}
+                                          className="cursor-pointer hover:bg-violet-500/20 hover:text-violet-300 active:bg-violet-500/40 rounded px-0.5 -mx-0.5 transition-colors"
+                                          onClick={(e) => {
+                                            e.stopPropagation();
+                                            // Handle click
+                                            const rect = e.currentTarget.getBoundingClientRect();
+                                            const cleanWord = word.replace(/[.,!?;:()"']/g, '');
+                                            if (cleanWord) {
+                                              setSelectedWord(cleanWord);
+                                              setTooltipPosition({
+                                                x: rect.left + (rect.width / 2),
+                                                y: rect.top - 10
+                                              });
+                                              setShowWordTooltip(false); // Reset to show the small "Quick/Study" options first
+                                              setWordData(null);
+                                              setQuickTranslation(null);
+                                            }
+                                          }}
+                                        >
+                                          {word}
+                                        </span>
+                                      );
+                                    })}
+                                  </span>
+                                );
                               })}
                             </p>
                             {/* Show Vietnamese translation below highlighted paragraph */}
