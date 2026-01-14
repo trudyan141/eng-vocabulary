@@ -126,6 +126,14 @@ export default function IPAPracticeModal({
   // Initialize audio recording
   const startRecording = async () => {
     try {
+      // CRITICAL: Stop playback first (mobile needs this!)
+      if (playbackAudioRef.current) {
+        playbackAudioRef.current.pause();
+        playbackAudioRef.current.src = ''; // Release audio resource
+        playbackAudioRef.current = null;
+      }
+      setIsPlayingRecording(false);
+      
       // CRITICAL: Cleanup old stream first to avoid conflicts
       if (mediaStreamRef.current) {
         mediaStreamRef.current.getTracks().forEach(track => track.stop());
