@@ -69,8 +69,8 @@ export default function IpaPronunciationPage() {
                  </div>
                  
                  {/* Preview Grid */}
-                 <div className="flex gap-2 my-4 overflow-x-auto pb-2 scrollbar-hide">
-                    {category.sounds.slice(0, 8).map(sound => (
+                 <div className="flex flex-wrap gap-2 my-4">
+                    {category.sounds.slice(0, 12).map(sound => (
                       <div
                          key={sound.id}
                          onClick={(e) => {
@@ -78,17 +78,17 @@ export default function IpaPronunciationPage() {
                            router.push(`/speaking/ipa-pronounciation/${category.id}/${sound.id}`);
                          }}
                          className={`
-                           flex-shrink-0 w-12 h-12 rounded-lg border flex flex-col items-center justify-center cursor-pointer transition-all
+                           w-10 h-10 md:w-12 md:h-12 rounded-lg border flex flex-col items-center justify-center cursor-pointer transition-all
                            bg-gray-800/50 backdrop-blur-sm
                            ${getSoundColorClass(category.id)}
                          `}
                       >
-                        <span className="text-lg font-bold">{sound.symbol}</span>
+                        <span className="text-base md:text-lg font-bold">{sound.symbol}</span>
                       </div>
                     ))}
-                    {category.sounds.length > 8 && (
-                       <div className="flex-shrink-0 w-12 h-12 flex items-center justify-center text-xs text-gray-500 font-medium">
-                         +{category.sounds.length - 8}
+                    {category.sounds.length > 12 && (
+                       <div className="w-10 h-10 md:w-12 md:h-12 flex items-center justify-center text-xs text-gray-500 font-medium border border-gray-800 rounded-lg">
+                         +{category.sounds.length - 12}
                        </div>
                     )}
                  </div>

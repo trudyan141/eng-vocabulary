@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { X, Volume2, Mic, Square } from 'lucide-react';
+import { X, Volume2, Mic, Square, Info } from 'lucide-react';
 import { IpaSound } from '@/data/ipa-data';
 import { speakSentence, stopCurrentAudio } from '@/services/tts';
 import { useSettings } from '@/hooks/useSettings';
@@ -373,6 +373,12 @@ export default function IPAPracticeModal({
           <div className="space-y-4 w-full">
             <p className="text-gray-300 font-medium">Your turn to practice</p>
             
+            {/* Device Recommendation */}
+            <div className="flex items-center justify-center gap-2 text-xs text-gray-400 bg-gray-800/40 py-2 px-3 rounded-lg border border-gray-700/50 mb-2">
+                <Info size={14} className="text-blue-400 shrink-0" />
+                <span>Use headphones or mobile for better accuracy</span>
+            </div>
+
             <div className="flex justify-center">
                 <button
                 onClick={handleToggleListening}
