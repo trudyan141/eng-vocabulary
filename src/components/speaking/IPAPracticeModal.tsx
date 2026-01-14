@@ -129,7 +129,19 @@ export default function IPAPracticeModal({
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       mediaStreamRef.current = stream;
       
-      const mediaRecorder = new MediaRecorder(stream);
+      // Detect supported audio format (iOS doesn't support webm)
+      let options: MediaRecorderOptions = {};
+      const mimeType = MediaRecorder.isTypeSupported('audio/webm') 
+        ? 'audio/webm' 
+        : MediaRecorder.isTypeSupported('audio/mp4')
+          ? 'audio/mp4'
+          : ''; // Let browser choose
+      
+      if (mimeType) {
+        options = { mimeType };
+      }
+      
+      const mediaRecorder = new MediaRecorder(stream, options);
       mediaRecorderRef.current = mediaRecorder;
       recordedChunksRef.current = [];
 
@@ -140,12 +152,15 @@ export default function IPAPracticeModal({
       };
 
       mediaRecorder.onstop = () => {
-        const blob = new Blob(recordedChunksRef.current, { type: 'audio/webm' });
+        const blob = new Blob(recordedChunksRef.current, { 
+          type: mimeType || 'audio/webm' 
+        });
         setRecordedAudio(blob);
+        console.log('[Recording] Saved blob:', blob.type, blob.size, 'bytes');
       };
 
       mediaRecorder.start();
-      console.log('[Recording] Started');
+      console.log('[Recording] Started with format:', mimeType || 'default');
     } catch (error) {
       console.error('[Recording] Error:', error);
     }
@@ -161,24 +176,61 @@ export default function IPAPracticeModal({
     }
   };
 
-  const playRecording = () => {
-    if (!recordedAudio) return;
-    
-    if (playbackAudioRef.current) {
-      playbackAudioRef.current.pause();
+  const playRecording = async () => {
+    if (!recordedAudio) {
+      console.error('[Playback] No recorded audio available');
+      return;
     }
+    
+    try {
+      // Stop any existing playback
+      if (playbackAudioRef.current) {
+        playbackAudioRef.current.pause();
+        playbackAudioRef.current = null;
+      }
 
-    const audioUrl = URL.createObjectURL(recordedAudio);
-    const audio = new Audio(audioUrl);
-    playbackAudioRef.current = audio;
+      const audioUrl = URL.createObjectURL(recordedAudio);
+      const audio = new Audio(audioUrl);
+      playbackAudioRef.current = audio;
 
-    setIsPlayingRecording(true);
-    audio.play();
+      console.log('[Playback] Created audio URL:', audioUrl);
+      console.log('[Playback] Audio type:', recordedAudio.type);
+      
+      // Critical for mobile: Load the audio before playing
+      audio.load();
+      
+      setIsPlayingRecording(true);
 
-    audio.onended = () => {
+      // Handle playback promise (required for mobile browsers)
+      const playPromise = audio.play();
+      
+      if (playPromise !== undefined) {
+        playPromise
+          .then(() => {
+            console.log('[Playback] Started successfully');
+          })
+          .catch((error) => {
+            console.error('[Playback] Failed to play:', error);
+            setIsPlayingRecording(false);
+            alert('Could not play recording. Please try again.');
+          });
+      }
+
+      audio.onended = () => {
+        console.log('[Playback] Ended');
+        setIsPlayingRecording(false);
+        URL.revokeObjectURL(audioUrl);
+      };
+
+      audio.onerror = (e) => {
+        console.error('[Playback] Audio error:', e);
+        setIsPlayingRecording(false);
+        URL.revokeObjectURL(audioUrl);
+      };
+    } catch (error) {
+      console.error('[Playback] Exception:', error);
       setIsPlayingRecording(false);
-      URL.revokeObjectURL(audioUrl);
-    };
+    }
   };
 
   const analyzePronunciation = useCallback((userTranscript: string) => {
