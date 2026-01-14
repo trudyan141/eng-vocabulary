@@ -67,6 +67,11 @@ export default function ChangelogModal({ onClose }: ChangelogModalProps) {
                 <p className="text-xs text-gray-400 mt-1">
                    Enhanced speech recognition stability, updated settings backup to include pronunciation scores, and various UI/UX refinements.
                 </p>
+                <ul className="list-disc list-inside text-xs text-gray-400 mt-1 space-y-1">
+                  <li>
+                    <span className="text-gray-300 font-medium">Voice Recording Playback:</span> IPA practice now records your pronunciation and lets you replay it with a small speaker icon next to your result. Recording is stored in memory only and cleared when you close the modal.
+                  </li>
+                </ul>
               </div>
             </div>
           </div>

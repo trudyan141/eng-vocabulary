@@ -66,13 +66,19 @@ export default function IPAPracticeModal({
   const [score, setScore] = useState<number | null>(null);
   const [feedback, setFeedback] = useState<'idle' | 'listening' | 'success' | 'failure' | 'error'>('idle');
   const [feedbackMessage, setFeedbackMessage] = useState('');
+  
+  // Voice recording states
+  const [recordedAudio, setRecordedAudio] = useState<Blob | null>(null);
+  const [isPlayingRecording, setIsPlayingRecording] = useState(false);
 
   const recognitionRef = useRef<SpeechRecognition | null>(null);
   const silenceTimerRef = useRef<NodeJS.Timeout | null>(null);
+  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+  const mediaStreamRef = useRef<MediaStream | null>(null);
+  const recordedChunksRef = useRef<Blob[]>([]);
+  const playbackAudioRef = useRef<HTMLAudioElement | null>(null);
   
   const shouldBeListeningRef = useRef(false);
-  // New ref for analyzePronunciation
-  const analyzeRef = useRef<((transcript: string) => void) | null>(null);
   
   // Track if actual sound was detected by VAD
   const soundDetectedRef = useRef(false);
@@ -96,8 +102,84 @@ export default function IPAPracticeModal({
       if (recognitionRef.current) {
         recognitionRef.current.abort();
       }
+      // Cleanup recording resources
+      if (mediaStreamRef.current) {
+        mediaStreamRef.current.getTracks().forEach(track => track.stop());
+      }
     };
   }, []);
+
+  // Clear recording when modal closes
+  useEffect(() => {
+    if (!isOpen) {
+      // Clean up playback
+      if (playbackAudioRef.current) {
+        playbackAudioRef.current.pause();
+        playbackAudioRef.current = null;
+      }
+      // Reset recording state via timeout to avoid direct setState in effect
+      const timer = setTimeout(() => setRecordedAudio(null), 0);
+      return () => clearTimeout(timer);
+    }
+  }, [isOpen]);
+
+  // Initialize audio recording
+  const startRecording = async () => {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      mediaStreamRef.current = stream;
+      
+      const mediaRecorder = new MediaRecorder(stream);
+      mediaRecorderRef.current = mediaRecorder;
+      recordedChunksRef.current = [];
+
+      mediaRecorder.ondataavailable = (event) => {
+        if (event.data.size > 0) {
+          recordedChunksRef.current.push(event.data);
+        }
+      };
+
+      mediaRecorder.onstop = () => {
+        const blob = new Blob(recordedChunksRef.current, { type: 'audio/webm' });
+        setRecordedAudio(blob);
+      };
+
+      mediaRecorder.start();
+      console.log('[Recording] Started');
+    } catch (error) {
+      console.error('[Recording] Error:', error);
+    }
+  };
+
+  const stopRecording = () => {
+    if (mediaRecorderRef.current && mediaRecorderRef.current.state !== 'inactive') {
+      mediaRecorderRef.current.stop();
+      console.log('[Recording] Stopped');
+    }
+    if (mediaStreamRef.current) {
+      mediaStreamRef.current.getTracks().forEach(track => track.stop());
+    }
+  };
+
+  const playRecording = () => {
+    if (!recordedAudio) return;
+    
+    if (playbackAudioRef.current) {
+      playbackAudioRef.current.pause();
+    }
+
+    const audioUrl = URL.createObjectURL(recordedAudio);
+    const audio = new Audio(audioUrl);
+    playbackAudioRef.current = audio;
+
+    setIsPlayingRecording(true);
+    audio.play();
+
+    audio.onended = () => {
+      setIsPlayingRecording(false);
+      URL.revokeObjectURL(audioUrl);
+    };
+  };
 
   const analyzePronunciation = useCallback((userTranscript: string) => {
     console.log('Analyzing pronunciation (raw):', userTranscript);
@@ -180,6 +262,9 @@ export default function IPAPracticeModal({
       hasAnalyzedRef.current = false;
       soundDetectedRef.current = false;
       clearSilenceTimeout();
+      
+      // Start recording
+      startRecording();
     };
 
     // Debug VAD Lifecycle
@@ -266,6 +351,9 @@ export default function IPAPracticeModal({
       console.log('[Speech] Ended');
       setIsListening(false);
       setFeedback((prev) => prev === 'listening' ? 'idle' : prev);
+      
+      // Stop recording
+      stopRecording();
       
       if (silenceTimerRef.current) clearTimeout(silenceTimerRef.current);
 
@@ -418,7 +506,27 @@ export default function IPAPracticeModal({
             {/* Result Card */}
             {score !== null && !isListening && (
                 <div className="w-full bg-gray-800/50 rounded-2xl p-4 animate-in slide-in-from-bottom-2">
-                    <p className="text-gray-400 text-sm mb-2">We heard: <span className="text-white font-medium">&quot;{analyzedWord}&quot;</span></p>
+                    {/* We heard with speaker icon */}
+                    <div className="flex items-center justify-center gap-2 mb-2">
+                        <p className="text-gray-400 text-sm">
+                            We heard: <span className="text-white font-medium">&quot;{analyzedWord}&quot;</span>
+                        </p>
+                        {recordedAudio && (
+                            <button
+                                onClick={playRecording}
+                                className={`
+                                    p-1.5 rounded-lg transition-all duration-200
+                                    ${isPlayingRecording 
+                                        ? 'bg-green-500/20 text-green-400' 
+                                        : 'bg-gray-700/50 text-gray-400 hover:bg-gray-700 hover:text-white'
+                                    }
+                                `}
+                                title={isPlayingRecording ? 'Playing...' : 'Listen to your recording'}
+                            >
+                                <Volume2 size={16} className={isPlayingRecording ? 'animate-pulse' : ''} />
+                            </button>
+                        )}
+                    </div>
                     
                     <div className={`w-24 h-24 mx-auto rounded-full flex flex-col items-center justify-center mb-2 ${getScoreBg(score)} text-white shadow-lg`}>
                         <span className="text-3xl font-bold">{score}%</span>
