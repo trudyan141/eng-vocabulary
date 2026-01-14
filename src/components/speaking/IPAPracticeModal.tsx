@@ -1,0 +1,428 @@
+'use client';
+
+import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { X, Volume2, Mic, Square } from 'lucide-react';
+import { IpaSound } from '@/data/ipa-data';
+import { speakSentence, stopCurrentAudio } from '@/services/tts';
+import { useSettings } from '@/hooks/useSettings';
+
+// Define Speech Recognition types locally
+interface SpeechRecognitionEvent extends Event {
+  results: SpeechRecognitionResultList;
+  resultIndex: number;
+}
+
+interface SpeechRecognitionResultList {
+  length: number;
+  item(index: number): SpeechRecognitionResult;
+  [index: number]: SpeechRecognitionResult;
+}
+
+interface SpeechRecognitionResult {
+  isFinal: boolean;
+  length: number;
+  item(index: number): SpeechRecognitionAlternative;
+  [index: number]: SpeechRecognitionAlternative;
+}
+
+interface SpeechRecognitionAlternative {
+  transcript: string;
+  confidence: number;
+}
+
+interface SpeechRecognition extends EventTarget {
+  continuous: boolean;
+  interimResults: boolean;
+  lang: string;
+  start(): void;
+  stop(): void;
+  abort(): void;
+  onstart: (event: Event) => void;
+  onresult: (event: SpeechRecognitionEvent) => void;
+  onerror: (event: Event) => void;
+  onend: (event: Event) => void;
+}
+
+interface IPAPracticeModalProps {
+  sound: IpaSound;
+  targetWord?: string; // Specific word to practice
+  isOpen: boolean;
+  onClose: () => void;
+  onSaveScore: (score: number) => void;
+  currentScore?: number;
+}
+
+export default function IPAPracticeModal({
+  sound,
+  targetWord,
+  isOpen,
+  onClose,
+  onSaveScore
+}: IPAPracticeModalProps) {
+  const { settings } = useSettings();
+  const [isListening, setIsListening] = useState(false);
+  const [transcript, setTranscript] = useState('');
+  const [analyzedWord, setAnalyzedWord] = useState('');
+  const [score, setScore] = useState<number | null>(null);
+  const [feedback, setFeedback] = useState<'idle' | 'listening' | 'success' | 'failure' | 'error'>('idle');
+  const [feedbackMessage, setFeedbackMessage] = useState('');
+
+  const recognitionRef = useRef<SpeechRecognition | null>(null);
+  const silenceTimerRef = useRef<NodeJS.Timeout | null>(null);
+  
+  // Track if we already analyzed to avoid double scoring
+  const hasAnalyzedRef = useRef(false);
+  // Track transcript in ref for access in onend
+  const transcriptRef = useRef('');
+
+  // Determine the word to practice
+  const practiceWord = targetWord || sound.examples?.[0]?.word || sound.name;
+  
+  // Determine transcription
+  const example = sound.examples?.find(e => e.word === practiceWord);
+  const transcription = example ? example.transcription : `/${sound.symbol}/`;
+
+  // Cleanup speech recognition and stop audio on mount
+  useEffect(() => {
+    stopCurrentAudio();
+    return () => {
+      if (recognitionRef.current) {
+        recognitionRef.current.abort();
+      }
+    };
+  }, []);
+
+  const analyzePronunciation = useCallback((userTranscript: string) => {
+    console.log('Analyzing pronunciation (raw):', userTranscript);
+    if (hasAnalyzedRef.current) return;
+    hasAnalyzedRef.current = true;
+
+    const target = practiceWord.toLowerCase().trim();
+    
+    // LAST WORD LOGIC: Use the last recognized word to be lenient with "uhm...", "I said..." etc.
+    const cleanTranscript = userTranscript.toLowerCase().replace(/[.,!?]/g, '').trim();
+    const words = cleanTranscript.split(/\s+/);
+    const input = words[words.length - 1]; // Take the last word
+    
+    setAnalyzedWord(input); // <--- Store for display
+    console.log('[Speech] Analyzed Input:', input);
+    
+    // Calculate similarity score
+    let calculatedScore = calculateSimilarity(target, input);
+    
+    // Bonus: If the full transcript actually contained the target word perfectly, give full marks
+    // This covers cases where "last word" might be a trailing noise but they did say it right earlier
+    if (words.includes(target)) {
+        calculatedScore = 100;
+    } 
+    // Bonus for partial substring match if score is low but word is contained
+    else if (calculatedScore < 100 && (target.includes(input) || input.includes(target))) {
+       calculatedScore = Math.max(calculatedScore, 50);
+    }
+    
+    // Ensure reasonable bounds
+    calculatedScore = Math.min(100, Math.max(0, calculatedScore));
+
+    setScore(calculatedScore);
+    onSaveScore(calculatedScore);
+    
+    // Generate detailed feedback
+    let msg = '';
+    if (calculatedScore >= 100) {
+        msg = "Perfect! Your pronunciation is spot on.";
+        setFeedback('success');
+    } else if (calculatedScore >= 80) {
+        msg = "Excellent! You're very close.";
+        setFeedback('success');
+    } else if (calculatedScore >= 60) {
+        msg = `Good try. You said "${input}". Focus on the /${sound.symbol}/ sound.`;
+        setFeedback('idle');
+    } else {
+        msg = `We heard "${input}". Try to emphasize the "${target}" sound clearly.`;
+        setFeedback('failure');
+    }
+    setFeedbackMessage(msg);
+  }, [practiceWord, onSaveScore, sound.symbol]);
+
+  // Initialize Speech Recognition on mount/update
+  useEffect(() => {
+    const SpeechRecognitionAPI = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+    if (!SpeechRecognitionAPI) return;
+
+    const recognition = new SpeechRecognitionAPI();
+    recognition.continuous = true;
+    recognition.interimResults = true;
+    recognition.lang = 'en-US';
+
+    recognition.onstart = () => {
+      console.log('[Speech] Started');
+      setIsListening(true);
+      setFeedback('listening');
+      setTranscript('');
+      setFeedbackMessage('');
+      setAnalyzedWord(''); // Reset
+      transcriptRef.current = '';
+      setScore(null);
+      hasAnalyzedRef.current = false;
+      
+      if (silenceTimerRef.current) clearTimeout(silenceTimerRef.current);
+    };
+
+    recognition.onresult = (event: SpeechRecognitionEvent) => {
+      let finalTranscript = '';
+      let interimTranscript = '';
+      
+      for (let i = event.resultIndex; i < event.results.length; ++i) {
+        if (event.results[i].isFinal) {
+          finalTranscript += event.results[i][0].transcript;
+        } else {
+          interimTranscript += event.results[i][0].transcript;
+        }
+      }
+
+      const currentText = finalTranscript || interimTranscript;
+      console.log('[Speech] Result:', currentText, 'Final:', finalTranscript ? 'Yes' : 'No');
+      
+      if (currentText) {
+        setTranscript(currentText);
+        transcriptRef.current = currentText;
+        
+        if (silenceTimerRef.current) clearTimeout(silenceTimerRef.current);
+
+        // Wait for 0.8s
+        silenceTimerRef.current = setTimeout(() => {
+           console.log('[Speech] Silence detected, stopping...');
+           if (recognitionRef.current) {
+             recognitionRef.current.stop();
+           }
+        }, 800);
+      }
+    };
+
+    recognition.onerror = (event: Event) => {
+      const error = (event as any).error;
+      console.log('[Speech] Error:', error);
+      if (silenceTimerRef.current) clearTimeout(silenceTimerRef.current);
+
+      if (error === 'no-speech') {
+         setFeedback('idle');
+      } else if (error === 'network') {
+         console.warn('Network error in speech recognition');
+      } else if (error === 'not-allowed' || error === 'service-not-allowed') {
+         alert('Microphone access denied or blocked.');
+      }
+      setIsListening(false);
+    };
+
+    recognition.onend = () => {
+      console.log('[Speech] Ended');
+      setIsListening(false);
+      setFeedback((prev) => prev === 'listening' ? 'idle' : prev);
+      
+      if (silenceTimerRef.current) clearTimeout(silenceTimerRef.current);
+
+      if (transcriptRef.current && !hasAnalyzedRef.current) {
+        analyzePronunciation(transcriptRef.current);
+      }
+    };
+
+    recognitionRef.current = recognition;
+
+    return () => {
+      if (silenceTimerRef.current) clearTimeout(silenceTimerRef.current);
+      recognition.abort();
+    };
+  }, [analyzePronunciation]);
+
+  const handleListen = async () => {
+    try {
+        await speakSentence(practiceWord, settings.tts);
+    } catch (e) {
+        console.error("TTS Error", e);
+    }
+  };
+
+  const startListening = () => {
+    if (!recognitionRef.current) {
+      alert('Speech recognition is not supported in this browser.');
+      return;
+    }
+    try {
+      recognitionRef.current.start();
+    } catch (e) {
+      console.error("Failed to start recognition:", e);
+    }
+  };
+
+  const handleToggleListening = () => {
+    if (isListening) {
+      if (recognitionRef.current) {
+        recognitionRef.current.stop();
+      }
+    } else {
+      hasAnalyzedRef.current = false; 
+      startListening();
+    }
+  };
+
+  const getScoreColor = (s: number) => {
+    if (s >= 80) return 'text-green-500';
+    if (s >= 50) return 'text-orange-500';
+    return 'text-red-500';
+  };
+  
+  const getScoreBg = (s: number) => {
+     if (s >= 80) return 'bg-green-500';
+     if (s >= 50) return 'bg-orange-500';
+     return 'bg-red-500';
+  };
+
+  if (!isOpen) return null;
+
+  return (
+    <div 
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 transition-opacity animate-in fade-in"
+      onClick={onClose}
+    >
+      <div 
+        className="relative w-full max-w-sm rounded-3xl bg-gray-900 border border-gray-800 p-8 shadow-2xl overflow-hidden"
+        onClick={(e) => e.stopPropagation()}
+      >
+        {/* Close Button */}
+        <button
+          onClick={onClose}
+          className="absolute top-4 right-4 p-2 text-gray-400 hover:text-white transition-colors"
+        >
+          <X size={20} />
+        </button>
+
+        {/* Content */}
+        <div className="flex flex-col items-center text-center space-y-8">
+          
+          {/* Header: Word & Transcription */}
+          <div className="mt-4">
+            <h2 className={`text-4xl font-bold mb-2 ${feedback === 'success' ? 'text-green-500' : 'text-white'}`}>
+              {practiceWord}
+            </h2>
+            <p className="text-xl text-gray-400 italic">{transcription}</p>
+          </div>
+
+          {/* Listen Button */}
+          <button
+            onClick={handleListen}
+            className="flex items-center gap-2 px-6 py-3 rounded-xl bg-red-500 hover:bg-red-600 text-white font-medium transition-transform active:scale-95 shadow-lg shadow-red-500/20"
+          >
+            <Volume2 size={24} />
+            <span>Listen</span>
+          </button>
+
+          <div className="w-full border-t border-gray-800" />
+
+          {/* Practice Section */}
+          <div className="space-y-4 w-full">
+            <p className="text-gray-300 font-medium">Your turn to practice</p>
+            
+            <div className="flex justify-center">
+                <button
+                onClick={handleToggleListening}
+                className={`
+                    w-20 h-20 rounded-full flex items-center justify-center transition-all duration-300 shadow-xl
+                    ${isListening 
+                      ? 'bg-red-500 animate-pulse ring-4 ring-red-500/30' 
+                      : feedback === 'success' 
+                        ? 'bg-green-500 hover:bg-green-400'
+                        : feedback === 'error'
+                          ? 'bg-red-500/50 hover:bg-red-500/60'
+                          : 'bg-emerald-500 hover:bg-emerald-400'
+                    }
+                `}
+                >
+                {isListening ? (
+                    <Square size={32} fill="currentColor" className="text-white" />
+                ) : (
+                    <Mic size={32} className="text-white" />
+                )}
+                </button>
+            </div>
+            
+            {/* Feedback Message / Live Transcript */}
+            <div className="min-h-[24px] text-sm px-4">
+                 {isListening ? (
+                    <span className="text-gray-300 animate-pulse">
+                        {transcript || "Listening..."}
+                    </span>
+                 ) : feedback === 'error' ? (
+                     <span className="text-red-400 font-medium">{transcript}</span>
+                 ) : (
+                    <span className="text-gray-500 h-5 block"></span>
+                 )}
+            </div>
+            
+            {/* Result Card */}
+            {score !== null && !isListening && (
+                <div className="w-full bg-gray-800/50 rounded-2xl p-4 animate-in slide-in-from-bottom-2">
+                    <p className="text-gray-400 text-sm mb-2">We heard: <span className="text-white font-medium">&quot;{analyzedWord}&quot;</span></p>
+                    
+                    <div className={`w-24 h-24 mx-auto rounded-full flex flex-col items-center justify-center mb-2 ${getScoreBg(score)} text-white shadow-lg`}>
+                        <span className="text-3xl font-bold">{score}%</span>
+                    </div>
+                    
+                    <p className={`font-bold text-lg mb-1 ${getScoreColor(score)}`}>
+                        {score >= 80 ? 'Excellent!' : score >= 50 ? 'Good try!' : 'Try again'}
+                    </p>
+                    
+                    <p className="text-gray-300 text-sm mt-2 px-2">
+                        {feedbackMessage}
+                    </p>
+                </div>
+            )}
+          </div>
+
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// Helper algorithm for string similarity
+function levenshteinDistance(a: string, b: string): number {
+  const matrix = [];
+
+  for (let i = 0; i <= b.length; i++) {
+    matrix[i] = [i];
+  }
+
+  for (let j = 0; j <= a.length; j++) {
+    matrix[0][j] = j;
+  }
+
+  for (let i = 1; i <= b.length; i++) {
+    for (let j = 1; j <= a.length; j++) {
+      if (b.charAt(i - 1) === a.charAt(j - 1)) {
+        matrix[i][j] = matrix[i - 1][j - 1];
+      } else {
+        matrix[i][j] = Math.min(
+          matrix[i - 1][j - 1] + 1, // substitution
+          Math.min(
+            matrix[i][j - 1] + 1, // insertion
+            matrix[i - 1][j] + 1 // deletion
+          )
+        );
+      }
+    }
+  }
+
+  return matrix[b.length][a.length];
+}
+
+function calculateSimilarity(str1: string, str2: string): number {
+  const maxLength = Math.max(str1.length, str2.length);
+  const s1 = str1?.toLowerCase() || "";
+  const s2 = str2?.toLowerCase() || "";
+  if (maxLength === 0) return 100;
+  
+  const distance = levenshteinDistance(s1, s2);
+  const similarity = (1 - distance / maxLength) * 100;
+  
+  return Math.round(similarity);
+}

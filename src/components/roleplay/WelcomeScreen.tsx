@@ -1,7 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-import { Sparkles, AlertCircle, ExternalLink, Send, Loader2, Mic, MicOff, ChevronDown } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { Sparkles, AlertCircle, ExternalLink, Send, Loader2, Mic, MicOff, ChevronDown, ArrowLeft } from 'lucide-react';
 import { QUICK_PROMPTS, QUICK_PROMPTS_OPINIONS, SpeakingType } from './utils';
 
 interface WelcomeScreenProps {
@@ -31,6 +32,7 @@ export default function WelcomeScreen({
   error,
   inputRef,
 }: WelcomeScreenProps) {
+  const router = useRouter();
   const [speakingType, setSpeakingType] = useState<SpeakingType>('roleplay');
   const [dropdownOpen, setDropdownOpen] = useState(false);
 
@@ -52,7 +54,16 @@ export default function WelcomeScreen({
   };
 
   return (
-    <div className="flex-1 flex flex-col items-center justify-center px-4 pb-32">
+    <div className="flex-1 flex flex-col items-center justify-center px-4 pb-32 relative">
+      {/* Back Button */}
+      <button
+        onClick={() => router.push('/speaking')}
+        className="absolute top-4 left-4 p-2 text-gray-400 hover:text-white transition-colors z-10"
+        title="Back to Speaking"
+      >
+        <ArrowLeft size={24} />
+      </button>
+
       {/* Greeting */}
       <div className="text-center mb-8">
         <div className="inline-flex items-center gap-2 mb-4">

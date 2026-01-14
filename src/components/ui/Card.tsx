@@ -7,9 +7,10 @@ interface CardProps {
   className?: string;
   onClick?: () => void;
   hoverable?: boolean;
+  style?: React.CSSProperties;
 }
 
-export default function Card({ children, className = '', onClick, hoverable = false }: CardProps) {
+export default function Card({ children, className = '', onClick, hoverable = false, style }: CardProps) {
   const baseClasses = `
     bg-gray-800/50 backdrop-blur-sm
     border border-gray-700/50
@@ -28,6 +29,7 @@ export default function Card({ children, className = '', onClick, hoverable = fa
       className={`${baseClasses} ${hoverClasses} ${className}`}
       role={onClick ? 'button' : undefined}
       tabIndex={onClick ? 0 : undefined}
+      style={style}
     >
       {children}
     </div>

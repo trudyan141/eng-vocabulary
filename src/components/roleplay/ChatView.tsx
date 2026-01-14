@@ -1,6 +1,7 @@
 'use client';
 
-import { MessageCircle, Menu, Plus, Volume2, VolumeX, Loader2 } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { MessageCircle, Menu, Plus, Volume2, VolumeX, Loader2, ArrowLeft } from 'lucide-react';
 import { RoleplaySession, RoleplayMessage, RoleplayAssessment } from '@/types/roleplay';
 import MessageBubble from './MessageBubble';
 import ChatInput from './ChatInput';
@@ -66,6 +67,7 @@ export default function ChatView({
   inputRef,
   silenceCountdown,
 }: ChatViewProps) {
+  const router = useRouter();
   const isWaitingForUser = messages.length > 0 &&
     messages[messages.length - 1].role === 'ai' &&
     !isLoading;
@@ -76,6 +78,13 @@ export default function ChatView({
       <div className="sticky top-0 z-40 bg-gray-950/95 backdrop-blur-sm border-b border-gray-800/50">
         <div className="px-4 py-3 flex items-center justify-between">
           <div className="flex items-center gap-3">
+            <button
+              onClick={() => router.push('/speaking')}
+              className="p-1 text-gray-400 hover:text-white transition-colors"
+              title="Back to Speaking"
+            >
+              <ArrowLeft size={20} />
+            </button>
             <button
               onClick={onOpenSidebar}
               className="p-1 text-gray-400 hover:text-white lg:hidden"

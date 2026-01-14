@@ -8,11 +8,12 @@ const nextConfig: NextConfig = {
         source: '/:path*',
         headers: [
           {
-            key: 'Content-Security-Policy',
+            key: 'Content-Security-Policy-Report-Only',
             value: `
               default-src 'self';
-              script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.googletagmanager.com;
-              connect-src 'self' https://api.elevenlabs.io https://api.murf.ai https://*.murf.ai https://api.speechma.com https://api.streamelements.com https://www.google-analytics.com https://api.dictionaryapi.dev https://stats.g.doubleclick.net https://api.datamuse.com https://api.mymemory.translated.net https://generativelanguage.googleapis.com;
+              script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.googletagmanager.com https://www.youtube.com https://s.ytimg.com https://www.google.com https://*.googleapis.com;
+              connect-src 'self' https://api.elevenlabs.io https://api.murf.ai https://*.murf.ai https://api.speechma.com https://api.streamelements.com https://www.google-analytics.com https://api.dictionaryapi.dev https://stats.g.doubleclick.net https://api.datamuse.com https://api.mymemory.translated.net https://generativelanguage.googleapis.com https://www.google.com https://*.googleapis.com wss://*.googleapis.com wss://www.google.com;
+              frame-src 'self' https://www.youtube.com;
               style-src 'self' 'unsafe-inline';
               img-src 'self' data: https:;
               media-src 'self' https: data: blob:;
