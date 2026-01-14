@@ -12,7 +12,7 @@ import {
   loadHistory, 
   saveHistory 
 } from '@/components/roleplay/utils';
-import { AppSettings, SavedWord, FlashcardState } from '@/types';
+import { AppSettings, SavedWord, FlashcardState, WordPronunciationScore } from '@/types';
 import { RoleplaySession } from '@/types/roleplay';
 import { IPAScore } from '@/hooks/useIPAScores';
 
@@ -29,6 +29,7 @@ interface ExportData {
     flashcards: FlashcardState[];
   };
   ipaScores?: Record<string, IPAScore>;
+  wordPronunciationScores?: Record<string, WordPronunciationScore>;
 }
 
 // Helper to get all stored sessions from localStorage
@@ -76,6 +77,17 @@ export async function exportData(): Promise<string> {
       } catch(e) { console.error('Failed to export IPA scores', e); }
   }
 
+  // Word Pronunciation Scores
+  let wordPronunciationScores: Record<string, WordPronunciationScore> = {};
+  if (typeof window !== 'undefined') {
+      try {
+          const stored = localStorage.getItem('word-pronunciation-scores');
+          if (stored) {
+              wordPronunciationScores = JSON.parse(stored);
+          }
+      } catch(e) { console.error('Failed to export word pronunciation scores', e); }
+  }
+
   // Sanitize settings to remove API keys before export
   const safeSettings = { ...settings };
   
@@ -103,6 +115,7 @@ export async function exportData(): Promise<string> {
       flashcards,
     },
     ipaScores,
+    wordPronunciationScores,
   };
 
   return JSON.stringify(data, null, 2);
@@ -196,6 +209,26 @@ export async function importData(jsonContent: string): Promise<{ success: boolea
             localStorage.setItem('ipa-pronunciation-scores', JSON.stringify(currentScores));
         } catch(e) {
             console.error('Failed to import IPA scores', e);
+        }
+    }
+
+    // 6. Import Word Pronunciation Scores (Merge)
+    if (data.wordPronunciationScores) {
+        try {
+            const currentScoresStr = localStorage.getItem('word-pronunciation-scores');
+            const currentScores: Record<string, WordPronunciationScore> = currentScoresStr ? JSON.parse(currentScoresStr) : {};
+            
+            // Merge strategy: Prefer higher score
+            Object.entries(data.wordPronunciationScores).forEach(([wordId, importedScore]) => {
+                const currentScore = currentScores[wordId];
+                if (!currentScore || importedScore.score > currentScore.score) {
+                    currentScores[wordId] = importedScore;
+                }
+            });
+            
+            localStorage.setItem('word-pronunciation-scores', JSON.stringify(currentScores));
+        } catch(e) {
+            console.error('Failed to import word pronunciation scores', e);
         }
     }
 

@@ -46,6 +46,23 @@ export default function ChangelogModal({ onClose }: ChangelogModalProps) {
                 </ul>
               </div>
               <div>
+                <h4 className="text-sm font-medium text-white">📚 Word Pronunciation Practice</h4>
+                <p className="text-xs text-gray-400 mt-1">
+                   Practice pronunciation directly from <strong>My Vocabulary</strong>. Each word now features:
+                </p>
+                <ul className="list-disc list-inside text-xs text-gray-400 mt-1 space-y-1">
+                  <li>
+                    <span className="text-gray-300 font-medium">Practice Button:</span> One-tap access to pronunciation practice with speech recognition.
+                  </li>
+                  <li>
+                    <span className="text-gray-300 font-medium">Progress Bar:</span> Visual feedback showing your pronunciation score (0-100) with color-coded progress.
+                  </li>
+                  <li>
+                    <span className="text-gray-300 font-medium">Score Tracking:</span> Your best scores are saved and synced across devices via export/import.
+                  </li>
+                </ul>
+              </div>
+              <div>
                 <h4 className="text-sm font-medium text-white">⚙️ Technical Improvements</h4>
                 <p className="text-xs text-gray-400 mt-1">
                    Enhanced speech recognition stability, updated settings backup to include pronunciation scores, and various UI/UX refinements.
@@ -57,7 +74,6 @@ export default function ChangelogModal({ onClose }: ChangelogModalProps) {
           <div>
             <div className="flex items-center gap-2 mb-3">
               <span className="px-2 py-1 bg-violet-500/20 text-violet-400 rounded text-sm font-bold">v2.2.0</span>
-              <span className="text-xs text-gray-500">Current</span>
             </div>
             <div className="space-y-3 pl-3 border-l-2 border-violet-500/30">
               <div>

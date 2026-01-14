@@ -6,12 +6,16 @@ import { SavedWord } from '@/types';
 import { useWords } from '@/hooks/useWords';
 import { useSettings } from '@/hooks/useSettings';
 import { useTTS } from '@/hooks/useTTS';
-import Card, { CardHeader, CardTitle, CardContent } from '@/components/ui/Card';
+import Card from '@/components/ui/Card';
 import SpeakerIcon from '@/components/ui/SpeakerIcon';
 import Button from '@/components/ui/Button';
 import ExampleSentenceCard from '@/components/ExampleSentence';
-import { Trash2, ChevronDown, ChevronUp, BookOpen, PenLine } from 'lucide-react';
+import { Trash2, ChevronDown, ChevronUp, BookOpen, PenLine, Mic } from 'lucide-react';
 import { toast } from 'sonner';
+import IPAPracticeModal from '@/components/speaking/IPAPracticeModal';
+import { IpaSound } from '@/data/ipa-data';
+import { getWordScore, saveWordScore } from '@/services/wordPronunciation';
+import { useEffect, useMemo } from 'react';
 
 export default function MyWordsPage() {
   const router = useRouter();
@@ -19,6 +23,20 @@ export default function MyWordsPage() {
   const { settings } = useSettings();
   const { speak, playUrl, isPlaying, isLoading } = useTTS();
   const [expandedWord, setExpandedWord] = useState<string | null>(null);
+  const [practiceWord, setPracticeWord] = useState<SavedWord | null>(null);
+  const [wordScores, setWordScores] = useState<Record<string, number>>({});
+
+  // Load pronunciation scores
+  useEffect(() => {
+    const scores: Record<string, number> = {};
+    words.forEach(word => {
+      const score = getWordScore(word.id);
+      if (score) {
+        scores[word.id] = score.score;
+      }
+    });
+   setWordScores(scores);
+  }, [words]);
 
   const handlePlayUK = async (word: SavedWord) => {
     if (word.ukAudioUrl) {
@@ -50,6 +68,41 @@ export default function MyWordsPage() {
   const toggleExpand = (id: string) => {
     setExpandedWord(expandedWord === id ? null : id);
   };
+
+  const handlePractice = (word: SavedWord, e: React.MouseEvent) => {
+    e.stopPropagation();
+    setPracticeWord(word);
+  };
+
+  const handleSaveScore = (wordId: string, word: string, score: number) => {
+    saveWordScore(wordId, word, score);
+    setWordScores(prev => ({ ...prev, [wordId]: score }));
+    toast.success(`Score saved: ${score}/100`);
+  };
+
+  const getScoreColor = (score?: number) => {
+    if (!score) return 'bg-gray-700';
+    if (score >= 80) return 'bg-emerald-500';
+    if (score >= 50) return 'bg-yellow-500';
+    return 'bg-red-500';
+  };
+
+  // Convert SavedWord to IpaSound format for modal
+  const wordAsIpaSound = useMemo((): IpaSound | null => {
+    if (!practiceWord) return null;
+    
+    return {
+      id: practiceWord.id,
+      symbol: practiceWord.word,
+      name: practiceWord.word,
+      description: practiceWord.meanings[0]?.definitions[0]?.definition || '',
+      youtubeUrl: '', // Not used for word practice
+      examples: [{
+        word: practiceWord.word,
+        transcription: practiceWord.ukIpa || practiceWord.usIpa || '',
+      }],
+    };
+  }, [practiceWord]);
 
   if (loading) {
     return (
@@ -88,14 +141,24 @@ export default function MyWordsPage() {
         <div className="space-y-3">
           {words.map((word) => (
             <Card key={word.id} className="overflow-hidden">
+              {/* Word Header - Clickable */}
               <div 
                 className="flex items-center justify-between cursor-pointer"
                 onClick={() => toggleExpand(word.id)}
               >
                 <div className="flex items-center gap-4">
-                  <h2 className="text-xl font-semibold text-white capitalize">
-                    {word.word}
-                  </h2>
+                  <div>
+                    <h2 className="text-xl font-semibold text-white capitalize">
+                      {word.word}
+                    </h2>
+                    {/* Progress Bar - Right under word */}
+                    <div className="mt-1 w-full bg-gray-800 rounded-full h-1.5 overflow-hidden">
+                      <div 
+                        className={`h-full transition-all duration-300 ${getScoreColor(wordScores[word.id])}`}
+                        style={{ width: `${wordScores[word.id] || 0}%` }}
+                      />
+                    </div>
+                  </div>
                   <div className="flex gap-2">
                     <SpeakerIcon
                       onClick={(e) => {
@@ -119,7 +182,16 @@ export default function MyWordsPage() {
                     />
                   </div>
                 </div>
+                
                 <div className="flex items-center gap-3">
+                  {/* Practice Pronunciation Button */}
+                  <button
+                    onClick={(e) => handlePractice(word, e)}
+                    className="p-2 bg-emerald-500/20 hover:bg-emerald-500/40 rounded-lg transition-colors"
+                    title="Practice pronunciation"
+                  >
+                    <Mic size={18} className="text-emerald-400" />
+                  </button>
                   {/* Exercise Button */}
                   <button
                     onClick={(e) => {
@@ -225,6 +297,18 @@ export default function MyWordsPage() {
             </Card>
           ))}
         </div>
+      )}
+
+      {/* Pronunciation Practice Modal */}
+      {practiceWord && wordAsIpaSound && (
+        <IPAPracticeModal
+          sound={wordAsIpaSound}
+          targetWord={practiceWord.word}
+          isOpen={!!practiceWord}
+          onClose={() => setPracticeWord(null)}
+          onSaveScore={(score) => handleSaveScore(practiceWord.id, practiceWord.word, score)}
+          currentScore={wordScores[practiceWord.id]}
+        />
       )}
     </div>
   );

@@ -121,3 +121,12 @@ export interface AppSettings {
 
 // Review Rating for Spaced Repetition
 export type ReviewRating = 0 | 1 | 2 | 3; // Again, Hard, Good, Easy
+
+// Word Pronunciation Score
+export interface WordPronunciationScore {
+  wordId: string;
+  word: string;
+  score: number; // 0-100
+  attempts: number;
+  lastPracticed: number; // timestamp
+}
