@@ -70,11 +70,18 @@ export default function IPAPracticeModal({
   const recognitionRef = useRef<SpeechRecognition | null>(null);
   const silenceTimerRef = useRef<NodeJS.Timeout | null>(null);
   
-  // Track if we already analyzed to avoid double scoring
-  const hasAnalyzedRef = useRef(false);
+  const shouldBeListeningRef = useRef(false);
+  // New ref for analyzePronunciation
+  const analyzeRef = useRef<((transcript: string) => void) | null>(null);
+  
+  // Track if actual sound was detected by VAD
+  const soundDetectedRef = useRef(false);
+  
   // Track transcript in ref for access in onend
   const transcriptRef = useRef('');
 
+  // Track if we already analyzed to avoid double scoring
+  const hasAnalyzedRef = useRef(false);
   // Determine the word to practice
   const practiceWord = targetWord || sound.examples?.[0]?.word || sound.name;
   
@@ -154,6 +161,13 @@ export default function IPAPracticeModal({
     recognition.interimResults = true;
     recognition.lang = 'en-US';
 
+    const clearSilenceTimeout = () => {
+      if (silenceTimerRef.current) {
+        clearTimeout(silenceTimerRef.current);
+        silenceTimerRef.current = null;
+      }
+    };
+
     recognition.onstart = () => {
       console.log('[Speech] Started');
       setIsListening(true);
@@ -164,15 +178,25 @@ export default function IPAPracticeModal({
       transcriptRef.current = '';
       setScore(null);
       hasAnalyzedRef.current = false;
-      
-      if (silenceTimerRef.current) clearTimeout(silenceTimerRef.current);
+      soundDetectedRef.current = false;
+      clearSilenceTimeout();
     };
+
+    // Debug VAD Lifecycle
+    recognition.onaudiostart = () => console.log('[Speech] Audio Start (onaudiostart)');
+    recognition.onsoundstart = () => {
+        console.log('[Speech] Sound Detected (onsoundstart)');
+        soundDetectedRef.current = true;
+    };
+    recognition.onspeechend = () => console.log('[Speech] Speech Limit (onspeechend)');
+    recognition.onnomatch = () => console.log('[Speech] NO MATCH (onnomatch)');
 
     recognition.onresult = (event: SpeechRecognitionEvent) => {
       let finalTranscript = '';
       let interimTranscript = '';
       
-      for (let i = event.resultIndex; i < event.results.length; ++i) {
+      // FIX: Loop from 0 to ensure we catch everything even if resultIndex shifts
+      for (let i = 0; i < event.results.length; ++i) {
         if (event.results[i].isFinal) {
           finalTranscript += event.results[i][0].transcript;
         } else {
@@ -181,28 +205,52 @@ export default function IPAPracticeModal({
       }
 
       const currentText = finalTranscript || interimTranscript;
-      console.log('[Speech] Result:', currentText, 'Final:', finalTranscript ? 'Yes' : 'No');
+      console.log('[Speech] Result:', currentText);
       
       if (currentText) {
         setTranscript(currentText);
         transcriptRef.current = currentText;
         
+        // ONE-SHOT SNAPPY STRATEGY:
+        // We want to stop AS SOON AS the user stops speaking.
+        // We don't wait for "Final" because for single words, browsers often keep them as "Interim"
+        // waiting for context. 
+        // We set a VERY SHORT timer (400ms) on *any* result.
+        
         if (silenceTimerRef.current) clearTimeout(silenceTimerRef.current);
 
-        // Wait for 0.8s
         silenceTimerRef.current = setTimeout(() => {
-           console.log('[Speech] Silence detected, stopping...');
-           if (recognitionRef.current) {
-             recognitionRef.current.stop();
+           console.log('[Speech] Rapid silence detected (400ms). Stopping to score.');
+           if (shouldBeListeningRef.current) {
+            // Check for "Ghost Sound" (Sound detected but no text)
+            if (soundDetectedRef.current && !transcriptRef.current) {
+                 console.log('[Speech] Ghost Sound detected (Audio but no Text). Auto-retrying...');
+                 // Optional: visual feedback like "Unclear..." could go here
+            }
+
+            // STICKY MIC: User wants to be listening, but browser stopped (noise/timeout).
+            // Restart immediately.
+            console.log('[Speech] Auto-restarting...');
+            setTimeout(() => {
+                if (recognitionRef.current && shouldBeListeningRef.current) {
+                    recognitionRef.current.stop(); // Stop current session
+                    recognitionRef.current.start(); // Start a new one
+                }
+            }, 50); // Small delay to allow browser to fully stop
+           } else {
+             // If not supposed to be listening, just stop normally
+             if (recognitionRef.current) {
+                recognitionRef.current.stop();
+             }
            }
-        }, 800);
+        }, 400); 
       }
     };
 
     recognition.onerror = (event: Event) => {
       const error = (event as any).error;
       console.log('[Speech] Error:', error);
-      if (silenceTimerRef.current) clearTimeout(silenceTimerRef.current);
+      clearSilenceTimeout();
 
       if (error === 'no-speech') {
          setFeedback('idle');
@@ -247,6 +295,9 @@ export default function IPAPracticeModal({
       alert('Speech recognition is not supported in this browser.');
       return;
     }
+    // FIX: Stop any playing audio (TTS) immediately to prevent ducking or interference
+    stopCurrentAudio();
+    
     try {
       recognitionRef.current.start();
     } catch (e) {

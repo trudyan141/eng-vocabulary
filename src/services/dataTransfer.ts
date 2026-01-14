@@ -14,6 +14,7 @@ import {
 } from '@/components/roleplay/utils';
 import { AppSettings, SavedWord, FlashcardState } from '@/types';
 import { RoleplaySession } from '@/types/roleplay';
+import { IPAScore } from '@/hooks/useIPAScores';
 
 interface ExportData {
   version: number;
@@ -27,6 +28,7 @@ interface ExportData {
     words: SavedWord[];
     flashcards: FlashcardState[];
   };
+  ipaScores?: Record<string, IPAScore>;
 }
 
 // Helper to get all stored sessions from localStorage
@@ -60,7 +62,19 @@ export async function exportData(): Promise<string> {
   const words = await getAllWords();
   const flashcards = await getAllFlashcards();
   const history = loadHistory();
+
   const sessions = getAllSessions();
+  
+  // IPA Scores
+  let ipaScores: Record<string, IPAScore> = {};
+  if (typeof window !== 'undefined') {
+      try {
+          const stored = localStorage.getItem('ipa-pronunciation-scores');
+          if (stored) {
+              ipaScores = JSON.parse(stored);
+          }
+      } catch(e) { console.error('Failed to export IPA scores', e); }
+  }
 
   // Sanitize settings to remove API keys before export
   const safeSettings = { ...settings };
@@ -88,6 +102,7 @@ export async function exportData(): Promise<string> {
       words,
       flashcards,
     },
+    ipaScores,
   };
 
   return JSON.stringify(data, null, 2);
@@ -162,6 +177,27 @@ export async function importData(jsonContent: string): Promise<{ success: boolea
         newSessions++;
       }
     });
+
+    // 5. Import IPA Scores (Merge)
+    if (data.ipaScores) {
+        try {
+            const currentScoresStr = localStorage.getItem('ipa-pronunciation-scores');
+            const currentScores: Record<string, IPAScore> = currentScoresStr ? JSON.parse(currentScoresStr) : {};
+            
+            // Merge strategy: Overwrite if imported has higher score or newer? 
+            // Let's stick to "Merge, prefer imported if better score"
+            Object.entries(data.ipaScores).forEach(([soundId, importedScore]) => {
+                const currentFn = currentScores[soundId];
+                if (!currentFn || importedScore.score > currentFn.score) {
+                    currentScores[soundId] = importedScore;
+                }
+            });
+            
+            localStorage.setItem('ipa-pronunciation-scores', JSON.stringify(currentScores));
+        } catch(e) {
+            console.error('Failed to import IPA scores', e);
+        }
+    }
 
     return { 
       success: true, 

@@ -16,9 +16,7 @@ export default function AboutSettings({ onShowChangelog }: AboutSettingsProps) {
           and spaced repetition flashcards.
         </p>
         <div className="flex items-center gap-3 mt-2">
-          <p className="text-sm text-gray-500">
-            Version 2.2.0
-          </p>
+            Version 3.0.0
           <button
             onClick={onShowChangelog}
             className="text-sm text-violet-400 hover:text-violet-300 hover:underline transition-colors"
