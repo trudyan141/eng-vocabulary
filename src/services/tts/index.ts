@@ -5,6 +5,7 @@ import * as browserTTS from './browser';
 import * as elevenLabsTTS from './elevenlabs';
 import * as murfTTS from './murf';
 import * as speechmaTTS from './speechma';
+import * as puterTTS from './puter';
 
 let currentAudio: HTMLAudioElement | null = null;
 
@@ -35,6 +36,8 @@ export async function getVoices(
       return murfTTS.getVoices(settings.murfApiKey);
     case 'speechma':
       return speechmaTTS.getVoices();
+    case 'puter':
+      return puterTTS.getVoices();
     case 'browser':
     default:
       return browserTTS.getVoices();
@@ -65,8 +68,9 @@ export async function speakSentence(
   }
 
   // Check cache first for other providers
-  const cachedAudio = await getCachedAudio(text, provider, voiceConfig?.voiceId);
+  const cachedAudio = await getCachedAudio(text, provider, effectiveVoiceConfig.voiceId);
   if (cachedAudio) {
+    console.log(`[TTS] Using cached audio for voice: ${effectiveVoiceConfig.voiceId}`);
     await playBlob(cachedAudio);
     return;
   }
@@ -80,16 +84,19 @@ export async function speakSentence(
         if (!settings.elevenLabsApiKey) {
           throw new Error('ElevenLabs API key not configured');
         }
-        audioBlob = await elevenLabsTTS.speak(text, settings.elevenLabsApiKey, voiceConfig);
+        audioBlob = await elevenLabsTTS.speak(text, settings.elevenLabsApiKey, effectiveVoiceConfig);
         break;
       case 'murf':
         if (!settings.murfApiKey) {
           throw new Error('Murf API key not configured');
         }
-        audioBlob = await murfTTS.speak(text, settings.murfApiKey, voiceConfig);
+        audioBlob = await murfTTS.speak(text, settings.murfApiKey, effectiveVoiceConfig);
         break;
       case 'speechma':
-        audioBlob = await speechmaTTS.speak(text, voiceConfig);
+        audioBlob = await speechmaTTS.speak(text, effectiveVoiceConfig);
+        break;
+      case 'puter':
+        audioBlob = await puterTTS.speak(text, effectiveVoiceConfig);
         break;
       default:
         // Fallback to browser
@@ -97,8 +104,8 @@ export async function speakSentence(
         return;
     }
 
-    // Cache the audio
-    await cacheAudio(text, provider, audioBlob, voiceConfig?.voiceId);
+    // Cache the audio WITH voiceId
+    await cacheAudio(text, provider, audioBlob, effectiveVoiceConfig.voiceId);
     
     // Play the audio
     await playBlob(audioBlob);

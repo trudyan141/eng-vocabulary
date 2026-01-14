@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>Puter Voice Test</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        max-width: 800px;
+        margin: 20px auto;
+        padding: 20px;
+        background: #1a1a1a;
+        color: #fff;
+      }
+      h1 {
+        color: #8b5cf6;
+      }
+      .voice-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+        gap: 10px;
+        margin: 20px 0;
+      }
+      button {
+        padding: 12px;
+        background: #374151;
+        color: white;
+        border: 1px solid #4b5563;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.2s;
+      }
+      button:hover {
+        background: #4b5563;
+      }
+      button.active {
+        background: #8b5cf6;
+        border-color: #8b5cf6;
+      }
+      #status {
+        padding: 10px;
+        margin: 20px 0;
+        background: #374151;
+        border-radius: 8px;
+        min-height: 30px;
+      }
+      .test-text {
+        width: 100%;
+        padding: 10px;
+        margin: 10px 0;
+        background: #374151;
+        color: white;
+        border: 1px solid #4b5563;
+        border-radius: 8px;
+        font-size: 14px;
+      }
+      .engine-selector {
+        margin: 20px 0;
+      }
+      .engine-btn {
+        margin: 5px;
+        padding: 8px 16px;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>🎙️ Puter Voice Tester</h1>
+
+    <textarea class="test-text" rows="3" id="text-input">
+Hello! This is a test of different voices. Notice the accent and tone.</textarea
+    >
+
+    <div class="engine-selector">
+      <strong>Engine:</strong>
+      <button class="engine-btn active" onclick="setEngine('standard')">
+        Standard
+      </button>
+      <button class="engine-btn" onclick="setEngine('neural')">Neural</button>
+      <button class="engine-btn" onclick="setEngine('generative')">
+        Generative
+      </button>
+    </div>
+
+    <h2>Available Voices:</h2>
+    <div class="voice-grid" id="voice-grid"></div>
+
+    <div id="status">Ready to test voices...</div>
+
+    <script src="https://js.puter.com/v2/"></script>
+    <script>
+      const voices = [
+        { id: "Joanna", name: "Joanna (Female, US)", lang: "en-US" },
+        { id: "Matthew", name: "Matthew (Male, US)", lang: "en-US" },
+        { id: "Amy", name: "Amy (Female, UK)", lang: "en-GB" },
+        { id: "Brian", name: "Brian (Male, UK)", lang: "en-GB" },
+        { id: "Emma", name: "Emma (Female, UK)", lang: "en-GB" },
+        { id: "Salli", name: "Salli (Female, US)", lang: "en-US" },
+        { id: "Kendra", name: "Kendra (Female, US)", lang: "en-US" },
+        { id: "Kimberly", name: "Kimberly (Female, US)", lang: "en-US" },
+        { id: "Ivy", name: "Ivy (Female, US)", lang: "en-US" },
+        { id: "Joey", name: "Joey (Male, US)", lang: "en-US" },
+        { id: "Justin", name: "Justin (Male, US)", lang: "en-US" },
+      ];
+
+      let currentEngine = "standard";
+      const statusDiv = document.getElementById("status");
+      const textInput = document.getElementById("text-input");
+      const voiceGrid = document.getElementById("voice-grid");
+
+      // Create voice buttons
+      voices.forEach((voice) => {
+        const btn = document.createElement("button");
+        btn.textContent = voice.name;
+        btn.onclick = () => testVoice(voice);
+        voiceGrid.appendChild(btn);
+      });
+
+      function setEngine(engine) {
+        currentEngine = engine;
+        document.querySelectorAll(".engine-btn").forEach((btn) => {
+          btn.classList.remove("active");
+        });
+        event.target.classList.add("active");
+        statusDiv.textContent = `Engine set to: ${engine}`;
+      }
+
+      async function testVoice(voice) {
+        const text = textInput.value.trim();
+
+        if (!text) {
+          statusDiv.textContent = "❌ Please enter some text first!";
+          return;
+        }
+
+        statusDiv.textContent = `🔄 Testing ${voice.name} with ${currentEngine} engine...`;
+
+        try {
+          console.log("Calling Puter with:", {
+            text,
+            voice: voice.id,
+            engine: currentEngine,
+            language: voice.lang,
+          });
+
+          const audio = await puter.ai.txt2speech(text, {
+            voice: voice.id,
+            engine: currentEngine,
+            language: voice.lang,
+          });
+
+          statusDiv.textContent = `🔊 Playing ${voice.name} (${currentEngine})`;
+          audio.play();
+
+          audio.onended = () => {
+            statusDiv.textContent = `✅ Finished playing ${voice.name}`;
+          };
+        } catch (error) {
+          console.error("Puter error:", error);
+          statusDiv.textContent = `❌ Error: ${error.message}`;
+        }
+      }
+    </script>
+  </body>
+</html>

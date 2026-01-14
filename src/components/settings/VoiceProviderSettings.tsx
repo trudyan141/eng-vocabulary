@@ -8,25 +8,32 @@ import { toast } from 'sonner';
 
 const providers: { id: TTSProvider; name: string; description: string; requiresKey: boolean; keyUrl?: string }[] = [
   { 
-    id: 'elevenlabs', 
-    name: 'ElevenLabs', 
-    description: 'Most natural AI voices (10k chars/month free)',
-    requiresKey: true,
-    keyUrl: 'https://elevenlabs.io/app/settings/api-keys'
-  },
-  { 
-    id: 'murf', 
-    name: 'Murf AI', 
-    description: 'High-quality voices (free tier available)',
-    requiresKey: true,
-    keyUrl: 'https://murf.ai/api'
-  },
-  { 
-    id: 'speechma', 
-    name: 'Free TTS', 
-    description: 'Free online TTS service (StreamElements)',
+    id: 'puter', 
+    name: 'Puter AI', 
+    description: '✨ Free, unlimited neural voices (no API key needed)',
     requiresKey: false 
   },
+  // Temporarily hidden - keeping code for future use
+  // { 
+  //   id: 'elevenlabs', 
+  //   name: 'ElevenLabs', 
+  //   description: 'Most natural AI voices (10k chars/month free)',
+  //   requiresKey: true,
+  //   keyUrl: 'https://elevenlabs.io/app/settings/api-keys'
+  // },
+  // { 
+  //   id: 'murf', 
+  //   name: 'Murf AI', 
+  //   description: 'High-quality voices (free tier available)',
+  //   requiresKey: true,
+  //   keyUrl: 'https://murf.ai/api'
+  // },
+  // { 
+  //   id: 'speechma', 
+  //   name: 'Free TTS', 
+  //   description: 'Free online TTS service (StreamElements)',
+  //   requiresKey: false 
+  // },
   { 
     id: 'browser', 
     name: 'Browser', 

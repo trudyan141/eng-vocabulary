@@ -32,6 +32,11 @@ export default function SettingsPage() {
   }, [loading]);
 
   const handleTestVoice = async () => {
+    console.log('[Settings] Testing voice with:', {
+      provider: settings.tts.provider,
+      selectedVoice: settings.tts.selectedVoice,
+      speed: settings.tts.speed,
+    });
     await speak('Hello! This is a test of the text-to-speech system.', settings.tts, 'test');
   };
 

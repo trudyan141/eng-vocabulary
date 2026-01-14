@@ -93,6 +93,12 @@ export default function RootLayout({
           }}
         />
 
+        {/* Puter.js for free TTS */}
+        <Script
+          src="https://js.puter.com/v2/"
+          strategy="beforeInteractive"
+        />
+
         {/* Google Analytics */}
         <Script
           src="https://www.googletagmanager.com/gtag/js?id=G-Q03XCPM2ZQ"
