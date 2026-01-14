@@ -2,12 +2,10 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Search, BookOpen, Layers, Newspaper, MessageCircle, Settings } from 'lucide-react';
+import { Newspaper, MessageCircle, Settings, Library } from 'lucide-react';
 
 const navItems = [
-  { href: '/', label: 'Search', icon: Search },
-  { href: '/my-words', label: 'Words', icon: BookOpen },
-  { href: '/flashcards', label: 'Cards', icon: Layers },
+  { href: '/vocabulary', label: 'Vocabulary', icon: Library },
   { href: '/news', label: 'News', icon: Newspaper },
   { href: '/speaking', label: 'Speaking', icon: MessageCircle },
   { href: '/settings', label: 'Settings', icon: Settings },
@@ -21,14 +19,14 @@ export default function Navigation() {
       <div className="max-w-4xl mx-auto px-2 md:px-4">
         <div className="flex items-center justify-between md:justify-start md:gap-6 h-16">
           {/* Logo - only on desktop */}
-          <div className="hidden md:flex items-center gap-2 mr-6">
+          <Link href="/" className="hidden md:flex items-center gap-2 mr-6 hover:opacity-80 transition-opacity">
             <img 
               src="/logo.jpg" 
               alt="matgoc-voca" 
               className="w-8 h-8 rounded-full object-cover"
             />
             <span className="font-semibold text-white">matgoc-voca</span>
-          </div>
+          </Link>
 
           {navItems.map(({ href, label, icon: Icon }) => {
             const isActive = pathname === href || (href !== '/' && pathname?.startsWith(href));

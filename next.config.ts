@@ -49,6 +49,25 @@ const nextConfig: NextConfig = {
       }
     ];
   },
+  async redirects() {
+    return [
+      {
+        source: '/my-words',
+        destination: '/',
+        permanent: true,
+      },
+      {
+        source: '/flashcards',
+        destination: '/',
+        permanent: true,
+      },
+      {
+        source: '/roleplay',
+        destination: '/',
+        permanent: true,
+      },
+    ];
+  },
 };
 
 export default nextConfig;
