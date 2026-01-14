@@ -126,6 +126,17 @@ export default function IPAPracticeModal({
   // Initialize audio recording
   const startRecording = async () => {
     try {
+      // CRITICAL: Cleanup old stream first to avoid conflicts
+      if (mediaStreamRef.current) {
+        mediaStreamRef.current.getTracks().forEach(track => track.stop());
+        mediaStreamRef.current = null;
+      }
+      
+      // Stop old recorder if exists
+      if (mediaRecorderRef.current && mediaRecorderRef.current.state !== 'inactive') {
+        mediaRecorderRef.current.stop();
+      }
+      
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       mediaStreamRef.current = stream;
       
@@ -314,6 +325,9 @@ export default function IPAPracticeModal({
       hasAnalyzedRef.current = false;
       soundDetectedRef.current = false;
       clearSilenceTimeout();
+      
+      // CRITICAL: Clear old recording before starting new one
+      setRecordedAudio(null);
       
       // Start recording
       startRecording();
