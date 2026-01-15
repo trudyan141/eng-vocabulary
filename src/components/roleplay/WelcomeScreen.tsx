@@ -107,7 +107,9 @@ export default function WelcomeScreen({
             onClick={() => setDropdownOpen(!dropdownOpen)}
             className="flex items-center gap-2 px-4 py-2 bg-gray-800 border border-gray-700 rounded-lg text-white hover:bg-gray-700 transition-colors"
           >
-            <span>{speakingType === 'opinions' ? '💬 Opinions' : '🎭 Role Play'}</span>
+            <span>
+              {speakingType === 'opinions' ? '💬 Opinions' : speakingType === 'custom_qa' ? '📝 Custom Q&A' : '🎭 Role Play'}
+            </span>
             <ChevronDown size={16} className={`transition-transform ${dropdownOpen ? 'rotate-180' : ''}`} />
           </button>
           {dropdownOpen && (
@@ -124,9 +126,24 @@ export default function WelcomeScreen({
               >
                 💬 Opinions
               </button>
+              <button
+                onClick={() => { setSpeakingType('custom_qa'); setDropdownOpen(false); }}
+                className={`w-full px-4 py-2 text-left hover:bg-gray-700 ${speakingType === 'custom_qa' ? 'text-violet-400' : 'text-white'}`}
+              >
+                📝 Custom Q&A
+              </button>
             </div>
           )}
         </div>
+      </div>
+      
+      {/* Mode Description */}
+      <div className="mb-6 mt-2">
+        <p className="text-sm text-gray-400 italic">
+          {speakingType === 'roleplay' && "Roleplay a scenario (e.g. check-in, ordering food) with specific objectives."}
+          {speakingType === 'opinions' && "Discuss a topic and get feedback on your arguments and vocabulary."}
+          {speakingType === 'custom_qa' && "Paste your own list of questions (e.g. interview prep) and practice them one by one."}
+        </p>
       </div>
 
       {/* Input Box */}
@@ -137,16 +154,20 @@ export default function WelcomeScreen({
             value={inputText}
             onChange={(e) => onInputChange(e.target.value)}
             onKeyDown={(e) => {
+              // Allow Shift+Enter for new lines, especially useful for Custom Q&A List
               if (e.key === 'Enter' && !e.shiftKey) {
                 e.preventDefault();
                 handleSend();
               }
             }}
-            placeholder={speakingType === 'opinions' 
-              ? "e.g., Opinion about social media B1, What do you think about online learning..."
-              : "e.g., Job interview at B2 level, Hotel booking IELTS 6.0..."
+            placeholder={
+              speakingType === 'custom_qa' 
+                ? "Paste your list of questions here (one per line)...\nExample:\nWhat is your hobby?\nWhy do you like it?"
+                : speakingType === 'opinions' 
+                  ? "e.g., Opinion about social media B1, What do you think about online learning..."
+                  : "e.g., Job interview at B2 level, Hotel booking IELTS 6.0..."
             }
-            rows={2}
+            rows={speakingType === 'custom_qa' ? 6 : 2}
             className="w-full px-4 py-4 bg-transparent text-white placeholder-gray-500 focus:outline-none resize-none"
           />
           <div className="flex items-center justify-between px-4 pb-3">

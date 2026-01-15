@@ -30,6 +30,13 @@
 - [x] Add "Human-like voice" recommendation in News Reader and Settings
 - [x] Set default voice to 'Karen' (en-AU) with smart fallback for Mobile/Desktop
 
+## Custom Q&A Mode
+
+- [ ] Add `SpeakingType: 'custom_qa'` and session fields <!-- id: 9 -->
+- [ ] Implement `continueCustomQA` API endpoint <!-- id: 10 -->
+- [ ] Update `WelcomeScreen` to accept custom questions <!-- id: 11 -->
+- [ ] Implement `custom_qa` logic in `SpeakingPage` <!-- id: 12 -->
+
 ## Completed
 
 ## Types & Data

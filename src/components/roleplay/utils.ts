@@ -142,15 +142,25 @@ export function saveHistory(history: HistoryItem[]): void {
 }
 
 export function saveSessionToHistory(session: RoleplaySession): void {
-  // Save if session has scenario (roleplay) or opinionQuestion (opinions) and messages
-  if ((!session.scenario && !session.opinionQuestion) || session.messages.length < 2) return;
+  // Save if session has scenario (roleplay), opinionQuestion (opinions), or customQuestions (custom_qa) and messages
+  // For Custom Q&A, we save immediately (1 message) because user input the questions.
+  // For others, we wait for user interaction (2 messages).
+  const isCustomQA = session.speakingType === 'custom_qa' && session.customQuestions && session.customQuestions.length > 0;
+  const minMessages = isCustomQA ? 1 : 2;
+
+  if ((!session.scenario && !session.opinionQuestion && !isCustomQA) || session.messages.length < minMessages) return;
   
   const history = loadHistory();
   const existingIndex = history.findIndex(h => h.id === session.id);
   
+  let title = session.topic;
+  if (session.scenario) title = session.scenario.title;
+  else if (session.opinionQuestion) title = session.opinionQuestion.topic;
+  else if (session.customQuestions && session.customQuestions.length > 0) title = `Q&A: ${session.customQuestions[0].substring(0, 30)}...`;
+
   const historyItem: HistoryItem = {
     id: session.id,
-    title: session.scenario?.title || session.opinionQuestion?.topic || session.topic,
+    title,
     topic: session.topic,
     speakingType: session.speakingType,
     mode: session.mode,

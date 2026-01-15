@@ -80,8 +80,8 @@ export default function Sidebar({
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2">
-                        <span className="text-sm" title={item.speakingType === 'opinions' ? 'Opinions' : 'Role Play'}>
-                          {item.speakingType === 'opinions' ? '💬' : '🎭'}
+                        <span className="text-sm" title={item.speakingType === 'opinions' ? 'Opinions' : item.speakingType === 'custom_qa' ? 'Custom Q&A' : 'Role Play'}>
+                          {item.speakingType === 'opinions' ? '💬' : item.speakingType === 'custom_qa' ? '📝' : '🎭'}
                         </span>
                         <p className="text-sm font-medium text-white truncate flex-1">
                           {item.title}
@@ -93,9 +93,11 @@ export default function Sidebar({
                         )}
                       </div>
                       <div className="flex items-center gap-2 mt-1 ml-6">
-                        <span className="text-xs px-1.5 py-0.5 bg-gray-700 text-gray-300 rounded">
-                          {item.mode} {item.level}
-                        </span>
+                        {item.speakingType !== 'custom_qa' && (
+                          <span className="text-xs px-1.5 py-0.5 bg-gray-700 text-gray-300 rounded">
+                            {item.mode} {item.level}
+                          </span>
+                        )}
                         <span className="text-xs text-gray-500 flex items-center gap-1">
                           <Clock size={10} />
                           {formatTimeAgo(item.createdAt)}

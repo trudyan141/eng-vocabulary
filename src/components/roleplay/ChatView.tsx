@@ -79,7 +79,7 @@ export default function ChatView({
         <div className="px-4 py-3 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <button
-              onClick={() => router.push('/speaking')}
+              onClick={onNewSession}
               className="p-1 text-gray-400 hover:text-white transition-colors"
               title="Back to Speaking"
             >
@@ -95,9 +95,11 @@ export default function ChatView({
             <span className="font-medium text-white truncate max-w-[120px] sm:max-w-none">
               {session.scenario?.title || session.opinionQuestion?.topic || 'Speaking Practice'}
             </span>
-            <span className="px-2 py-0.5 bg-violet-500/20 text-violet-400 rounded text-xs font-medium">
-              {session.mode} {session.targetLevel}
-            </span>
+            {session.speakingType !== 'custom_qa' && (
+              <span className="px-2 py-0.5 bg-violet-500/20 text-violet-400 rounded text-xs font-medium">
+                {session.mode} {session.targetLevel}
+              </span>
+            )}
           </div>
           <div className="flex items-center gap-3">
             <button
@@ -123,17 +125,18 @@ export default function ChatView({
       </div>
 
       {/* Objectives Panel - collapsed by default on mobile */}
-      {session.scenario?.objectives && session.scenario.objectives.length > 0 && (
+      {(session.scenario?.objectives && session.scenario.objectives.length > 0) || (session.customQuestions && session.customQuestions.length > 0) ? (
         <div className="px-4 pt-2 flex-shrink-0">
           <div className="max-w-4xl mx-auto">
             <ObjectivesPanel
-              objectives={session.scenario.objectives}
+              objectives={session.scenario?.objectives || session.customQuestions?.map(q => ({ id: q, description: q, text: q, completed: false, hint: '' })) || []}
               completedIds={session.completedObjectiveIds || []}
+              currentQuestionIndex={session.currentQuestionIndex} // Need to update ObjectivesPanel to support this highlighting
               isExpanded={false}
             />
           </div>
         </div>
-      )}
+      ) : null}
 
       {/* Messages */}
       <div className="flex-1 min-h-0 overflow-y-auto pb-56 md:pb-48">

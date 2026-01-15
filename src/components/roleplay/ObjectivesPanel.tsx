@@ -9,6 +9,7 @@ interface ObjectivesPanelProps {
   completedIds: string[];
   onToggleExpand?: () => void;
   isExpanded?: boolean;
+  currentQuestionIndex?: number;
 }
 
 export default function ObjectivesPanel({
@@ -16,12 +17,18 @@ export default function ObjectivesPanel({
   completedIds,
   onToggleExpand,
   isExpanded = true,
+  currentQuestionIndex,
 }: ObjectivesPanelProps) {
   const [localExpanded, setLocalExpanded] = useState(isExpanded);
   const expanded = onToggleExpand ? isExpanded : localExpanded;
   const toggle = onToggleExpand || (() => setLocalExpanded(!localExpanded));
 
   const completedCount = completedIds.length;
+  // If currentQuestionIndex is provided, use it to calculate progress roughly or just rely on completedIds
+  // For Custom Q&A, completedIds might not be used, instead we rely on index? 
+  // actually let's stick to completedIds for progress bar consistency, 
+  // but use currentQuestionIndex for highlighting ACTIVE item.
+  
   const totalCount = objectives.length;
   const progress = totalCount > 0 ? (completedCount / totalCount) * 100 : 0;
 
@@ -59,14 +66,18 @@ export default function ObjectivesPanel({
       {expanded && (
         <div className="px-4 pb-4 space-y-2 max-h-48 overflow-y-auto">
           {objectives.map((obj, idx) => {
-            const isCompleted = completedIds.includes(obj.id);
+            const isCompleted = completedIds.includes(obj.id) || (currentQuestionIndex !== undefined && idx < currentQuestionIndex);
+            const isActive = currentQuestionIndex === idx;
+            
             return (
               <div
                 key={obj.id}
                 className={`flex items-start gap-3 p-2 rounded-lg transition-all ${
-                  isCompleted 
-                    ? 'bg-green-500/10 border border-green-500/30' 
-                    : 'bg-gray-700/30 border border-transparent'
+                  isActive 
+                    ? 'bg-violet-500/10 border border-violet-500/50'
+                    : isCompleted 
+                      ? 'bg-green-500/10 border border-green-500/30' 
+                      : 'bg-gray-700/30 border border-transparent'
                 }`}
               >
                 {/* Checkbox */}

@@ -1,7 +1,7 @@
 // Speaking Practice Types (Roleplay + Opinions)
 
 // Speaking type selection
-export type SpeakingType = 'roleplay' | 'opinions';
+export type SpeakingType = 'roleplay' | 'opinions' | 'custom_qa';
 
 // Mode selection
 export type RoleplayMode = 'CEFR' | 'IELTS';
@@ -92,6 +92,8 @@ export interface RoleplaySession {
   aiRoleInput?: string;
   scenario: RoleplayScenario | null;
   opinionQuestion?: OpinionQuestion; // For opinions mode
+  customQuestions?: string[]; // For custom_qa mode
+  currentQuestionIndex?: number; // Track progress in custom_qa
   messages: RoleplayMessage[];
   assessments: RoleplayAssessment[];
   suggestions: string[];
@@ -155,7 +157,19 @@ export type RoleplayAPIRequest =
   | ContinueRoleplayRequest 
   | RegenerateSuggestionsRequest
   | GenerateOpinionRequest
-  | ContinueOpinionRequest;
+  | ContinueOpinionRequest
+  | ContinueCustomQARequest;
+
+export interface ContinueCustomQARequest {
+  action: 'continueCustomQA';
+  mode: RoleplayMode;
+  targetLevel: CEFRLevel | IELTSBand;
+  currentQuestion: string;
+  nextQuestion?: string;
+  conversationHistory: { role: 'user' | 'ai'; content: string }[];
+  lastUserMessage: string;
+  speechScore?: number;
+}
 
 export interface GenerateScenarioResponse {
   scenario: RoleplayScenario;

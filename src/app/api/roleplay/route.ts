@@ -167,6 +167,8 @@ export async function POST(request: NextRequest) {
         return await handleGenerateOpinionQuestion(apiKey, body);
       case 'continueOpinion':
         return await handleContinueOpinion(apiKey, body);
+      case 'continueCustomQA':
+        return await handleContinueCustomQA(apiKey, body);
       default:
         return NextResponse.json({ error: 'Invalid action' }, { status: 400 });
     }
@@ -395,6 +397,77 @@ OUTPUT JSON SCHEMA:
     "whyThisIsHigher": ["string (Reason 1)", "string (Reason 2)"],
     "improvedAnswerTwoLevelsUp": "string (A version of the answer 2 levels higher than current, e.g. A1->B1, or IELTS +1.0)",
     "improvedAnswerNative": "string (A natural, native-speaker C2 version)"
+  }
+}`;
+
+  const response = await callGemini(apiKey, prompt);
+  const data = JSON.parse(response);
+  return NextResponse.json(data);
+}
+
+// Handle Custom Q&A continuation
+async function handleContinueCustomQA(
+  apiKey: string,
+  body: {
+    mode: RoleplayMode;
+    targetLevel: CEFRLevel | IELTSBand;
+    currentQuestion: string;
+    nextQuestion?: string;
+    conversationHistory: { role: 'user' | 'ai'; content: string }[];
+    lastUserMessage: string;
+    speechScore?: number;
+  }
+): Promise<NextResponse> {
+  const lastUserMsgClean = sanitizeUserInput(body.lastUserMessage);
+  const levelDesc = getLevelDescription(body.mode, body.targetLevel);
+
+  const prompt = `You are an interviewer conducting a Q&A session.
+CURRENT QUESTION: "${body.currentQuestion}"
+NEXT QUESTION: "${body.nextQuestion || 'NONE - Session End'}"
+
+TARGET LEVEL: ${body.targetLevel} (${levelDesc})
+
+USER MESSAGE: "${lastUserMsgClean}"
+${body.speechScore !== undefined ? `USER SPEECH CONFIDENCE: ${(body.speechScore * 100).toFixed(1)}% (Use this to evaluate Pronunciation clarity. <80% = Unclear, >90% = Clear)` : 'USER INPUT TYPE: Text (Pronunciation Not Applicable)'}
+
+TASK:
+1. Acknowledge the user's intent.
+2. If the user wants to RETRY the current question:
+   - Set "navigation" to "retry".
+   - Encouragingly invite them to answer again.
+   - DO NOT provide the Next Question yet.
+3. If the user wants to move to the NEXT QUESTION (or implicitly wants to move on by giving a final confirmation/silence):
+   - Set "navigation" to "next".
+   - Provide feedback on their previous answer (if any).
+   - Transition to the NEXT QUESTION.
+4. If the user just answered the question normally:
+   - Set "navigation" to "none".
+   - Analyze their answer.
+   - Provide feedback/assessment.
+   - Ask: "Do you want to try this question again or move to the next one?"
+
+OUTPUT JSON SCHEMA:
+{
+  "navigation": "next" | "retry" | "none",
+  "aiMessage": "string",
+  "suggestions": ["string (suggestions based on context)"],
+  "assessment": {
+    "estimatedCEFR": "string",
+    "estimatedIELTS": number,
+    "pronunciationLevel": "string|number",
+    "vocabularyLevel": "string|number",
+    "phrasesLevel": "string|number",
+    "pronunciationNotes": "string",
+    "vocabularyNotes": "string",
+    "phrasesNotes": "string",
+    "levelJustification": "string",
+    "strengths": ["string"],
+    "issues": ["string"],
+    "quickFixes": ["string"],
+    "improvedAnswerOneLevelUp": "string",
+    "whyThisIsHigher": ["string"],
+    "improvedAnswerTwoLevelsUp": "string",
+    "improvedAnswerNative": "string"
   }
 }`;
 

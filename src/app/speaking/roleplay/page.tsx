@@ -282,7 +282,7 @@ export default function RoleplayPage() {
 
   // Save session on changes
   useEffect(() => {
-    if (session.scenario || session.opinionQuestion) {
+    if (session.scenario || session.opinionQuestion || (session.customQuestions && session.customQuestions.length > 0)) {
       saveSessionWithId(session);
       saveSessionToHistory(session);
       setHistory(loadHistory());
@@ -458,7 +458,7 @@ export default function RoleplayPage() {
     const currentSpeakingType = speakingTypeRef.current;
 
     // New session - check speaking type
-    if (!session.scenario && !session.opinionQuestion) {
+    if (!session.scenario && !session.opinionQuestion && (!session.customQuestions || session.customQuestions.length === 0)) {
       const { topic, mode, level, objectiveCount, customObjectives } = parseUserRequest(text);
 
       const userMessage: RoleplayMessage = {
@@ -515,6 +515,56 @@ export default function RoleplayPage() {
           } else {
             startListeningAfterAI();
           }
+        } else if (currentSpeakingType === 'custom_qa') {
+          // Custom Q&A Mode
+          // Helper to identify real questions vs headers
+          const isLikelyQuestion = (text: string): boolean => {
+            const t = text.trim();
+            if (t.length === 0) return false;
+            // Definitely a question if it ends with ?
+            if (t.endsWith('?')) return true;
+            
+            // Check for question words at start (stripping numbers/bullets/emojis)
+            // Regex removes: digits, dots, parens, hyphens, and emoji ranges
+            const cleanStart = t.replace(/^[\d\.\)\-\s\u{1F300}-\u{1F9FF}]+/u, '').trim().toLowerCase();
+            const questionWords = ['who', 'what', 'where', 'when', 'why', 'how', 'can', 'could', 'would', 'do', 'does', 'did', 'is', 'are', 'was', 'were', 'tell', 'describe', 'explain'];
+            
+            return questionWords.some(w => cleanStart.startsWith(w));
+          };
+
+          const questions = text.split('\n')
+            .map(q => q.trim())
+            .filter(isLikelyQuestion);
+          
+          if (questions.length === 0) {
+             throw new Error("Please enter at least one question.");
+          }
+
+          const firstQuestion = questions[0];
+          const aiMessage: RoleplayMessage = {
+             id: generateId(),
+             role: 'ai',
+             content: `📝 **Custom Q&A Session**\n\nI'm ready to interview you.\n\n**Question 1:** ${firstQuestion}`,
+             timestamp: Date.now(),
+          };
+
+          setSession(prev => ({
+            ...prev,
+            customQuestions: questions,
+            currentQuestionIndex: 0,
+            messages: [aiMessage],
+            suggestions: ["I'm ready to answer."],
+            updatedAt: Date.now(),
+          }));
+          
+          setTimeout(() => setHistory(loadHistory()), 100);
+
+          if (autoSpeak && ttsSettings) {
+            speakMessage(`I'm ready to interview you. Question 1: ${firstQuestion}`);
+          } else {
+            startListeningAfterAI();
+          }
+
         } else {
           // Roleplay mode - scenario with objectives
           const response = await callAPI({
@@ -595,7 +645,107 @@ export default function RoleplayPage() {
         let allObjectivesDone = session.allObjectivesCompleted;
         let finalScore = session.finalScore;
 
-        if (session.speakingType === 'opinions' && session.opinionQuestion) {
+        if (session.speakingType === 'custom_qa' && session.customQuestions) {
+          // --- CUSTOM Q&A MODE ---
+          const currentIndex = session.currentQuestionIndex || 0;
+          const currentQ = session.customQuestions[currentIndex];
+          const nextQ = session.customQuestions[currentIndex + 1];
+
+          // Call API
+          const response = await callAPI({
+             action: 'continueCustomQA',
+             mode: session.mode,
+             targetLevel: session.targetLevel,
+             currentQuestion: currentQ,
+             nextQuestion: nextQ,
+             conversationHistory,
+             lastUserMessage: text,
+             speechScore: speechConfidence,
+          });
+
+          const data = await response.json();
+          aiMessageContent = data.aiMessage; // "Moving to next" or "Review..."
+          newSuggestions = data.suggestions || [];
+
+          // Navigation Handling
+          if (data.navigation === 'next' && nextQ) {
+             // User wants next question.
+             // We immediately transition to asking the next question to avoid a double-turn.
+             // But the API just returned "Moving to next". 
+             // Ideally, we should set the AI message to the Next Question text immediately?
+             // Or we let the "Moving to next" play, then WE trigger the next question?
+             // Simplest: Replace the AI message with the Next Question text and update state.
+             
+             const nextIndex = currentIndex + 1;
+             const nextQuestionText = session.customQuestions[nextIndex];
+             
+             aiMessageContent = `📝 **Question ${nextIndex + 1}**\n\n${nextQuestionText}`;
+             
+             setSession(prev => ({
+                ...prev,
+                currentQuestionIndex: nextIndex,
+                updatedAt: Date.now()
+             }));
+             
+             // Clear assessment since we are moving on
+             newAssessment = undefined; 
+             
+             // Speak the new question
+             if (autoSpeak && ttsSettings) {
+               // We'll let the standard flow handle speaking 'aiMessageContent'
+             }
+
+          } else if (data.navigation === 'retry') {
+             // User wants to retry. 
+             // Just keep index/state. AI Message is "Okay, try again...".
+             newAssessment = undefined; // Clear old assessment to focus on new attempt
+          } else {
+             // Normal assessment response
+             // Logic below handles assessment parsing
+             if (data.assessment) {
+                newAssessment = {
+                  id: generateId(),
+                  messageId: aiMsgId,
+                  // ... map fields ...
+                  estimatedCEFR: data.assessment.estimatedCEFR,
+                  estimatedIELTS: data.assessment.estimatedIELTS,
+                  levelJustification: data.assessment.levelJustification,
+                  strengths: data.assessment.strengths,
+                  issues: data.assessment.issues,
+                  quickFixes: data.assessment.quickFixes,
+                  improvedAnswerOneLevelUp: data.assessment.improvedAnswerOneLevelUp || '',
+                  whyThisIsHigher: data.assessment.whyThisIsHigher || [],
+                  improvedAnswerTwoLevelsUp: data.assessment.improvedAnswerTwoLevelsUp || '',
+                  improvedAnswerNative: data.assessment.improvedAnswerNative || '',
+                  detailedBreakdown: {
+                    pronunciationLevel: data.assessment.pronunciationLevel,
+                    vocabularyLevel: data.assessment.vocabularyLevel,
+                    phrasesLevel: data.assessment.phrasesLevel,
+                    pronunciationNotes: data.assessment.pronunciationNotes || '',
+                    vocabularyNotes: data.assessment.vocabularyNotes || '',
+                    phrasesNotes: data.assessment.phrasesNotes || '',
+                  }
+                };
+             }
+             
+             if (newAssessment) {
+                 const turnScore = calculateFinalScore(
+                  session.mode,
+                  session.targetLevel,
+                  data.assessment.pronunciationLevel,
+                  data.assessment.vocabularyLevel,
+                  data.assessment.phrasesLevel
+                );
+                finalScore = turnScore; 
+             }
+             
+             // Should we add "Next Question" helper suggestions?
+             newSuggestions = ["Next question please", "Try again", "Explain more"];
+          }
+          
+          // No auto-increment here anymore. Navigation handles it.
+
+        } else if (session.speakingType === 'opinions' && session.opinionQuestion) {
           // --- OPINIONS MODE ---
           const response = await callAPI({
             action: 'continueOpinion',
@@ -920,7 +1070,7 @@ export default function RoleplayPage() {
       <div className="flex-1 flex flex-col relative overflow-hidden">
         <div className="absolute inset-0 -z-10 bg-gradient-to-b from-violet-950/20 via-gray-950 to-gray-950" />
 
-        {!session.scenario && !session.opinionQuestion ? (
+        {!session.scenario && !session.opinionQuestion && (!session.customQuestions || session.customQuestions.length === 0) ? (
           <WelcomeScreen
             apiKey={apiKey || null}
             inputText={inputText}
