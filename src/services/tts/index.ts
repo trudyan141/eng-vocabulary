@@ -9,10 +9,15 @@ import * as puterTTS from './puter';
 
 let currentAudio: HTMLAudioElement | null = null;
 
+// Tiny silent WAV file to 'unlock' audio on mobile
+const SILENT_WAV = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABGDZGF0YQQAAAAAAA==';
+
 export function stopCurrentAudio(): void {
   if (currentAudio) {
     currentAudio.pause();
     currentAudio.currentTime = 0;
+    // Do not set to null immediately if we want to reuse? 
+    // Actually for stop, we should just pause and clear.
     currentAudio = null;
   }
   browserTTS.cancel();
@@ -44,14 +49,50 @@ export async function getVoices(
   }
 }
 
+// Play audio from blob, reusing currentAudio if available
+async function playBlob(blob: Blob, existingAudio?: HTMLAudioElement): Promise<void> {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(blob);
+    
+    // If we have a pre-initialized audio element (unlocked), use it
+    const audioToUse = existingAudio || new Audio();
+    currentAudio = audioToUse;
+    
+    // Set src and play
+    audioToUse.src = url;
+    
+    audioToUse.onended = () => {
+      URL.revokeObjectURL(url);
+      if (currentAudio === audioToUse) {
+        currentAudio = null;
+      }
+      resolve();
+    };
+
+    audioToUse.onerror = () => {
+      URL.revokeObjectURL(url);
+      if (currentAudio === audioToUse) {
+        currentAudio = null;
+      }
+      reject(new Error('Failed to play audio'));
+    };
+
+    // Promise based play for modern browsers
+    const playPromise = audioToUse.play();
+    if (playPromise !== undefined) {
+      playPromise.catch(error => {
+        console.error('[TTS] Playback failed:', error);
+        reject(error);
+      });
+    }
+  });
+}
+
 export async function speakSentence(
   text: string,
   settings: TTSSettings,
   voiceConfig?: VoiceConfig
 ): Promise<void> {
-  // Note: removed stopCurrentAudio() - caller should manage stopping if needed
-  // This allows sequential sentences to be spoken without interruption
-
   const provider = settings.provider;
   
   // Merge selectedVoice and speed from settings into voiceConfig
@@ -67,11 +108,26 @@ export async function speakSentence(
     return;
   }
 
+  // MOBILE UNLOCK: Create and play silent audio IMMEDIATELY
+  stopCurrentAudio();
+  const dedicatedAudio = new Audio(SILENT_WAV);
+  currentAudio = dedicatedAudio;
+  
+  // CRITICAL FIX: Loop the silence so the audio element stays "active" (playing)
+  // while we wait for the API. If it ends, some browsers revoke permission.
+  dedicatedAudio.loop = true;
+  
+  // Start playing silence to unlock
+  dedicatedAudio.play().catch(() => {});
+
   // Check cache first for other providers
   const cachedAudio = await getCachedAudio(text, provider, effectiveVoiceConfig.voiceId);
   if (cachedAudio) {
     console.log(`[TTS] Using cached audio for voice: ${effectiveVoiceConfig.voiceId}`);
-    await playBlob(cachedAudio);
+    // disable loop before playing real audio
+    dedicatedAudio.loop = false;
+    // Reuse the unlocked dedicatedAudio
+    await playBlob(cachedAudio, dedicatedAudio);
     return;
   }
 
@@ -107,35 +163,20 @@ export async function speakSentence(
     // Cache the audio WITH voiceId
     await cacheAudio(text, provider, audioBlob, effectiveVoiceConfig.voiceId);
     
-    // Play the audio
-    await playBlob(audioBlob);
+    // Disable loop and play real audio
+    dedicatedAudio.loop = false;
+    await playBlob(audioBlob, dedicatedAudio);
   } catch (error) {
     console.error(`TTS error with ${provider}:`, error);
+    // Silent audio cleanup if failed
+    if (dedicatedAudio) {
+      dedicatedAudio.pause();
+      if (currentAudio === dedicatedAudio) currentAudio = null;
+    }
     // Fallback to browser TTS
     console.log('Falling back to browser TTS');
     await browserTTS.speak(text, effectiveVoiceConfig);
   }
-}
-
-async function playBlob(blob: Blob): Promise<void> {
-  return new Promise((resolve, reject) => {
-    const url = URL.createObjectURL(blob);
-    currentAudio = new Audio(url);
-    
-    currentAudio.onended = () => {
-      URL.revokeObjectURL(url);
-      currentAudio = null;
-      resolve();
-    };
-
-    currentAudio.onerror = () => {
-      URL.revokeObjectURL(url);
-      currentAudio = null;
-      reject(new Error('Failed to play audio'));
-    };
-
-    currentAudio.play().catch(reject);
-  });
 }
 
 // Play audio from a URL (for dictionary API audio)

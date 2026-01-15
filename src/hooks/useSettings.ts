@@ -8,7 +8,7 @@ import { getVoices } from '@/services/tts';
 const DEFAULT_SETTINGS: AppSettings = {
   tts: {
     provider: 'puter', // Default to Puter AI (free, neural quality)
-    selectedVoice: 'Salli', // Default to Salli (Female, US)
+    selectedVoice: 'nova', // Default to Nova (OpenAI, highest quality)
     speed: 1.0,
   },
   roleplay: {

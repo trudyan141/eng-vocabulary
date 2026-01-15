@@ -23,12 +23,34 @@ export default function ChangelogModal({ onClose }: ChangelogModalProps) {
         </div>
         
         <div className="px-6 py-4 space-y-6">
+          {/* Version 3.1.0 */}
+          <div>
+            <div className="flex items-center gap-2 mb-3">
+              <span className="px-2 py-1 bg-violet-600 text-white rounded text-sm font-bold shadow-[0_0_15px_rgba(139,92,246,0.5)]">v3.1.0</span>
+              <span className="text-xs text-gray-500">Current</span>
+            </div>
+            <div className="space-y-3 pl-3 border-l-2 border-violet-500">
+              <div>
+                <h4 className="text-sm font-medium text-white">🧠 OpenAI Human-like Voices</h4>
+                <p className="text-xs text-gray-400 mt-1">
+                   Experience ultra-realistic text-to-speech with <strong>OpenAI&apos;s neural voices</strong> (Nova, Alloy, Echo, etc.) via Puter AI. 
+                   Enjoy natural intonation and pacing for a much improved listening and shadowing experience.
+                </p>
+              </div>
+              <div>
+                <h4 className="text-sm font-medium text-white">📱 Mobile Optimization</h4>
+                <p className="text-xs text-gray-400 mt-1">
+                   Fixed audio playback issues on mobile browsers. Ensuring smooth and consistent voice performance across all devices without needing complex interactions.
+                </p>
+              </div>
+            </div>
+          </div>
+
           {/* Version 3.0.0 */}
           <div>
             <div className="flex items-center gap-2 mb-3">
               <span className="px-2 py-1 bg-violet-600/30 text-violet-300 rounded text-sm font-bold shadow-[0_0_10px_rgba(139,92,246,0.3)]">v3.0.0</span>
               <span className="text-xs text-gray-400 border border-violet-500/30 px-2 py-0.5 rounded-full">Major Update</span>
-              <span className="text-xs text-gray-500">Current</span>
             </div>
             <div className="space-y-3 pl-3 border-l-2 border-violet-500">
               <div>

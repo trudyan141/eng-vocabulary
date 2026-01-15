@@ -275,7 +275,7 @@ export default function SearchPage() {
           </div>
           
           <p className="text-gray-400 text-lg max-w-md mx-auto">
-            Master English vocabulary with native pronunciation & smart flashcards
+            Master English with OpenAI Human-like Voices, AI Speaking Coach & Smart Flashcards
           </p>
         </div>
 

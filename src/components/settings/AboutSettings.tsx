@@ -12,11 +12,11 @@ export default function AboutSettings({ onShowChangelog }: AboutSettingsProps) {
       </CardHeader>
       <CardContent>
         <p className="text-sm text-gray-400">
-          matgoc-voca is a modern vocabulary learning app with natural pronunciation 
-          and spaced repetition flashcards.
+          matgoc-voca is your all-in-one AI learning companion features OpenAI human-like voices, 
+          interactive speaking role-plays, smart news reader, and spaced repetition flashcards.
         </p>
         <div className="flex items-center gap-3 mt-2">
-            Version 3.0.0
+            Version 3.1.0
           <button
             onClick={onShowChangelog}
             className="text-sm text-violet-400 hover:text-violet-300 hover:underline transition-colors"

@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Puter Mobile Diagnostic</title>
+    <style>
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+            padding: 20px;
+            background: #1a1a1a;
+            color: #fff;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        .status {
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+        .success { background: #065f46; border: 1px solid #059669; }
+        .error { background: #7f1d1d; border: 1px solid #dc2626; }
+        .warning { background: #78350f; border: 1px solid #f59e0b; }
+        .info { background: #1e3a8a; border: 1px solid #3b82f6; }
+        button {
+            width: 100%;
+            padding: 15px;
+            margin: 10px 0;
+            font-size: 16px;
+            border: none;
+            border-radius: 8px;
+            background: #8b5cf6;
+            color: white;
+            cursor: pointer;
+        }
+        button:active { background: #7c3aed; }
+        #logs {
+            background: #000;
+            padding: 10px;
+            margin: 20px 0;
+            border-radius: 8px;
+            font-family: monospace;
+            font-size: 12px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        .log-entry {
+            margin: 5px 0;
+            padding: 5px;
+            border-left: 3px solid #3b82f6;
+            padding-left: 10px;
+        }
+    </style>
+</head>
+<body>
+    <h1>🔍 Puter Mobile Diagnostic</h1>
+    
+    <div id="status-container"></div>
+    
+    <button onclick="testPuter()">🧪 Test Puter TTS</button>
+    <button onclick="clearLogs()">🗑️ Clear Logs</button>
+    
+    <div id="logs"></div>
+
+    <!-- Load Puter -->
+    <script src="https://js.puter.com/v2/"></script>
+    
+    <script>
+        const statusContainer = document.getElementById('status-container');
+        const logsDiv = document.getElementById('logs');
+        
+        function log(message, type = 'info') {
+            const timestamp = new Date().toLocaleTimeString();
+            const entry = document.createElement('div');
+            entry.className = 'log-entry';
+            entry.textContent = `[${timestamp}] ${message}`;
+            logsDiv.appendChild(entry);
+            logsDiv.scrollTop = logsDiv.scrollHeight;
+            console.log(message);
+        }
+        
+        function showStatus(message, type = 'info') {
+            const status = document.createElement('div');
+            status.className = `status ${type}`;
+            status.textContent = message;
+            statusContainer.appendChild(status);
+        }
+        
+        function clearLogs() {
+            logsDiv.innerHTML = '';
+            statusContainer.innerHTML = '';
+            log('Logs cleared');
+        }
+        
+        // Check Puter on load
+        window.addEventListener('load', () => {
+            log('Page loaded, checking Puter...');
+            
+            setTimeout(() => {
+                if (typeof puter === 'undefined') {
+                    showStatus('❌ Puter is NOT loaded!', 'error');
+                    log('ERROR: window.puter is undefined');
+                } else {
+                    showStatus('✅ Puter is loaded', 'success');
+                    log('SUCCESS: window.puter exists');
+                    
+                    if (puter.ai) {
+                        showStatus('✅ Puter.ai is available', 'success');
+                        log('SUCCESS: puter.ai exists');
+                        
+                        if (puter.ai.txt2speech) {
+                            showStatus('✅ Puter.ai.txt2speech is available', 'success');
+                            log('SUCCESS: puter.ai.txt2speech exists');
+                        } else {
+                            showStatus('❌ Puter.ai.txt2speech NOT found', 'error');
+                            log('ERROR: puter.ai.txt2speech is undefined');
+                        }
+                    } else {
+                        showStatus('❌ Puter.ai NOT available', 'error');
+                        log('ERROR: puter.ai is undefined');
+                    }
+                }
+                
+                // Device info
+                log(`User Agent: ${navigator.userAgent}`);
+                log(`Platform: ${navigator.platform}`);
+                log(`Online: ${navigator.onLine}`);
+            }, 2000);
+        });
+        
+        async function testPuter() {
+            log('Starting Puter TTS test...');
+            
+            if (!window.puter?.ai?.txt2speech) {
+                showStatus('❌ Puter not available! Refresh page.', 'error');
+                log('ERROR: Puter not loaded');
+                return;
+            }
+            
+            try {
+                log('Testing OpenAI voice (nova)...');
+                showStatus('🔄 Generating speech with OpenAI Nova...', 'info');
+                
+                const audio = await puter.ai.txt2speech('Hello! This is a mobile test.', {
+                    provider: "openai",
+                    voice: "nova",
+                    model: "gpt-4o-mini-tts"
+                });
+                
+                log(`Audio received: ${audio.src.substring(0, 100)}...`);
+                showStatus('✅ Audio generated!', 'success');
+                
+                log('Attempting to play audio...');
+                audio.play()
+                    .then(() => {
+                        showStatus('✅ Audio playing!', 'success');
+                        log('SUCCESS: Audio is playing');
+                    })
+                    .catch(err => {
+                        showStatus('❌ Play failed: ' + err.message, 'error');
+                        log('ERROR playing audio: ' + err.message);
+                    });
+                    
+                audio.onended = () => {
+                    showStatus('✅ Playback completed', 'success');
+                    log('Audio playback ended');
+                };
+                
+            } catch (error) {
+                showStatus('❌ Error: ' + error.message, 'error');
+                log('ERROR: ' + error.message);
+                log('Error stack: ' + error.stack);
+            }
+        }
+    </script>
+</body>
+</html>

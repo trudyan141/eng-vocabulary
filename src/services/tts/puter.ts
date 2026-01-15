@@ -21,20 +21,32 @@ declare global {
   }
 }
 
-// Puter voices (using Amazon Polly voices)
+// Puter voices - supports both Amazon Polly and OpenAI TTS
 const PUTER_VOICES: Voice[] = [
-  { id: 'Joanna', name: 'Joanna (Female, US)', language: 'en-US', gender: 'female' },
-  { id: 'Matthew', name: 'Matthew (Male, US)', language: 'en-US', gender: 'male' },
-  { id: 'Amy', name: 'Amy (Female, UK)', language: 'en-GB', gender: 'female' },
-  { id: 'Brian', name: 'Brian (Male, UK)', language: 'en-GB', gender: 'male' },
-  { id: 'Emma', name: 'Emma (Female, UK)', language: 'en-GB', gender: 'female' },
-  { id: 'Salli', name: 'Salli (Female, US)', language: 'en-US', gender: 'female' },
-  { id: 'Kendra', name: 'Kendra (Female, US)', language: 'en-US', gender: 'female' },
-  { id: 'Kimberly', name: 'Kimberly (Female, US)', language: 'en-US', gender: 'female' },
-  { id: 'Ivy', name: 'Ivy (Female, US)', language: 'en-US', gender: 'female' },
-  { id: 'Joey', name: 'Joey (Male, US)', language: 'en-US', gender: 'male' },
-  { id: 'Justin', name: 'Justin (Male, US)', language: 'en-US', gender: 'male' },
+  // OpenAI TTS voices (gpt-4o-mini-tts) - Higher quality, more natural
+  { id: 'nova', name: 'Nova (OpenAI, Female)', language: 'en-US', gender: 'female' },
+  { id: 'alloy', name: 'Alloy (OpenAI, Neutral)', language: 'en-US', gender: 'female' },
+  { id: 'echo', name: 'Echo (OpenAI, Male)', language: 'en-US', gender: 'male' },
+  { id: 'fable', name: 'Fable (OpenAI, Neutral)', language: 'en-GB', gender: 'female' },
+  { id: 'onyx', name: 'Onyx (OpenAI, Male)', language: 'en-US', gender: 'male' },
+  { id: 'shimmer', name: 'Shimmer (OpenAI, Female)', language: 'en-US', gender: 'female' },
+  
+  // Amazon Polly voices (neural)
+  { id: 'Joanna', name: 'Joanna (Polly, Female, US)', language: 'en-US', gender: 'female' },
+  { id: 'Matthew', name: 'Matthew (Polly, Male, US)', language: 'en-US', gender: 'male' },
+  { id: 'Amy', name: 'Amy (Polly, Female, UK)', language: 'en-GB', gender: 'female' },
+  { id: 'Brian', name: 'Brian (Polly, Male, UK)', language: 'en-GB', gender: 'male' },
+  { id: 'Emma', name: 'Emma (Polly, Female, UK)', language: 'en-GB', gender: 'female' },
+  { id: 'Salli', name: 'Salli (Polly, Female, US)', language: 'en-US', gender: 'female' },
+  { id: 'Kendra', name: 'Kendra (Polly, Female, US)', language: 'en-US', gender: 'female' },
+  { id: 'Kimberly', name: 'Kimberly (Polly, Female, US)', language: 'en-US', gender: 'female' },
+  { id: 'Ivy', name: 'Ivy (Polly, Female, US)', language: 'en-US', gender: 'female' },
+  { id: 'Joey', name: 'Joey (Polly, Male, US)', language: 'en-US', gender: 'male' },
+  { id: 'Justin', name: 'Justin (Polly, Male, US)', language: 'en-US', gender: 'male' },
 ];
+
+// OpenAI voices use different provider
+const OPENAI_VOICES = ['nova', 'alloy', 'echo', 'fable', 'onyx', 'shimmer'];
 
 export function getVoices(): Voice[] {
   return PUTER_VOICES;
@@ -44,8 +56,12 @@ export async function speak(
   text: string,
   voiceConfig?: VoiceConfig
 ): Promise<Blob> {
+  console.log('[Puter TTS] Service v2.1 (OpenAI Support)'); // Version check
+  
   if (!window.puter?.ai?.txt2speech) {
-    throw new Error('Puter.js is not loaded. Please refresh the page.');
+    const error = 'Puter.js is not loaded. Please refresh the page.';
+    console.error('[Puter TTS] Error:', error);
+    throw new Error(error);
   }
 
   if (!text || text.trim().length === 0) {
@@ -58,31 +74,97 @@ export async function speak(
   }
 
   try {
-    const voiceId = voiceConfig?.voiceId || 'Joanna';
+    const requestedVoiceId = voiceConfig?.voiceId || 'Joanna';
     
+    // SAFEGUARD: Check if voice exists in current PUTER_VOICES list
+    // This prevents crashes if settings has 'nova' but code is old/cached
+    const voiceExists = PUTER_VOICES.find(v => v.id === requestedVoiceId);
+    
+    const voiceId = voiceExists ? requestedVoiceId : 'Joanna';
+    if (!voiceExists) {
+      console.warn(`[Puter TTS] Voice ${requestedVoiceId} not found in current list (likely stale code). Falling back to Joanna.`);
+    }
+
     // Find voice details to get correct language
     const voiceDetails = PUTER_VOICES.find(v => v.id === voiceId);
     const language = voiceDetails?.language || 'en-US';
 
-    const options = {
-      voice: voiceId,
-      engine: 'neural' as const, // Use neural for better quality
-      language: language,
-    };
+    // Detect if this is an OpenAI voice
+    const isOpenAI = OPENAI_VOICES.includes(voiceId);
+    
+    const options: any = isOpenAI 
+      ? {
+          // OpenAI TTS (higher quality)
+          provider: "openai",
+          voice: voiceId,
+          model: "gpt-4o-mini-tts"
+        }
+      : {
+          // Amazon Polly (neural)
+          voice: voiceId,
+          engine: 'neural' as const,
+          language: language,
+        };
 
-    console.log('[Puter TTS] Speaking with voice:', voiceId, 'language:', language);
+    console.log('[Puter TTS] Calling Puter API with:', options);
 
     // Get audio element from Puter
     const audio = await window.puter.ai.txt2speech(text, options);
     
+    console.log('[Puter TTS] Got audio element:', {
+      src: audio.src,
+      type: typeof audio,
+      duration: audio.duration,
+    });
+    
+    // MOBILE FIX: Check if audio src is valid
+    if (!audio.src || audio.src === '') {
+      throw new Error('Puter returned invalid audio source');
+    }
+
     // Convert audio element to Blob
     // We need to fetch the audio src to get the blob
-    const response = await fetch(audio.src);
+    console.log('[Puter TTS] Fetching audio from:', audio.src.substring(0, 100) + '...');
+    
+    const response = await fetch(audio.src, {
+      method: 'GET',
+      mode: 'cors', // Explicitly set CORS mode
+    });
+    
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`);
+    }
+    
+    console.log('[Puter TTS] Fetch response:', {
+      ok: response.ok,
+      status: response.status,
+      contentType: response.headers.get('content-type'),
+    });
+    
     const blob = await response.blob();
+    
+    console.log('[Puter TTS] Blob created:', {
+      size: blob.size,
+      type: blob.type,
+    });
+
+    if (blob.size === 0) {
+      throw new Error('Received empty audio blob');
+    }
 
     return blob;
   } catch (error) {
-    console.error('Puter TTS error:', error);
+    console.error('[Puter TTS] Exception:', error);
+    
+    // More detailed error for debugging
+    if (error instanceof Error) {
+      console.error('[Puter TTS] Error details:', {
+        name: error.name,
+        message: error.message,
+        stack: error.stack,
+      });
+    }
+    
     throw new Error(`Puter TTS failed: ${error instanceof Error ? error.message : 'Unknown error'}`);
   }
 }
