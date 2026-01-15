@@ -7,8 +7,8 @@ import { getVoices } from '@/services/tts';
 
 const DEFAULT_SETTINGS: AppSettings = {
   tts: {
-    provider: 'puter', // Default to Puter AI (free, neural quality)
-    selectedVoice: 'nova', // Default to Nova (OpenAI, highest quality)
+    provider: 'browser', // Default to Browser (safest, works offline)
+    selectedVoice: '', // Let browser decide default
     speed: 1.0,
   },
   roleplay: {

@@ -3,7 +3,7 @@ import Card, { CardHeader, CardTitle, CardContent } from '@/components/ui/Card';
 import Button from '@/components/ui/Button';
 import Input from '@/components/ui/Input';
 import { Volume2, Key, Save, ExternalLink, Check } from 'lucide-react';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { toast } from 'sonner';
 
 const providers: { id: TTSProvider; name: string; description: string; requiresKey: boolean; keyUrl?: string }[] = [
@@ -66,6 +66,16 @@ export default function VoiceProviderSettings({
   setMurfKey,
 }: VoiceProviderSettingsProps) {
   const [showApiKeys, setShowApiKeys] = useState(false);
+  const [isSignedInPuter, setIsSignedInPuter] = useState(false);
+
+  // Check Puter sign-in status on mount
+  useEffect(() => {
+    if (settings.tts.provider === 'puter') {
+       if (typeof window !== 'undefined' && window.puter?.auth?.isSignedIn) {
+           setIsSignedInPuter(window.puter.auth.isSignedIn());
+       }
+    }
+  }, [settings.tts.provider]);
 
   const handleProviderChange = async (provider: TTSProvider) => {
     await updateTTSSettings({ provider });
@@ -138,87 +148,65 @@ export default function VoiceProviderSettings({
           ))}
         </div>
 
-        {/* API Key Input for selected provider (if required) */}
-        {currentProvider?.requiresKey && (
-          <div className="mt-4 pt-4 border-t border-gray-700">
-            <div className="flex items-center gap-2 mb-3">
-              <Key size={16} className="text-amber-400" />
-              <span className="text-sm font-medium text-gray-300">
-                {currentProvider.name} API Key
-              </span>
-              <button
-                onClick={() => setShowApiKeys(!showApiKeys)}
-                className="text-xs text-gray-500 hover:text-gray-400"
-              >
-                {showApiKeys ? 'Hide' : 'Show'}
-              </button>
-            </div>
-            
-            {settings.tts.provider === 'elevenlabs' && (
-              <div className="space-y-2">
-                <Input
-                  type={showApiKeys ? 'text' : 'password'}
-                  value={elevenLabsKey}
-                  onChange={(e) => setElevenLabsKey(e.target.value)}
-                  placeholder="Enter your ElevenLabs API key"
-                />
-                <p className="text-xs text-gray-500">
-                  Get your free key at{' '}
-                  <a 
-                    href="https://elevenlabs.io" 
-                    target="_blank" 
-                    rel="noopener noreferrer"
-                    className="text-violet-400 hover:underline"
-                  >
-                    elevenlabs.io
-                  </a>
-                </p>
-              </div>
-            )}
-            
-            {settings.tts.provider === 'murf' && (
-              <div className="space-y-2">
-                <Input
-                  type={showApiKeys ? 'text' : 'password'}
-                  value={murfKey}
-                  onChange={(e) => setMurfKey(e.target.value)}
-                  placeholder="Enter your Murf AI API key"
-                />
-                <p className="text-xs text-gray-500">
-                  Get your key at{' '}
-                  <a 
-                    href="https://murf.ai" 
-                    target="_blank" 
-                    rel="noopener noreferrer"
-                    className="text-violet-400 hover:underline"
-                  >
-                    murf.ai
-                  </a>
-                </p>
-              </div>
-            )}
-            
-            <Button 
-              onClick={handleSaveVoiceApiKey} 
-              size="sm" 
-              className="mt-3"
-              icon={<Save size={14} />}
-            >
-              Save Key
-            </Button>
-          </div>
+        {/* Browser recommendation/warning */}
+        {settings.tts.provider === 'browser' && (
+           <div className="mt-3 px-1">
+             <div className="text-xs bg-violet-500/10 border border-violet-500/20 text-violet-300 p-3 rounded-lg flex gap-2 items-start">
+               <span className="text-lg">💡</span>
+               <div>
+                  <p className="font-semibold mb-1">Want human-like voices?</p>
+                  <p className="text-violet-200/70">
+                    Browser voices are robotic. Switch to <span className="font-bold text-violet-100">Puter AI</span> above to use OpenAI's ultra-realistic voices (Nova, Alloy, etc.).
+                  </p>
+               </div>
+             </div>
+           </div>
         )}
 
-        {/* Test Voice Button */}
+        {/* Test Voice Button - Only show if signed in (for Puter) or using other provider */}
         <div className="mt-4 pt-4 border-t border-gray-700">
-          <Button
-            onClick={onTestVoice}
-            variant="secondary"
-            loading={isTestingVoice}
-            icon={<Volume2 size={18} />}
-          >
-            Test Voice
-          </Button>
+          {(settings.tts.provider !== 'puter' || isSignedInPuter) && (
+            <Button
+                onClick={onTestVoice}
+                variant="secondary"
+                loading={isTestingVoice}
+                icon={<Volume2 size={18} />}
+            >
+                Test Voice
+            </Button>
+          )}
+
+          {/* Puter Sign In Button (Only show if Puter is selected AND NOT signed in) */}
+          {settings.tts.provider === 'puter' && !isSignedInPuter && (
+             <div className="mt-2">
+                <Button
+                  onClick={async () => {
+                     try {
+                       const { signIn } = await import('@/services/tts/puter');
+                       await signIn();
+                       setIsSignedInPuter(true);
+                       toast.success('Signed in with Puter successfully!');
+                       refreshVoices();
+                     } catch (err) {
+                       console.error(err);
+                       toast.error('Sign in failed');
+                     }
+                  }}
+                  size="sm"
+                  className="mx-auto block bg-violet-500/10 border-violet-500/20 hover:bg-violet-500/20 text-violet-300"
+                >
+                  Sign in with Puter (for OpenAI Voices)
+                </Button>
+                <p className="text-[10px] text-gray-500 mt-2">
+                  Note: If popup shows <b>"Create Account"</b>, click <b>"Log In"</b> at the bottom.
+                </p>
+                <p className="text-[10px] text-gray-500 mt-1">
+                   <a href="https://docs.puter.com/security/" target="_blank" rel="noopener noreferrer" className="text-violet-400 hover:underline">
+                     Learn about Puter Security & Privacy
+                   </a>
+                </p>
+             </div>
+          )}
         </div>
       </CardContent>
     </Card>

@@ -19,6 +19,16 @@
   - [x] Add Speed Slider to Settings
   - [x] Verify functionality
 
+## Mobile Audio & TTS Improvements (v3.1.0)
+
+- [x] Fix Mobile Audio Playback ("Audio Context Unlock")
+- [x] Integrate OpenAI Voices (Nova, Alloy, etc.) via Puter
+- [x] Implement Explicit "Sign in with Puter" for mobile support
+- [x] Fix Vercel CORS issue (Fallback to URL playback)
+- [x] Update CSP in `next.config.ts`
+- [x] Revert default voice to 'Browser' for reliability
+- [x] Add "Human-like voice" recommendation in News Reader and Settings
+
 ## Completed
 
 ## Types & Data

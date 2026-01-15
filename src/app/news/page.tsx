@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { createPortal } from 'react-dom';
+import Link from 'next/link';
 import { NewsArticle, ArticleDetail, NewsSite } from '@/data/newsData';
 import { 
   Newspaper, Loader2, Play, Pause, ChevronLeft, ChevronRight, Volume2, RotateCcw, X, Plus, AlertTriangle, 
@@ -1077,6 +1078,21 @@ export default function NewsPage() {
               <span className="text-sm hidden sm:inline">Original</span>
             </a>
           </div>
+
+        {/* Puter AI Recommendation (if using Browser TTS) */}
+        {ttsSettings?.provider === 'browser' && (
+          <div className="bg-gradient-to-r from-violet-900/90 to-indigo-900/90 border-b border-violet-500/30 backdrop-blur-sm relative z-40">
+            <div className="max-w-3xl mx-auto px-4 py-2 flex items-center justify-between gap-3 text-xs sm:text-sm text-violet-200">
+               <div className="flex items-center gap-2">
+                 <span>💡</span>
+                 <span>Want human-like voices? Use <strong>Puter AI</strong> in Settings.</span>
+               </div>
+               <Link href="/settings" className="px-3 py-1 bg-violet-500/20 hover:bg-violet-500/30 border border-violet-500/30 rounded-full text-violet-200 transition-colors whitespace-nowrap">
+                  Open Settings
+               </Link>
+            </div>
+          </div>
+        )}
         </div>
 
         {/* Article content container */}

@@ -17,8 +17,21 @@ declare global {
           }
         ) => Promise<HTMLAudioElement>;
       };
+      auth?: {
+        signIn: () => Promise<any>;
+        signOut: () => Promise<void>;
+        isSignedIn: () => boolean;
+        getUser: () => any;
+      };
     };
   }
+}
+
+export async function signIn(): Promise<any> {
+    if (!window.puter?.auth?.signIn) {
+        throw new Error('Puter.js not loaded');
+    }
+    return await window.puter.auth.signIn();
 }
 
 // Puter voices - supports both Amazon Polly and OpenAI TTS
