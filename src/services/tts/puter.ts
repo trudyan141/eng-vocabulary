@@ -55,7 +55,7 @@ export function getVoices(): Voice[] {
 export async function speak(
   text: string,
   voiceConfig?: VoiceConfig
-): Promise<Blob> {
+): Promise<Blob | { url: string }> {
   console.log('[Puter TTS] Service v2.1 (OpenAI Support)'); // Version check
   
   if (!window.puter?.ai?.txt2speech) {
@@ -126,33 +126,41 @@ export async function speak(
     // We need to fetch the audio src to get the blob
     console.log('[Puter TTS] Fetching audio from:', audio.src.substring(0, 100) + '...');
     
-    const response = await fetch(audio.src, {
-      method: 'GET',
-      mode: 'cors', // Explicitly set CORS mode
-    });
-    
-    if (!response.ok) {
-      throw new Error(`HTTP error! status: ${response.status}`);
-    }
-    
-    console.log('[Puter TTS] Fetch response:', {
-      ok: response.ok,
-      status: response.status,
-      contentType: response.headers.get('content-type'),
-    });
-    
-    const blob = await response.blob();
-    
-    console.log('[Puter TTS] Blob created:', {
-      size: blob.size,
-      type: blob.type,
-    });
+    try {
+      const response = await fetch(audio.src, {
+        method: 'GET',
+        mode: 'cors', // Explicitly set CORS mode
+      });
+      
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+      
+      console.log('[Puter TTS] Fetch response:', {
+        ok: response.ok,
+        status: response.status,
+        contentType: response.headers.get('content-type'),
+      });
+      
+      const blob = await response.blob();
+      
+      console.log('[Puter TTS] Blob created:', {
+        size: blob.size,
+        type: blob.type,
+      });
 
-    if (blob.size === 0) {
-      throw new Error('Received empty audio blob');
+      if (blob.size === 0) {
+        throw new Error('Received empty audio blob');
+      }
+
+      return blob;
+    } catch (fetchError) {
+      console.warn('[Puter TTS] CORS/Fetch error, returning URL instead:', fetchError);
+      // Fallback: If we can't fetch the blob (likely CORS on Vercel), 
+      // return the URL object to let the player try playing it directly.
+      return { url: audio.src };
     }
 
-    return blob;
   } catch (error) {
     console.error('[Puter TTS] Exception:', error);
     

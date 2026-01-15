@@ -152,7 +152,17 @@ export async function speakSentence(
         audioBlob = await speechmaTTS.speak(text, effectiveVoiceConfig);
         break;
       case 'puter':
-        audioBlob = await puterTTS.speak(text, effectiveVoiceConfig);
+        const puterResult = await puterTTS.speak(text, effectiveVoiceConfig);
+        if ('url' in puterResult) {
+           // Puter return URL fallback (likely CORS prevented blob fetch)
+           console.log('[TTS] Using fallback URL playback for Puter (CORS bypass)');
+           // Disable loop on dedicated audio before switching source
+           dedicatedAudio.loop = false;
+           dedicatedAudio.src = puterResult.url;
+           dedicatedAudio.play().catch(e => console.error('[TTS] Playback failed for fallback URL:', e));
+           return; 
+        }
+        audioBlob = puterResult;
         break;
       default:
         // Fallback to browser
