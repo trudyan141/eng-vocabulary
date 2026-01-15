@@ -185,7 +185,19 @@ export function speak(text: string, config?: VoiceConfig): Promise<void> {
         utterance.voice = voice;
         utterance.lang = voice.lang;
       } else {
-        utterance.lang = 'en-US';
+        // Fallback logic
+        if (voiceId.toLowerCase() === 'karen') {
+           // If Karen (en-AU) is requested but missing, try to find any en-AU voice
+           const auVoice = voices.find(v => v.lang === 'en-AU' || v.lang.includes('AU'));
+           if (auVoice) {
+             utterance.voice = auVoice;
+             utterance.lang = auVoice.lang;
+           } else {
+             utterance.lang = 'en-AU'; // Try asking for en-AU explicitly
+           }
+        } else {
+           utterance.lang = 'en-US';
+        }
       }
     } else {
       // Auto-select best voice

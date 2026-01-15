@@ -28,6 +28,7 @@
 - [x] Update CSP in `next.config.ts`
 - [x] Revert default voice to 'Browser' for reliability
 - [x] Add "Human-like voice" recommendation in News Reader and Settings
+- [x] Set default voice to 'Karen' (en-AU) with smart fallback for Mobile/Desktop
 
 ## Completed
 

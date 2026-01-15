@@ -8,7 +8,7 @@ import { getVoices } from '@/services/tts';
 const DEFAULT_SETTINGS: AppSettings = {
   tts: {
     provider: 'browser', // Default to Browser (safest, works offline)
-    selectedVoice: '', // Let browser decide default
+    selectedVoice: 'Karen', // Default to Karen (en-AU) as requested
     speed: 1.0,
   },
   roleplay: {
