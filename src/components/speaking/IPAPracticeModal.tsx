@@ -192,6 +192,7 @@ export default function IPAPracticeModal({
     }
     if (mediaStreamRef.current) {
       mediaStreamRef.current.getTracks().forEach(track => track.stop());
+      mediaStreamRef.current = null; // CRITICAL: Clear the ref to allow new stream
     }
   };
 
@@ -239,12 +240,14 @@ export default function IPAPracticeModal({
         console.log('[Playback] Ended');
         setIsPlayingRecording(false);
         URL.revokeObjectURL(audioUrl);
+        playbackAudioRef.current = null; // CRITICAL: Clear ref to release audio resource
       };
 
       audio.onerror = (e) => {
         console.error('[Playback] Audio error:', e);
         setIsPlayingRecording(false);
         URL.revokeObjectURL(audioUrl);
+        playbackAudioRef.current = null; // CRITICAL: Clear ref on error too
       };
     } catch (error) {
       console.error('[Playback] Exception:', error);
@@ -459,6 +462,14 @@ export default function IPAPracticeModal({
     }
     // FIX: Stop any playing audio (TTS) immediately to prevent ducking or interference
     stopCurrentAudio();
+    
+    // FIX: Stop playback audio if still playing (prevents mic from getting stuck)
+    if (playbackAudioRef.current) {
+      playbackAudioRef.current.pause();
+      playbackAudioRef.current.src = '';
+      playbackAudioRef.current = null;
+      setIsPlayingRecording(false);
+    }
     
     try {
       recognitionRef.current.start();

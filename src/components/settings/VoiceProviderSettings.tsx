@@ -8,11 +8,18 @@ import { toast } from 'sonner';
 
 const providers: { id: TTSProvider; name: string; description: string; requiresKey: boolean; keyUrl?: string }[] = [
   { 
-    id: 'puter', 
-    name: 'Puter AI', 
-    description: '✨ Free, unlimited neural voices (no API key needed)',
+    id: 'edge', 
+    name: 'Edge Neural', 
+    description: '🎯 Best quality! Microsoft neural voices (Ava, Emma, Brian), free & unlimited',
     requiresKey: false 
   },
+  // Puter AI - Hidden (has $0.25 credit limit)
+  // { 
+  //   id: 'puter', 
+  //   name: 'Puter AI', 
+  //   description: 'OpenAI voices ($0.25 credit limit)',
+  //   requiresKey: false 
+  // },
   // Temporarily hidden - keeping code for future use
   // { 
   //   id: 'elevenlabs', 

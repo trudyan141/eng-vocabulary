@@ -72,7 +72,7 @@ export interface FlashcardState {
 }
 
 // TTS Types
-export type TTSProvider = "elevenlabs" | "murf" | "speechma" | "browser" | "puter";
+export type TTSProvider = "elevenlabs" | "murf" | "speechma" | "browser" | "puter" | "edge";
 
 export interface TTSSettings {
   provider: TTSProvider;

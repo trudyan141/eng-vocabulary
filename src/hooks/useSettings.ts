@@ -7,8 +7,8 @@ import { getVoices } from '@/services/tts';
 
 const DEFAULT_SETTINGS: AppSettings = {
   tts: {
-    provider: 'browser', // Default to Browser (safest, works offline)
-    selectedVoice: 'Karen', // Default to Karen (en-AU) as requested
+    provider: 'edge', // Default to Edge Neural (best quality, free)
+    selectedVoice: 'en-US-AvaNeural', // Default to Ava - best natural voice
     speed: 1.0,
   },
   roleplay: {

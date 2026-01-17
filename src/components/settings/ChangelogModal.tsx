@@ -23,11 +23,57 @@ export default function ChangelogModal({ onClose }: ChangelogModalProps) {
         </div>
         
         <div className="px-6 py-4 space-y-6">
+          {/* Version 3.4.0 */}
+          <div>
+            <div className="flex items-center gap-2 mb-3">
+              <span className="px-2 py-1 bg-violet-600 text-white rounded text-sm font-bold shadow-[0_0_15px_rgba(139,92,246,0.5)]">v3.4.0</span>
+              <span className="text-xs text-gray-500">Current</span>
+            </div>
+            <div className="space-y-3 pl-3 border-l-2 border-violet-500">
+              <div>
+                <h4 className="text-sm font-medium text-white">🎯 Enhanced News Speaking</h4>
+                <p className="text-xs text-gray-400 mt-1">
+                  Integrated <strong>Microsoft Edge Neural TTS</strong> with 22 high-quality voices (Ava, Emma, Brian, Andrew).
+                  Free and unlimited usage with natural human-like speech for reading news articles.
+                </p>
+              </div>
+              <div>
+                <h4 className="text-sm font-medium text-white">🔧 TTS Improvements</h4>
+                <p className="text-xs text-gray-400 mt-1">
+                  Set <strong>Edge Neural</strong> as default TTS provider. Added request cancellation to prevent audio overlap.
+                  Hidden Puter AI (limited credit) from provider options.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {/* Version 3.3.0 */}
+          <div>
+            <div className="flex items-center gap-2 mb-3">
+              <span className="px-2 py-1 bg-gray-700 text-gray-300 rounded text-sm font-bold">v3.3.0</span>
+            </div>
+            <div className="space-y-3 pl-3 border-l-2 border-violet-500">
+              <div>
+                <h4 className="text-sm font-medium text-white">⭐ Enhanced Learning Experience</h4>
+                <p className="text-xs text-gray-400 mt-1">
+                  Updated <strong>Custom Q&A</strong> list functionality for better practice sessions. 
+                  Refined <strong>AI Speaking models</strong> for more accurate assessment and natural feedback.
+                </p>
+              </div>
+              <div>
+                <h4 className="text-sm font-medium text-white">🔊 Audio & Voice Updates</h4>
+                <p className="text-xs text-gray-400 mt-1">
+                  Integrated a new <strong>TTS engine</strong> for improved news reading. 
+                  Optimized default voice selection and resolved critical <strong>mobile audio playback</strong> and recording stability issues.
+                </p>
+              </div>
+            </div>
+          </div>
+
           {/* Version 3.2.0 */}
           <div>
             <div className="flex items-center gap-2 mb-3">
-              <span className="px-2 py-1 bg-violet-600 text-white rounded text-sm font-bold shadow-[0_0_15px_rgba(139,92,246,0.5)]">v3.2.0</span>
-              <span className="text-xs text-gray-500">Current</span>
+              <span className="px-2 py-1 bg-gray-700 text-gray-300 rounded text-sm font-bold">v3.2.0</span>
             </div>
             <div className="space-y-3 pl-3 border-l-2 border-violet-500">
               <div>

@@ -6,6 +6,7 @@ import * as elevenLabsTTS from './elevenlabs';
 import * as murfTTS from './murf';
 import * as speechmaTTS from './speechma';
 import * as puterTTS from './puter';
+import * as edgeTTS from './edge';
 
 let currentAudio: HTMLAudioElement | null = null;
 
@@ -21,6 +22,19 @@ export function stopCurrentAudio(): void {
     currentAudio = null;
   }
   browserTTS.cancel();
+  edgeTTS.cancel(); // Cancel any pending Edge TTS API requests
+}
+
+export function pauseCurrentAudio(): void {
+  if (currentAudio) {
+    currentAudio.pause();
+  }
+}
+
+export function resumeCurrentAudio(): void {
+  if (currentAudio) {
+    currentAudio.play().catch(err => console.error('[TTS] Resume failed:', err));
+  }
 }
 
 // Real-time volume control for browser TTS
@@ -43,6 +57,8 @@ export async function getVoices(
       return speechmaTTS.getVoices();
     case 'puter':
       return puterTTS.getVoices();
+    case 'edge':
+      return edgeTTS.getVoices();
     case 'browser':
     default:
       return browserTTS.getVoices();
@@ -163,6 +179,9 @@ export async function speakSentence(
            return; 
         }
         audioBlob = puterResult;
+        break;
+      case 'edge':
+        audioBlob = await edgeTTS.speak(text, effectiveVoiceConfig);
         break;
       default:
         // Fallback to browser

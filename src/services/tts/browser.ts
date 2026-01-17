@@ -40,7 +40,8 @@ function isNeuralVoice(voice: SpeechSynthesisVoice): boolean {
   const neural = name.includes('neural') || 
                  name.includes('premium') || 
                  name.includes('enhanced') ||
-                 name.includes('natural');
+                 name.includes('natural') ||
+                 name.includes('online'); // Edge neural voices contain 'Online'
   
   // High-quality voice providers
   const isHighQuality = 
@@ -57,14 +58,18 @@ function getVoiceQuality(voice: SpeechSynthesisVoice): number {
   const name = voice.name.toLowerCase();
   let score = 0;
   
+  // Edge Neural voices are TOP TIER (Online + Natural = best free option)
+  if (name.includes('online') && name.includes('natural')) score += 150;
+  else if (name.includes('online')) score += 120;
+  
   // Neural voices are highest quality
   if (name.includes('neural')) score += 100;
   if (name.includes('wavenet')) score += 90;
-  if (name.includes('premium') || name.includes('enhanced')) score += 80;
+  if (name.includes('premium') || name.includes('enhanced') || name.includes('natural')) score += 80;
   
   // Prefer certain providers
   if (name.includes('google')) score += 50;
-  if (name.includes('microsoft')) score += 40;
+  if (name.includes('microsoft')) score += 45; // Boost Microsoft for Edge
   if (name.includes('apple')) score += 30;
   
   // Prefer US English
@@ -166,8 +171,15 @@ export function speak(text: string, config?: VoiceConfig): Promise<void> {
     return Promise.reject(new Error('Speech synthesis not available'));
   }
 
+  // TEXT PREPROCESSING: Add natural pauses for more human-like rhythm
+  let processedText = text;
+  // Add micro-pause after commas (using zero-width space + comma for timing)
+  processedText = processedText.replace(/,\s*/g, ', ... ');
+  // Add slight pause after colons
+  processedText = processedText.replace(/:\s*/g, ': ');
+
   return new Promise((resolve, reject) => {
-    const utterance = new SpeechSynthesisUtterance(text);
+    const utterance = new SpeechSynthesisUtterance(processedText);
     currentUtterance = utterance;
     currentText = text; // Store for restart
     currentConfig = config; // Store config
@@ -223,8 +235,9 @@ export function speak(text: string, config?: VoiceConfig): Promise<void> {
     }
 
     // Optimized settings for natural speech
-    utterance.rate = config?.speed || 0.95;  // Slightly slower for clarity
-    utterance.pitch = config?.pitch || 1.05; // Slightly higher for friendliness
+    // Slower rate for newspaper reading, closer to natural human pace
+    utterance.rate = config?.speed || 0.88;  // Slower for clarity and natural rhythm
+    utterance.pitch = config?.pitch || 1.0;  // Keep neutral pitch
     utterance.volume = config?.volume !== undefined ? config.volume : 1; // Support volume control
 
     utterance.onend = () => {

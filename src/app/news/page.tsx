@@ -2,7 +2,6 @@
 
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { createPortal } from 'react-dom';
-import Link from 'next/link';
 import { NewsArticle, ArticleDetail, NewsSite } from '@/data/newsData';
 import { 
   Newspaper, Loader2, Play, Pause, ChevronLeft, ChevronRight, Volume2, RotateCcw, X, Plus, AlertTriangle, 
@@ -10,7 +9,7 @@ import {
   Square, PlayCircle, Languages, Search as SearchIcon 
 } from 'lucide-react';
 import { getSettings, getWordByText } from '@/services/storage';
-import { speakSentence, stopCurrentAudio, setTTSVolume, playURL } from '@/services/tts';
+import { speakSentence, stopCurrentAudio, setTTSVolume, playURL, pauseCurrentAudio, resumeCurrentAudio } from '@/services/tts';
 import { AppSettings } from '@/types';
 import { lookupWord, extractPhonetics, extractExamplesFromEntry } from '@/services/dictionary';
 import { translateToVietnamese } from '@/services/translation';
@@ -164,7 +163,7 @@ export default function NewsPage() {
   
   // Word lookup tooltip state
   const [selectedWord, setSelectedWord] = useState<string | null>(null);
-  const [tooltipPosition, setTooltipPosition] = useState<{x: number; y: number} | null>(null);
+  const [tooltipPosition, setTooltipPosition] = useState<{x: number; y: number; placement?: 'top' | 'bottom'} | null>(null);
   const [wordData, setWordData] = useState<DictionaryEntry | null>(null);
   const [loadingWord, setLoadingWord] = useState(false);
   const [showWordTooltip, setShowWordTooltip] = useState(false);
@@ -589,12 +588,16 @@ export default function NewsPage() {
   const pauseSpeaking = () => {
     // For browser TTS
     window.speechSynthesis.pause();
+    // For custom audio
+    pauseCurrentAudio();
     setIsPaused(true);
   };
 
   const resumeSpeaking = () => {
     // For browser TTS
     window.speechSynthesis.resume();
+    // For custom audio
+    resumeCurrentAudio();
     setIsPaused(false);
   };
 
@@ -620,9 +623,15 @@ export default function NewsPage() {
       
       if (rect) {
         setSelectedWord(text);
+        
+        // Smart positioning: Check if there's space above
+        const spaceAbove = rect.top;
+        const placeBelow = spaceAbove < 320; // If less than 320px above, place below
+        
         setTooltipPosition({
           x: rect.left + (rect.width / 2),
-          y: rect.top - 10 // Position 10px above the word (will use translate -100% Y to sit on top)
+          y: placeBelow ? rect.bottom + 10 : rect.top - 10,
+          placement: placeBelow ? 'bottom' : 'top'
         });
         setShowWordTooltip(false);
         setWordData(null);
@@ -1079,20 +1088,7 @@ export default function NewsPage() {
             </a>
           </div>
 
-        {/* Puter AI Recommendation (if using Browser TTS) */}
-        {ttsSettings?.provider === 'browser' && (
-          <div className="bg-gradient-to-r from-violet-900/90 to-indigo-900/90 border-b border-violet-500/30 backdrop-blur-sm relative z-40">
-            <div className="max-w-3xl mx-auto px-4 py-2 flex items-center justify-between gap-3 text-xs sm:text-sm text-violet-200">
-               <div className="flex items-center gap-2">
-                 <span>💡</span>
-                 <span>Want human-like voices? Use <strong>Puter AI</strong> in Settings.</span>
-               </div>
-               <Link href="/settings" className="px-3 py-1 bg-violet-500/20 hover:bg-violet-500/30 border border-violet-500/30 rounded-full text-violet-200 transition-colors whitespace-nowrap">
-                  Open Settings
-               </Link>
-            </div>
-          </div>
-        )}
+        {/* Edge Neural is now default - no need for TTS recommendation banner */}
         </div>
 
         {/* Article content container */}
@@ -1388,7 +1384,9 @@ export default function NewsPage() {
                   top: (window.innerWidth < 768 && showWordTooltip) ? '50%' : `${tooltipPosition.y}px`,
                   transform: (window.innerWidth < 768 && showWordTooltip) 
                     ? 'translate(-50%, -50%)' // Center on screen for mobile study mode
-                    : 'translate(-50%, -100%)', // Normal position above word
+                    : tooltipPosition.placement === 'bottom' 
+                      ? 'translate(-50%, 0)' // Place below
+                      : 'translate(-50%, -100%)', // Normal position above word
                   zIndex: 9999,
                   width: (window.innerWidth < 768 && showWordTooltip) ? '95vw' : 'auto',
                   maxWidth: '100vw'
