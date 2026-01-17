@@ -9,6 +9,7 @@ import * as puterTTS from './puter';
 import * as edgeTTS from './edge';
 
 let currentAudio: HTMLAudioElement | null = null;
+let globalVolume: number = 1.0; // Track volume globally
 
 // Tiny silent WAV file to 'unlock' audio on mobile
 const SILENT_WAV = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABGDZGF0YQQAAAAAAA==';
@@ -37,9 +38,17 @@ export function resumeCurrentAudio(): void {
   }
 }
 
-// Real-time volume control for browser TTS
+// Real-time volume control for browser TTS and HTML5 audio
 export function setTTSVolume(volume: number): void {
-  browserTTS.setVolume(volume);
+  globalVolume = Math.max(0, Math.min(1, volume)); // Clamp between 0 and 1
+  
+  // Update browser TTS volume
+  browserTTS.setVolume(globalVolume);
+  
+  // Update currently playing audio if it exists
+  if (currentAudio) {
+    currentAudio.volume = globalVolume;
+  }
 }
 
 export async function getVoices(
@@ -73,6 +82,9 @@ async function playBlob(blob: Blob, existingAudio?: HTMLAudioElement): Promise<v
     // If we have a pre-initialized audio element (unlocked), use it
     const audioToUse = existingAudio || new Audio();
     currentAudio = audioToUse;
+    
+    // Set volume
+    audioToUse.volume = globalVolume;
     
     // Set src and play
     audioToUse.src = url;
@@ -120,6 +132,8 @@ export async function speakSentence(
 
   // For browser TTS, speak directly (no caching needed)
   if (provider === 'browser') {
+    // Ensure volume is set for browser TTS too
+    browserTTS.setVolume(globalVolume);
     await browserTTS.speak(text, effectiveVoiceConfig);
     return;
   }
@@ -128,6 +142,9 @@ export async function speakSentence(
   stopCurrentAudio();
   const dedicatedAudio = new Audio(SILENT_WAV);
   currentAudio = dedicatedAudio;
+  
+  // Set volume immediately
+  dedicatedAudio.volume = globalVolume;
   
   // CRITICAL FIX: Loop the silence so the audio element stays "active" (playing)
   // while we wait for the API. If it ends, some browsers revoke permission.
@@ -175,6 +192,7 @@ export async function speakSentence(
            // Disable loop on dedicated audio before switching source
            dedicatedAudio.loop = false;
            dedicatedAudio.src = puterResult.url;
+           dedicatedAudio.volume = globalVolume; // Ensure volume set
            dedicatedAudio.play().catch(e => console.error('[TTS] Playback failed for fallback URL:', e));
            return; 
         }
@@ -185,6 +203,7 @@ export async function speakSentence(
         break;
       default:
         // Fallback to browser
+        browserTTS.setVolume(globalVolume);
         await browserTTS.speak(text, effectiveVoiceConfig);
         return;
     }
@@ -204,6 +223,7 @@ export async function speakSentence(
     }
     // Fallback to browser TTS
     console.log('Falling back to browser TTS');
+    browserTTS.setVolume(globalVolume); 
     await browserTTS.speak(text, effectiveVoiceConfig);
   }
 }
@@ -216,6 +236,7 @@ export async function playURL(url: string): Promise<void> {
 
   return new Promise((resolve, reject) => {
     currentAudio = new Audio(url);
+    currentAudio.volume = globalVolume; // Apply global volume
     
     currentAudio.onended = () => {
       currentAudio = null;

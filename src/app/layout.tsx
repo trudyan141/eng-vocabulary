@@ -11,39 +11,110 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "matgoc-voca - Learn English Vocabulary",
-  description: "A modern English vocabulary app with pronunciation, flashcards and spaced repetition.",
-  keywords: ["vocabulary", "english", "learning", "pronunciation", "flashcards", "tieng anh"],
-  authors: [{ name: "matgoc-voca" }],
+  // Primary SEO - Vietnamese focus
+  title: "matgoc-voca | Học Tiếng Anh Miễn Phí với AI - Dành cho Người Mất Gốc",
+  description: "Ứng dụng học tiếng Anh miễn phí cho người mất gốc. Luyện tập Speaking, Reading, Vocabulary với AI thông minh. Phát âm chuẩn như người bản xứ. 100% FREE - Không cần đăng ký!",
+  
+  // Extensive keywords for SEO
+  keywords: [
+    // Vietnamese keywords - Primary
+    "học tiếng anh miễn phí",
+    "học tiếng anh cho người mất gốc", 
+    "luyện nói tiếng anh với AI",
+    "ứng dụng học tiếng anh free",
+    "học phát âm tiếng anh",
+    "luyện speaking tiếng anh",
+    "đọc báo tiếng anh",
+    "flashcard tiếng anh",
+    "học từ vựng tiếng anh",
+    "AI học tiếng anh",
+    "luyện IELTS miễn phí",
+    "học tiếng anh online",
+    "speaking practice",
+    "roleplay tiếng anh",
+    
+    // English keywords - Secondary
+    "learn english free",
+    "AI english learning",
+    "vocabulary app",
+    "pronunciation practice",
+    "IELTS preparation free",
+    "english speaking practice",
+  ],
+  
+  authors: [{ name: "trudyan141" }],
+  creator: "trudyan141",
+  publisher: "trudyan141",
+  
+  // Robots
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-video-preview": -1,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+    },
+  },
+  
+  // PWA
   manifest: "/manifest.json",
   appleWebApp: {
     capable: true,
     statusBarStyle: "black-translucent",
     title: "matgoc-voca",
   },
+  
+  // Icons
   icons: {
     icon: "/favicon.png",
     apple: "/apple-touch-icon.png",
   },
+  
+  // Open Graph - Vietnamese
   openGraph: {
-    title: "matgoc-voca - Learn English Vocabulary",
-    description: "A modern English vocabulary app with pronunciation, flashcards and spaced repetition.",
+    title: "matgoc-voca | Học Tiếng Anh Miễn Phí với AI 🚀",
+    description: "Luyện Speaking, Reading với AI hoàn toàn miễn phí. App học tiếng Anh thông minh cho người mất gốc - Không cần đăng ký, không giới hạn!",
     type: "website",
+    locale: "vi_VN",
+    alternateLocale: "en_US",
+    siteName: "matgoc-voca",
     url: "https://eng-vocabulary-six.vercel.app/",
     images: [
       {
         url: "https://eng-vocabulary-six.vercel.app/og-image.png",
         width: 1200,
         height: 630,
-        alt: "matgoc-voca - Learn English Vocabulary",
+        alt: "matgoc-voca - Học Tiếng Anh Miễn Phí với AI",
       },
     ],
   },
+  
+  // Twitter Card
   twitter: {
     card: "summary_large_image",
-    title: "matgoc-voca - Learn English Vocabulary",
-    description: "A modern English vocabulary app with pronunciation, flashcards and spaced repetition.",
+    title: "matgoc-voca | Học Tiếng Anh Miễn Phí với AI 🎯",
+    description: "Ứng dụng học tiếng Anh miễn phí cho người mất gốc. Luyện Speaking, Reading với AI thông minh!",
     images: ["https://eng-vocabulary-six.vercel.app/og-image.png"],
+    creator: "@matgocvoca",
+  },
+  
+  // Verification (add your own codes later)
+  // verification: {
+  //   google: "your-google-verification-code",
+  // },
+  
+  // Category
+  category: "education",
+  
+  // Additional metadata
+  other: {
+    "mobile-web-app-capable": "yes",
+    "apple-mobile-web-app-capable": "yes",
+    "application-name": "matgoc-voca",
+    "msapplication-TileColor": "#8b5cf6",
   },
 };
 
@@ -53,7 +124,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="dark">
+    <html lang="vi" className="dark">
       <body className={`${inter.variable} font-sans antialiased min-h-screen bg-background text-foreground`}>
         <Navigation />
         <main className="pt-4 pb-20 md:pt-20 md:pb-8 px-4 max-w-4xl mx-auto min-h-[calc(100vh-140px)]">

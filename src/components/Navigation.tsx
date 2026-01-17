@@ -2,11 +2,11 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Newspaper, MessageCircle, Settings, Library, Search } from 'lucide-react';
+import { BookOpen, MessageCircle, Settings, Library, Search } from 'lucide-react';
 
 const navItems = [
   { href: '/vocabulary', label: 'Vocabulary', icon: Library },
-  { href: '/news', label: 'News', icon: Newspaper },
+  { href: '/reading', label: 'Reading', icon: BookOpen },
   { href: '/', label: 'Search', icon: Search, isCenter: true }, // Center prominent button
   { href: '/speaking', label: 'Speaking', icon: MessageCircle },
   { href: '/settings', label: 'Settings', icon: Settings },
@@ -39,7 +39,7 @@ export default function Navigation() {
                   isActive
                     ? 'text-violet-400 bg-violet-500/10'
                     : 'text-gray-400 hover:text-gray-200 hover:bg-gray-800/50'
-                }`}
+                } ${label === 'Search' ? 'md:hidden' : ''}`}
               >
                 <Icon size={18} className={`md:w-5 md:h-5 ${isActive ? 'text-violet-400' : ''}`} />
                 <span className="text-[10px] md:text-sm font-medium">{label}</span>

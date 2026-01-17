@@ -1,12 +1,14 @@
 {
-  "name": "matgoc-voca",
+  "name": "matgoc-voca - Học Tiếng Anh Miễn Phí",
   "short_name": "matgoc-voca",
-  "description": "Learn English vocabulary with native pronunciation & smart flashcards",
+  "description": "Ứng dụng học tiếng Anh miễn phí cho người mất gốc. Luyện Speaking, Reading với AI thông minh - 100% FREE!",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#0f0f10",
   "theme_color": "#8b5cf6",
   "orientation": "portrait-primary",
+  "lang": "vi",
+  "categories": ["education", "productivity"],
   "icons": [
     {
       "src": "/icon-192.png",
@@ -31,6 +33,24 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
+    }
+  ],
+  "screenshots": [],
+  "shortcuts": [
+    {
+      "name": "Vocabulary - Học Từ Vựng",
+      "url": "/vocabulary",
+      "description": "Ôn tập từ vựng với flashcard thông minh"
+    },
+    {
+      "name": "Speaking - Luyện Nói",
+      "url": "/speaking",
+      "description": "Luyện speaking với AI roleplay"
+    },
+    {
+      "name": "Reading - Đọc Báo",
+      "url": "/reading",
+      "description": "Đọc tin tức tiếng Anh và luyện đọc với AI"
     }
   ]
 }

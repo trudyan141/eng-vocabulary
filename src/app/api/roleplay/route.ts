@@ -12,13 +12,14 @@ import {
   OpinionQuestion,
 } from '@/types/roleplay';
 
+import { GEMINI_MODEL } from '@/constants/ai';
+
 // =============================================================================
 // CONFIGURATION
 // =============================================================================
 // Set GEMINI_API_KEY in your .env.local file:
 // GEMINI_API_KEY=your-api-key-here
 // Or, users can set it in the app Settings page (stored in IndexedDB)
-const MODEL_NAME = 'gemini-2.5-flash';
 
 // =============================================================================
 // SYSTEM PROMPT - Anti-injection + Role enforcement
@@ -109,7 +110,7 @@ async function callGemini(
 ): Promise<string> {
   const genAI = new GoogleGenerativeAI(apiKey);
   const model = genAI.getGenerativeModel({ 
-    model: MODEL_NAME,
+    model: GEMINI_MODEL,
     systemInstruction: SYSTEM_PROMPT,
   });
 
