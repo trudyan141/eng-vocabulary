@@ -98,7 +98,7 @@ export async function exportData(): Promise<string> {
   }
 
   // Reading History & Stories
-  let readingData = { history: [], stories: [] };
+  let readingData: { history: ReadingHistoryItem[], stories: GeneratedStory[] } = { history: [], stories: [] };
   if (typeof window !== 'undefined') {
     try {
       const historyJson = localStorage.getItem(READING_STORAGE_KEY);
