@@ -1,6 +1,6 @@
 // Version - update this when deploying new code
-const CACHE_VERSION = 'v2';
-const CACHE_NAME = `matgoc-voca-${CACHE_VERSION}`;
+const CACHE_VERSION = 'v4.0.0';
+const CACHE_NAME = `coachmyenglish-${CACHE_VERSION}`;
 
 // Only cache truly static assets (not HTML pages)
 const ASSETS_TO_CACHE = [
@@ -26,7 +26,7 @@ self.addEventListener('activate', (event) => {
     caches.keys().then((cacheNames) => {
       return Promise.all(
         cacheNames
-          .filter((name) => name.startsWith('matgoc-voca-') && name !== CACHE_NAME)
+          .filter((name) => (name.startsWith('coachmyenglish-') || name.startsWith('matgoc-voca-')) && name !== CACHE_NAME)
           .map((name) => caches.delete(name))
       );
     }).then(() => {
