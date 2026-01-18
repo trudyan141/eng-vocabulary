@@ -68,6 +68,7 @@ export default function RoleplayPage() {
   const finalTranscriptRef = useRef<string>('');
   const autoSubmitEnabledRef = useRef(true);
   const handleSendRef = useRef<(() => void) | null>(null);
+  const autoStartTimerRef = useRef<NodeJS.Timeout | null>(null);
   
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
@@ -259,6 +260,9 @@ export default function RoleplayPage() {
       if (recognitionRef.current) {
         recognitionRef.current.abort();
       }
+      if (autoStartTimerRef.current) {
+        clearTimeout(autoStartTimerRef.current);
+      }
     };
   }, [startSilenceTimeout, clearSilenceTimeout]);
 
@@ -309,6 +313,12 @@ export default function RoleplayPage() {
   // Toggle listening
   const toggleListening = useCallback(() => {
     if (!speechSupported || !recognitionRef.current || recognitionActiveRef.current) return;
+    
+    // Clear any pending auto-start to prevent collision
+    if (autoStartTimerRef.current) {
+        clearTimeout(autoStartTimerRef.current);
+        autoStartTimerRef.current = null;
+    }
 
     if (isListening) {
       try {
@@ -338,6 +348,13 @@ export default function RoleplayPage() {
       } catch (err) {
         console.error('Speech recognition error:', err);
         recognitionActiveRef.current = false;
+        // If we fail to start because it's already started (race condition), 
+        // we should try to stop it first to reset state
+        if (err instanceof DOMException && err.name === 'InvalidStateError') {
+             try {
+                recognitionRef.current.stop();
+             } catch {}
+        }
       } finally {
         // Recognition start is usually async, but the object state updates
         setTimeout(() => { recognitionActiveRef.current = false; }, 300);
@@ -349,6 +366,12 @@ export default function RoleplayPage() {
   const speakMessage = useCallback(async (text: string) => {
     if (!ttsSettings || isSpeaking) return;
     
+    // Clear previous timer if exists
+    if (autoStartTimerRef.current) {
+        clearTimeout(autoStartTimerRef.current);
+        autoStartTimerRef.current = null;
+    }
+    
     const plainText = extractPlainText(text);
     if (!plainText) return;
     
@@ -356,6 +379,9 @@ export default function RoleplayPage() {
     
     // Start mic function using refs to avoid stale closure
     const startMicAfterSpeaking = () => {
+      // PREVENT COLLISION: If already listening (user clicked manually), don't restart
+      if (isListeningRef.current) return;
+        
       if (speechSupported && recognitionRef.current) {
         try {
           console.log('[Roleplay] Auto-starting mic after TTS...');
@@ -385,16 +411,18 @@ export default function RoleplayPage() {
       
       // Always start mic after speaking (or attempting to speak)
       // Small delay to ensure audio has fully stopped
-      // Always start mic after speaking (or attempting to speak)
-      // Small delay to ensure audio has fully stopped
       if (session.speakingType !== 'opinions') {
-        setTimeout(startMicAfterSpeaking, 300);
+        autoStartTimerRef.current = setTimeout(startMicAfterSpeaking, 300);
       }
     }
   }, [ttsSettings, isSpeaking, speechSupported, session.speakingType]);
 
   // Stop speaking
   const stopSpeaking = useCallback(() => {
+    if (autoStartTimerRef.current) {
+        clearTimeout(autoStartTimerRef.current);
+        autoStartTimerRef.current = null;
+    }
     stopCurrentAudio();
     setIsSpeaking(false);
   }, []);
@@ -932,7 +960,7 @@ export default function RoleplayPage() {
         setSpeechConfidence(undefined);
       }
     }
-  }, [inputText, isLoading, isListening, session, callAPI, autoSpeak, ttsSettings, speakMessage, startListeningAfterAI, speechSupported, speechConfidence]);
+  }, [inputText, isLoading, isListening, session, callAPI, autoSpeak, ttsSettings, speakMessage, startListeningAfterAI, speechConfidence]);
 
   // Keep handleSendRef updated for auto-submit
   useEffect(() => {
@@ -1091,6 +1119,7 @@ export default function RoleplayPage() {
             onQuickPrompt={handleQuickPrompt}
             error={error}
             inputRef={inputRef}
+            onOpenSidebar={() => setSidebarOpen(true)}
           />
         ) : (
           <ChatView

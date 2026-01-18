@@ -68,10 +68,17 @@ export default function Sidebar({
               </p>
             ) : (
               history.map(item => (
-                <button
+                <div
                   key={item.id}
                   onClick={() => onLoadHistory(item)}
-                  className={`w-full text-left p-3 rounded-lg transition-colors group ${
+                  role="button"
+                  tabIndex={0}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      onLoadHistory(item);
+                    }
+                  }}
+                  className={`w-full text-left p-3 rounded-lg transition-colors group cursor-pointer ${
                     currentSessionId === item.id
                       ? 'bg-violet-500/20 border border-violet-500/50'
                       : 'bg-gray-800/50 hover:bg-gray-800 border border-transparent'
@@ -111,7 +118,7 @@ export default function Sidebar({
                       <Trash2 size={14} />
                     </button>
                   </div>
-                </button>
+                </div>
               ))
             )}
           </div>

@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, useRef, useCallback } from 'react';
+import { useRouter } from 'next/navigation';
 import { useSettings } from '@/hooks/useSettings';
 // Service imports can be reduced since ArticleReader handles TTS
 import { stopCurrentAudio } from '@/services/tts'; 
@@ -11,7 +12,7 @@ import {
 } from '@/types/reading';
 import { 
   Send, Loader2, Plus, 
-  Menu, X, Trash2, CheckCircle, Circle, MessageSquare, BookOpen
+  X, Trash2, CheckCircle, Circle, MessageSquare, BookOpen, ArrowLeft, History
 } from 'lucide-react';
 import Link from 'next/link';
 import ArticleReader from '@/components/reading/ArticleReader';
@@ -105,6 +106,7 @@ const SUGGESTED_CONVERSATION_PROMPTS = [
 ];
 
 export default function PracticeReadingPage() {
+  const router = useRouter();
   const [history, setHistory] = useState<ReadingHistoryItem[]>([]);
   const [currentStory, setCurrentStory] = useState<GeneratedStory | null>(null);
   const [isLoading, setIsLoading] = useState(false);
@@ -367,13 +369,21 @@ export default function PracticeReadingPage() {
           />
         ) : (
           <div className="flex-1 flex flex-col pt-4">
-             {/* Header just for mobile menu toggle on empty state */}
-             <div className="lg:hidden px-4 pb-2">
+             {/* Header for mobile menu and navigation */}
+             <div className="px-4 pb-2 flex items-center gap-2">
+                <button
+                  onClick={() => router.push('/reading')}
+                  className="p-2 text-gray-400 hover:text-white transition-colors"
+                  title="Back to Reading"
+                >
+                  <ArrowLeft size={24} />
+                </button>
                 <button
                   onClick={() => setSidebarOpen(true)}
-                  className="p-2 text-gray-400 hover:text-white"
+                  className="p-2 text-gray-400 hover:text-white transition-colors lg:hidden"
+                  title="History"
                 >
-                  <Menu size={20} />
+                  <History size={24} />
                 </button>
              </div>
 

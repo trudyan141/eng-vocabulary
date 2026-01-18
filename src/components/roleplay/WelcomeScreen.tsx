@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Sparkles, AlertCircle, ExternalLink, Send, Loader2, Mic, MicOff, ChevronDown, ArrowLeft } from 'lucide-react';
+import { Sparkles, AlertCircle, ExternalLink, Send, Loader2, Mic, MicOff, ChevronDown, ArrowLeft, History } from 'lucide-react';
 import { QUICK_PROMPTS, QUICK_PROMPTS_OPINIONS, SpeakingType } from './utils';
 
 interface WelcomeScreenProps {
@@ -17,6 +17,7 @@ interface WelcomeScreenProps {
   onQuickPrompt: (prompt: string, speakingType: SpeakingType) => void;
   error: string | null;
   inputRef: React.RefObject<HTMLTextAreaElement | null>;
+  onOpenSidebar?: () => void;
 }
 
 export default function WelcomeScreen({
@@ -31,6 +32,7 @@ export default function WelcomeScreen({
   onQuickPrompt,
   error,
   inputRef,
+  onOpenSidebar,
 }: WelcomeScreenProps) {
   const router = useRouter();
   const [speakingType, setSpeakingType] = useState<SpeakingType>('roleplay');
@@ -55,14 +57,25 @@ export default function WelcomeScreen({
 
   return (
     <div className="flex-1 flex flex-col items-center justify-center px-4 pb-32 relative">
-      {/* Back Button */}
-      <button
-        onClick={() => router.push('/speaking')}
-        className="absolute top-4 left-4 p-2 text-gray-400 hover:text-white transition-colors z-10"
-        title="Back to Speaking"
-      >
-        <ArrowLeft size={24} />
-      </button>
+      {/* Top Controls */}
+      <div className="absolute top-4 left-4 flex items-center gap-2 z-10">
+        <button
+          onClick={() => router.push('/speaking')}
+          className="p-2 text-gray-400 hover:text-white transition-colors"
+          title="Back to Speaking"
+        >
+          <ArrowLeft size={24} />
+        </button>
+        {onOpenSidebar && (
+          <button
+            onClick={onOpenSidebar}
+            className="p-2 text-gray-400 hover:text-white transition-colors"
+            title="History"
+          >
+            <History size={24} />
+          </button>
+        )}
+      </div>
 
       {/* Greeting */}
       <div className="text-center mb-8">
