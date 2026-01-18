@@ -23,11 +23,37 @@ export default function ChangelogModal({ onClose }: ChangelogModalProps) {
         </div>
         
         <div className="px-6 py-4 space-y-6">
+          {/* Version 4.0.1 */}
+          <div>
+            <div className="flex items-center gap-2 mb-3">
+              <span className="px-2 py-1 bg-violet-600 text-white rounded text-sm font-bold shadow-[0_0_15px_rgba(139,92,246,0.5)]">v4.0.1</span>
+              <span className="text-xs text-gray-500">Current</span>
+            </div>
+            <div className="space-y-3 pl-3 border-l-2 border-violet-500">
+              <div>
+                <h4 className="text-sm font-medium text-white">🎓 IELTS & Smart Reading</h4>
+                <ul className="list-disc list-inside text-xs text-gray-400 mt-1 space-y-1">
+                   <li>
+                     <span className="text-gray-300 font-medium">IELTS Support:</span> Create stories by IELTS Band (4.0 - 9.0) with auto-mapping to CEFR levels.
+                   </li>
+                   <li>
+                     <span className="text-gray-300 font-medium">Smart Controls:</span> Paragraph play buttons now toggle between <strong>Play</strong> and <strong>Pause</strong> for finer control.
+                   </li>
+                   <li>
+                     <span className="text-gray-300 font-medium">Reading History:</span> Manually &quot;Mark as Read&quot; (outline checkmark) to set progress to 100%. Unread resets to 0%.
+                   </li>
+                   <li>
+                     <span className="text-gray-300 font-medium">Data Backup:</span> Reading History & Generated Stories are now included in Data Export/Import.
+                   </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
           {/* Version 4.0.0 */}
           <div>
             <div className="flex items-center gap-2 mb-3">
-              <span className="px-2 py-1 bg-violet-600 text-white rounded text-sm font-bold shadow-[0_0_15px_rgba(139,92,246,0.5)]">v4.0.0</span>
-              <span className="text-xs text-gray-500">Current</span>
+              <span className="px-2 py-1 bg-gray-700 text-gray-300 rounded text-sm font-bold">v4.0.0</span>
             </div>
             <div className="space-y-3 pl-3 border-l-2 border-violet-500">
               <div>

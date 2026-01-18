@@ -15,6 +15,11 @@ import {
 import { AppSettings, SavedWord, FlashcardState, WordPronunciationScore } from '@/types';
 import { RoleplaySession } from '@/types/roleplay';
 import { IPAScore } from '@/hooks/useIPAScores';
+import { ReadingHistoryItem, GeneratedStory } from '@/types/reading';
+
+// Constants for reading feature
+const READING_STORAGE_KEY = 'reading_history';
+const STORY_PREFIX = 'reading_story_';
 
 interface ExportData {
   version: number;
@@ -30,6 +35,10 @@ interface ExportData {
   };
   ipaScores?: Record<string, IPAScore>;
   wordPronunciationScores?: Record<string, WordPronunciationScore>;
+  reading?: {
+    history: ReadingHistoryItem[];
+    stories: GeneratedStory[];
+  };
 }
 
 // Helper to get all stored sessions from localStorage
@@ -88,6 +97,26 @@ export async function exportData(): Promise<string> {
       } catch(e) { console.error('Failed to export word pronunciation scores', e); }
   }
 
+  // Reading History & Stories
+  let readingData = { history: [], stories: [] };
+  if (typeof window !== 'undefined') {
+    try {
+      const historyJson = localStorage.getItem(READING_STORAGE_KEY);
+      const history = historyJson ? JSON.parse(historyJson) : [];
+      
+      const stories: GeneratedStory[] = [];
+      for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i);
+        if (key && key.startsWith(STORY_PREFIX)) {
+          const val = localStorage.getItem(key);
+          if (val) stories.push(JSON.parse(val));
+        }
+      }
+      
+      readingData = { history, stories };
+    } catch (e) { console.error('Failed to export reading data', e); }
+  }
+
   // Sanitize settings to remove API keys before export
   const safeSettings = { ...settings };
   
@@ -116,6 +145,7 @@ export async function exportData(): Promise<string> {
     },
     ipaScores,
     wordPronunciationScores,
+    reading: readingData,
   };
 
   return JSON.stringify(data, null, 2);
@@ -232,9 +262,57 @@ export async function importData(jsonContent: string): Promise<{ success: boolea
         }
     }
 
+    // 7. Import Reading Data
+    let newStories = 0;
+    if (data.reading) {
+      try {
+        // Import History
+        const currentReadingHistoryStr = localStorage.getItem(READING_STORAGE_KEY);
+        const currentReadingHistory: ReadingHistoryItem[] = currentReadingHistoryStr ? JSON.parse(currentReadingHistoryStr) : [];
+        const importedReadingHistory = data.reading.history || [];
+        
+        // Merge history: Keep existing, add new ones if ID not present. 
+        // If ID present, maybe update progress/isRead if imported is "better"? 
+        // For simplicity, let's keep local if exists, or maybe merge flags.
+        const mergedReadingHistory = [...currentReadingHistory];
+        
+        importedReadingHistory.forEach(importedItem => {
+          const existingIndex = mergedReadingHistory.findIndex(h => h.id === importedItem.id);
+          if (existingIndex === -1) {
+            mergedReadingHistory.push(importedItem);
+          } else {
+            // Optional: Update progress if imported is higher?
+            const existing = mergedReadingHistory[existingIndex];
+            if ((importedItem.progress || 0) > (existing.progress || 0)) {
+               mergedReadingHistory[existingIndex].progress = importedItem.progress;
+            }
+            if (importedItem.isRead && !existing.isRead) {
+               mergedReadingHistory[existingIndex].isRead = true;
+            }
+          }
+        });
+        
+        // Sort history by date desc
+        mergedReadingHistory.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+        localStorage.setItem(READING_STORAGE_KEY, JSON.stringify(mergedReadingHistory));
+
+        // Import Stories
+        const importedStories = data.reading.stories || [];
+        importedStories.forEach(story => {
+          const key = `${STORY_PREFIX}${story.id}`;
+          if (!localStorage.getItem(key)) {
+            localStorage.setItem(key, JSON.stringify(story));
+            newStories++;
+          }
+        });
+      } catch (e) {
+        console.error('Failed to import reading data', e);
+      }
+    }
+
     return { 
       success: true, 
-      message: `Imported successfully!\nAdded: ${newHistoryItems} conversations, ${newSessions} sessions, ${newWords} words.` 
+      message: `Imported successfully!\nAdded: ${newHistoryItems} conversations, ${newSessions} sessions, ${newWords} words, ${newStories} reading stories.` 
     };
 
   } catch (error) {

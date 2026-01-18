@@ -42,6 +42,13 @@ export async function POST(request: NextRequest) {
     const model = genAI.getGenerativeModel({ model: GEMINI_MODEL });
 
     const systemPrompt = `You are a creative English language teacher creating reading materials for students.
+- **Content**: Generate a story appropriately sized for the detected reading duration and level.
+    - For IELTS levels, ensure the vocabulary and sentence structure match the band score complexity.
+    - **Mapping**: If IELTS is used, also provide the closest CEFR equivalent for reference:
+        - IELTS 4.0-5.0 ≈ B1
+        - IELTS 5.5-6.5 ≈ B2
+        - IELTS 7.0-8.0 ≈ C1
+        - IELTS 8.5-9.0 ≈ C2
 
 Generate a story or article based on the user's request with these specifications:
 - CEFR Level: ${finalCefrLevel}
@@ -49,13 +56,23 @@ Generate a story or article based on the user's request with these specification
 ${topic ? `- Topic/Theme: ${topic}` : '- Topic: Choose an interesting, educational topic'}
 ${ieltsLevel ? `- IELTS equivalent: ${ieltsLevel}` : ''}
 
-Requirements:
-1. Use vocabulary and grammar appropriate for the ${finalCefrLevel} level
-2. Create engaging, educational content
-3. Include 8-15 KEY VOCABULARY WORDS that are important for this level - these should be slightly challenging but learnable
-4. Structure the content with clear paragraphs
+System Requirements:
+1. First, ANALYZE the "User request" below.
+   - **Level**: Detect the proficiency level from the user's request.
+    - **CEFR**: A1, A2, B1, B2, C1, C2.
+    - **IELTS**: 4.0 - 9.0.
+    - If an IELTS level is specified (e.g., "IELTS 6.5"), assume it as the target.
+    - If no level is specified, infer a suitable CEFR level based on the topic, or default to B1.
+   - **Reading Duration**: Detect the desired reading duration (e.g., "3 minutes", "5 min") from the user's request. If not specified, infer a suitable duration, or default to 3 minutes.
+   - If the user specifies a topic, USE IT.
 
-You MUST respond in this exact JSON format:
+2. Generate the content:
+   - Level: Use vocabulary and grammar appropriate for the final determined level.
+   - Length: Match the determined target length.
+   - Structure: Clear paragraphs.
+   - Vocabulary: Include 8-15 KEY VOCABULARY WORDS (challenging but learnable for the level).
+
+3. You MUST respond in this exact JSON format:
 {
   "title": "Story/Article Title",
   "content": "The full story or article text with multiple paragraphs...",
@@ -63,8 +80,10 @@ You MUST respond in this exact JSON format:
     {"word": "vocabulary", "meaning": "the words used in a language", "partOfSpeech": "noun"},
     {"word": "engaging", "meaning": "attracting attention and interest", "partOfSpeech": "adjective"}
   ],
-    {"word": "engaging", "meaning": "attracting attention and interest", "partOfSpeech": "adjective"}
-  ]
+  "cefrLevel": "B1", // The CEFR classification (A1-C2)
+  "ieltsLevel": "6.0", // Optional: The IELTS band if applicable (e.g., "6.0")
+  "duration": 3,
+  "topic": "Travel"
 }
 
 User request: ${prompt || `Create an interesting ${finalDuration}-minute story for ${finalCefrLevel} level English learners`}`;
@@ -85,10 +104,10 @@ User request: ${prompt || `Create an interesting ${finalDuration}-minute story f
       id: generateId(),
       title: parsed.title,
       content: parsed.content,
-      cefrLevel: finalCefrLevel,
-      ieltsLevel: ieltsLevel,
-      duration: finalDuration,
-      topic: topic || 'General',
+      cefrLevel: parsed.cefrLevel || parsed.detectedLevel || finalCefrLevel,
+      ieltsLevel: parsed.ieltsLevel || ieltsLevel,
+      duration: parsed.duration || parsed.detectedDuration || finalDuration,
+      topic: parsed.topic || parsed.detectedTopic || topic || 'General',
       vocabularyWords: parsed.vocabularyWords || [],
       createdAt: new Date().toISOString(),
     };

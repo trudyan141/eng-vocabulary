@@ -10,7 +10,7 @@ import {
 } from '@/types/reading';
 import { 
   Send, Loader2, Plus, 
-  Menu, X, Trash2
+  Menu, X, Trash2, CheckCircle, Circle
 } from 'lucide-react';
 import Link from 'next/link';
 import ArticleReader from '@/components/reading/ArticleReader';
@@ -40,7 +40,16 @@ function saveToHistory(story: GeneratedStory): void {
       cefrLevel: story.cefrLevel,
       duration: story.duration,
       createdAt: story.createdAt,
+      progress: 0,
     };
+    
+    // Check if updating existing item to preserve progress and read status
+    const existingItem = existing.find(h => h.id === story.id);
+    if (existingItem) {
+        historyItem.progress = existingItem.progress || 0;
+        historyItem.isRead = existingItem.isRead || false;
+    }
+
     const updated = [historyItem, ...existing.filter(h => h.id !== story.id)].slice(0, 50);
     localStorage.setItem(READING_STORAGE_KEY, JSON.stringify(updated));
     
@@ -172,6 +181,41 @@ export default function PracticeReadingPage() {
     }
   }, [currentStory, handleNewStory]);
 
+  const handleToggleRead = useCallback((e: React.MouseEvent, id: string) => {
+    e.stopPropagation();
+    setHistory(prev => {
+      const updated = prev.map(item => {
+        if (item.id === id) {
+          const newIsRead = !item.isRead;
+          return { 
+            ...item, 
+            isRead: newIsRead,
+            progress: newIsRead ? 100 : 0 
+          };
+        }
+        return item;
+      });
+      localStorage.setItem(READING_STORAGE_KEY, JSON.stringify(updated));
+      return updated;
+    });
+  }, []);
+
+  // Update reading progress
+  const handleProgressUpdate = useCallback((progress: number) => {
+    if (!currentStory) return;
+    
+    setHistory(prev => {
+      const updated = prev.map(item => {
+        if (item.id === currentStory.id) {
+          return { ...item, progress };
+        }
+        return item;
+      });
+      localStorage.setItem(READING_STORAGE_KEY, JSON.stringify(updated));
+      return updated;
+    });
+  }, [currentStory]);
+
   return (
     <div className="fixed inset-0 md:pt-16 flex bg-gray-950">
       {/* Sidebar */}
@@ -221,13 +265,42 @@ export default function PracticeReadingPage() {
                     <span className="px-1.5 py-0.5 bg-gray-700 rounded">{item.cefrLevel}</span>
                     <span>{item.duration} min</span>
                   </div>
+                  {/* Progress bar */}
+                  {item.progress !== undefined && item.progress > 0 && (
+                    <div className="mt-2 w-full h-1 bg-gray-700 rounded-full overflow-hidden">
+                      <div 
+                        className="h-full bg-green-500 transition-all duration-300"
+                        style={{ width: `${item.progress}%` }}
+                      />
+                    </div>
+                  )}
+                  {item.progress !== undefined && item.progress > 0 && (
+                    <div className="mt-0.5 text-[10px] text-green-400 text-right">
+                       {item.progress}%
+                    </div>
+                  )}
                 </button>
+                
+                {/* Mark as Read Toggle - Always visible at top right */}
+                <button
+                  onClick={(e) => handleToggleRead(e, item.id)}
+                  className={`absolute right-2 top-2 p-1.5 rounded-full transition-all ${
+                    item.isRead 
+                      ? 'text-green-500 hover:bg-green-500/10' 
+                      : 'text-gray-600 hover:text-gray-400 hover:bg-gray-800'
+                  }`}
+                  title={item.isRead ? "Mark as unread" : "Mark as read"}
+                >
+                  {item.isRead ? <CheckCircle size={16} /> : <Circle size={16} />}
+                </button>
+
+                {/* Delete Action - Visible on hover, bottom right */}
                 <button
                   onClick={(e) => handleDelete(e, item.id)}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 text-gray-400 hover:text-red-400 hover:bg-red-500/10 rounded-lg opacity-0 group-hover:opacity-100 transition-all"
+                  className="absolute right-2 bottom-2 p-1.5 text-gray-500 hover:text-red-400 hover:bg-red-500/10 rounded-lg opacity-0 group-hover:opacity-100 transition-all backdrop-blur-sm"
                   title="Delete story"
                 >
-                  <Trash2 size={16} />
+                  <Trash2 size={14} />
                 </button>
               </div>
             ))}
@@ -266,6 +339,8 @@ export default function PracticeReadingPage() {
             }}
             isLoading={false}
             highlightedWords={currentStory.vocabularyWords?.map(v => v.word) || []}
+            vocabulary={currentStory.vocabularyWords}
+            onProgressUpdate={handleProgressUpdate}
           />
         ) : (
           <div className="flex-1 flex flex-col pt-4">

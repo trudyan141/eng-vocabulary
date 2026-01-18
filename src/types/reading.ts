@@ -28,6 +28,8 @@ export interface ReadingHistoryItem {
   cefrLevel: CEFRLevel;
   duration: number;
   createdAt: string;
+  progress?: number; // Reading progress percentage (0-100)
+  isRead?: boolean; // Manually marked as read
 }
 
 export interface GenerateStoryRequest {
