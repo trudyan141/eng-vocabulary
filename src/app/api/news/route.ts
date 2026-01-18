@@ -465,7 +465,26 @@ export async function GET(request: Request) {
         articles = await scrapers[sourceId]();
       } else if (customUrl) {
         // Handle custom source
-        articles = await scrapeGeneric(customUrl, sourceName);
+        // Check if the custom URL matches any of our specialized scrapers
+        const lowerUrl = customUrl.toLowerCase();
+        
+        if (lowerUrl.includes('vnexpress.net')) {
+          console.log(`Routing custom URL ${customUrl} to VnExpress scraper`);
+          articles = await scrapeVnExpress();
+        } else if (lowerUrl.includes('tuoitrenews.vn')) {
+          console.log(`Routing custom URL ${customUrl} to Tuoi Tre scraper`);
+          articles = await scrapeTuoiTre();
+        } else if (lowerUrl.includes('vietnamnet.vn')) {
+          console.log(`Routing custom URL ${customUrl} to VietNamNet scraper`);
+          articles = await scrapeVietNamNet();
+        } else if (lowerUrl.includes('vietnamnews.vn')) {
+          console.log(`Routing custom URL ${customUrl} to Vietnam News scraper`);
+          articles = await scrapeVietnamNews();
+        } else {
+          // Fallback to generic scraper
+          console.log(`Using generic scraper for ${customUrl}`);
+          articles = await scrapeGeneric(customUrl, sourceName);
+        }
       }
     } else {
       // Fetch all in parallel
