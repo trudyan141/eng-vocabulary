@@ -364,7 +364,8 @@ export default function RoleplayPage() {
 
   // Speak AI message (and auto-start mic when done)
   const speakMessage = useCallback(async (text: string) => {
-    if (!ttsSettings || isSpeaking) return;
+    // We don't strictly need ttsSettings to be valid for browser, but we might want speed
+    if (isSpeaking) return;
     
     // Clear previous timer if exists
     if (autoStartTimerRef.current) {
@@ -403,7 +404,17 @@ export default function RoleplayPage() {
     };
     
     try {
-      await speakSentence(plainText, ttsSettings);
+      // Force Browser TTS for Roleplay implementation, independent of global settings
+      // This mimics "Conversation" mode which uses specific voices
+      const browserSettings: any = {
+        ...ttsSettings,
+        provider: 'browser',
+        // Prefer Google US English for best rhythm on Chrome/Android, fallback handled by browser.ts
+        selectedVoice: 'Google US English', 
+        speed: 0.9, // Slightly slower for better enunciation
+      };
+
+      await speakSentence(plainText, browserSettings);
     } catch {
       console.error('TTS error');
     } finally {

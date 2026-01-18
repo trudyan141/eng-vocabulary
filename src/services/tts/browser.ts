@@ -173,10 +173,17 @@ export function speak(text: string, config?: VoiceConfig): Promise<void> {
 
   // TEXT PREPROCESSING: Add natural pauses for more human-like rhythm
   let processedText = text;
-  // Add micro-pause after commas (using zero-width space + comma for timing)
-  processedText = processedText.replace(/,\s*/g, ', ... ');
-  // Add slight pause after colons
+  
+  // Replace ellipses with a period-space to ensure a full stop pause, 
+  // but avoid 'dot dot dot' reading which happens if we insert literally '...'
+  processedText = processedText.replace(/\.{3,}/g, '. ');
+  
+  // Ensure commas have space after them for natural pause
+  processedText = processedText.replace(/,\s*/g, ', ');
+  
+  // Ensure periods and colons have space
   processedText = processedText.replace(/:\s*/g, ': ');
+  processedText = processedText.replace(/\.\s*/g, '. ');
 
   return new Promise((resolve, reject) => {
     const utterance = new SpeechSynthesisUtterance(processedText);
