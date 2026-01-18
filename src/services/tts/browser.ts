@@ -31,7 +31,7 @@ const MOBILE_EXCLUDED_VOICES = [
 // Good quality default voices on mobile (prioritize Google, then iOS defaults)
 const MOBILE_PREFERRED_VOICES = [
   'google us english', 'google uk english', 'google us english female', 'google uk english male',
-  'samantha', 'karen', 'daniel', 'moira', 'tessa', 'alex', 'nicky', 'victoria'
+  'english (united states)', 'samantha', 'karen', 'daniel', 'moira', 'tessa', 'alex', 'nicky', 'victoria'
 ];
 
 // Detect high-quality neural voices (for desktop)
@@ -59,6 +59,7 @@ function getVoiceQuality(voice: SpeechSynthesisVoice): number {
   let score = 0;
   
   // Edge Neural voices are TOP TIER (Online + Natural = best free option)
+  if (name.includes('nova')) score += 200; // User specific preference
   if (name.includes('online') && name.includes('natural')) score += 150;
   else if (name.includes('online')) score += 120;
   
@@ -219,25 +220,64 @@ export function speak(text: string, config?: VoiceConfig): Promise<void> {
         }
       }
     } else {
-      // Auto-select best voice
+      // Auto-select best voice with mobile optimizations
       const voices = synthesis.getVoices();
       const englishVoices = voices.filter(v => v.lang.startsWith('en'));
-      const neuralVoices = englishVoices.filter(isNeuralVoice);
       
-      if (neuralVoices.length > 0) {
-        neuralVoices.sort((a, b) => getVoiceQuality(b) - getVoiceQuality(a));
-        utterance.voice = neuralVoices[0];
-        utterance.lang = neuralVoices[0].lang;
-        console.log('[BrowserTTS] Auto-selected:', neuralVoices[0].name);
-      } else {
-        const usVoice = englishVoices.find(v => v.lang.startsWith('en-US')) || 
-                       englishVoices.find(v => v.lang.startsWith('en'));
-        if (usVoice) {
-          utterance.voice = usVoice;
-          utterance.lang = usVoice.lang;
-        } else {
-          utterance.lang = 'en-US';
+      let targetVoice: SpeechSynthesisVoice | undefined;
+
+      if (isMobile()) {
+         // Mobile: exclude novelty voices, prefer standard good ones
+         const qualityVoices = englishVoices.filter(v => {
+          const name = v.name.toLowerCase();
+          // Exclude novelty voices
+          if (MOBILE_EXCLUDED_VOICES.some(bad => name.includes(bad))) {
+            return false;
+          }
+          // Keep preferred voices
+          if (MOBILE_PREFERRED_VOICES.some(good => name.includes(good))) {
+            return true;
+          }
+          // Keep any voice that seems standard (not compact, not novelty)
+          return !name.includes('compact') && 
+                 (name.includes('english') || name.includes('us') || 
+                  name.includes('gb') || name.includes('au'));
+        });
+        
+        // Sort preferred voices first
+        qualityVoices.sort((a, b) => {
+          const aPreferred = MOBILE_PREFERRED_VOICES.some(p => a.name.toLowerCase().includes(p));
+          const bPreferred = MOBILE_PREFERRED_VOICES.some(p => b.name.toLowerCase().includes(p));
+          if (aPreferred && !bPreferred) return -1;
+          if (!aPreferred && bPreferred) return 1;
+          return 0;
+        });
+
+        if (qualityVoices.length > 0) {
+           targetVoice = qualityVoices[0];
+           console.log('[BrowserTTS] Auto-selected Mobile Voice:', targetVoice.name);
         }
+      } else {
+        // Desktop logic
+        const neuralVoices = englishVoices.filter(isNeuralVoice);
+        if (neuralVoices.length > 0) {
+           neuralVoices.sort((a, b) => getVoiceQuality(b) - getVoiceQuality(a));
+           targetVoice = neuralVoices[0];
+           console.log('[BrowserTTS] Auto-selected Desktop Neural:', targetVoice.name);
+        }
+      }
+
+      // Fallback if no specific target found above
+      if (!targetVoice) {
+         targetVoice = englishVoices.find(v => v.lang.startsWith('en-US')) || 
+                       englishVoices.find(v => v.lang.startsWith('en'));
+      }
+
+      if (targetVoice) {
+        utterance.voice = targetVoice;
+        utterance.lang = targetVoice.lang;
+      } else {
+        utterance.lang = 'en-US';
       }
     }
 

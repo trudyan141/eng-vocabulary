@@ -409,8 +409,8 @@ export default function RoleplayPage() {
       const browserSettings: any = {
         ...ttsSettings,
         provider: 'browser',
-        // Prefer Google US English for best rhythm on Chrome/Android, fallback handled by browser.ts
-        selectedVoice: 'Google US English', 
+        // Auto-select best Neural voice (Desktop) or Preferred voice (Mobile) via browser.ts logic
+        selectedVoice: undefined, 
         speed: 0.9, // Slightly slower for better enunciation
       };
 
