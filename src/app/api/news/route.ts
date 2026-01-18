@@ -418,7 +418,7 @@ async function scrapeGeneric(url: string, sourceName: string = 'Custom Source'):
       }
 
       articles.push({
-        id: `custom-${Buffer.from(href).toString('base64').substring(0, 10)}`,
+        id: `custom-${Buffer.from(href).toString('base64').slice(-15)}${articles.length}`,
         title: title,
         description: '',
         link: href,

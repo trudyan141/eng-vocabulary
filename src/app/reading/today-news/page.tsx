@@ -156,7 +156,7 @@ export default function NewsPage() {
       return;
     }
 
-    const CACHE_KEY = 'news_cache';
+    const CACHE_KEY = 'news_cache_v2';
     const CACHE_TTL = 5 * 60 * 1000; // 5 minutes
     setLoading(true);
     setError(null);
@@ -493,9 +493,27 @@ export default function NewsPage() {
           <div className="text-center py-20">
             <p className="text-red-400 mb-4">{error}</p>
             <button
-              onClick={() => fetchNews(selectedSource)}
+              onClick={() => fetchNews(selectedSource, true)}
               className="px-4 py-2 bg-violet-600 hover:bg-violet-500 text-white rounded-lg transition-colors"
             >
+              Try Again
+            </button>
+          </div>
+        )}
+
+        {/* Empty State - No Articles Found */}
+        {!loading && !error && customSources.length > 0 && articles.length === 0 && (
+          <div className="flex flex-col items-center justify-center py-20 gap-4 text-center px-4">
+            <Newspaper className="w-12 h-12 text-gray-700" />
+            <h3 className="text-lg font-medium text-gray-300">No articles found</h3>
+            <p className="text-gray-500 max-w-xs">
+              We couldn&apos;t load any articles from your sources. Please check the URLs or try refreshing.
+            </p>
+            <button
+              onClick={() => fetchNews(selectedSource, true)}
+              className="mt-2 px-4 py-2 bg-violet-600 hover:bg-violet-500 text-white rounded-lg transition-colors flex items-center gap-2"
+            >
+              <RefreshCw size={16} />
               Try Again
             </button>
           </div>
