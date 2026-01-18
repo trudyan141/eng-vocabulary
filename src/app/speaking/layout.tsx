@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Luyện Speaking với AI | matgoc-voca - Học Nói Tiếng Anh Miễn Phí",
+  title: "Luyện Speaking với AI | coachmyeng - Học Nói Tiếng Anh Miễn Phí",
   description: "Luyện nói tiếng Anh với AI Roleplay hoàn toàn miễn phí. Học phát âm IPA chuẩn, thực hành hội thoại thực tế với AI. Phù hợp cho người mất gốc, luyện IELTS Speaking.",
   keywords: [
     "luyện speaking tiếng anh miễn phí",
@@ -13,7 +13,7 @@ export const metadata: Metadata = {
     "speaking practice free",
   ],
   openGraph: {
-    title: "Luyện Speaking với AI 🎤 | matgoc-voca",
+    title: "Luyện Speaking với AI 🎤 | coachmyeng",
     description: "Thực hành nói tiếng Anh với AI Roleplay miễn phí. IPA, hội thoại thực tế - hoàn toàn FREE!",
   },
 };

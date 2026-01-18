@@ -26,7 +26,7 @@ self.addEventListener('activate', (event) => {
     caches.keys().then((cacheNames) => {
       return Promise.all(
         cacheNames
-          .filter((name) => (name.startsWith('coachmyenglish-') || name.startsWith('matgoc-voca-')) && name !== CACHE_NAME)
+          .filter((name) => (name.startsWith('coachmyenglish-') || name.startsWith('coachmyeng-')) && name !== CACHE_NAME)
           .map((name) => caches.delete(name))
       );
     }).then(() => {

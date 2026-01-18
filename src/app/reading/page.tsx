@@ -9,8 +9,8 @@ export default function ReadingPage() {
 
   const features = [
     {
-      title: "Today's News",
-      description: 'Read English news from Vietnam to improve your reading skills',
+      title: "Daily Reading Practice",
+      description: 'Read English news from your favorite websites',
       icon: <Newspaper className="w-8 h-8 text-blue-500" />,
       color: 'bg-blue-500/10 text-blue-500',
       borderColor: '#3b82f6',

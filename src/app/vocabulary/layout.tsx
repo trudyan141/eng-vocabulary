@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Vocabulary | matgoc-voca - Học Từ Vựng Tiếng Anh Miễn Phí",
+  title: "Vocabulary | coachmyeng - Học Từ Vựng Tiếng Anh Miễn Phí",
   description: "Học và ôn từ vựng tiếng Anh miễn phí với Flashcard thông minh. Spaced repetition giúp nhớ lâu. Tra từ điển có IPA, nghĩa tiếng Việt, ví dụ. Dành cho người mất gốc.",
   keywords: [
     "học từ vựng tiếng anh miễn phí",
@@ -13,7 +13,7 @@ export const metadata: Metadata = {
     "học từ mới mỗi ngày",
   ],
   openGraph: {
-    title: "Vocabulary 📚 | matgoc-voca",
+    title: "Vocabulary 📚 | coachmyeng",
     description: "Học từ vựng tiếng Anh với Flashcard thông minh - 100% miễn phí!",
   },
 };

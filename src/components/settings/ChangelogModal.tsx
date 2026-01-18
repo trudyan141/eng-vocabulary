@@ -42,7 +42,7 @@ export default function ChangelogModal({ onClose }: ChangelogModalProps) {
               <div>
                 <h4 className="text-sm font-medium text-white">📖 Unified Article Reader</h4>
                 <p className="text-xs text-gray-400 mt-1">
-                  A powerful, consistent reading engine across News, Stories, and Conversations.
+                  A powerful, consistent reading engine across Daily Reading, Stories, and Conversations.
                 </p>
                 <ul className="list-disc list-inside text-xs text-gray-400 mt-1 space-y-1">
                    <li>
@@ -91,10 +91,10 @@ export default function ChangelogModal({ onClose }: ChangelogModalProps) {
             </div>
             <div className="space-y-3 pl-3 border-l-2 border-violet-500/30">
               <div>
-                <h4 className="text-sm font-medium text-white">🎯 Enhanced News Speaking</h4>
+                <h4 className="text-sm font-medium text-white">🎯 Enhanced Reading Practice</h4>
                 <p className="text-xs text-gray-400 mt-1">
                   Integrated <strong>Microsoft Edge Neural TTS</strong> with 22 high-quality voices (Ava, Emma, Brian, Andrew).
-                  Free and unlimited usage with natural human-like speech for reading news articles.
+                  Free and unlimited usage with natural human-like speech for reading articles.
                 </p>
               </div>
               <div>
@@ -123,7 +123,7 @@ export default function ChangelogModal({ onClose }: ChangelogModalProps) {
               <div>
                 <h4 className="text-sm font-medium text-white">🔊 Audio & Voice Updates</h4>
                 <p className="text-xs text-gray-400 mt-1">
-                  Integrated a new <strong>TTS engine</strong> for improved news reading. 
+                  Integrated a new <strong>TTS engine</strong> for improved reading practice. 
                   Optimized default voice selection and resolved critical <strong>mobile audio playback</strong> and recording stability issues.
                 </p>
               </div>
@@ -259,9 +259,9 @@ export default function ChangelogModal({ onClose }: ChangelogModalProps) {
             </div>
             <div className="space-y-3 pl-3 border-l-2 border-violet-500/30">
               <div>
-                <h4 className="text-sm font-medium text-white">📰 Enhanced Reading News</h4>
+                <h4 className="text-sm font-medium text-white">📰 Enhanced Reading Experience</h4>
                 <p className="text-xs text-gray-400 mt-1">
-                   Added <strong>instant word lookup</strong> directly on news articles with two modes: Quick Meaning (Vietnamese only) and Study Mode. 
+                   Added <strong>instant word lookup</strong> directly on articles with two modes: Quick Meaning (Vietnamese only) and Study Mode. 
                    Seamlessly <strong>add words to your collection</strong> for future learning without leaving the article. 
                    Improved tooltip positioning and performance.
                 </p>
@@ -278,7 +278,7 @@ export default function ChangelogModal({ onClose }: ChangelogModalProps) {
               <div>
                 <h4 className="text-sm font-medium text-white">🔊 Volume Control</h4>
                 <p className="text-xs text-gray-400 mt-1">
-                  Real-time volume control for news reading with mute toggle, visual slider (0-100%), 
+                  Real-time volume control for reading practice with mute toggle, visual slider (0-100%), 
                   and persistent settings saved to localStorage.
                 </p>
               </div>
@@ -330,9 +330,9 @@ export default function ChangelogModal({ onClose }: ChangelogModalProps) {
             </div>
             <div className="space-y-3 pl-3 border-l-2 border-gray-800">
               <div>
-                <h4 className="text-sm font-medium text-white">📰 News Reader</h4>
+                <h4 className="text-sm font-medium text-white">� Daily Reading</h4>
                 <p className="text-xs text-gray-400 mt-1">
-                  Read English news articles with AI-powered text-to-speech. Features auto-translate to Vietnamese, 
+                  Read English articles with AI-powered text-to-speech. Features auto-translate to Vietnamese, 
                   paragraph-by-paragraph reading, and vocabulary lookup integration.
                 </p>
               </div>

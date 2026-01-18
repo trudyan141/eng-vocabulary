@@ -364,7 +364,7 @@ export default function NewsPage() {
           </h1>
           
           <p className="text-gray-400 max-w-md mx-auto">
-            Read English news from Vietnam to improve your reading skills
+             Reading Practice with Today News
           </p>
         </div>
 

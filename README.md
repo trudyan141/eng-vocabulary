@@ -1,6 +1,6 @@
-# matgoc-voca - Modern English Vocabulary App
+# coachmyeng - Modern English Vocabulary App
 
-**matgoc-voca** is a premium, feature-rich web application designed to help users learn English vocabulary effectively. It combines accurate dictionary data with natural text-to-speech (TTS) and smart spaced repetition flashcards.
+**coachmyeng** is a premium, feature-rich web application designed to help users learn English vocabulary effectively. It combines accurate dictionary data with natural text-to-speech (TTS) and smart spaced repetition flashcards.
 
 ![Project Banner](/og-image.png)
 

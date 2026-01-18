@@ -358,14 +358,20 @@ export default function RoleplayPage() {
     const startMicAfterSpeaking = () => {
       if (speechSupported && recognitionRef.current) {
         try {
-          isListeningRef.current = true;
-          recognitionRef.current.start();
-          setIsListening(true);
+          console.log('[Roleplay] Auto-starting mic after TTS...');
+          // Reset everything first
           cumulativeTranscriptRef.current = '';
           sessionFinalTranscriptRef.current = '';
           setInputText('');
-        } catch {
-          // Ignore if already listening
+          
+          isListeningRef.current = true;
+          recognitionRef.current.start();
+          setIsListening(true);
+        } catch (err) {
+          console.error('[Roleplay] Failed to auto-start mic:', err);
+          // Revert state if start fails so user can click manually
+          isListeningRef.current = false;
+          setIsListening(false);
         }
       }
     };
@@ -409,7 +415,9 @@ export default function RoleplayPage() {
           sessionFinalTranscriptRef.current = '';
           setInputText('');
         } catch (err) {
-          console.error('Failed to auto-start mic:', err);
+          console.error('[Roleplay] Failed to auto-start mic (non-TTS):', err);
+          isListeningRef.current = false;
+          setIsListening(false);
         }
       }
     }, delay);
