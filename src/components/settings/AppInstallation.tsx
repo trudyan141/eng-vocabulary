@@ -13,7 +13,7 @@ export default function AppInstallation() {
       </CardHeader>
       <CardContent>
         <p className="text-sm text-gray-400 mb-4">
-          Install matgoc-voca on your home screen for a better experience and quick access.
+          Install CoachMyEnglish on your home screen for a better experience and quick access.
         </p>
         <InstallPWA />
       </CardContent>

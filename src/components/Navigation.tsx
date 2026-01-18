@@ -22,11 +22,11 @@ export default function Navigation() {
           {/* Logo - only on desktop */}
           <Link href="/" className="hidden md:flex items-center gap-2 mr-6 hover:opacity-80 transition-opacity">
             <img 
-              src="/logo.jpg" 
-              alt="matgoc-voca" 
+              src="/logo.png" 
+              alt="CoachMyEnglish" 
               className="w-8 h-8 rounded-full object-cover"
             />
-            <span className="font-semibold text-white">matgoc-voca</span>
+            <span className="font-semibold text-white">CoachMyEnglish</span>
           </Link>
 
           {navItems.map(({ href, label, icon: Icon }) => {

@@ -379,10 +379,17 @@ async function scrapeGeneric(url: string, sourceName: string = 'Custom Source'):
       let foundImage: string | undefined;
       
       // 1. Check inside the link
-      const innerImg = link.querySelector('img');
-      if (innerImg) {
-        foundImage = innerImg.getAttribute('src') || innerImg.getAttribute('data-src') || innerImg.getAttribute('data-original') || undefined;
-      }
+       const innerImg = link.querySelector('img');
+       if (innerImg) {
+         const rawSrc = innerImg.getAttribute('src') || innerImg.getAttribute('data-src') || innerImg.getAttribute('data-original');
+         if (rawSrc) {
+           try {
+             foundImage = new URL(rawSrc, url).href;
+           } catch {
+             foundImage = rawSrc;
+           }
+         }
+       }
       
       // 2. Check siblings/parent context (common in news lists: <div><a><img></a><a>Title</a></div>)
       if (!foundImage) {
@@ -397,9 +404,16 @@ async function scrapeGeneric(url: string, sourceName: string = 'Custom Source'):
              return src.length > 10 && !src.includes('icon') && !src.includes('avatar');
           });
           
-          if (bestImg) {
-             foundImage = bestImg.getAttribute('src') || bestImg.getAttribute('data-src') || bestImg.getAttribute('data-original') || undefined;
-          }
+           if (bestImg) {
+             const rawSrc = bestImg.getAttribute('src') || bestImg.getAttribute('data-src') || bestImg.getAttribute('data-original');
+             if (rawSrc) {
+               try {
+                 foundImage = new URL(rawSrc, url).href;
+               } catch {
+                 foundImage = rawSrc;
+               }
+             }
+           }
         }
       }
 

@@ -7,16 +7,18 @@ interface ArticleImageInnerProps {
   imageUrl: string;
   title: string;
   loadDelay: number;
+  fallbackImageUrl?: string;
 }
 
 // Inner component that resets naturally when key changes
 function ArticleImageInner({ 
   imageUrl, 
   title, 
-  loadDelay
+  loadDelay,
+  fallbackImageUrl
 }: ArticleImageInnerProps) {
   const [imageError, setImageError] = useState(false);
-  const [imageReady, setImageReady] = useState(false);
+  const [imageReady, setImageReady] = useState(loadDelay === 0);
   const [retryCount, setRetryCount] = useState(0);
 
   // Start timer on mount (key change will remount this component)
@@ -25,9 +27,16 @@ function ArticleImageInner({
     return () => clearTimeout(timer);
   }, [loadDelay]);
 
-  if (imageError) {
+  if (imageError && !fallbackImageUrl) {
     return null;
   }
+  
+  // Use fallback if main error, or main url
+  const displayUrl = imageError && fallbackImageUrl ? fallbackImageUrl : imageUrl;
+  
+  // Don't append retry param to external images (only for our generation endpoint which typically has query params)
+  const isGenerated = imageUrl.includes('pollinations');
+  const src = isGenerated ? `${displayUrl}&retry=${retryCount}` : displayUrl;
 
   const handleImageLoad = (e: React.SyntheticEvent<HTMLImageElement, Event>) => {
     const img = e.currentTarget;
@@ -59,10 +68,19 @@ function ArticleImageInner({
         <>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img 
-            src={`${imageUrl}&retry=${retryCount}`} 
+
+            src={src}
             alt={title} 
             className="w-full h-full object-cover animate-in fade-in duration-700"
-            onError={() => setImageError(true)}
+            onError={() => {
+               if (!imageError && fallbackImageUrl) {
+                 console.log('Main image failed, switching to fallback');
+                 setImageError(true);
+               } else {
+                 console.log('Image failed to load');
+                 setImageError(true);
+               }
+            }}
             onLoad={handleImageLoad}
           />
           <button
@@ -85,13 +103,15 @@ interface ArticleImageProps {
   imageUrl: string;
   title: string;
   loadDelay?: number;
+  fallbackImageUrl?: string;
 }
 
 // Wrapper that uses key to trigger remount on imageUrl change
 export default function ArticleImage({ 
   imageUrl, 
   title, 
-  loadDelay = 5000 
+  loadDelay = 5000,
+  fallbackImageUrl
 }: ArticleImageProps) {
   // Using imageUrl as key ensures state reset when URL changes
   return (
@@ -100,6 +120,7 @@ export default function ArticleImage({
       imageUrl={imageUrl} 
       title={title} 
       loadDelay={loadDelay}
+      fallbackImageUrl={fallbackImageUrl}
     />
   );
 }

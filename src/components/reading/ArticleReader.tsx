@@ -43,6 +43,8 @@ interface ArticleReaderProps {
   mode?: ReadingMode;
   voicePair?: VoicePair;
   conversationLines?: ConversationLine[];
+  imageLoadDelay?: number;
+  fallbackImageUrl?: string;
 }
 
 export default function ArticleReader({
@@ -61,6 +63,8 @@ export default function ArticleReader({
   mode = 'story',
   voicePair,
   conversationLines,
+  imageLoadDelay = 1000,
+  fallbackImageUrl,
 }: ArticleReaderProps) {
     console.log('ArticleReader', { title, content, source, author, pubDate, imageUrl, link, onBack, isLoading, highlightedWords, vocabulary, onProgressUpdate, mode, voicePair, conversationLines });
   // Text-to-speech state
@@ -581,7 +585,8 @@ export default function ArticleReader({
                 <ArticleImage 
                   imageUrl={imageUrl} 
                   title={title} 
-                  loadDelay={2500}
+                  loadDelay={imageLoadDelay}
+                  fallbackImageUrl={fallbackImageUrl}
                 />
               )}
               

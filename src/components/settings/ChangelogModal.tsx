@@ -23,80 +23,63 @@ export default function ChangelogModal({ onClose }: ChangelogModalProps) {
         </div>
         
         <div className="px-6 py-4 space-y-6">
-          {/* Version 4.1.0 */}
+          {/* Version 4.0.0 */}
           <div>
             <div className="flex items-center gap-2 mb-3">
-              <span className="px-2 py-1 bg-violet-600 text-white rounded text-sm font-bold shadow-[0_0_15px_rgba(139,92,246,0.5)]">v4.1.0</span>
+              <span className="px-2 py-1 bg-violet-600 text-white rounded text-sm font-bold shadow-[0_0_15px_rgba(139,92,246,0.5)]">v4.0.0</span>
+              <span className="text-xs text-gray-400 border border-violet-500/30 px-2 py-0.5 rounded-full">Big Update</span>
               <span className="text-xs text-gray-500">Current</span>
             </div>
             <div className="space-y-3 pl-3 border-l-2 border-violet-500">
               <div>
-                <h4 className="text-sm font-medium text-white">� Enhanced Conversation & Reading</h4>
-                <ul className="list-disc list-inside text-xs text-gray-400 mt-1 space-y-1">
-                   <li>
-                     <span className="text-gray-300 font-medium">Conversation TTS:</span> Refined conversation mode with persistent voice assignments and cleaner UI (hidden speaker names) for a more immersive listening experience.
-                   </li>
-                </ul>
-              </div>
-            </div>
-          </div>
-
-          {/* Version 4.0.1 */}
-          <div>
-            <div className="flex items-center gap-2 mb-3">
-              <span className="px-2 py-1 bg-gray-700 text-gray-300 rounded text-sm font-bold">v4.0.1</span>
-            </div>
-            <div className="space-y-3 pl-3 border-l-2 border-violet-500/30">
-              <div>
-                <h4 className="text-sm font-medium text-white">🎓 IELTS & Smart Reading</h4>
-                <ul className="list-disc list-inside text-xs text-gray-400 mt-1 space-y-1">
-                   <li>
-                     <span className="text-gray-300 font-medium">IELTS Support:</span> Create stories by IELTS Band (4.0 - 9.0) with auto-mapping to CEFR levels.
-                   </li>
-                   <li>
-                     <span className="text-gray-300 font-medium">Smart Controls:</span> Paragraph play buttons now toggle between <strong>Play</strong> and <strong>Pause</strong> for finer control.
-                   </li>
-                   <li>
-                     <span className="text-gray-300 font-medium">Reading History:</span> Manually &quot;Mark as Read&quot; (outline checkmark) to set progress to 100%. Unread resets to 0%.
-                   </li>
-                   <li>
-                     <span className="text-gray-300 font-medium">Data Backup:</span> Reading History & Generated Stories are now included in Data Export/Import.
-                   </li>
-                </ul>
-              </div>
-            </div>
-          </div>
-
-          {/* Version 4.0.0 */}
-          <div>
-            <div className="flex items-center gap-2 mb-3">
-              <span className="px-2 py-1 bg-gray-700 text-gray-300 rounded text-sm font-bold">v4.0.0</span>
-            </div>
-            <div className="space-y-3 pl-3 border-l-2 border-violet-500">
-              <div>
-                <h4 className="text-sm font-medium text-white">📖 Enhanced Practice Reading</h4>
+                <h4 className="text-sm font-medium text-white">🚀 Rebranding: CoachMyEnglish</h4>
                 <p className="text-xs text-gray-400 mt-1">
-                  Complete overhaul of the Practice Reading experience. Now powered by a dedicated <strong>Article Reader</strong> engine.
+                  We are excited to introduce our new identity: <strong>CoachMyEnglish</strong>!
+                  This major update brings a fresh new look, a friendly brain mascot logo, and a unified learning experience.
+                </p>
+              </div>
+
+              <div>
+                <h4 className="text-sm font-medium text-white">📖 Unified Article Reader</h4>
+                <p className="text-xs text-gray-400 mt-1">
+                  A powerful, consistent reading engine across News, Stories, and Conversations.
                 </p>
                 <ul className="list-disc list-inside text-xs text-gray-400 mt-1 space-y-1">
                    <li>
-                     <span className="text-gray-300 font-medium">Advanced TTS:</span> Full playback controls (Play, Pause, Stop), paragraph skipping, and auto-scrolling.
-                   </li>
-                   <li>
-                     <span className="text-gray-300 font-medium">Interactive Learning:</span> Click any word for instant dictionary lookup, translation, and pronunciation. Save words directly to your vocabulary.
+                     <span className="text-gray-300 font-medium">Advanced TTS Controls:</span> Full playback control (Play, Pause, Stop), paragraph skipping, and auto-scrolling. 
+                     Paragraph play buttons now smartly toggle state.
                    </li>
                    <li>
                      <span className="text-gray-300 font-medium">Auto-Translate:</span> Toggle instant Vietnamese translation for the active paragraph while listening.
                    </li>
+                   <li>
+                     <span className="text-gray-300 font-medium">Interactive Learning:</span> Click any word for instant dictionary lookup, translation, and pronunciation.
+                   </li>
                 </ul>
               </div>
+
               <div>
-                <h4 className="text-sm font-medium text-white">⚙️ Core Improvements</h4>
-                <p className="text-xs text-gray-400 mt-1">
-                  Fixed <strong>Volume Control</strong> to work universally across all high-quality voices (Edge, ElevenLabs).
-                  Improved <strong>History Management</strong> with delete functionality and better visual organization.
-                  Removed unreliable image generation for a cleaner, faster experience.
-                </p>
+                <h4 className="text-sm font-medium text-white">🎓 IELTS & Smart Reading</h4>
+                <ul className="list-disc list-inside text-xs text-gray-400 mt-1 space-y-1">
+                   <li>
+                     <span className="text-gray-300 font-medium">IELTS Support:</span> Stories organized by IELTS Band (4.0 - 9.0) with auto-mapping to CEFR levels.
+                   </li>
+                   <li>
+                     <span className="text-gray-300 font-medium">Reading History:</span> Manually &quot;Mark as Read&quot; to track progress. Includes backup support for history and generated stories.
+                   </li>
+                </ul>
+              </div>
+
+              <div>
+                <h4 className="text-sm font-medium text-white">🗣️ Enhanced Conversation Mode</h4>
+                <ul className="list-disc list-inside text-xs text-gray-400 mt-1 space-y-1">
+                   <li>
+                     <span className="text-gray-300 font-medium">Immersive Audio:</span> Refined TTS with persistent voice assignments for speakers and hidden speaker names for better listening focus.
+                   </li>
+                   <li>
+                     <span className="text-gray-300 font-medium">Core Improvements:</span> Universal volume control across all high-quality voices (Edge, ElevenLabs). Improved history management.
+                   </li>
+                </ul>
               </div>
             </div>
           </div>

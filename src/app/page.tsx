@@ -264,8 +264,8 @@ export default function SearchPage() {
           <div className="flex justify-center">
             <img 
               src="/logo.png" 
-              alt="matgoc-voca" 
-              className="w-40 h-40 md:w-52 md:h-52 object-cover rounded-full border-4 border-violet-500/30 shadow-2xl shadow-violet-500/20"
+              alt="CoachMyEnglish" 
+              className="w-40 h-40 md:w-52 md:h-52 object-cover rounded-full"
             />
           </div>
           
