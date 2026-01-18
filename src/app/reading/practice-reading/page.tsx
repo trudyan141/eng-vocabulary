@@ -7,10 +7,11 @@ import { stopCurrentAudio } from '@/services/tts';
 import { 
   GeneratedStory, 
   ReadingHistoryItem,
+  ReadingMode,
 } from '@/types/reading';
 import { 
   Send, Loader2, Plus, 
-  Menu, X, Trash2, CheckCircle, Circle
+  Menu, X, Trash2, CheckCircle, Circle, MessageSquare, BookOpen
 } from 'lucide-react';
 import Link from 'next/link';
 import ArticleReader from '@/components/reading/ArticleReader';
@@ -41,6 +42,7 @@ function saveToHistory(story: GeneratedStory): void {
       duration: story.duration,
       createdAt: story.createdAt,
       progress: 0,
+      mode: story.mode || 'story', // Include mode tag
     };
     
     // Check if updating existing item to preserve progress and read status
@@ -85,13 +87,21 @@ function deleteStory(id: string): ReadingHistoryItem[] {
   }
 }
 
-// Suggested prompts
-const SUGGESTED_PROMPTS = [
+// Suggested prompts - organized by mode
+const SUGGESTED_STORY_PROMPTS = [
   '📚 Self-help story 5 min B1',
   '🌍 World travel A2 3 min',
   '🔬 Science article B2',
   '📖 Random story for me',
   '💼 Business English C1',
+];
+
+const SUGGESTED_CONVERSATION_PROMPTS = [
+  '☕ Coffee shop chat A2 3 min',
+  '🏢 Job interview B2 5 min',
+  '✈️ Airport check-in A1 2 min',
+  '🛒 Shopping conversation B1',
+  '🎓 Study group discussion C1',
 ];
 
 export default function PracticeReadingPage() {
@@ -101,6 +111,7 @@ export default function PracticeReadingPage() {
   const [error, setError] = useState<string | null>(null);
   const [inputText, setInputText] = useState('');
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [mode, setMode] = useState<ReadingMode>('story');
   
   const { settings } = useSettings();
   const inputRef = useRef<HTMLTextAreaElement>(null);
@@ -127,7 +138,7 @@ export default function PracticeReadingPage() {
           'Content-Type': 'application/json',
           'x-gemini-key': settings.geminiApiKey || '',
         },
-        body: JSON.stringify({ prompt: text }),
+        body: JSON.stringify({ prompt: text, mode }),
       });
 
       const data = await response.json();
@@ -150,7 +161,7 @@ export default function PracticeReadingPage() {
     } finally {
       setIsLoading(false);
     }
-  }, [inputText, settings.geminiApiKey]);
+  }, [inputText, settings.geminiApiKey, mode]);
 
   // Load story from history
   const handleLoadStory = useCallback((id: string) => {
@@ -186,7 +197,8 @@ export default function PracticeReadingPage() {
     setHistory(prev => {
       const updated = prev.map(item => {
         if (item.id === id) {
-          const newIsRead = !item.isRead;
+          const isCurrentlyRead = item.progress === 100;
+          const newIsRead = !isCurrentlyRead;
           return { 
             ...item, 
             isRead: newIsRead,
@@ -207,7 +219,9 @@ export default function PracticeReadingPage() {
     setHistory(prev => {
       const updated = prev.map(item => {
         if (item.id === currentStory.id) {
-          return { ...item, progress };
+          // Sync isRead strictly with progress
+          const isRead = progress === 100;
+          return { ...item, progress, isRead };
         }
         return item;
       });
@@ -247,7 +261,9 @@ export default function PracticeReadingPage() {
           <hr className="border-gray-800 mb-4" />
 
           <div className="flex-1 overflow-y-auto space-y-2">
-            {history.map((item) => (
+            {history.map((item) => {
+              const isItemRead = item.progress === 100;
+              return (
               <div 
                 key={item.id}
                 className="relative group"
@@ -262,7 +278,9 @@ export default function PracticeReadingPage() {
                 >
                   <p className="text-sm text-white font-medium truncate">{item.title}</p>
                   <div className="flex items-center gap-2 mt-1 text-xs text-gray-400">
-                    <span className="px-1.5 py-0.5 bg-gray-700 rounded">{item.cefrLevel}</span>
+                    <span className={`px-1.5 py-0.5 rounded ${item.mode === 'conversation' ? 'bg-blue-600' : 'bg-gray-700'}`}>
+                      {item.mode === 'conversation' ? '💬' : '📖'} {item.cefrLevel}
+                    </span>
                     <span>{item.duration} min</span>
                   </div>
                   {/* Progress bar */}
@@ -285,13 +303,13 @@ export default function PracticeReadingPage() {
                 <button
                   onClick={(e) => handleToggleRead(e, item.id)}
                   className={`absolute right-2 top-2 p-1.5 rounded-full transition-all ${
-                    item.isRead 
+                    isItemRead 
                       ? 'text-green-500 hover:bg-green-500/10' 
                       : 'text-gray-600 hover:text-gray-400 hover:bg-gray-800'
                   }`}
-                  title={item.isRead ? "Mark as unread" : "Mark as read"}
+                  title={isItemRead ? "Mark as unread" : "Mark as read"}
                 >
-                  {item.isRead ? <CheckCircle size={16} /> : <Circle size={16} />}
+                  {isItemRead ? <CheckCircle size={16} /> : <Circle size={16} />}
                 </button>
 
                 {/* Delete Action - Visible on hover, bottom right */}
@@ -303,7 +321,8 @@ export default function PracticeReadingPage() {
                   <Trash2 size={14} />
                 </button>
               </div>
-            ))}
+              );
+            })}
             {history.length === 0 && (
               <p className="text-center text-gray-500 text-sm py-4">No stories yet</p>
             )}
@@ -327,7 +346,7 @@ export default function PracticeReadingPage() {
           <ArticleReader 
             title={currentStory.title}
             content={currentStory.content}
-            source={`AI Generated • ${currentStory.cefrLevel}`}
+            source={`AI Generated • ${currentStory.cefrLevel}${currentStory.mode === 'conversation' ? ' • Conversation' : ''}`}
             author="Gemini AI"
             pubDate={currentStory.createdAt}
             imageUrl={currentStory.imageUrl}
@@ -342,6 +361,9 @@ export default function PracticeReadingPage() {
             highlightedWords={currentStory.vocabularyWords?.map(v => v.word) || []}
             vocabulary={currentStory.vocabularyWords}
             onProgressUpdate={handleProgressUpdate}
+            mode={currentStory.mode}
+            voicePair={currentStory.voicePair}
+            conversationLines={currentStory.conversationLines}
           />
         ) : (
           <div className="flex-1 flex flex-col pt-4">
@@ -384,6 +406,34 @@ export default function PracticeReadingPage() {
                   </div>
                 )}
 
+                {/* Mode Selector */}
+                <div className="flex justify-center mb-6">
+                  <div className="inline-flex bg-gray-800 rounded-lg p-1 gap-1">
+                    <button
+                      onClick={() => setMode('story')}
+                      className={`flex items-center gap-2 px-4 py-2 rounded-md text-sm font-medium transition-all ${
+                        mode === 'story'
+                          ? 'bg-violet-600 text-white'
+                          : 'text-gray-400 hover:text-white hover:bg-gray-700'
+                      }`}
+                    >
+                      <BookOpen size={16} />
+                      Story
+                    </button>
+                    <button
+                      onClick={() => setMode('conversation')}
+                      className={`flex items-center gap-2 px-4 py-2 rounded-md text-sm font-medium transition-all ${
+                        mode === 'conversation'
+                          ? 'bg-violet-600 text-white'
+                          : 'text-gray-400 hover:text-white hover:bg-gray-700'
+                      }`}
+                    >
+                      <MessageSquare size={16} />
+                      Conversation
+                    </button>
+                  </div>
+                </div>
+
                 {/* Input area */}
                 <div className="relative mb-6">
                   <textarea
@@ -410,7 +460,7 @@ export default function PracticeReadingPage() {
 
                 {/* Suggested prompts */}
                 <div className="flex flex-wrap justify-center gap-2 mb-6">
-                  {SUGGESTED_PROMPTS.map((prompt, i) => (
+                  {(mode === 'conversation' ? SUGGESTED_CONVERSATION_PROMPTS : SUGGESTED_STORY_PROMPTS).map((prompt: string, i: number) => (
                     <button
                       key={i}
                       onClick={() => handleGenerate(prompt)}

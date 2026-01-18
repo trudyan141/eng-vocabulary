@@ -1,23 +1,30 @@
 'use client';
 
-import { useState, useEffect, useRef, useCallback } from 'react';
-import Image from 'next/image';
-import { 
-  Loader2, PlayCircle, Clock, PauseCircle, RotateCw
-} from 'lucide-react';
+import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
+import { Loader2, PlayCircle, PauseCircle } from 'lucide-react';
 import { getSettings, getWordByText } from '@/services/storage';
-import { speakSentence, stopCurrentAudio, setTTSVolume, playURL, pauseCurrentAudio, resumeCurrentAudio } from '@/services/tts';
+import { speakSentence, stopCurrentAudio, setTTSVolume, playURL, pauseCurrentAudio, resumeCurrentAudio, createSpeakerVoiceMap, speakConversationLine } from '@/services/tts';
 import { AppSettings } from '@/types';
 import { lookupWord, extractPhonetics, extractExamplesFromEntry } from '@/services/dictionary';
 import { translateToVietnamese } from '@/services/translation';
 import { useWords } from '@/hooks/useWords';
 import type { DictionaryEntry, ExampleSentence, SavedWord } from '@/types';
 import { getVietnamesePronunciation, getCachedPronunciation, cachePronunciation } from '@/services/pronunciation';
+import type { ReadingMode, VoicePair, ConversationLine } from '@/types/reading';
 
 // Subcomponents
 import ReaderControls from './article/ReaderControls';
 import WordTooltip from './article/WordTooltip';
 import VocabularyList from './article/VocabularyList';
+import ArticleImage from './article/ArticleImage';
+import ArticleHeader from './article/ArticleHeader';
+// ArticleParagraph will be used for future refactoring
+
+// Speaker color palette for unique speaker identification (defined outside component for stable reference)
+const SPEAKER_COLORS = [
+  'text-pink-400', 'text-cyan-400', 'text-yellow-400', 'text-green-400',
+  'text-orange-400', 'text-purple-400', 'text-teal-400', 'text-rose-400'
+];
 
 interface ArticleReaderProps {
   title: string;
@@ -32,6 +39,10 @@ interface ArticleReaderProps {
   highlightedWords?: string[];
   vocabulary?: {word: string; meaning: string; partOfSpeech?: string}[];
   onProgressUpdate?: (progress: number) => void;
+  // Conversation mode props
+  mode?: ReadingMode;
+  voicePair?: VoicePair;
+  conversationLines?: ConversationLine[];
 }
 
 export default function ArticleReader({
@@ -46,27 +57,42 @@ export default function ArticleReader({
   isLoading = false,
   highlightedWords = [],
   vocabulary = [],
-  onProgressUpdate
+  onProgressUpdate,
+  mode = 'story',
+  voicePair,
+  conversationLines,
 }: ArticleReaderProps) {
-    console.log('ArticleReader', { title, content, source, author, pubDate, imageUrl, link, onBack, isLoading, highlightedWords, vocabulary, onProgressUpdate });
+    console.log('ArticleReader', { title, content, source, author, pubDate, imageUrl, link, onBack, isLoading, highlightedWords, vocabulary, onProgressUpdate, mode, voicePair, conversationLines });
   // Text-to-speech state
   const [isSpeaking, setIsSpeaking] = useState(false);
-  const [imageError, setImageError] = useState(false);
-  const [imageReady, setImageReady] = useState(false);
-  const [retryCount, setRetryCount] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
-
-  // Delay image loading to allow generation time
-  useEffect(() => {
-    if (imageUrl) {
-      const timer = setTimeout(() => setImageReady(true), 5000);
-      return () => clearTimeout(timer);
-    }
-  }, [imageUrl]);
   const [currentParagraph, setCurrentParagraph] = useState<number>(-1);
   const [ttsSettings, setTtsSettings] = useState<AppSettings['tts'] | null>(null);
   const [geminiApiKey, setGeminiApiKey] = useState<string>('');
   const paragraphsRef = useRef<string[]>([]);
+  
+  // Create speaker voice map for conversation mode (memoized)
+  const speakerVoiceMap = useMemo(() => {
+    if (mode !== 'conversation' || !conversationLines) return new Map();
+    const uniqueSpeakers = Array.from(
+      new Map(conversationLines.map(line => [line.speaker, { name: line.speaker, gender: line.gender }])).values()
+    );
+    return createSpeakerVoiceMap(uniqueSpeakers);
+  }, [mode, conversationLines]);
+  
+  // Create speaker color map (memoized)
+  const speakerColorMap = useMemo(() => {
+    if (mode !== 'conversation' || !conversationLines) return new Map<string, string>();
+    const colorMap = new Map<string, string>();
+    const seenSpeakers: string[] = [];
+    conversationLines.forEach(line => {
+      if (!seenSpeakers.includes(line.speaker)) {
+        colorMap.set(line.speaker, SPEAKER_COLORS[seenSpeakers.length % SPEAKER_COLORS.length]);
+        seenSpeakers.push(line.speaker);
+      }
+    });
+    return colorMap;
+  }, [mode, conversationLines]);
   
   // Auto-translate state
   const [autoTranslate, setAutoTranslate] = useState(false);
@@ -215,10 +241,18 @@ export default function ArticleReader({
       setTtsSettings(settings);
     } catch {
       settings = ttsSettings;
-      if (!settings) return;
+      if (!settings && mode !== 'conversation') return; // Only require settings for story mode
     }
     
-    const paragraphs = [title, ...content.split('\n\n').map(p => getPlainText(p))].filter(p => p.trim().length > 0);
+    // Build paragraphs based on mode
+    let paragraphs: string[];
+    if (mode === 'conversation' && conversationLines) {
+      // For conversation: title + conversation lines (text only)
+      paragraphs = [title, ...conversationLines.map(line => line.text)];
+    } else {
+      // For story: title + content paragraphs
+      paragraphs = [title, ...content.split('\n\n').map(p => getPlainText(p))].filter(p => p.trim().length > 0);
+    }
     paragraphsRef.current = paragraphs;
     
     isSpeakingRef.current = true;
@@ -255,17 +289,32 @@ export default function ArticleReader({
       
       try {
         const currentVolume = isMuted ? 0 : volume;
-        await speakSentence(text, settings, { volume: currentVolume });
+        
+        // Use different TTS based on mode
+        if (mode === 'conversation' && conversationLines && idx > 0) {
+          // For conversation lines (idx 0 is title, use normal TTS)
+          const lineIdx = idx - 1;
+          const line = conversationLines[lineIdx];
+          const voiceId = speakerVoiceMap.get(line.speaker) || 'en-US-AvaNeural';
+          
+          await speakConversationLine(text, voiceId, { volume: currentVolume });
+        } else {
+          // For story mode or title, use settings-based TTS
+          if (settings) {
+            await speakSentence(text, settings, { volume: currentVolume });
+          }
+        }
       } catch (err) {
         console.error('TTS error:', err);
       }
     }
     
     if (isSpeakingRef.current) {
+      // Mark as completed - keep progress at 100% by not resetting currentParagraph
       isSpeakingRef.current = false;
       setIsSpeaking(false);
       setIsPaused(false);
-      setCurrentParagraph(0);
+      // Don't reset currentParagraph to 0 - keep it at the last index for 100% progress
     }
   };
   
@@ -491,18 +540,6 @@ export default function ArticleReader({
     setVietnamesePron(null);
   }, []);
 
-  const formatDate = (dateStr?: string) => {
-    if (!dateStr) return '';
-    try {
-      const date = new Date(dateStr);
-      if (isNaN(date.getTime())) return dateStr;
-      return date.toLocaleDateString('vi-VN', { 
-        day: 'numeric', month: 'short', year: 'numeric',
-        hour: '2-digit', minute: '2-digit'
-      });
-    } catch { return dateStr; }
-  };
-
   return (
     <div className="relative pb-20"> 
       {/* Sticky Header */}
@@ -540,155 +577,180 @@ export default function ArticleReader({
 
           {!isLoading && (
             <>
-              {imageUrl && !imageError && (
-                <div className="w-full h-64 md:h-80 bg-gray-800 relative group">
-                  {!imageReady ? (
-                    <div className="w-full h-full flex flex-col items-center justify-center text-gray-400 gap-3">
-                      <Loader2 className="w-8 h-8 animate-spin text-violet-400" />
-                      <span className="text-sm">Creating illustration...</span>
-                    </div>
-                  ) : (
-                    <>
-                      <img 
-                        src={`${imageUrl}&retry=${retryCount}`} 
-                        alt={title} 
-                        className="w-full h-full object-cover animate-in fade-in duration-700"
-                        onError={() => setImageError(true)}
-                      />
-                      <button
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setRetryCount(prev => prev + 1);
-                        }}
-                        className="absolute top-2 right-2 p-2 bg-black/50 hover:bg-black/70 text-white rounded-full opacity-0 group-hover:opacity-100 transition-opacity backdrop-blur-sm"
-                        title="Reload image"
-                      >
-                        <RotateCw size={16} />
-                      </button>
-                    </>
-                  )}
-                </div>
+              {imageUrl && (
+                <ArticleImage 
+                  imageUrl={imageUrl} 
+                  title={title} 
+                  loadDelay={2500}
+                />
               )}
               
-              <div className="p-6 space-y-4">
-                <div className="flex flex-wrap items-center gap-2 text-sm">
-                  {source && <span className="px-3 py-1 bg-violet-500/20 text-violet-400 rounded-full font-medium">{source}</span>}
-                  {author && <span className="text-gray-400">by {author}</span>}
-                  {pubDate && (
-                    <span className="flex items-center gap-1 text-gray-500">
-                      <Clock size={14} /> {formatDate(pubDate)}
-                    </span>
-                  )}
-                </div>
-                
-                {/* Title */}
-                <div className="flex items-start gap-2 group mb-4">
-                  <button onClick={() => handleParagraphClick(0)} className="flex-shrink-0 mt-2 text-violet-400 hover:text-violet-300 transition-colors">
-                    {isSpeaking && currentParagraph === 0 && !isPaused ? <PauseCircle size={24} /> : <PlayCircle size={24} />}
-                  </button>
-                  <div className="flex-1 min-w-0">
-                    <h1 className={`text-2xl md:text-3xl font-bold text-white leading-tight break-words transition-colors ${isSpeaking && currentParagraph === 0 ? 'bg-violet-900/30 -mx-2 px-2 py-1 rounded' : ''}`}>
-                      {title}
-                    </h1>
-                    {isSpeaking && currentParagraph === 0 && autoTranslate && (
-                      <div className="text-blue-300 text-base italic mt-2 -mx-2 px-2 py-2 bg-blue-900/20 rounded border-l-2 border-blue-500">
-                        {translationLoading ? <span className="flex items-center gap-2"><Loader2 size={14} className="animate-spin"/> Translating...</span> : (currentTranslation && <span>🇻🇳 {currentTranslation}</span>)}
-                      </div>
-                    )}
-                  </div>
-                </div>
-                
-                {/* Body Paragraphs */}
+              <ArticleHeader
+                title={title}
+                source={source}
+                author={author}
+                pubDate={pubDate}
+                isSpeaking={isSpeaking}
+                isPaused={isPaused}
+                currentParagraph={currentParagraph}
+                autoTranslate={autoTranslate}
+                currentTranslation={currentTranslation}
+                translationLoading={translationLoading}
+                onTitleClick={() => handleParagraphClick(0)}
+              />
+              
+              <div className="p-6 pt-0 space-y-4">
+                {/* Body Paragraphs / Conversation Lines */}
                 <div className="space-y-4" onMouseUp={handleTextSelection} onTouchEnd={handleTextSelection}>
-                  {content.split('\n\n').map((paragraph, idx) => {
-                    const paragraphIndex = idx + 1; // 0 is title
-                    const isCurrentParagraph = isSpeaking && currentParagraph === paragraphIndex;
-                    
-                    if (paragraph.startsWith('## ')) {
-                       return (
-                        <div key={idx} ref={el => { paragraphRefs.current[paragraphIndex] = el; }} className="flex items-start gap-2 group mt-6 mb-2">
-                          <button onClick={() => handleParagraphClick(paragraphIndex)} className="flex-shrink-0 mt-1.5 text-violet-400 hover:text-violet-300">
-                            {isCurrentParagraph && !isPaused ? <PauseCircle size={20} /> : <PlayCircle size={20} />}
-                          </button>
-                          <h2 className={`flex-1 min-w-0 text-xl md:text-2xl font-bold text-violet-300 break-words ${isCurrentParagraph ? 'bg-violet-900/30 -mx-2 px-2 rounded' : ''}`}>
-                            {paragraph.replace('## ', '')}
-                          </h2>
-                        </div>
-                      );
-                    }
-                    if (paragraph.startsWith('### ')) {
+                  {mode === 'conversation' && conversationLines ? (
+                    // Conversation mode: render each line with styled speaker name
+                    conversationLines.map((line, idx) => {
+                      const paragraphIndex = idx + 1; // 0 is title
+                      const isCurrentParagraph = isSpeaking && currentParagraph === paragraphIndex;
+                      const words = line.text.split(/(\*\*[^*]+\*\*)/g);
+                      const nameColor = speakerColorMap.get(line.speaker) || 'text-gray-400';
+                      
                       return (
-                        <div key={idx} ref={el => { paragraphRefs.current[paragraphIndex] = el; }} className="flex items-start gap-2 group mt-4 mb-2">
-                          <button onClick={() => handleParagraphClick(paragraphIndex)} className="flex-shrink-0 mt-1 text-violet-400 hover:text-violet-300">
+                        <div key={idx} ref={el => { paragraphRefs.current[paragraphIndex] = el; }} className="flex items-start gap-2 group">
+                          <button onClick={() => handleParagraphClick(paragraphIndex)} className="flex-shrink-0 mt-1.5 text-gray-500 hover:text-violet-400">
                             {isCurrentParagraph && !isPaused ? <PauseCircle size={18} /> : <PlayCircle size={18} />}
                           </button>
-                          <h3 className={`flex-1 min-w-0 text-lg md:text-xl font-semibold text-violet-200 break-words ${isCurrentParagraph ? 'bg-violet-900/30 -mx-2 px-2 rounded' : ''}`}>
-                            {paragraph.replace('### ', '')}
-                          </h3>
+                          <div className="flex-1 min-w-0">
+                            <p className={`text-gray-300 text-base md:text-lg leading-relaxed break-words select-none ${isCurrentParagraph ? 'bg-violet-900/30 -mx-2 px-2 py-1 rounded text-white' : ''}`}>
+                              {/* Styled speaker name */}
+                              <span className={`${nameColor} font-semibold text-sm mr-2`}>{line.speaker}:</span>
+                              {words.map((part, i) => {
+                                const isBold = part.startsWith('**') && part.endsWith('**');
+                                const textContent = isBold ? part.slice(2, -2) : part;
+                                const subWords = textContent.split(/(\s+)/);
+                                
+                                return (
+                                  <span key={i} className={isBold ? "text-amber-400 font-bold" : ""}>
+                                    {subWords.map((word, wIdx) => {
+                                      if (word.match(/^\s+$/)) return <span key={wIdx}>{word}</span>;
+                                      return (
+                                        <span 
+                                          key={wIdx}
+                                          className={`cursor-pointer hover:bg-violet-500/20 hover:text-violet-300 active:bg-violet-500/40 rounded px-0.5 -mx-0.5 transition-colors ${
+                                            !isBold && highlightedWords.some(hw => hw.toLowerCase() === word.toLowerCase().replace(/[.,!?;:()"']/g, '')) 
+                                              ? 'text-amber-400 font-bold' 
+                                              : ''
+                                          }`}
+                                          onClick={(e) => {
+                                            e.stopPropagation();
+                                            const rect = e.currentTarget.getBoundingClientRect();
+                                            showTooltipAt(word.replace(/[.,!?;:()"']/g, ''), rect);
+                                          }}
+                                        >
+                                          {word}
+                                        </span>
+                                      );
+                                    })}
+                                  </span>
+                                );
+                              })}
+                            </p>
+                            {isCurrentParagraph && autoTranslate && (
+                              <div className="text-blue-300 text-base italic mt-2 -mx-2 px-2 py-2 bg-blue-900/20 rounded border-l-2 border-blue-500">
+                                {translationLoading ? <span className="flex items-center gap-2"><Loader2 size={14} className="animate-spin"/> Translating...</span> : (currentTranslation && <span>🇻🇳 {currentTranslation}</span>)}
+                              </div>
+                            )}
+                          </div>
                         </div>
                       );
-                    }
-                    if (paragraph.startsWith('#### ')) {
-                       return (
-                        <div key={idx} ref={el => { paragraphRefs.current[paragraphIndex] = el; }} className="flex items-start gap-2 group mt-3 mb-1">
-                          <button onClick={() => handleParagraphClick(paragraphIndex)} className="flex-shrink-0 mt-0.5 text-violet-400 hover:text-violet-300">
-                            {isCurrentParagraph && !isPaused ? <PauseCircle size={16} /> : <PlayCircle size={16} />}
-                          </button>
-                          <h4 className={`flex-1 min-w-0 text-base md:text-lg font-semibold text-gray-200 break-words ${isCurrentParagraph ? 'bg-violet-900/30 -mx-2 px-2 rounded' : ''}`}>
-                            {paragraph.replace('#### ', '')}
-                          </h4>
-                        </div>
-                      );
-                    }
+                    })
+                  ) : (
+                    // Story mode: render paragraphs with headings
+                    content.split('\n\n').map((paragraph, idx) => {
+                      const paragraphIndex = idx + 1; // 0 is title
+                      const isCurrentParagraph = isSpeaking && currentParagraph === paragraphIndex;
+                      
+                      if (paragraph.startsWith('## ')) {
+                         return (
+                          <div key={idx} ref={el => { paragraphRefs.current[paragraphIndex] = el; }} className="flex items-start gap-2 group mt-6 mb-2">
+                            <button onClick={() => handleParagraphClick(paragraphIndex)} className="flex-shrink-0 mt-1.5 text-violet-400 hover:text-violet-300">
+                              {isCurrentParagraph && !isPaused ? <PauseCircle size={20} /> : <PlayCircle size={20} />}
+                            </button>
+                            <h2 className={`flex-1 min-w-0 text-xl md:text-2xl font-bold text-violet-300 break-words ${isCurrentParagraph ? 'bg-violet-900/30 -mx-2 px-2 rounded' : ''}`}>
+                              {paragraph.replace('## ', '')}
+                            </h2>
+                          </div>
+                        );
+                      }
+                      if (paragraph.startsWith('### ')) {
+                        return (
+                          <div key={idx} ref={el => { paragraphRefs.current[paragraphIndex] = el; }} className="flex items-start gap-2 group mt-4 mb-2">
+                            <button onClick={() => handleParagraphClick(paragraphIndex)} className="flex-shrink-0 mt-1 text-violet-400 hover:text-violet-300">
+                              {isCurrentParagraph && !isPaused ? <PauseCircle size={18} /> : <PlayCircle size={18} />}
+                            </button>
+                            <h3 className={`flex-1 min-w-0 text-lg md:text-xl font-semibold text-violet-200 break-words ${isCurrentParagraph ? 'bg-violet-900/30 -mx-2 px-2 rounded' : ''}`}>
+                              {paragraph.replace('### ', '')}
+                            </h3>
+                          </div>
+                        );
+                      }
+                      if (paragraph.startsWith('#### ')) {
+                         return (
+                          <div key={idx} ref={el => { paragraphRefs.current[paragraphIndex] = el; }} className="flex items-start gap-2 group mt-3 mb-1">
+                            <button onClick={() => handleParagraphClick(paragraphIndex)} className="flex-shrink-0 mt-0.5 text-violet-400 hover:text-violet-300">
+                              {isCurrentParagraph && !isPaused ? <PauseCircle size={16} /> : <PlayCircle size={16} />}
+                            </button>
+                            <h4 className={`flex-1 min-w-0 text-base md:text-lg font-semibold text-gray-200 break-words ${isCurrentParagraph ? 'bg-violet-900/30 -mx-2 px-2 rounded' : ''}`}>
+                              {paragraph.replace('#### ', '')}
+                            </h4>
+                          </div>
+                        );
+                      }
 
-                    // Standard paragraph
-                    const parts = paragraph.split(/(\*\*[^*]+\*\*)/g);
-                    return (
-                      <div key={idx} ref={el => { paragraphRefs.current[paragraphIndex] = el; }} className="flex items-start gap-2 group">
-                        <button onClick={() => handleParagraphClick(paragraphIndex)} className="flex-shrink-0 mt-1.5 text-gray-500 hover:text-violet-400">
-                          {isCurrentParagraph && !isPaused ? <PauseCircle size={18} /> : <PlayCircle size={18} />}
-                        </button>
-                        <div className="flex-1 min-w-0">
-                          <p className={`text-gray-300 text-base md:text-lg leading-relaxed break-words select-none ${isCurrentParagraph ? 'bg-violet-900/30 -mx-2 px-2 py-1 rounded text-white' : ''}`}>
-                            {parts.map((part, i) => {
-                              const isBold = part.startsWith('**') && part.endsWith('**');
-                              const textContent = isBold ? part.slice(2, -2) : part;
-                              const words = textContent.split(/(\s+)/);
-                              return (
-                                <span key={i} className={isBold ? "text-white font-semibold" : ""}>
-                                  {words.map((word, wIdx) => {
-                                    if (word.match(/^\s+$/)) return <span key={wIdx}>{word}</span>;
-                                    return (
-                                      <span 
-                                        key={wIdx}
-                                        className={`cursor-pointer hover:bg-violet-500/20 hover:text-violet-300 active:bg-violet-500/40 rounded px-0.5 -mx-0.5 transition-colors ${
-                                          highlightedWords.some(hw => hw.toLowerCase() === word.toLowerCase().replace(/[.,!?;:()"']/g, '')) 
-                                            ? 'text-amber-400 font-bold' 
-                                            : ''
-                                        }`}
-                                        onClick={(e) => {
-                                          e.stopPropagation();
-                                          const rect = e.currentTarget.getBoundingClientRect();
-                                          showTooltipAt(word.replace(/[.,!?;:()"']/g, ''), rect);
-                                        }}
-                                      >
-                                        {word}
-                                      </span>
-                                    );
-                                  })}
-                                </span>
-                              );
-                            })}
-                          </p>
-                          {isCurrentParagraph && autoTranslate && (
-                            <div className="text-blue-300 text-base italic mt-2 -mx-2 px-2 py-2 bg-blue-900/20 rounded border-l-2 border-blue-500">
-                              {translationLoading ? <span className="flex items-center gap-2"><Loader2 size={14} className="animate-spin"/> Translating...</span> : (currentTranslation && <span>🇻🇳 {currentTranslation}</span>)}
-                            </div>
-                          )}
+                      // Standard paragraph
+                      const parts = paragraph.split(/(\*\*[^*]+\*\*)/g);
+                      return (
+                        <div key={idx} ref={el => { paragraphRefs.current[paragraphIndex] = el; }} className="flex items-start gap-2 group">
+                          <button onClick={() => handleParagraphClick(paragraphIndex)} className="flex-shrink-0 mt-1.5 text-gray-500 hover:text-violet-400">
+                            {isCurrentParagraph && !isPaused ? <PauseCircle size={18} /> : <PlayCircle size={18} />}
+                          </button>
+                          <div className="flex-1 min-w-0">
+                            <p className={`text-gray-300 text-base md:text-lg leading-relaxed break-words select-none ${isCurrentParagraph ? 'bg-violet-900/30 -mx-2 px-2 py-1 rounded text-white' : ''}`}>
+                              {parts.map((part, i) => {
+                                const isBold = part.startsWith('**') && part.endsWith('**');
+                                const textContent = isBold ? part.slice(2, -2) : part;
+                                const words = textContent.split(/(\s+)/);
+                                return (
+                                  <span key={i} className={isBold ? "text-white font-semibold" : ""}>
+                                    {words.map((word, wIdx) => {
+                                      if (word.match(/^\s+$/)) return <span key={wIdx}>{word}</span>;
+                                      return (
+                                        <span 
+                                          key={wIdx}
+                                          className={`cursor-pointer hover:bg-violet-500/20 hover:text-violet-300 active:bg-violet-500/40 rounded px-0.5 -mx-0.5 transition-colors ${
+                                            highlightedWords.some(hw => hw.toLowerCase() === word.toLowerCase().replace(/[.,!?;:()"']/g, '')) 
+                                              ? 'text-amber-400 font-bold' 
+                                              : ''
+                                          }`}
+                                          onClick={(e) => {
+                                            e.stopPropagation();
+                                            const rect = e.currentTarget.getBoundingClientRect();
+                                            showTooltipAt(word.replace(/[.,!?;:()"']/g, ''), rect);
+                                          }}
+                                        >
+                                          {word}
+                                        </span>
+                                      );
+                                    })}
+                                  </span>
+                                );
+                              })}
+                            </p>
+                            {isCurrentParagraph && autoTranslate && (
+                              <div className="text-blue-300 text-base italic mt-2 -mx-2 px-2 py-2 bg-blue-900/20 rounded border-l-2 border-blue-500">
+                                {translationLoading ? <span className="flex items-center gap-2"><Loader2 size={14} className="animate-spin"/> Translating...</span> : (currentTranslation && <span>🇻🇳 {currentTranslation}</span>)}
+                              </div>
+                            )}
+                          </div>
                         </div>
-                      </div>
-                    );
-                  })}
+                      );
+                    })
+                  )}
                 </div>
               </div>
             </>

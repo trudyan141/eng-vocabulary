@@ -1,8 +1,16 @@
-// Reading Story Generation API - Uses Gemini AI
+// Reading Story/Conversation Generation API - Uses Gemini AI
 import { NextRequest, NextResponse } from 'next/server';
 import { GoogleGenerativeAI } from '@google/generative-ai';
-import { GeneratedStory, CEFRLevel, calculateTargetWordCount } from '@/types/reading';
+import { 
+  GeneratedStory, 
+  CEFRLevel, 
+  ReadingMode,
+  VoicePair,
+  ConversationLine,
+  calculateTargetWordCount 
+} from '@/types/reading';
 import { GEMINI_MODEL } from '@/constants/ai';
+
 const CEFR_LEVELS: CEFRLevel[] = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
 
 function randomCEFRLevel(): CEFRLevel {
@@ -18,10 +26,67 @@ function generateId(): string {
   return Date.now().toString(36) + Math.random().toString(36).substr(2, 9);
 }
 
+// Conversation prompt template
+function getConversationPrompt(
+  finalCefrLevel: CEFRLevel, 
+  targetWordCount: number, 
+  finalDuration: number, 
+  topic: string | undefined, 
+  ieltsLevel: string | undefined,
+  prompt: string | undefined
+): string {
+  return `You are a creative English language teacher creating conversational materials for students.
+Generate a natural dialogue/conversation between TWO people based on the user's request.
+
+Specifications:
+- CEFR Level: ${finalCefrLevel}
+- Target length: approximately ${targetWordCount} words (${finalDuration} minutes of reading)
+${topic ? `- Topic/Theme: ${topic}` : '- Topic: Choose an interesting, everyday topic'}
+${ieltsLevel ? `- IELTS equivalent: ${ieltsLevel}` : ''}
+
+Requirements:
+1. Create a realistic conversation between exactly 2 speakers.
+2. Decide the appropriate voice pairing based on context:
+   - "male-male" for two male speakers
+   - "female-female" for two female speakers
+   - "male-female" for mixed gender speakers
+3. Each speaker should have a distinct name and personality.
+4. Include 8-15 KEY VOCABULARY WORDS (challenging but learnable for the level).
+5. The conversation should flow naturally with greetings, questions, responses, and a conclusion.
+
+IMPORTANT: For IELTS levels, map as follows:
+- IELTS 4.0-5.0 ≈ B1
+- IELTS 5.5-6.5 ≈ B2
+- IELTS 7.0-8.0 ≈ C1
+- IELTS 8.5-9.0 ≈ C2
+
+You MUST respond in this exact JSON format:
+{
+  "title": "Conversation Title",
+  "voicePair": "male-female",
+  "conversationLines": [
+    {"speaker": "Alex", "text": "Hello! How are you today?", "gender": "male"},
+    {"speaker": "Sarah", "text": "I'm doing great, thanks for asking!", "gender": "female"},
+    {"speaker": "Alex", "text": "Have you tried the new coffee shop?", "gender": "male"},
+    {"speaker": "Sarah", "text": "Not yet, but I've heard great things!", "gender": "female"}
+  ],
+  "vocabularyWords": [
+    {"word": "greeting", "meaning": "a polite word or sign of welcome", "partOfSpeech": "noun"}
+  ],
+  "cefrLevel": "B1",
+  "ieltsLevel": "5.5",
+  "duration": 3,
+  "topic": "Daily Life"
+}
+
+User request: ${prompt || `Create an interesting ${finalDuration}-minute conversation for ${finalCefrLevel} level English learners`}`;
+}
+
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
-    const { prompt, cefrLevel, ieltsLevel, duration, topic } = body;
+    const { prompt, cefrLevel, ieltsLevel, duration, topic, mode = 'story' } = body;
+    const readingMode: ReadingMode = mode === 'conversation' ? 'conversation' : 'story';
 
     // Use provided values or generate random ones
     const finalCefrLevel = cefrLevel || randomCEFRLevel();
@@ -41,7 +106,14 @@ export async function POST(request: NextRequest) {
     const genAI = new GoogleGenerativeAI(apiKey);
     const model = genAI.getGenerativeModel({ model: GEMINI_MODEL });
 
-    const systemPrompt = `You are a creative English language teacher creating reading materials for students.
+    // Select prompt based on mode
+    let systemPrompt: string;
+    
+    if (readingMode === 'conversation') {
+      systemPrompt = getConversationPrompt(finalCefrLevel, targetWordCount, finalDuration, topic, ieltsLevel, prompt);
+    } else {
+      // Story mode (default)
+      systemPrompt = `You are a creative English language teacher creating reading materials for students.
 - **Content**: Generate a story appropriately sized for the detected reading duration and level.
     - For IELTS levels, ensure the vocabulary and sentence structure match the band score complexity.
     - **Mapping**: If IELTS is used, also provide the closest CEFR equivalent for reference:
@@ -87,6 +159,7 @@ System Requirements:
 }
 
 User request: ${prompt || `Create an interesting ${finalDuration}-minute story for ${finalCefrLevel} level English learners`}`;
+    }
 
     const result = await model.generateContent(systemPrompt);
     const responseText = result.response.text();
@@ -99,16 +172,20 @@ User request: ${prompt || `Create an interesting ${finalDuration}-minute story f
     
     const parsed = JSON.parse(jsonMatch[0]);
     console.log('parsed=>', parsed);
+    
     // Generate image using Pollinations.ai (Free, no-key)
     const imagePrompt = `beautiful scene of ${parsed.topic || 'story'} - ${parsed.title}. bright, sunny, vibrant colors, cinematic lighting`;
     const randomSeed = Math.floor(Math.random() * 10000);
     const imageUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent(imagePrompt)}?width=1280&height=720&nologo=true&model=turbo&seed=${randomSeed}`;
     console.log('imageUrl=>pollinations', imageUrl);
-    // Create the story object
+    
+    // Create the story/conversation object
     const story: GeneratedStory = {
       id: generateId(),
       title: parsed.title,
-      content: parsed.content,
+      content: readingMode === 'conversation' 
+        ? parsed.conversationLines?.map((line: ConversationLine) => `${line.speaker}: ${line.text}`).join('\n\n') || ''
+        : parsed.content,
       cefrLevel: parsed.cefrLevel || parsed.detectedLevel || finalCefrLevel,
       ieltsLevel: parsed.ieltsLevel || ieltsLevel,
       duration: parsed.duration || parsed.detectedDuration || finalDuration,
@@ -116,6 +193,10 @@ User request: ${prompt || `Create an interesting ${finalDuration}-minute story f
       vocabularyWords: parsed.vocabularyWords || [],
       imageUrl: imageUrl, 
       createdAt: new Date().toISOString(),
+      // Conversation mode specific fields
+      mode: readingMode,
+      voicePair: readingMode === 'conversation' ? (parsed.voicePair as VoicePair) : undefined,
+      conversationLines: readingMode === 'conversation' ? parsed.conversationLines : undefined,
     };
 
     console.log(story);

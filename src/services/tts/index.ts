@@ -7,6 +7,16 @@ import * as murfTTS from './murf';
 import * as speechmaTTS from './speechma';
 import * as puterTTS from './puter';
 import * as edgeTTS from './edge';
+import type { SpeakerGender } from '@/types/reading';
+
+// Conversation mode voice configuration (Edge TTS specific)
+const CONVERSATION_VOICES = {
+  female: ['en-US-AvaNeural', 'en-US-EmmaNeural'] as const,
+  male: ['en-US-AndrewNeural', 'en-US-BrianNeural'] as const,
+};
+
+// Map speaker names to their assigned voices (persists during conversation)
+type SpeakerVoiceMap = Map<string, string>;
 
 let currentAudio: HTMLAudioElement | null = null;
 let globalVolume: number = 1.0; // Track volume globally
@@ -254,3 +264,70 @@ export async function playURL(url: string): Promise<void> {
 
 // Alias for backward compatibility if needed, though we just renamed the main function
 export const playAudioFromUrl = playURL;
+
+/**
+ * Create a voice map for conversation speakers.
+ * Assigns consistent Edge TTS voices based on speaker names and genders.
+ */
+export function createSpeakerVoiceMap(
+  speakers: { name: string; gender: SpeakerGender }[]
+): SpeakerVoiceMap {
+  const voiceMap: SpeakerVoiceMap = new Map();
+  const usedFemale: string[] = [];
+  const usedMale: string[] = [];
+  
+  for (const speaker of speakers) {
+    if (voiceMap.has(speaker.name)) continue;
+    
+    const voices = CONVERSATION_VOICES[speaker.gender];
+    const usedVoices = speaker.gender === 'female' ? usedFemale : usedMale;
+    
+    // Pick a voice that hasn't been used yet, or cycle back
+    const availableVoice = voices.find(v => !usedVoices.includes(v)) || voices[0];
+    voiceMap.set(speaker.name, availableVoice);
+    usedVoices.push(availableVoice);
+  }
+  
+  return voiceMap;
+}
+
+/**
+ * Speak a conversation line using Edge TTS with gender-appropriate voice.
+ * Does NOT use settings provider - uses fixed Edge TTS voices for conversations.
+ */
+export async function speakConversationLine(
+  text: string,
+  voiceId: string,
+  options?: { volume?: number; speed?: number }
+): Promise<void> {
+  const effectiveVolume = options?.volume ?? globalVolume;
+  const speed = options?.speed ?? 1.0;
+  
+  // Use Edge TTS directly with the specified voice
+  stopCurrentAudio();
+  
+  // Silent audio unlock for mobile
+  const dedicatedAudio = new Audio(SILENT_WAV);
+  currentAudio = dedicatedAudio;
+  dedicatedAudio.volume = effectiveVolume;
+  dedicatedAudio.loop = true;
+  dedicatedAudio.play().catch(() => {});
+  
+  try {
+    // Call Edge TTS with specific voice
+    const audioBlob = await edgeTTS.speak(text, {
+      voiceId,
+      speed,
+      volume: effectiveVolume,
+    });
+    
+    // Disable loop and play real audio
+    dedicatedAudio.loop = false;
+    await playBlob(audioBlob, dedicatedAudio);
+  } catch (error) {
+    console.error('[Conversation TTS] Error:', error);
+    dedicatedAudio.pause();
+    if (currentAudio === dedicatedAudio) currentAudio = null;
+    throw error;
+  }
+}
