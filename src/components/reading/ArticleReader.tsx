@@ -1,8 +1,9 @@
 'use client';
 
 import { useState, useEffect, useRef, useCallback } from 'react';
+import Image from 'next/image';
 import { 
-  Loader2, PlayCircle, Clock, PauseCircle
+  Loader2, PlayCircle, Clock, PauseCircle, RotateCw
 } from 'lucide-react';
 import { getSettings, getWordByText } from '@/services/storage';
 import { speakSentence, stopCurrentAudio, setTTSVolume, playURL, pauseCurrentAudio, resumeCurrentAudio } from '@/services/tts';
@@ -47,9 +48,21 @@ export default function ArticleReader({
   vocabulary = [],
   onProgressUpdate
 }: ArticleReaderProps) {
+    console.log('ArticleReader', { title, content, source, author, pubDate, imageUrl, link, onBack, isLoading, highlightedWords, vocabulary, onProgressUpdate });
   // Text-to-speech state
   const [isSpeaking, setIsSpeaking] = useState(false);
+  const [imageError, setImageError] = useState(false);
+  const [imageReady, setImageReady] = useState(false);
+  const [retryCount, setRetryCount] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
+
+  // Delay image loading to allow generation time
+  useEffect(() => {
+    if (imageUrl) {
+      const timer = setTimeout(() => setImageReady(true), 5000);
+      return () => clearTimeout(timer);
+    }
+  }, [imageUrl]);
   const [currentParagraph, setCurrentParagraph] = useState<number>(-1);
   const [ttsSettings, setTtsSettings] = useState<AppSettings['tts'] | null>(null);
   const [geminiApiKey, setGeminiApiKey] = useState<string>('');
@@ -527,9 +540,33 @@ export default function ArticleReader({
 
           {!isLoading && (
             <>
-              {imageUrl && (
-                <div className="w-full h-64 md:h-80 bg-gray-800">
-                  <img src={imageUrl} alt={title} className="w-full h-full object-cover" onError={(e) => (e.target as HTMLImageElement).style.display = 'none'} />
+              {imageUrl && !imageError && (
+                <div className="w-full h-64 md:h-80 bg-gray-800 relative group">
+                  {!imageReady ? (
+                    <div className="w-full h-full flex flex-col items-center justify-center text-gray-400 gap-3">
+                      <Loader2 className="w-8 h-8 animate-spin text-violet-400" />
+                      <span className="text-sm">Creating illustration...</span>
+                    </div>
+                  ) : (
+                    <>
+                      <img 
+                        src={`${imageUrl}&retry=${retryCount}`} 
+                        alt={title} 
+                        className="w-full h-full object-cover animate-in fade-in duration-700"
+                        onError={() => setImageError(true)}
+                      />
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setRetryCount(prev => prev + 1);
+                        }}
+                        className="absolute top-2 right-2 p-2 bg-black/50 hover:bg-black/70 text-white rounded-full opacity-0 group-hover:opacity-100 transition-opacity backdrop-blur-sm"
+                        title="Reload image"
+                      >
+                        <RotateCw size={16} />
+                      </button>
+                    </>
+                  )}
                 </div>
               )}
               

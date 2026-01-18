@@ -164,11 +164,12 @@ export default function RootLayout({
           }}
         />
 
-        {/* Puter.js for free TTS */}
+        {/* Puter.js for free TTS logic temporarily disabled
         <Script
           src="https://js.puter.com/v2/"
           strategy="beforeInteractive"
         />
+        */}
 
         {/* Google Analytics */}
         <Script

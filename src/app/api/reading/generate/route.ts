@@ -98,7 +98,12 @@ User request: ${prompt || `Create an interesting ${finalDuration}-minute story f
     }
     
     const parsed = JSON.parse(jsonMatch[0]);
-    
+    console.log('parsed=>', parsed);
+    // Generate image using Pollinations.ai (Free, no-key)
+    const imagePrompt = `beautiful scene of ${parsed.topic || 'story'} - ${parsed.title}. bright, sunny, vibrant colors, cinematic lighting`;
+    const randomSeed = Math.floor(Math.random() * 10000);
+    const imageUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent(imagePrompt)}?width=1280&height=720&nologo=true&model=turbo&seed=${randomSeed}`;
+    console.log('imageUrl=>pollinations', imageUrl);
     // Create the story object
     const story: GeneratedStory = {
       id: generateId(),
@@ -109,6 +114,7 @@ User request: ${prompt || `Create an interesting ${finalDuration}-minute story f
       duration: parsed.duration || parsed.detectedDuration || finalDuration,
       topic: parsed.topic || parsed.detectedTopic || topic || 'General',
       vocabularyWords: parsed.vocabularyWords || [],
+      imageUrl: imageUrl, 
       createdAt: new Date().toISOString(),
     };
 

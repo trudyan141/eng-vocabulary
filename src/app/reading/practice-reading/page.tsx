@@ -330,6 +330,7 @@ export default function PracticeReadingPage() {
             source={`AI Generated • ${currentStory.cefrLevel}`}
             author="Gemini AI"
             pubDate={currentStory.createdAt}
+            imageUrl={currentStory.imageUrl}
             onBack={() => {
               // Open sidebar on mobile when back is clicked? 
               // Or just return to "New Story" view?
