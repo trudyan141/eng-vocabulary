@@ -175,13 +175,13 @@ function extractParagraphs(html: string): string[] {
 async function fetchArticle(url: string): Promise<string> {
   console.log(`[FETCH] Starting fetch: ${url}`);
   
-  try {
-    const controller = new AbortController();
-    const timeout = setTimeout(() => {
-      console.log(`[FETCH] Timeout after 10s`);
-      controller.abort();
-    }, 10000);
+  // 15s timeout
+  const controller = new AbortController();
+  const timeout = setTimeout(() => {
+    controller.abort();
+  }, 15000);
 
+  try {
     const res = await fetch(url, {
       headers: { 
         'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
@@ -199,27 +199,29 @@ async function fetchArticle(url: string): Promise<string> {
     clearTimeout(timeout);
     
     if (!res.ok) {
-      console.error(`[FETCH] Failed: HTTP ${res.status}`);
-      return '';
+      if (res.status === 403 || res.status === 401) {
+        throw new Error(`Access Denied (HTTP ${res.status}). The site might be blocking our server.`);
+      }
+      throw new Error(`HTTP Error ${res.status}: ${res.statusText}`);
     }
     
     const html = await res.text();
     console.log(`[FETCH] ✓ Success: ${html.length} bytes`);
     return html;
-  } catch (error) {
-    console.error('[FETCH] ✗ Error:', error);
-    return '';
+  } catch (error: any) {
+    clearTimeout(timeout);
+    if (error.name === 'AbortError') {
+      throw new Error('Request timed out (site took too long to respond)');
+    }
+    throw error;
   }
 }
 
 async function scrapeArticle(url: string): Promise<ArticleDetail | null> {
   console.log(`[SCRAPE] Starting scrape for: ${url}`);
   
+  // This will now throw if fetch fails
   const html = await fetchArticle(url);
-  if (!html) {
-    console.error('[SCRAPE] No HTML received');
-    return null;
-  }
 
   // ===== STEP 1: Extract metadata (always works) =====
   
@@ -297,10 +299,14 @@ async function scrapeArticle(url: string): Promise<ArticleDetail | null> {
   }
 
   console.log(`[SCRAPE] Final content length: ${content.length} chars`);
+  
+  if (!content || content.length < 50) {
+     throw new Error('Could not extract meaningful content from this page');
+  }
 
   return {
     title: title || 'Untitled Article',
-    content: content || 'Unable to load article content. Please visit the original page.',
+    content: content,
     imageUrl,
     author,
     pubDate,

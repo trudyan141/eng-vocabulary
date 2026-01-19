@@ -270,11 +270,11 @@ export default function NewsPage() {
           localStorage.setItem(ARTICLE_DETAIL_CACHE_KEY, JSON.stringify(data.article));
         } catch { /* ignore */ }
       } else {
-        setError(data.error || 'PARSE_FAILED');
+        setError(data.details || data.error || 'PARSE_FAILED');
       }
     } catch (err) {
       console.error('Failed to fetch article:', err);
-      setError('NETWORK_ERROR');
+      setError('Network connection failed. Please check your internet.');
     } finally {
       setLoadingDetail(false);
     }
