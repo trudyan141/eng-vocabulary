@@ -2,11 +2,12 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { BookOpen, MessageCircle, Settings, Library, Search } from 'lucide-react';
+import { BookOpen, MessageCircle, Settings, Library, Search, Headphones } from 'lucide-react';
 
 const navItems = [
   { href: '/vocabulary', label: 'Vocabulary', icon: Library },
   { href: '/reading', label: 'Reading', icon: BookOpen },
+  { href: '/listening', label: 'Listening', icon: Headphones },
   { href: '/', label: 'Search', icon: Search, isCenter: true }, // Center prominent button
   { href: '/speaking', label: 'Speaking', icon: MessageCircle },
   { href: '/settings', label: 'Settings', icon: Settings },
