@@ -87,7 +87,7 @@ export default function WordTooltip({
           )}
           <div className="flex gap-2">
             <button onClick={onQuickLookup} disabled={loadingQuick} className="flex-1 flex items-center justify-center gap-2 px-3 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-xs font-semibold">
-              {loadingQuick ? <Loader2 size={14} className="animate-spin" /> : <Zap size={14} fill="currentColor" />} Nhanh
+              {loadingQuick ? <Loader2 size={14} className="animate-spin" /> : <Zap size={14} fill="currentColor" />} Fast
             </button>
             <button onClick={onWordLookup} className="flex-1 flex items-center justify-center gap-2 px-3 py-2 bg-violet-600 hover:bg-violet-500 text-white rounded-lg text-xs font-semibold">
                <BookOpen size={14} /> Study

@@ -1,8 +1,7 @@
 import { TTSProvider, AppSettings } from '@/types';
 import Card, { CardHeader, CardTitle, CardContent } from '@/components/ui/Card';
 import Button from '@/components/ui/Button';
-import Input from '@/components/ui/Input';
-import { Volume2, Key, Save, ExternalLink, Check } from 'lucide-react';
+import { Volume2, ExternalLink, Check } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { toast } from 'sonner';
 
@@ -156,19 +155,7 @@ export default function VoiceProviderSettings({
         </div>
 
         {/* Browser recommendation/warning */}
-        {settings.tts.provider === 'browser' && (
-           <div className="mt-3 px-1">
-             <div className="text-xs bg-violet-500/10 border border-violet-500/20 text-violet-300 p-3 rounded-lg flex gap-2 items-start">
-               <span className="text-lg">💡</span>
-               <div>
-                  <p className="font-semibold mb-1">Want human-like voices?</p>
-                  <p className="text-violet-200/70">
-                    Browser voices are robotic. Switch to <span className="font-bold text-violet-100">Puter AI</span> above to use OpenAI's ultra-realistic voices (Nova, Alloy, etc.).
-                  </p>
-               </div>
-             </div>
-           </div>
-        )}
+
 
         {/* Test Voice Button - Only show if signed in (for Puter) or using other provider */}
         <div className="mt-4 pt-4 border-t border-gray-700">
