@@ -70,11 +70,13 @@ export default function ArticleReader({
   // Text-to-speech state
   const [isSpeaking, setIsSpeaking] = useState(false);
   const [isPaused, setIsPaused] = useState(false);
-  const [currentParagraph, setCurrentParagraph] = useState<number>(-1);
+  const [currentParagraph, setCurrentParagraph] = useState<number>(-1); // This is TTS index
+  const [currentDisplayIndex, setCurrentDisplayIndex] = useState<number>(-1); // This is display index for highlighting
   const [ttsSettings, setTtsSettings] = useState<AppSettings['tts'] | null>(null);
   const [geminiApiKey, setGeminiApiKey] = useState<string>('');
   const paragraphsRef = useRef<string[]>([]);
-  
+  const displayIndexMapRef = useRef<number[]>([]); // Maps TTS index -> display index
+  const ttsIndexMapRef = useRef<Map<number, number>>(new Map()); // Reverse: display index -> TTS index
   // Create speaker voice map for conversation mode (memoized)
   const speakerVoiceMap = useMemo(() => {
     if (mode !== 'conversation' || !conversationLines) return new Map();
@@ -182,14 +184,14 @@ export default function ArticleReader({
 
   // Auto-scroll to active paragraph
   useEffect(() => {
-    if (currentParagraph >= 0 && paragraphRefs.current[currentParagraph]) {
-      paragraphRefs.current[currentParagraph]?.scrollIntoView({
+    if (currentDisplayIndex >= 0 && paragraphRefs.current[currentDisplayIndex]) {
+      paragraphRefs.current[currentDisplayIndex]?.scrollIntoView({
         behavior: 'smooth',
         block: 'center',
         inline: 'nearest'
       });
     }
-  }, [currentParagraph]);
+  }, [currentDisplayIndex]);
 
   // Update progress
   useEffect(() => {
@@ -211,6 +213,39 @@ export default function ArticleReader({
       window.speechSynthesis.cancel();
     };
   }, []);
+
+  // Build index mapping on content load (so clicking paragraphs works before play)
+  useEffect(() => {
+    const displayIndexMap: number[] = [];
+    
+    if (mode === 'conversation' && conversationLines) {
+      conversationLines.forEach((_, i) => displayIndexMap.push(i + 1)); // +1 for title
+      displayIndexMap.unshift(0); // title at 0
+    } else {
+      const allParts = content.split('\n\n');
+      displayIndexMap.push(0); // title at display 0 -> TTS 0
+      
+      let displayIdx = 1;
+      allParts.forEach((p) => {
+        const isImage = p.startsWith('[[IMAGE:');
+        const isCaption = p.startsWith('*') && p.endsWith('*') && !p.startsWith('**');
+        
+        if (!isImage && !isCaption && p.trim().length > 0) {
+          displayIndexMap.push(displayIdx);
+        }
+        displayIdx++;
+      });
+    }
+    
+    displayIndexMapRef.current = displayIndexMap;
+    
+    // Build reverse mapping
+    const reverseMap = new Map<number, number>();
+    displayIndexMap.forEach((displayIdx, ttsIdx) => {
+      reverseMap.set(displayIdx, ttsIdx);
+    });
+    ttsIndexMapRef.current = reverseMap;
+  }, [content, mode, conversationLines]);
 
   // Text-to-speech functions
   const getPlainText = (content: string) => {
@@ -250,14 +285,43 @@ export default function ArticleReader({
     
     // Build paragraphs based on mode
     let paragraphs: string[];
+    const displayIndexMap: number[] = []; // Maps TTS index -> display index
+    
     if (mode === 'conversation' && conversationLines) {
       // For conversation: title + conversation lines (text only)
       paragraphs = [title, ...conversationLines.map(line => line.text)];
+      // Direct 1:1 mapping for conversation mode
+      paragraphs.forEach((_, i) => displayIndexMap.push(i));
     } else {
-      // For story: title + content paragraphs
-      paragraphs = [title, ...content.split('\n\n').map(p => getPlainText(p))].filter(p => p.trim().length > 0);
+      // For story: build mapping while filtering
+      const allParts = content.split('\n\n');
+      paragraphs = [title]; // Start with title at TTS index 0, display index 0
+      displayIndexMap.push(0);
+      
+      let displayIdx = 1; // Start from 1 (0 is title)
+      allParts.forEach((p) => {
+        const isImage = p.startsWith('[[IMAGE:');
+        const isCaption = p.startsWith('*') && p.endsWith('*') && !p.startsWith('**');
+        
+        if (!isImage && !isCaption) {
+          const plainText = getPlainText(p);
+          if (plainText.trim().length > 0) {
+            paragraphs.push(plainText);
+            displayIndexMap.push(displayIdx);
+          }
+        }
+        displayIdx++; // Always increment display index
+      });
     }
     paragraphsRef.current = paragraphs;
+    displayIndexMapRef.current = displayIndexMap;
+    
+    // Build reverse mapping: display index -> TTS index
+    const reverseMap = new Map<number, number>();
+    displayIndexMap.forEach((displayIdx, ttsIdx) => {
+      reverseMap.set(displayIdx, ttsIdx);
+    });
+    ttsIndexMapRef.current = reverseMap;
     
     isSpeakingRef.current = true;
     setIsSpeaking(true);
@@ -268,6 +332,7 @@ export default function ArticleReader({
       if (!isSpeakingRef.current) break;
       
       setCurrentParagraph(idx);
+      setCurrentDisplayIndex(displayIndexMap[idx]); // Set display index for highlighting
       const text = paragraphs[idx];
       
       if (autoTranslate && text.length > 0) {
@@ -333,15 +398,18 @@ export default function ArticleReader({
     }
   };
 
-  const handleParagraphClick = (index: number) => {
-    if (currentParagraph === index && isSpeaking) {
+  const handleParagraphClick = (displayIndex: number) => {
+    // Convert display index to TTS index for playing
+    const ttsIndex = ttsIndexMapRef.current.get(displayIndex);
+    
+    if (currentDisplayIndex === displayIndex && isSpeaking) {
       if (isPaused) {
         resumeSpeaking();
       } else {
         pauseSpeaking();
       }
-    } else {
-      startSpeaking(index);
+    } else if (ttsIndex !== undefined) {
+      startSpeaking(ttsIndex);
     }
   };
 
@@ -553,7 +621,7 @@ export default function ArticleReader({
         isLoading={isLoading}
         isSpeaking={isSpeaking}
         isPaused={isPaused}
-        currentParagraph={currentParagraph}
+        currentDisplayIndex={currentDisplayIndex}
         totalParagraphs={paragraphsRef.current.length}
         volume={volume}
         isMuted={isMuted}
@@ -597,7 +665,7 @@ export default function ArticleReader({
                 pubDate={pubDate}
                 isSpeaking={isSpeaking}
                 isPaused={isPaused}
-                currentParagraph={currentParagraph}
+                currentDisplayIndex={currentDisplayIndex}
                 autoTranslate={autoTranslate}
                 currentTranslation={currentTranslation}
                 translationLoading={translationLoading}
@@ -611,7 +679,7 @@ export default function ArticleReader({
                     // Conversation mode: render each line with styled speaker name
                     conversationLines.map((line, idx) => {
                       const paragraphIndex = idx + 1; // 0 is title
-                      const isCurrentParagraph = isSpeaking && currentParagraph === paragraphIndex;
+                      const isCurrentParagraph = isSpeaking && currentDisplayIndex === paragraphIndex;
                       const words = line.text.split(/(\*\*[^*]+\*\*)/g);
                       const nameColor = speakerColorMap.get(line.speaker) || 'text-gray-400';
                       
@@ -668,7 +736,7 @@ export default function ArticleReader({
                     // Story mode: render paragraphs with headings
                     content.split('\n\n').map((paragraph, idx) => {
                       const paragraphIndex = idx + 1; // 0 is title
-                      const isCurrentParagraph = isSpeaking && currentParagraph === paragraphIndex;
+                      const isCurrentParagraph = isSpeaking && currentDisplayIndex === paragraphIndex;
                       
                       if (paragraph.startsWith('## ')) {
                          return (
@@ -704,6 +772,34 @@ export default function ArticleReader({
                               {paragraph.replace('#### ', '')}
                             </h4>
                           </div>
+                        );
+                      }
+                      
+                      // Inline Image marker: [[IMAGE:url]]
+                      if (paragraph.startsWith('[[IMAGE:') && paragraph.endsWith(']]')) {
+                        const imageUrl = paragraph.slice(8, -2);
+                        return (
+                          <div key={idx} className="my-4">
+                            <img 
+                              src={imageUrl} 
+                              alt="Article image"
+                              className="w-full rounded-lg object-cover max-h-[500px]"
+                              loading="lazy"
+                              onError={(e) => {
+                                (e.target as HTMLImageElement).style.display = 'none';
+                              }}
+                            />
+                          </div>
+                        );
+                      }
+                      
+                      // Caption (italic): *text*
+                      if (paragraph.startsWith('*') && paragraph.endsWith('*') && !paragraph.startsWith('**')) {
+                        const captionText = paragraph.slice(1, -1);
+                        return (
+                          <p key={idx} className="text-sm text-gray-400 italic text-center -mt-2 mb-4">
+                            {captionText}
+                          </p>
                         );
                       }
 

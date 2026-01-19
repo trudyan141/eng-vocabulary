@@ -10,7 +10,7 @@ interface ReaderControlsProps {
   isLoading: boolean;
   isSpeaking: boolean;
   isPaused: boolean;
-  currentParagraph: number;
+  currentDisplayIndex: number;
   totalParagraphs: number;
   volume: number;
   isMuted: boolean;
@@ -31,7 +31,7 @@ export default function ReaderControls({
   isLoading,
   isSpeaking,
   isPaused,
-  currentParagraph,
+  currentDisplayIndex,
   totalParagraphs,
   volume,
   isMuted,
@@ -107,7 +107,7 @@ export default function ReaderControls({
                   <Square size={18} fill="currentColor" />
                 </button>
                 <span className="text-xs text-gray-400 hidden sm:inline ml-1">
-                  {currentParagraph + 1}/{totalParagraphs || '?'}
+                  {currentDisplayIndex + 1}/{totalParagraphs || '?'}
                 </span>
               </>
             )}

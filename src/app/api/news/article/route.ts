@@ -8,6 +8,7 @@ console.log('[ARTICLE API] Module loaded');
 /**
  * Universal article scraper using Mozilla Readability.
  * Works with any news website without per-source configuration.
+ * Preserves inline images using [[IMAGE:url]] markers.
  */
 function scrapeWithReadability(html: string, url: string): { title: string; content: string; excerpt: string } | null {
   try {
@@ -20,23 +21,84 @@ function scrapeWithReadability(html: string, url: string): { title: string; cont
       return null;
     }
     
-    // Clean up content - Readability returns HTML, convert to plain text paragraphs
+    // Parse article HTML to extract paragraphs AND images in order
     const contentDom = new JSDOM(`<div>${article.content}</div>`);
-    const paragraphs: string[] = [];
+    const doc = contentDom.window.document;
+    const contentParts: string[] = [];
     
-    contentDom.window.document.querySelectorAll('p').forEach((p) => {
-      const text = p.textContent?.trim();
-      if (text && text.length > 30) {
-        paragraphs.push(text);
+    // Helper to resolve relative URLs
+    const resolveUrl = (src: string): string | null => {
+      if (!src || src.startsWith('data:')) return null;
+      try {
+        return new URL(src, url).href;
+      } catch {
+        return null;
+      }
+    };
+    
+    // Helper to check if image is valid (not a tiny icon/tracker)
+    const isValidImage = (img: Element): boolean => {
+      const src = img.getAttribute('src') || img.getAttribute('data-src');
+      if (!src) return false;
+      
+      // Skip tiny images (likely icons/trackers)
+      const width = parseInt(img.getAttribute('width') || '0');
+      const height = parseInt(img.getAttribute('height') || '0');
+      if ((width > 0 && width < 50) || (height > 0 && height < 50)) return false;
+      
+      // Skip known tracking patterns
+      if (src.includes('pixel') || src.includes('tracker') || src.includes('1x1')) return false;
+      
+      return true;
+    };
+    
+    // Track seen images to avoid duplicates
+    const seenImages = new Set<string>();
+    
+    // Iterate through top-level elements
+    doc.body.querySelectorAll('p, img, figure').forEach((el) => {
+      if (el.tagName === 'P') {
+        const text = el.textContent?.trim();
+        if (text && text.length > 30) {
+          contentParts.push(text);
+        }
+      } else if (el.tagName === 'IMG') {
+        // Skip if this img is inside a figure (will be handled by figure)
+        if (el.closest('figure')) return;
+        
+        if (isValidImage(el)) {
+          const src = el.getAttribute('src') || el.getAttribute('data-src');
+          const resolvedUrl = resolveUrl(src || '');
+          if (resolvedUrl && !seenImages.has(resolvedUrl)) {
+            seenImages.add(resolvedUrl);
+            contentParts.push(`[[IMAGE:${resolvedUrl}]]`);
+          }
+        }
+      } else if (el.tagName === 'FIGURE') {
+        // Handle <figure> containing <img>
+        const img = el.querySelector('img');
+        if (img && isValidImage(img)) {
+          const src = img.getAttribute('src') || img.getAttribute('data-src');
+          const resolvedUrl = resolveUrl(src || '');
+          if (resolvedUrl && !seenImages.has(resolvedUrl)) {
+            seenImages.add(resolvedUrl);
+            contentParts.push(`[[IMAGE:${resolvedUrl}]]`);
+          }
+        }
+        // Also extract figcaption as paragraph
+        const caption = el.querySelector('figcaption')?.textContent?.trim();
+        if (caption && caption.length > 10) {
+          contentParts.push(`*${caption}*`); // Italic for captions
+        }
       }
     });
     
-    // Fallback: if no <p> tags, split by double newlines
-    const content = paragraphs.length > 0 
-      ? paragraphs.join('\n\n')
+    // Fallback: if no content extracted, use plain text
+    const content = contentParts.length > 0 
+      ? contentParts.join('\n\n')
       : article.textContent.replace(/\n{3,}/g, '\n\n').trim();
     
-    console.log(`[Readability] ✓ Extracted: "${article.title}" (${content.length} chars)`);
+    console.log(`[Readability] ✓ Extracted: "${article.title}" (${content.length} chars, ${contentParts.filter(p => p.startsWith('[[IMAGE:')).length} images)`);
     
     return {
       title: article.title || '',
@@ -108,114 +170,7 @@ function extractParagraphs(html: string): string[] {
   return paragraphs;
 }
 
-// VnExpress article scraper
-function scrapeVnExpressArticle(html: string): string {
-  const selectors = [
-    /<article[^>]*class="[^"]*fck_detail[^"]*"[^>]*>([\s\S]*?)<\/article>/i,
-    /<div[^>]*class="[^"]*fck_detail[^"]*"[^>]*>([\s\S]*?)<\/div>/i,
-    /<div[^>]*class="[^"]*sidebar_[^"]*"[^>]*>([\s\S]*?)<\/div>/i,
-  ];
-  
-  for (const selector of selectors) {
-    const match = html.match(selector);
-    if (match && match[1].length > 200) {
-      const paragraphs = extractParagraphs(match[1]);
-      if (paragraphs.length > 0) {
-        console.log(`[VnExpress] Extracted ${paragraphs.length} paragraphs`);
-        return paragraphs.join('\n\n');
-      }
-    }
-  }
-  
-  const bodyMatch = html.match(/<body[\s\S]*?>([\s\S]*)<\/body>/i);
-  if (bodyMatch) {
-    const paragraphs = extractParagraphs(bodyMatch[1]);
-    if (paragraphs.length > 2) {
-      console.log(`[VnExpress] Fallback: Extracted ${paragraphs.length} paragraphs from body`);
-      return paragraphs.slice(0, 20).join('\n\n');
-    }
-  }
-  
-  return '';
-}
 
-// Tuoi Tre article scraper
-function scrapeTuoiTreArticle(html: string): string {
-  const selectors = [
-    /<div[^>]*class="[^"]*detail-content[^"]*"[^>]*>([\s\S]*?)<\/div>/i,
-    /<article[^>]*>([\s\S]*?)<\/article>/i,
-    /<div[^>]*class="[^"]*content[^"]*"[^>]*>([\s\S]*?)<\/div>/i,
-  ];
-  
-  for (const selector of selectors) {
-    const match = html.match(selector);
-    if (match && match[1].length > 200) {
-      const paragraphs = extractParagraphs(match[1]);
-      if (paragraphs.length > 0) {
-        console.log(`[TuoiTre] Extracted ${paragraphs.length} paragraphs`);
-        return paragraphs.join('\n\n');
-      }
-    }
-  }
-  
-  const paragraphs = extractParagraphs(html);
-  if (paragraphs.length > 2) {
-    console.log(`[TuoiTre] Fallback: Extracted ${paragraphs.length} paragraphs`);
-    return paragraphs.slice(0, 20).join('\n\n');
-  }
-  
-  return '';
-}
-
-// VietNamNet article scraper
-function scrapeVietNamNetArticle(html: string): string {
-  const selectors = [
-    /<div[^>]*class="[^"]*maincontent[^"]*"[^>]*>([\s\S]*?)<\/div>/i,
-    /<div[^>]*class="[^"]*content-detail[^"]*"[^>]*>([\s\S]*?)<\/div>/i,
-    /<article[^>]*>([\s\S]*?)<\/article>/i,
-  ];
-  
-  for (const selector of selectors) {
-    const match = html.match(selector);
-    if (match && match[1].length > 200) {
-      const paragraphs = extractParagraphs(match[1]);
-      if (paragraphs.length > 0) {
-        console.log(`[VietNamNet] Extracted ${paragraphs.length} paragraphs`);
-        return paragraphs.join('\n\n');
-      }
-    }
-  }
-  
-  const paragraphs = extractParagraphs(html);
-  const result = paragraphs.length > 2 ? paragraphs.slice(0, 20).join('\n\n') : '';
-  if (result) console.log(`[VietNamNet] Fallback: Extracted ${paragraphs.length} paragraphs`);
-  return result;
-}
-
-// Vietnam News article scraper  
-function scrapeVietnamNewsArticle(html: string): string {
-  const selectors = [
-    /<div[^>]*class="[^"]*article-body[^"]*"[^>]*>([\s\S]*?)<\/div>/i,
-    /<div[^>]*class="[^"]*news-content[^"]*"[^>]*>([\s\S]*?)<\/div>/i,
-    /<div[^>]*class="[^"]*content[^"]*"[^>]*>([\s\S]*?)<\/div>/i,
-  ];
-  
-  for (const selector of selectors) {
-    const match = html.match(selector);
-    if (match && match[1].length > 200) {
-      const paragraphs = extractParagraphs(match[1]);
-      if (paragraphs.length > 0) {
-        console.log(`[VietnamNews] Extracted ${paragraphs.length} paragraphs`);
-        return paragraphs.join('\n\n');
-      }
-    }
-  }
-  
-  const paragraphs = extractParagraphs(html);
-  const result = paragraphs.length > 2 ? paragraphs.slice(0, 20).join('\n\n') : '';
-  if (result) console.log(`[VietnamNews] Fallback: Extracted ${paragraphs.length} paragraphs`);
-  return result;
-}
 
 async function fetchArticle(url: string): Promise<string> {
   console.log(`[FETCH] Starting fetch: ${url}`);
@@ -315,26 +270,15 @@ async function scrapeArticle(url: string): Promise<ArticleDetail | null> {
     };
   }
   
-  // ===== STEP 3: Fallback to per-source scrapers =====
-  console.log('[SCRAPE] Readability insufficient, trying per-source scrapers...');
+  // ===== STEP 3: Generic fallback (Readability failed) =====
+  console.log('[SCRAPE] Readability insufficient, trying generic extraction...');
   let content = '';
   
-  if (url.includes('vnexpress')) {
-    source = 'VnExpress International';
-    content = scrapeVnExpressArticle(html);
-  } else if (url.includes('tuoitre')) {
-    source = 'Tuoi Tre News';
-    content = scrapeTuoiTreArticle(html);
-  } else if (url.includes('vietnamnet')) {
-    source = 'VietNamNet';
-    content = scrapeVietNamNetArticle(html);
-  } else if (url.includes('vietnamnews')) {
-    source = 'Vietnam News';
-    content = scrapeVietnamNewsArticle(html);
-  } else {
-    // Generic fallback
-    const paragraphs = extractParagraphs(html);
+  // Try extracting paragraphs from HTML
+  const paragraphs = extractParagraphs(html);
+  if (paragraphs.length > 2) {
     content = paragraphs.slice(0, 20).join('\n\n');
+    console.log(`[SCRAPE] Extracted ${paragraphs.length} paragraphs from HTML`);
   }
 
   // ===== STEP 4: Last resort - OG description =====

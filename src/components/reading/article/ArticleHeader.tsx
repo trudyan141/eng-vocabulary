@@ -9,7 +9,7 @@ interface ArticleHeaderProps {
   pubDate?: string;
   isSpeaking: boolean;
   isPaused: boolean;
-  currentParagraph: number;
+  currentDisplayIndex: number;
   autoTranslate: boolean;
   currentTranslation: string | null;
   translationLoading: boolean;
@@ -35,13 +35,13 @@ export default function ArticleHeader({
   pubDate,
   isSpeaking,
   isPaused,
-  currentParagraph,
+  currentDisplayIndex,
   autoTranslate,
   currentTranslation,
   translationLoading,
   onTitleClick,
 }: ArticleHeaderProps) {
-  const isTitleActive = isSpeaking && currentParagraph === 0;
+  const isTitleActive = isSpeaking && currentDisplayIndex === 0;
 
   return (
     <div className="p-6 space-y-4">
