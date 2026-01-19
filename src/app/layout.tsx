@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
-import { Coffee } from "lucide-react";
 import Navigation from "@/components/Navigation";
 import { Toaster } from "sonner";
+import SiteFooter from "@/components/SiteFooter";
 import Script from "next/script";
 
 const inter = Inter({
@@ -133,18 +133,7 @@ export default function RootLayout({
           {children}
         </main>
         
-        <footer className="w-full text-center py-4 pb-24 md:pb-4 text-xs text-gray-600 flex flex-col items-center gap-2">
-          <p>© 2025 trudyan141. All rights reserved.</p>
-          <a
-            href="https://buymeacoffee.com/trudyan141"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 px-3 py-1.5 bg-[#FFDD00] text-black font-medium rounded-lg hover:bg-[#FFDD00]/90 transition-colors text-xs"
-          >
-            <Coffee size={14} />
-            <span>Buy me a coffee</span>
-          </a>
-        </footer>
+        <SiteFooter />
 
         <Toaster 
           position="top-right"

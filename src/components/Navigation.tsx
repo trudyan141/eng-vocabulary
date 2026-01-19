@@ -8,8 +8,8 @@ const navItems = [
   { href: '/vocabulary', label: 'Vocabulary', icon: Library },
   { href: '/reading', label: 'Reading', icon: BookOpen },
   { href: '/listening', label: 'Listening', icon: Headphones },
-  { href: '/', label: 'Search', icon: Search, isCenter: true }, // Center prominent button
   { href: '/speaking', label: 'Speaking', icon: MessageCircle },
+  { href: '/', label: 'Search', icon: Search },
   { href: '/settings', label: 'Settings', icon: Settings },
 ];
 

@@ -25,10 +25,20 @@ export default function HistorySidebar({
 
   const getLevelColor = (level: string) => {
     switch (level) {
-      case 'Beginner': return 'bg-green-600';
-      case 'Intermediate': return 'bg-yellow-600';
-      case 'Advanced': return 'bg-red-600';
-      default: return 'bg-gray-600';
+      case 'A1':
+      case 'A2':
+      case 'Beginner': 
+        return 'bg-green-600';
+      case 'B1':
+      case 'B2':
+      case 'Intermediate': 
+        return 'bg-yellow-600';
+      case 'C1':
+      case 'C2':
+      case 'Advanced': 
+        return 'bg-red-600';
+      default: 
+        return 'bg-gray-600';
     }
   };
 

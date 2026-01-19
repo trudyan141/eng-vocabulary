@@ -8,6 +8,7 @@ import HistorySidebar from '@/components/listening/dictation/HistorySidebar';
 import DictationPlayer from '@/components/listening/dictation/DictationPlayer';
 import DictationInput from '@/components/listening/dictation/DictationInput';
 import NewSessionView from '@/components/listening/dictation/NewSessionView';
+import SiteFooter from '@/components/SiteFooter';
 
 type TabType = 'dictation' | 'transcript';
 
@@ -388,10 +389,20 @@ export default function DailyDictationPage() {
 
   const getLevelColor = (level: string) => {
     switch (level) {
-      case 'Beginner': return 'bg-green-600';
-      case 'Intermediate': return 'bg-yellow-600';
-      case 'Advanced': return 'bg-red-600';
-      default: return 'bg-gray-600';
+      case 'A1':
+      case 'A2':
+      case 'Beginner': 
+        return 'bg-green-600';
+      case 'B1':
+      case 'B2':
+      case 'Intermediate': 
+        return 'bg-yellow-600';
+      case 'C1':
+      case 'C2':
+      case 'Advanced': 
+        return 'bg-red-600';
+      default: 
+        return 'bg-gray-600';
     }
   };
 
@@ -522,13 +533,18 @@ export default function DailyDictationPage() {
           </div>
         ) : (
           /* New Session View */
-          <NewSessionView
-            onLoadVideo={loadVideo}
-            onOpenSidebar={() => setSidebarOpen(true)}
-            isLoading={isLoading}
-            error={error}
-          />
+          <div className="flex-1 flex flex-col">
+            <NewSessionView
+              onLoadVideo={loadVideo}
+              onOpenSidebar={() => setSidebarOpen(true)}
+              isLoading={isLoading}
+              error={error}
+            />
+          </div>
         )}
+        <div className="mt-auto w-full pb-24">
+          <SiteFooter />
+        </div>
       </div>
     </div>
   );

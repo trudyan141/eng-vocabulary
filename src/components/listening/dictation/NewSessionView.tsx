@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, History, Loader2, AlertCircle } from 'lucide-react';
+import { ArrowLeft, History, Loader2, AlertCircle, X } from 'lucide-react';
 
 interface NewSessionViewProps {
   onLoadVideo: (url: string) => Promise<void>;
@@ -56,17 +56,28 @@ export default function NewSessionView({
               value={url}
               onChange={(e) => setUrl(e.target.value)}
               placeholder="Paste YouTube URL here..."
-              className="w-full p-4 pr-24 bg-gray-800 border border-gray-700 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:border-violet-500"
+              className="w-full p-4 pr-32 bg-gray-800 border border-gray-700 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:border-violet-500"
               onKeyDown={(e) => e.key === 'Enter' && handleLoad()}
             />
-            <button
-              onClick={handleLoad}
-              disabled={isLoading || !url.trim()}
-              className="absolute right-2 top-1/2 -translate-y-1/2 px-4 py-2 bg-violet-600 text-white rounded-lg disabled:opacity-50 disabled:cursor-not-allowed hover:bg-violet-500 transition-colors flex items-center gap-2"
-            >
-              {isLoading ? <Loader2 className="animate-spin" size={18} /> : null}
-              Load
-            </button>
+            <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-1">
+              {url && (
+                <button
+                  onClick={() => setUrl('')}
+                  className="p-2 text-gray-400 hover:text-white transition-colors"
+                  title="Clear"
+                >
+                  <X size={18} />
+                </button>
+              )}
+              <button
+                onClick={handleLoad}
+                disabled={isLoading || !url.trim()}
+                className="px-4 py-2 bg-violet-600 text-white rounded-lg disabled:opacity-50 disabled:cursor-not-allowed hover:bg-violet-500 transition-colors flex items-center gap-2"
+              >
+                {isLoading ? <Loader2 className="animate-spin" size={18} /> : null}
+                Load
+              </button>
+            </div>
           </div>
 
           {error && (
@@ -89,7 +100,7 @@ export default function NewSessionView({
               <h3 className="text-sm font-medium text-gray-400 mb-4">Try these examples:</h3>
               <div className="grid sm:grid-cols-2 gap-3">
                 {[
-                  { title: '🌬️ Master the Art of Wild Whistling', url: 'https://www.youtube.com/watch?v=1543c87HRjo', level: 'Intermediate' },
+                  { title: '🌬️ Master the Art of Wild Whistling', url: 'https://www.youtube.com/watch?v=1543c87HRjo', level: 'Advanced' },
                   { title: '🎨 The Art of Balancing Stones', url: 'https://www.youtube.com/watch?v=UqU19dR0bFE', level: 'Beginner' },
                 ].map((example, idx) => (
                   <button
