@@ -391,7 +391,7 @@ export default function NewsPage() {
                 <button
                   onClick={(e) => handleDeleteSource(e, source.id)}
                   disabled={loading}
-                  className={`absolute right-1 top-1/2 -translate-y-1/2 p-1.5 bg-gray-700/50 hover:bg-red-500/80 rounded-full text-gray-300 hover:text-white opacity-0 group-hover:opacity-100 transition-all ${loading ? 'cursor-not-allowed' : ''}`}
+                  className={`absolute right-1 top-1/2 -translate-y-1/2 p-1.5 bg-gray-700/50 hover:bg-red-500/80 rounded-full text-gray-300 hover:text-white opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-all ${loading ? 'cursor-not-allowed' : ''}`}
                   title="Remove source"
                 >
                   <X size={12} />

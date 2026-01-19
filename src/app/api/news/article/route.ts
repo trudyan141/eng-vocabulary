@@ -1,7 +1,53 @@
 import { NextResponse } from 'next/server';
 import { ArticleDetail } from '@/data/newsData';
+import { JSDOM } from 'jsdom';
+import { Readability } from '@mozilla/readability';
 
 console.log('[ARTICLE API] Module loaded');
+
+/**
+ * Universal article scraper using Mozilla Readability.
+ * Works with any news website without per-source configuration.
+ */
+function scrapeWithReadability(html: string, url: string): { title: string; content: string; excerpt: string } | null {
+  try {
+    const dom = new JSDOM(html, { url });
+    const reader = new Readability(dom.window.document);
+    const article = reader.parse();
+    
+    if (!article || !article.textContent || article.textContent.length < 100) {
+      console.log('[Readability] Failed to extract or content too short');
+      return null;
+    }
+    
+    // Clean up content - Readability returns HTML, convert to plain text paragraphs
+    const contentDom = new JSDOM(`<div>${article.content}</div>`);
+    const paragraphs: string[] = [];
+    
+    contentDom.window.document.querySelectorAll('p').forEach((p) => {
+      const text = p.textContent?.trim();
+      if (text && text.length > 30) {
+        paragraphs.push(text);
+      }
+    });
+    
+    // Fallback: if no <p> tags, split by double newlines
+    const content = paragraphs.length > 0 
+      ? paragraphs.join('\n\n')
+      : article.textContent.replace(/\n{3,}/g, '\n\n').trim();
+    
+    console.log(`[Readability] ✓ Extracted: "${article.title}" (${content.length} chars)`);
+    
+    return {
+      title: article.title || '',
+      content,
+      excerpt: article.excerpt || '',
+    };
+  } catch (error) {
+    console.error('[Readability] Error:', error);
+    return null;
+  }
+}
 
 // Decode HTML entities
 function decode(text: string): string {
@@ -214,20 +260,20 @@ async function scrapeArticle(url: string): Promise<ArticleDetail | null> {
     return null;
   }
 
+  // ===== STEP 1: Extract metadata (always works) =====
+  
   // Title - from og:title or h1
   let title = '';
   const titleMatch = html.match(/<meta[^>]*property="og:title"[^>]*content="([^"]+)"/i)
     || html.match(/<meta[^>]*content="([^"]+)"[^>]*property="og:title"/i)
     || html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i);
   if (titleMatch) title = decode(titleMatch[1].replace(/<[^>]+>/g, ''));
-  console.log(`[SCRAPE] Title: "${title}"`);
 
   // Image - from og:image
   let imageUrl = '';
   const imgMatch = html.match(/<meta[^>]*property="og:image"[^>]*content="([^"]+)"/i)
     || html.match(/<meta[^>]*content="([^"]+)"[^>]*property="og:image"/i);
   if (imgMatch) imageUrl = imgMatch[1];
-  console.log(`[SCRAPE] Image: ${imageUrl ? 'Found' : 'Not found'}`);
 
   // Author
   let author = '';
@@ -241,47 +287,69 @@ async function scrapeArticle(url: string): Promise<ArticleDetail | null> {
     || html.match(/<time[^>]*datetime="([^"]+)"/i);
   if (dateMatch) pubDate = dateMatch[1];
 
-  // Source detection and content extraction
+  // Source (from URL)
   let source = 'Unknown';
+  try {
+    const hostname = new URL(url).hostname.replace('www.', '');
+    source = hostname.split('.')[0].charAt(0).toUpperCase() + hostname.split('.')[0].slice(1);
+  } catch { /* ignore */ }
+  
+  // ===== STEP 2: Try Readability FIRST (universal) =====
+  console.log('[SCRAPE] Trying Readability universal extractor...');
+  const readabilityResult = scrapeWithReadability(html, url);
+  
+  if (readabilityResult && readabilityResult.content.length > 200) {
+    // Use Readability title if it's better
+    if (readabilityResult.title && (!title || readabilityResult.title.length > title.length)) {
+      title = readabilityResult.title;
+    }
+    
+    console.log(`[SCRAPE] ✓ Readability SUCCESS: ${readabilityResult.content.length} chars`);
+    return {
+      title: title || 'Untitled Article',
+      content: readabilityResult.content,
+      imageUrl,
+      author,
+      pubDate,
+      source,
+    };
+  }
+  
+  // ===== STEP 3: Fallback to per-source scrapers =====
+  console.log('[SCRAPE] Readability insufficient, trying per-source scrapers...');
   let content = '';
   
   if (url.includes('vnexpress')) {
-    console.log('[SCRAPE] Detected: VnExpress');
     source = 'VnExpress International';
     content = scrapeVnExpressArticle(html);
   } else if (url.includes('tuoitre')) {
-    console.log('[SCRAPE] Detected: Tuoi Tre');
     source = 'Tuoi Tre News';
     content = scrapeTuoiTreArticle(html);
   } else if (url.includes('vietnamnet')) {
-    console.log('[SCRAPE] Detected: VietNamNet');
     source = 'VietNamNet';
     content = scrapeVietNamNetArticle(html);
   } else if (url.includes('vietnamnews')) {
-    console.log('[SCRAPE] Detected: Vietnam News');
     source = 'Vietnam News';
     content = scrapeVietnamNewsArticle(html);
   } else {
-    console.log('[SCRAPE] Using generic extractor');
+    // Generic fallback
     const paragraphs = extractParagraphs(html);
     content = paragraphs.slice(0, 20).join('\n\n');
-    console.log(`[SCRAPE] Generic: Extracted ${paragraphs.length} paragraphs`);
   }
 
-  // Fallback to og:description if no content
+  // ===== STEP 4: Last resort - OG description =====
   if (!content || content.length < 100) {
     console.log('[SCRAPE] Content too short, trying OG description');
     const descMatch = html.match(/<meta[^>]*property="og:description"[^>]*content="([^"]+)"/i);
     if (descMatch) {
       content = decode(descMatch[1]);
-      console.log(`[SCRAPE] Using OG description: ${content.length} chars`);
     }
   }
 
   console.log(`[SCRAPE] Final content length: ${content.length} chars`);
 
   return {
-    title,
+    title: title || 'Untitled Article',
     content: content || 'Unable to load article content. Please visit the original page.',
     imageUrl,
     author,
