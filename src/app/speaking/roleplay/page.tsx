@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { useSettings } from '@/hooks/useSettings';
-import { speakSentence, stopCurrentAudio } from '@/services/tts';
+import { stopCurrentAudio, speakWithEdgeTTS } from '@/services/tts';
 import {
   RoleplaySession,
   RoleplayMessage,
@@ -404,17 +404,9 @@ export default function RoleplayPage() {
     };
     
     try {
-      // Force Browser TTS for Roleplay implementation, independent of global settings
-      // This mimics "Conversation" mode which uses specific voices
-      const browserSettings: any = {
-        ...ttsSettings,
-        provider: 'browser',
-        // Auto-select best Neural voice (Desktop) or Preferred voice (Mobile) via browser.ts logic
-        selectedVoice: undefined, 
-        speed: 0.9, // Slightly slower for better enunciation
-      };
-
-      await speakSentence(plainText, browserSettings);
+      // Use Edge TTS with Web Audio API for high-quality AI voice in Roleplay
+      // Web Audio API properly releases resources without conflicting with SpeechRecognition
+      await speakWithEdgeTTS(plainText, 'en-US-AvaNeural', { speed: 1.0 });
     } catch {
       console.error('TTS error');
     } finally {

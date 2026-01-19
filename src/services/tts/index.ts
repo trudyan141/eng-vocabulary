@@ -21,6 +21,69 @@ type SpeakerVoiceMap = Map<string, string>;
 let currentAudio: HTMLAudioElement | null = null;
 let globalVolume: number = 1.0; // Track volume globally
 
+// Web Audio API for Edge TTS (avoids conflict with SpeechRecognition)
+let audioContext: AudioContext | null = null;
+let currentSource: AudioBufferSourceNode | null = null;
+
+function getAudioContext(): AudioContext {
+  if (!audioContext || audioContext.state === 'closed') {
+    audioContext = new AudioContext();
+  }
+  return audioContext;
+}
+
+// Play audio blob using Web Audio API (for Edge TTS in Roleplay)
+// This properly releases audio resources without breaking mobile unlock state
+async function playBlobWithWebAudio(blob: Blob, volume: number = 1.0): Promise<void> {
+  const ctx = getAudioContext();
+  
+  // Resume AudioContext if suspended (mobile requires user gesture)
+  if (ctx.state === 'suspended') {
+    await ctx.resume();
+  }
+  
+  // Stop any currently playing audio
+  if (currentSource) {
+    try {
+      currentSource.stop();
+      currentSource.disconnect();
+    } catch {}
+    currentSource = null;
+  }
+  
+  // Decode the audio blob
+  const arrayBuffer = await blob.arrayBuffer();
+  const audioBuffer = await ctx.decodeAudioData(arrayBuffer);
+  
+  // Create gain node for volume control
+  const gainNode = ctx.createGain();
+  gainNode.gain.value = volume;
+  gainNode.connect(ctx.destination);
+  
+  // Create source and connect through gain
+  const source = ctx.createBufferSource();
+  source.buffer = audioBuffer;
+  source.connect(gainNode);
+  currentSource = source;
+  
+  return new Promise((resolve, reject) => {
+    source.onended = () => {
+      source.disconnect();
+      gainNode.disconnect();
+      if (currentSource === source) {
+        currentSource = null;
+      }
+      resolve();
+    };
+    
+    try {
+      source.start(0);
+    } catch (error) {
+      reject(error);
+    }
+  });
+}
+
 // Tiny silent WAV file to 'unlock' audio on mobile
 const SILENT_WAV = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABGDZGF0YQQAAAAAAA==';
 
@@ -329,5 +392,49 @@ export async function speakConversationLine(
     dedicatedAudio.pause();
     if (currentAudio === dedicatedAudio) currentAudio = null;
     throw error;
+  }
+}
+
+/**
+ * Speak using Edge TTS with Web Audio API playback.
+ * This is specifically for Roleplay mode to avoid conflicts with SpeechRecognition.
+ * Uses AudioContext which properly releases resources without breaking mobile unlock.
+ */
+export async function speakWithEdgeTTS(
+  text: string,
+  voiceId: string = 'en-US-AvaNeural',
+  options?: { volume?: number; speed?: number }
+): Promise<void> {
+  const volume = options?.volume ?? globalVolume;
+  const speed = options?.speed ?? 1.0;
+  
+  // Cancel any pending requests
+  edgeTTS.cancel();
+  
+  // Stop any currently playing Web Audio
+  if (currentSource) {
+    try {
+      currentSource.stop();
+      currentSource.disconnect();
+    } catch {}
+    currentSource = null;
+  }
+  
+  try {
+    // Get audio blob from Edge TTS API
+    const audioBlob = await edgeTTS.speak(text, {
+      voiceId,
+      speed,
+      volume,
+    });
+    
+    // Play using Web Audio API (doesn't conflict with SpeechRecognition)
+    await playBlobWithWebAudio(audioBlob, volume);
+  } catch (error) {
+    console.error('[speakWithEdgeTTS] Error:', error);
+    // Fallback to browser TTS
+    console.log('[speakWithEdgeTTS] Falling back to browser TTS');
+    browserTTS.setVolume(volume);
+    await browserTTS.speak(text, { voiceId, speed, volume });
   }
 }
