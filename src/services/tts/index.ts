@@ -32,6 +32,27 @@ function getAudioContext(): AudioContext {
   return audioContext;
 }
 
+// Suspend AudioContext to release audio resources for SpeechRecognition
+// Call this when leaving Roleplay or before using mic in other components
+export async function suspendAudioContext(): Promise<void> {
+  if (currentSource) {
+    try {
+      currentSource.stop();
+      currentSource.disconnect();
+    } catch {}
+    currentSource = null;
+  }
+  
+  if (audioContext && audioContext.state === 'running') {
+    try {
+      await audioContext.suspend();
+      console.log('[TTS] AudioContext suspended for mic access');
+    } catch (e) {
+      console.error('[TTS] Failed to suspend AudioContext:', e);
+    }
+  }
+}
+
 // Play audio blob using Web Audio API (for Edge TTS in Roleplay)
 // This properly releases audio resources without breaking mobile unlock state
 async function playBlobWithWebAudio(blob: Blob, volume: number = 1.0): Promise<void> {

@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { useSettings } from '@/hooks/useSettings';
-import { stopCurrentAudio, speakWithEdgeTTS, speakSentence } from '@/services/tts';
+import { stopCurrentAudio, speakWithEdgeTTS, speakSentence, suspendAudioContext } from '@/services/tts';
 import {
   RoleplaySession,
   RoleplayMessage,
@@ -293,10 +293,12 @@ export default function RoleplayPage() {
     }
   }, [session]);
 
-  // Cleanup
+  // Cleanup when leaving Roleplay page
   useEffect(() => {
     return () => {
       stopCurrentAudio();
+      // Suspend AudioContext to release audio resources for other components (e.g., IPA Practice mic)
+      suspendAudioContext();
     };
   }, []);
 
