@@ -319,6 +319,8 @@ export default function NewsPage() {
           onBack={handleBack}
           isLoading={loadingDetail}
           imageLoadDelay={0}
+          error={error}
+          onRetry={() => selectedArticle && fetchArticleDetail(selectedArticle)}
         />
       </div>
     );

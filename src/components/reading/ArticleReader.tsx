@@ -45,6 +45,8 @@ interface ArticleReaderProps {
   conversationLines?: ConversationLine[];
   imageLoadDelay?: number;
   fallbackImageUrl?: string;
+  error?: string | null;
+  onRetry?: () => void;
 }
 
 export default function ArticleReader({
@@ -65,6 +67,8 @@ export default function ArticleReader({
   conversationLines,
   imageLoadDelay = 1000,
   fallbackImageUrl,
+  error,
+  onRetry,
 }: ArticleReaderProps) {
     console.log('ArticleReader', { title, content, source, author, pubDate, imageUrl, link, onBack, isLoading, highlightedWords, vocabulary, onProgressUpdate, mode, voicePair, conversationLines });
   // Text-to-speech state
@@ -646,8 +650,24 @@ export default function ArticleReader({
               <p className="text-gray-400">Loading...</p>
             </div>
           )}
+          {error && (
+            <div className="flex flex-col items-center justify-center py-20 gap-4">
+              <div className="p-4 bg-red-500/20 border border-red-500/30 rounded-xl text-red-400 text-center max-w-md">
+                <p className="mb-2 font-medium">Failed to load article content</p>
+                <p className="text-sm opacity-80 mb-4">{error}</p>
+                {onRetry && (
+                  <button
+                    onClick={onRetry}
+                    className="px-4 py-2 bg-red-500/20 hover:bg-red-500/30 text-red-300 rounded-lg transition-colors text-sm font-medium"
+                  >
+                    Try Again
+                  </button>
+                )}
+              </div>
+            </div>
+          )}
 
-          {!isLoading && (
+          {!isLoading && !error && (
             <>
               {imageUrl && (
                 <ArticleImage 
