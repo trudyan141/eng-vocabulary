@@ -9,7 +9,7 @@ import {
   ConversationLine,
   calculateTargetWordCount 
 } from '@/types/reading';
-import { GEMINI_MODEL } from '@/constants/ai';
+import { GEMINI_MODELS } from '@/constants/ai';
 
 const CEFR_LEVELS: CEFRLevel[] = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
 
@@ -104,16 +104,30 @@ export async function POST(request: NextRequest) {
     }
 
     const genAI = new GoogleGenerativeAI(apiKey);
-    const model = genAI.getGenerativeModel({ model: GEMINI_MODEL });
 
-    // Select prompt based on mode
-    let systemPrompt: string;
-    
-    if (readingMode === 'conversation') {
-      systemPrompt = getConversationPrompt(finalCefrLevel, targetWordCount, finalDuration, topic, ieltsLevel, prompt);
-    } else {
-      // Story mode (default)
-      systemPrompt = `You are a creative English language teacher creating reading materials for students.
+    let lastError;
+    let successfulResult;
+    let usedModelName = '';
+
+    // Iterate through models until one succeeds
+    for (const modelName of GEMINI_MODELS) {
+      try {
+        console.log(`Attempting generation with model: ${modelName}`);
+        const model = genAI.getGenerativeModel({ 
+          model: modelName,
+          generationConfig: {
+            responseMimeType: "application/json",
+          },
+        });
+
+        // Select prompt based on mode
+        let systemPrompt: string;
+        
+        if (readingMode === 'conversation') {
+          systemPrompt = getConversationPrompt(finalCefrLevel, targetWordCount, finalDuration, topic, ieltsLevel, prompt);
+        } else {
+          // Story mode (default)
+          systemPrompt = `You are a creative English language teacher creating reading materials for students.
 - **Content**: Generate a story appropriately sized for the detected reading duration and level.
     - For IELTS levels, ensure the vocabulary and sentence structure match the band score complexity.
     - **Mapping**: If IELTS is used, also provide the closest CEFR equivalent for reference:
@@ -159,18 +173,61 @@ System Requirements:
 }
 
 User request: ${prompt || `Create an interesting ${finalDuration}-minute story for ${finalCefrLevel} level English learners`}`;
+        }
+
+        const result = await model.generateContent(systemPrompt);
+        successfulResult = result;
+        usedModelName = modelName;
+        break; // Success! Exit loop
+
+      } catch (error: any) {
+        console.warn(`Model ${modelName} failed:`, error.message);
+        lastError = error;
+        
+        // Only retry on specific errors (Overloaded, Too Many Requests, Server Error)
+        // 503: Service Unavailable (Overloaded)
+        // 429: Too Many Requests
+        // 500: Internal Server Error
+        const isRetryable = 
+          error.message?.includes('503') || 
+          error.message?.includes('429') || 
+          error.message?.includes('500') ||
+          error.message?.includes('overloaded');
+
+        if (!isRetryable) {
+           throw error; // If it's a prompt error or parsing error, don't retry with other models
+        }
+      }
     }
 
-    const result = await model.generateContent(systemPrompt);
-    const responseText = result.response.text();
-    
-    // Parse JSON from response
-    const jsonMatch = responseText.match(/\{[\s\S]*\}/);
-    if (!jsonMatch) {
-      throw new Error('Failed to parse AI response');
+    if (!successfulResult) {
+      console.error('All models failed. Last error:', lastError);
+      throw lastError || new Error('All models failed to generate content');
     }
+
+    const responseText = successfulResult.response.text();
     
-    const parsed = JSON.parse(jsonMatch[0]);
+    let parsed;
+    try {
+      // Try parsing directly first (since we requested JSON)
+      parsed = JSON.parse(responseText);
+    } catch (e) {
+      console.warn('Direct JSON parse failed, trying regex fallback...');
+      // Fallback: Parse JSON from response if it contains extra text
+      const jsonMatch = responseText.match(/\{[\s\S]*\}/);
+      if (!jsonMatch) {
+         console.error('Failed response text:', responseText);
+         throw new Error('Failed to parse AI response: No JSON found');
+      }
+      try {
+        parsed = JSON.parse(jsonMatch[0]);
+      } catch (innerError) {
+        console.error('Failed response text (regex match):', jsonMatch[0]);
+        throw new Error('Failed to parse AI response: Invalid JSON');
+      }
+    }
+
+    console.log(`Successfully generated with ${usedModelName}`);
     console.log('parsed=>', parsed);
     
     // Generate image using Pollinations.ai (Free, no-key)

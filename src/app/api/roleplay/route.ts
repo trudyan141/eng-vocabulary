@@ -12,7 +12,7 @@ import {
   OpinionQuestion,
 } from '@/types/roleplay';
 
-import { GEMINI_MODEL } from '@/constants/ai';
+import { GEMINI_MODELS } from '@/constants/ai';
 
 // =============================================================================
 // CONFIGURATION
@@ -109,34 +109,76 @@ async function callGemini(
   retryOnInvalidJson = true
 ): Promise<string> {
   const genAI = new GoogleGenerativeAI(apiKey);
-  const model = genAI.getGenerativeModel({ 
-    model: GEMINI_MODEL,
-    systemInstruction: SYSTEM_PROMPT,
-  });
+  
+  let lastError;
+  let successfulResult;
 
-  const result = await model.generateContent(userPrompt);
-  let response = result.response.text().trim();
+  for (const modelName of GEMINI_MODELS) {
+    try {
+      console.log(`[Roleplay] Attempting generation with model: ${modelName}`);
+      const model = genAI.getGenerativeModel({ 
+        model: modelName,
+        systemInstruction: SYSTEM_PROMPT,
+        generationConfig: {
+          responseMimeType: "application/json",
+        },
+      });
 
-  // Clean up markdown code blocks if present
-  response = response.replace(/^```json\s*/i, '').replace(/\s*```$/i, '');
-  response = response.replace(/^```\s*/i, '').replace(/\s*```$/i, '');
+      const result = await model.generateContent(userPrompt);
+      let response = result.response.text().trim();
 
-  // Validate JSON
-  try {
-    JSON.parse(response);
-    return response;
-  } catch {
-    if (retryOnInvalidJson) {
-      // Retry with explicit instruction
-      const retryPrompt = `${userPrompt}\n\nIMPORTANT: Your previous response was not valid JSON. Return ONLY valid JSON, no other text.`;
-      const retryResult = await model.generateContent(retryPrompt);
-      let retryResponse = retryResult.response.text().trim();
-      retryResponse = retryResponse.replace(/^```json\s*/i, '').replace(/\s*```$/i, '');
-      retryResponse = retryResponse.replace(/^```\s*/i, '').replace(/\s*```$/i, '');
-      return retryResponse;
+      // Clean up markdown code blocks if present (though responseMimeType should handle it)
+      response = response.replace(/^```json\s*/i, '').replace(/\s*```$/i, '');
+      response = response.replace(/^```\s*/i, '').replace(/\s*```$/i, '');
+
+      // Validate JSON
+      try {
+        JSON.parse(response);
+        successfulResult = response;
+        break; // Success
+      } catch {
+        if (retryOnInvalidJson) {
+          // Retry with explicit instruction using the SAME model first
+          console.warn(`[Roleplay] Invalid JSON from ${modelName}, retrying once...`);
+          const retryPrompt = `${userPrompt}\n\nIMPORTANT: Your previous response was not valid JSON. Return ONLY valid JSON, no other text.`;
+          const retryResult = await model.generateContent(retryPrompt);
+          let retryResponse = retryResult.response.text().trim();
+          retryResponse = retryResponse.replace(/^```json\s*/i, '').replace(/\s*```$/i, '');
+          retryResponse = retryResponse.replace(/^```\s*/i, '').replace(/\s*```$/i, '');
+          
+          // Validate again
+          JSON.parse(retryResponse);
+          successfulResult = retryResponse;
+          break; // Success on retry
+        }
+        throw new Error('Invalid JSON response from AI');
+      }
+
+    } catch (error: any) {
+      console.warn(`[Roleplay] Model ${modelName} failed:`, error.message);
+      lastError = error;
+
+      // Check if we should try the next model
+      const isRetryable = 
+        error.message?.includes('503') || 
+        error.message?.includes('429') || 
+        error.message?.includes('500') ||
+        error.message?.includes('overloaded');
+
+      if (!isRetryable) {
+         // If it's not a server error (e.g., prompt blocked), don't retry with other models
+         throw error;
+      }
+      // Otherwise loop to next model
     }
-    throw new Error('Invalid JSON response from AI');
   }
+
+  if (!successfulResult) {
+    console.error('[Roleplay] All models failed. Last error:', lastError);
+    throw lastError || new Error('All models failed to generate valid JSON');
+  }
+
+  return successfulResult;
 }
 
 // =============================================================================

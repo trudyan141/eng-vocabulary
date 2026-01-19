@@ -47,7 +47,7 @@ function ArticleImageInner({
     const aspect = naturalWidth / naturalHeight;
     const isLikelyPlaceholder = naturalWidth < 1000 || aspect < 1.5; // Expecting ~1.77
     
-    if (isLikelyPlaceholder && retryCount < 3) {
+    if (isLikelyPlaceholder && retryCount < 10) {
       // Auto-retry if it looks like a placeholder
       console.log('Detected placeholder image, retrying...', { width: naturalWidth, height: naturalHeight });
       const timer = setTimeout(() => {
