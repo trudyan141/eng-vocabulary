@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { useSettings } from '@/hooks/useSettings';
-import { stopCurrentAudio, speakWithEdgeTTS } from '@/services/tts';
+import { stopCurrentAudio, speakWithEdgeTTS, speakSentence } from '@/services/tts';
 import {
   RoleplaySession,
   RoleplayMessage,
@@ -404,9 +404,18 @@ export default function RoleplayPage() {
     };
     
     try {
-      // Use Edge TTS with Web Audio API for high-quality AI voice in Roleplay
-      // Web Audio API properly releases resources without conflicting with SpeechRecognition
-      await speakWithEdgeTTS(plainText, 'en-US-AvaNeural', { speed: 1.0 });
+      // Use TTS provider from settings
+      // For Edge TTS, use Web Audio API (speakWithEdgeTTS) to avoid mic conflicts
+      // For other providers (browser, elevenlabs, etc.), use standard speakSentence
+      if (ttsSettings?.provider === 'edge') {
+        await speakWithEdgeTTS(
+          plainText, 
+          ttsSettings.selectedVoice || 'en-US-AvaNeural', 
+          { speed: ttsSettings.speed || 1.0 }
+        );
+      } else if (ttsSettings) {
+        await speakSentence(plainText, ttsSettings);
+      }
     } catch {
       console.error('TTS error');
     } finally {
