@@ -42,13 +42,21 @@ function scrapeWithCheerio(html: string, url: string): { title: string; content:
       const src = $img.attr('src') || $img.attr('data-src');
       if (!src) return false;
       
-      // Skip tiny images (likely icons/trackers)
+      // Skip small images (likely sidebar thumbnails)
       const width = parseInt($img.attr('width') || '0');
       const height = parseInt($img.attr('height') || '0');
-      if ((width > 0 && width < 50) || (height > 0 && height < 50)) return false;
+      if ((width > 0 && width < 300) || (height > 0 && height < 50)) return false;
       
-      // Skip known tracking patterns
-      if (src.includes('pixel') || src.includes('tracker') || src.includes('1x1')) return false;
+      // Skip known tracking patterns and icons
+      const srcLower = src.toLowerCase();
+      if (srcLower.includes('pixel') || srcLower.includes('tracker') || srcLower.includes('1x1')) return false;
+      if (srcLower.includes('icon') || srcLower.includes('logo') || srcLower.includes('sprite')) return false;
+      
+      // Skip images in VnExpress sidebar sections
+      if ($img.parents('.col_300_in_deteail, .fixed_neo').length > 0) return false;
+      
+      // Skip images in header (logos)
+      if ($img.parents('header').length > 0) return false;
       
       return true;
     };
