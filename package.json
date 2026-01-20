@@ -10,12 +10,12 @@
   },
   "dependencies": {
     "@google/generative-ai": "^0.24.1",
+    "@hocgin/edge-tts": "^1.0.30",
     "@mozilla/readability": "^0.6.0",
     "@react-three/drei": "^10.7.7",
     "@react-three/fiber": "^9.4.2",
     "@types/cheerio": "^0.22.35",
     "cheerio": "^1.1.2",
-    "edge-tts-universal": "^1.3.3",
     "idb": "^8.0.3",
     "jsdom": "^27.0.1",
     "lucide-react": "^0.562.0",

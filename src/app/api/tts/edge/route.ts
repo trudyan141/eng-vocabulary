@@ -1,6 +1,6 @@
-// Edge TTS API Route - Server-side generation using edge-tts-universal
+// Edge TTS API Route - Server-side generation using @hocgin/edge-tts
 import { NextRequest, NextResponse } from 'next/server';
-import { Communicate } from 'edge-tts-universal';
+import { withEdgeSpeak } from '@hocgin/edge-tts';
 
 export const runtime = 'nodejs'; // Force Node.js runtime
 
@@ -17,41 +17,46 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Text is required' }, { status: 400 });
     }
 
-    // Convert speed (0.5-2.0) to rate string (+/-percentage)
+    // Convert speed (0.5-2.0) to rate for @hocgin/edge-tts (expects number, not string)
+    // Rate: -100 to +100 (percentage adjustment)
     const ratePercent = Math.round((speed - 1.0) * 100);
-    const rateString = ratePercent >= 0 ? `+${ratePercent}%` : `${ratePercent}%`;
     
-    // Pitch adjustment
+    // Pitch: -100 to +100 (percentage adjustment)
     const pitchPercent = Math.round((pitch - 1.0) * 50);
-    const pitchString = pitchPercent >= 0 ? `+${pitchPercent}Hz` : `${pitchPercent}Hz`;
 
-    console.log('[Edge TTS API] Creating Communicate with voice:', voiceId);
+    console.log('[Edge TTS API] Using @hocgin/edge-tts with voice:', voiceId);
+    console.log('[Edge TTS API] Rate:', ratePercent, 'Pitch:', pitchPercent);
+    console.log('[Edge TTS API] Text length:', text.length, 'chars');
     
-    // Use Communicate class with streaming for Node.js
-    const communicate = new Communicate(text, {
+    const startTime = Date.now();
+    
+    // Use @hocgin/edge-tts speak function with timeout
+    const TIMEOUT_MS = 15000; // 15 seconds timeout
+    
+    const speakPromise = withEdgeSpeak({
+      text,
       voice: voiceId,
-      rate: rateString,
-      pitch: pitchString,
-      volume: '+0%',
+      rate: ratePercent,
+      pitch: pitchPercent,
+      volume: 0,
     });
     
-    console.log('[Edge TTS API] Streaming audio...');
+    const timeoutPromise = new Promise<never>((_, reject) => {
+      setTimeout(() => reject(new Error('Edge TTS timeout after 15 seconds')), TIMEOUT_MS);
+    });
     
-    // Collect audio chunks from stream
-    const audioChunks: Buffer[] = [];
+    console.log('[Edge TTS API] Calling withEdgeSpeak...');
     
-    for await (const chunk of communicate.stream()) {
-      if (chunk.type === 'audio' && chunk.data) {
-        audioChunks.push(Buffer.from(chunk.data));
-      }
-    }
+    const audioArrayBuffer = await Promise.race([speakPromise, timeoutPromise]);
     
-    if (audioChunks.length === 0) {
-      console.error('[Edge TTS API] No audio chunks received');
+    console.log('[Edge TTS API] Received audio in', Date.now() - startTime, 'ms');
+    
+    if (!audioArrayBuffer || (audioArrayBuffer as ArrayBuffer).byteLength === 0) {
+      console.error('[Edge TTS API] No audio data received');
       return NextResponse.json({ error: 'No audio data generated' }, { status: 500 });
     }
 
-    const audioBuffer = Buffer.concat(audioChunks);
+    const audioBuffer = Buffer.from(audioArrayBuffer as ArrayBuffer);
     console.log('[Edge TTS API] Total audio size:', audioBuffer.length, 'bytes');
 
     return new NextResponse(audioBuffer, {
