@@ -4,7 +4,8 @@ import { YoutubeTranscript } from 'youtube-transcript-plus';
 // Supadata API response types
 interface SupadataTranscriptItem {
   text: string;
-  offset: number;
+  offset?: number;
+  start?: number;
   duration: number;
 }
 
@@ -113,12 +114,21 @@ async function fetchFromSupadata(url: string, apiKey: string): Promise<{ segment
     return null;
   }
 
-  const segments: TranscriptSegment[] = data.content.map((item, index) => ({
-    id: index,
-    text: decodeHtmlEntities(item.text),
-    start: item.offset,
-    duration: item.duration,
-  }));
+
+
+  const segments: TranscriptSegment[] = data.content.map((item, index) => {
+    // Supadata returns time in milliseconds, but we need seconds
+    // Also handle both 'offset' and 'start' fields just in case
+    const startTimeMs = item.offset ?? item.start ?? 0;
+    const durationMs = item.duration;
+    
+    return {
+      id: index,
+      text: decodeHtmlEntities(item.text),
+      start: startTimeMs / 1000,
+      duration: durationMs / 1000,
+    };
+  });
 
   return { segments };
 }
