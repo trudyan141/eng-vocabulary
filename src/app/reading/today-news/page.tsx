@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
-import { NewsArticle, ArticleDetail, NewsSite, newsSites } from '@/data/newsData';
+import { NewsArticle, ArticleDetail, NewsSite } from '@/data/newsData';
 import { 
   Newspaper, Loader2, X, Plus, AlertTriangle, 
   RefreshCw, RotateCcw, ArrowLeft,
@@ -189,21 +189,11 @@ export default function NewsPage() {
         : activeSources;
 
       const promises = sourcesToFetch.map(source => {
-        // If it's one of our built-in sources (vnexpress, etc), use the dedicated API
-        const isBuiltIn = newsSites.some(ns => ns.id === source.id);
-        
-        if (isBuiltIn) {
-             return fetch(`/api/news?source=${source.id}`)
-                .then(r => r.json())
-                .then(d => d.success ? d.articles : [])
-                .catch(() => []);
-        } else {
-             // Custom generic source
-             return fetch(`/api/news?source=custom&url=${encodeURIComponent(source.url)}&name=${encodeURIComponent(source.name)}`)
-                .then(r => r.json())
-                .then(d => d.success ? d.articles : [])
-                .catch(() => []);
-        }
+        // All sources now use the generic scraper with URL
+        return fetch(`/api/news?url=${encodeURIComponent(source.url)}&name=${encodeURIComponent(source.name)}`)
+          .then(r => r.json())
+          .then(d => d.success ? d.articles : [])
+          .catch(() => []);
       });
       
       const results = await Promise.all(promises);

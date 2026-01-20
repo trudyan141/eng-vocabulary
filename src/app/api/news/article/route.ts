@@ -1,30 +1,31 @@
 import { NextResponse } from 'next/server';
 import { ArticleDetail } from '@/data/newsData';
-import { JSDOM } from 'jsdom';
-import { Readability } from '@mozilla/readability';
+import * as cheerio from 'cheerio';
 
 console.log('[ARTICLE API] Module loaded');
 
 /**
- * Universal article scraper using Mozilla Readability.
- * Works with any news website without per-source configuration.
+ * Universal article scraper using cheerio (jsdom doesn't work on Vercel serverless).
  * Preserves inline images using [[IMAGE:url]] markers.
  */
-function scrapeWithReadability(html: string, url: string): { title: string; content: string; excerpt: string } | null {
+function scrapeWithCheerio(html: string, url: string): { title: string; content: string; excerpt: string } | null {
   try {
-    const dom = new JSDOM(html, { url });
-    const reader = new Readability(dom.window.document);
-    const article = reader.parse();
+    const $ = cheerio.load(html);
     
-    if (!article || !article.textContent || article.textContent.length < 100) {
-      console.log('[Readability] Failed to extract or content too short');
-      return null;
-    }
+    // Remove junk elements
+    $('script, style, noscript, nav, footer, aside, .advertisement, .ads, .social-share, .comments, .related-articles').remove();
     
-    // Parse article HTML to extract paragraphs AND images in order
-    const contentDom = new JSDOM(`<div>${article.content}</div>`);
-    const doc = contentDom.window.document;
-    const contentParts: string[] = [];
+    // Try to find article container
+    const articleContainer = $('article').first().length 
+      ? $('article').first()
+      : $('[class*="article-content"], [class*="post-content"], [class*="entry-content"], .content-detail, #article-body, .article-body').first();
+    
+    const $content = articleContainer.length ? articleContainer : $('body');
+    
+    // Extract title
+    const title = $('meta[property="og:title"]').attr('content') 
+      || $('h1').first().text().trim() 
+      || $('title').text().trim();
     
     // Helper to resolve relative URLs
     const resolveUrl = (src: string): string | null => {
@@ -37,13 +38,13 @@ function scrapeWithReadability(html: string, url: string): { title: string; cont
     };
     
     // Helper to check if image is valid (not a tiny icon/tracker)
-    const isValidImage = (img: Element): boolean => {
-      const src = img.getAttribute('src') || img.getAttribute('data-src');
+    const isValidImage = ($img: ReturnType<typeof $>): boolean => {
+      const src = $img.attr('src') || $img.attr('data-src');
       if (!src) return false;
       
       // Skip tiny images (likely icons/trackers)
-      const width = parseInt(img.getAttribute('width') || '0');
-      const height = parseInt(img.getAttribute('height') || '0');
+      const width = parseInt($img.attr('width') || '0');
+      const height = parseInt($img.attr('height') || '0');
       if ((width > 0 && width < 50) || (height > 0 && height < 50)) return false;
       
       // Skip known tracking patterns
@@ -54,31 +55,44 @@ function scrapeWithReadability(html: string, url: string): { title: string; cont
     
     // Track seen images to avoid duplicates
     const seenImages = new Set<string>();
+    const contentParts: string[] = [];
     
-    // Iterate through top-level elements
-    doc.body.querySelectorAll('p, img, figure').forEach((el) => {
-      if (el.tagName === 'P') {
-        const text = el.textContent?.trim();
+    // Iterate through content elements
+    $content.find('p, img, figure').each((_, el) => {
+      const $el = $(el);
+      const tagName = 'name' in el ? el.name : '';
+      
+      if (tagName === 'p') {
+        const text = $el.text().trim();
         if (text && text.length > 30) {
-          contentParts.push(text);
+          // Filter junk paragraphs
+          const lowerText = text.toLowerCase();
+          if (!lowerText.includes('read more') &&
+              !lowerText.includes('related articles') &&
+              !lowerText.includes('advertisement') &&
+              !lowerText.includes('click here') &&
+              !text.includes('window.') &&
+              !text.includes('function(')) {
+            contentParts.push(text);
+          }
         }
-      } else if (el.tagName === 'IMG') {
+      } else if (tagName === 'img') {
         // Skip if this img is inside a figure (will be handled by figure)
-        if (el.closest('figure')) return;
+        if ($el.parent('figure').length) return;
         
-        if (isValidImage(el)) {
-          const src = el.getAttribute('src') || el.getAttribute('data-src');
+        if (isValidImage($el)) {
+          const src = $el.attr('src') || $el.attr('data-src');
           const resolvedUrl = resolveUrl(src || '');
           if (resolvedUrl && !seenImages.has(resolvedUrl)) {
             seenImages.add(resolvedUrl);
             contentParts.push(`[[IMAGE:${resolvedUrl}]]`);
           }
         }
-      } else if (el.tagName === 'FIGURE') {
+      } else if (tagName === 'figure') {
         // Handle <figure> containing <img>
-        const img = el.querySelector('img');
-        if (img && isValidImage(img)) {
-          const src = img.getAttribute('src') || img.getAttribute('data-src');
+        const $img = $el.find('img').first();
+        if ($img.length && isValidImage($img)) {
+          const src = $img.attr('src') || $img.attr('data-src');
           const resolvedUrl = resolveUrl(src || '');
           if (resolvedUrl && !seenImages.has(resolvedUrl)) {
             seenImages.add(resolvedUrl);
@@ -86,27 +100,33 @@ function scrapeWithReadability(html: string, url: string): { title: string; cont
           }
         }
         // Also extract figcaption as paragraph
-        const caption = el.querySelector('figcaption')?.textContent?.trim();
+        const caption = $el.find('figcaption').text().trim();
         if (caption && caption.length > 10) {
           contentParts.push(`*${caption}*`); // Italic for captions
         }
       }
     });
     
-    // Fallback: if no content extracted, use plain text
-    const content = contentParts.length > 0 
-      ? contentParts.join('\n\n')
-      : article.textContent.replace(/\n{3,}/g, '\n\n').trim();
+    // Build content
+    const content = contentParts.join('\n\n');
     
-    console.log(`[Readability] ✓ Extracted: "${article.title}" (${content.length} chars, ${contentParts.filter(p => p.startsWith('[[IMAGE:')).length} images)`);
+    if (content.length < 100) {
+      console.log('[Cheerio] Content too short, extraction may have failed');
+      return null;
+    }
+    
+    // Get excerpt
+    const excerpt = $('meta[property="og:description"]').attr('content') || contentParts[0]?.substring(0, 200) || '';
+    
+    console.log(`[Cheerio] ✓ Extracted: "${title}" (${content.length} chars, ${seenImages.size} images)`);
     
     return {
-      title: article.title || '',
+      title: title || '',
       content,
-      excerpt: article.excerpt || '',
+      excerpt,
     };
   } catch (error) {
-    console.error('[Readability] Error:', error);
+    console.error('[Cheerio] Error:', error);
     return null;
   }
 }
@@ -257,20 +277,20 @@ async function scrapeArticle(url: string): Promise<ArticleDetail | null> {
     source = hostname.split('.')[0].charAt(0).toUpperCase() + hostname.split('.')[0].slice(1);
   } catch { /* ignore */ }
   
-  // ===== STEP 2: Try Readability FIRST (universal) =====
-  console.log('[SCRAPE] Trying Readability universal extractor...');
-  const readabilityResult = scrapeWithReadability(html, url);
+  // ===== STEP 2: Try Cheerio FIRST (universal) =====
+  console.log('[SCRAPE] Trying Cheerio universal extractor...');
+  const cheerioResult = scrapeWithCheerio(html, url);
   
-  if (readabilityResult && readabilityResult.content.length > 200) {
-    // Use Readability title if it's better
-    if (readabilityResult.title && (!title || readabilityResult.title.length > title.length)) {
-      title = readabilityResult.title;
-    }
+  if (cheerioResult && cheerioResult.content.length > 200) {
+    // Use Cheerio title if it's better
+    const finalTitle = (cheerioResult.title && (!title || cheerioResult.title.length > title.length))
+      ? cheerioResult.title
+      : title;
     
-    console.log(`[SCRAPE] ✓ Readability SUCCESS: ${readabilityResult.content.length} chars`);
+    console.log(`[SCRAPE] ✓ Cheerio SUCCESS: ${cheerioResult.content.length} chars`);
     return {
-      title: title || 'Untitled Article',
-      content: readabilityResult.content,
+      title: finalTitle || 'Untitled Article',
+      content: cheerioResult.content,
       imageUrl,
       author,
       pubDate,
