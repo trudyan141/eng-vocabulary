@@ -9,6 +9,7 @@ import DictationPlayer from '@/components/listening/dictation/DictationPlayer';
 import DictationInput from '@/components/listening/dictation/DictationInput';
 import NewSessionView from '@/components/listening/dictation/NewSessionView';
 import SiteFooter from '@/components/SiteFooter';
+import { useSettings } from '@/hooks/useSettings';
 
 type TabType = 'dictation' | 'transcript';
 
@@ -124,6 +125,9 @@ export default function DailyDictationPage() {
   const playerRef = useRef<YouTubePlayer | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
 
+  // Settings for API key
+  const { settings } = useSettings();
+
   // Load history on mount
   useEffect(() => {
     setHistory(loadHistory());
@@ -175,7 +179,14 @@ export default function DailyDictationPage() {
     setError(null);
     
     try {
-      const res = await fetch(`/api/youtube/transcript?url=${encodeURIComponent(url)}`);
+      const headers: HeadersInit = {};
+      if (settings.supadataApiKey) {
+        headers['x-supadata-api-key'] = settings.supadataApiKey;
+      }
+      
+      const res = await fetch(`/api/youtube/transcript?url=${encodeURIComponent(url)}`, {
+        headers,
+      });
       const data = await res.json();
       
       if (!res.ok) {
@@ -539,6 +550,7 @@ export default function DailyDictationPage() {
               onOpenSidebar={() => setSidebarOpen(true)}
               isLoading={isLoading}
               error={error}
+              hasApiKey={!!settings.supadataApiKey}
             />
           </div>
         )}

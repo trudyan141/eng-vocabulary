@@ -1,87 +1,182 @@
 import { NextResponse } from 'next/server';
 import { YoutubeTranscript } from 'youtube-transcript-plus';
 
+// Supadata API response types
+interface SupadataTranscriptItem {
+  text: string;
+  offset: number;
+  duration: number;
+}
+
+interface SupadataResponse {
+  content: SupadataTranscriptItem[];
+  lang: string;
+  availableLangs: string[];
+}
+
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
   const url = searchParams.get('url');
+  const supadataApiKey = request.headers.get('x-supadata-api-key');
 
   if (!url) {
     return NextResponse.json({ error: 'Missing url parameter' }, { status: 400 });
   }
 
-  try {
-    // Extract video ID from various YouTube URL formats
-    const videoId = extractVideoId(url);
-    if (!videoId) {
-      return NextResponse.json({ error: 'Invalid YouTube URL' }, { status: 400 });
-    }
+  // Extract video ID from various YouTube URL formats
+  const videoId = extractVideoId(url);
+  if (!videoId) {
+    return NextResponse.json({ error: 'Invalid YouTube URL' }, { status: 400 });
+  }
 
-    console.log(`[Transcript] Fetching for video: ${videoId}`);
-    
-    // Try to fetch transcript with different language options
-    let transcript = null;
-    const languages = ['en', 'en-US', 'en-GB', 'vi', 'auto']; // Try English variants first, then Vietnamese, then auto
-    
-    for (const lang of languages) {
-      try {
-        if (lang === 'auto') {
-          // Try without language specification
-          transcript = await YoutubeTranscript.fetchTranscript(videoId);
-        } else {
-          transcript = await YoutubeTranscript.fetchTranscript(videoId, { lang });
-        }
-        if (transcript && transcript.length > 0) {
-          console.log(`[Transcript] Found transcript in language: ${lang}`);
-          break;
-        }
-      } catch {
-        console.log(`[Transcript] No transcript for lang: ${lang}`);
-        continue;
-      }
-    }
-    
-    if (!transcript || transcript.length === 0) {
-      return NextResponse.json({ 
-        error: 'No transcript available. This video may not have captions enabled. Try a video with subtitles/CC.' 
-      }, { status: 404 });
-    }
-
-    // Map to cleaner format and decode HTML entities
-    const segments = transcript.map((item, index) => ({
-      id: index,
-      text: decodeHtmlEntities(item.text),
-      start: item.offset, // Already in seconds
-      duration: item.duration, // Already in seconds
-    }));
-
-    console.log(`[Transcript] Found ${segments.length} segments`);
-
-    // Fetch video title using oEmbed (no API key required)
-    let title = 'YouTube Video';
+  console.log(`[Transcript] Fetching for video: ${videoId}`);
+  console.log(`[Transcript] Supadata API key: ${supadataApiKey}`);
+  // Try Supadata API first if API key is provided
+  if (supadataApiKey) {
     try {
-      const oembedUrl = `https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=${videoId}&format=json`;
-      const oembedRes = await fetch(oembedUrl);
-      if (oembedRes.ok) {
-        const oembedData = await oembedRes.json();
-        title = oembedData.title || title;
+      const supadataResult = await fetchFromSupadata(url, supadataApiKey);
+      if (supadataResult) {
+        console.log(`[Transcript] Successfully fetched from Supadata`);
+        console.log(`[Transcript] Supadata result: ${JSON.stringify(supadataResult)}`);
+        // Fetch video title
+        const title = await fetchVideoTitle(videoId);
+        
+        return NextResponse.json({
+          videoId,
+          title,
+          segments: supadataResult.segments,
+          total: supadataResult.segments.length,
+          source: 'supadata',
+        });
       }
-    } catch {
-      console.log('[Transcript] Could not fetch video title');
+    } catch (error) {
+      console.log('[Transcript] Supadata failed, trying fallback...', error);
     }
+  }
 
-    return NextResponse.json({
-      videoId,
-      title,
-      segments,
-      total: segments.length,
-    });
+  // Fallback to youtube-transcript-plus
+  try {
+    const result = await fetchFromYoutubeTranscriptPlus(videoId);
+    if (result) {
+      const title = await fetchVideoTitle(videoId);
+      
+      return NextResponse.json({
+        videoId,
+        title,
+        segments: result.segments,
+        total: result.segments.length,
+        source: 'youtube-transcript-plus',
+      });
+    }
+    
+    return NextResponse.json({ 
+      error: 'No transcript available. This video may not have captions enabled. Try a video with subtitles/CC.' 
+    }, { status: 404 });
   } catch (error) {
-    console.error('[Transcript] Error:', error);
+    console.error('[Transcript] All methods failed:', error);
+    
+    // Provide helpful error message
+    const errorMessage = supadataApiKey 
+      ? 'Failed to fetch transcript. Video may not have captions or is restricted.'
+      : 'Failed to fetch transcript. Please add your Supadata API key in Settings for better reliability.';
+    
     return NextResponse.json(
-      { error: 'Failed to fetch transcript. Video may not have captions or is restricted.' },
+      { error: errorMessage },
       { status: 500 }
     );
   }
+}
+
+// Fetch transcript from Supadata.ai API
+async function fetchFromSupadata(url: string, apiKey: string): Promise<{ segments: TranscriptSegment[] } | null> {
+  const apiUrl = `https://api.supadata.ai/v1/transcript?url=${encodeURIComponent(url)}`;
+  
+  const response = await fetch(apiUrl, {
+    headers: {
+      'x-api-key': apiKey,
+    },
+  });
+
+  if (!response.ok) {
+    const errorText = await response.text();
+    console.error('[Supadata] Error:', response.status, errorText);
+    
+    if (response.status === 401 || response.status === 403) {
+      throw new Error('Invalid Supadata API key');
+    }
+    throw new Error(`Supadata API error: ${response.status}`);
+  }
+
+  const data: SupadataResponse = await response.json();
+  
+  if (!data.content || data.content.length === 0) {
+    return null;
+  }
+
+  const segments: TranscriptSegment[] = data.content.map((item, index) => ({
+    id: index,
+    text: decodeHtmlEntities(item.text),
+    start: item.offset,
+    duration: item.duration,
+  }));
+
+  return { segments };
+}
+
+interface TranscriptSegment {
+  id: number;
+  text: string;
+  start: number;
+  duration: number;
+}
+
+// Fallback: fetch from youtube-transcript-plus library
+async function fetchFromYoutubeTranscriptPlus(videoId: string): Promise<{ segments: TranscriptSegment[] } | null> {
+  const languages = ['en', 'en-US', 'en-GB', 'vi', 'auto'];
+  
+  for (const lang of languages) {
+    try {
+      let transcript;
+      if (lang === 'auto') {
+        transcript = await YoutubeTranscript.fetchTranscript(videoId);
+      } else {
+        transcript = await YoutubeTranscript.fetchTranscript(videoId, { lang });
+      }
+      
+      if (transcript && transcript.length > 0) {
+        console.log(`[Transcript] Found transcript in language: ${lang}`);
+        
+        const segments: TranscriptSegment[] = transcript.map((item, index) => ({
+          id: index,
+          text: decodeHtmlEntities(item.text),
+          start: item.offset,
+          duration: item.duration,
+        }));
+        
+        return { segments };
+      }
+    } catch {
+      console.log(`[Transcript] No transcript for lang: ${lang}`);
+      continue;
+    }
+  }
+  
+  return null;
+}
+
+// Fetch video title using oEmbed
+async function fetchVideoTitle(videoId: string): Promise<string> {
+  try {
+    const oembedUrl = `https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=${videoId}&format=json`;
+    const oembedRes = await fetch(oembedUrl);
+    if (oembedRes.ok) {
+      const oembedData = await oembedRes.json();
+      return oembedData.title || 'YouTube Video';
+    }
+  } catch {
+    console.log('[Transcript] Could not fetch video title');
+  }
+  return 'YouTube Video';
 }
 
 function extractVideoId(url: string): string | null {
@@ -104,7 +199,7 @@ function decodeHtmlEntities(text: string): string {
     .replace(/&lt;/g, '<')
     .replace(/&gt;/g, '>')
     .replace(/&quot;/g, '"')
-    .replace(/&#39;/g, "'") // Specific case for '
+    .replace(/&#39;/g, "'")
     .replace(/&#x([0-9a-fA-F]+);/g, (_, hex) => String.fromCharCode(parseInt(hex, 16)))
     .replace(/&#(\d+);/g, (_, dec) => String.fromCharCode(parseInt(dec, 10)))
     .replace(/\n/g, ' ')

@@ -7,6 +7,7 @@ import VoiceProviderSettings from '@/components/settings/VoiceProviderSettings';
 import AvailableVoices from '@/components/settings/AvailableVoices';
 import SpeakingModeSettings from '@/components/settings/SpeakingModeSettings';
 import GeminiSettings from '@/components/settings/GeminiSettings';
+import SupadataSettings from '@/components/settings/SupadataSettings';
 import DataManagement from '@/components/settings/DataManagement';
 import StorageSettings from '@/components/settings/StorageSettings';
 import AppInstallation from '@/components/settings/AppInstallation';
@@ -19,14 +20,16 @@ export default function SettingsPage() {
   const [elevenLabsKey, setElevenLabsKey] = useState('');
   const [murfKey, setMurfKey] = useState('');
   const [geminiKey, setGeminiKey] = useState('');
+  const [supadataKey, setSupadataKey] = useState('');
   const [showChangelog, setShowChangelog] = useState(false);
 
   // Initialize API keys from settings only once when loaded
   useEffect(() => {
-    if (!loading && elevenLabsKey === '' && murfKey === '' && geminiKey === '') {
+    if (!loading && elevenLabsKey === '' && murfKey === '' && geminiKey === '' && supadataKey === '') {
       setElevenLabsKey(settings.tts.elevenLabsApiKey || '');
       setMurfKey(settings.tts.murfApiKey || '');
       setGeminiKey(settings.geminiApiKey || '');
+      setSupadataKey(settings.supadataApiKey || '');
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [loading]);
@@ -74,6 +77,13 @@ export default function SettingsPage() {
         updateSettings={updateSettings}
         geminiKey={geminiKey}
         setGeminiKey={setGeminiKey}
+      />
+
+      <SupadataSettings
+        settings={settings}
+        updateSettings={updateSettings}
+        supadataKey={supadataKey}
+        setSupadataKey={setSupadataKey}
       />
 
       <DataManagement />

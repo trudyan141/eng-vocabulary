@@ -117,6 +117,7 @@ export interface AppSettings {
   roleplay: RoleplaySettings;
   theme: "light" | "dark" | "system";
   geminiApiKey?: string;
+  supadataApiKey?: string; // For YouTube transcript via Supadata.ai
 }
 
 // Review Rating for Spaced Repetition

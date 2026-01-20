@@ -1,19 +1,22 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, History, Loader2, AlertCircle, X } from 'lucide-react';
+import { ArrowLeft, History, Loader2, AlertCircle, X, Settings } from 'lucide-react';
+import Link from 'next/link';
 
 interface NewSessionViewProps {
   onLoadVideo: (url: string) => Promise<void>;
   onOpenSidebar: () => void;
   isLoading: boolean;
   error: string | null;
+  hasApiKey: boolean;
 }
 
 export default function NewSessionView({
   onLoadVideo,
   onOpenSidebar,
   isLoading,
-  error
+  error,
+  hasApiKey
 }: NewSessionViewProps) {
   const router = useRouter();
   const [url, setUrl] = useState('');
@@ -84,6 +87,27 @@ export default function NewSessionView({
             <div className="p-4 bg-red-500/20 border border-red-500/30 rounded-xl text-red-400 flex items-center gap-2 mb-6">
               <AlertCircle size={20} />
               {error}
+            </div>
+          )}
+
+          {/* API Key Warning */}
+          {!hasApiKey && (
+            <div className="p-4 bg-amber-500/20 border border-amber-500/30 rounded-xl mb-6">
+              <div className="flex items-start gap-3">
+                <Settings size={20} className="text-amber-400 flex-shrink-0 mt-0.5" />
+                <div>
+                  <p className="text-amber-300 font-medium">Supadata API Key Required</p>
+                  <p className="text-amber-200/70 text-sm mt-1">
+                    Add your free Supadata API key to fetch YouTube transcripts reliably.
+                  </p>
+                  <Link 
+                    href="/settings#supadata-settings" 
+                    className="inline-flex items-center gap-1 mt-2 text-sm text-amber-400 hover:text-amber-300 font-medium"
+                  >
+                    Go to Settings →
+                  </Link>
+                </div>
+              </div>
             </div>
           )}
 
