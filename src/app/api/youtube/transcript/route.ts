@@ -32,8 +32,13 @@ export async function GET(request: Request) {
 
   console.log(`[Transcript] Fetching for video: ${videoId}`);
   console.log(`[Transcript] Supadata API key: ${supadataApiKey}`);
-  // Try Supadata API first if API key is provided
-  if (supadataApiKey) {
+
+  // Check if running on localhost
+  const host = request.headers.get('host') || '';
+  const isLocalhost = host.includes('localhost') || host.includes('127.0.0.1');
+
+  // Try Supadata API first if API key is provided AND not localhost
+  if (supadataApiKey && !isLocalhost) {
     try {
       const supadataResult = await fetchFromSupadata(url, supadataApiKey);
       if (supadataResult) {
@@ -53,6 +58,8 @@ export async function GET(request: Request) {
     } catch (error) {
       console.log('[Transcript] Supadata failed, trying fallback...', error);
     }
+  } else if (isLocalhost) {
+    console.log('[Transcript] Running on localhost, skipping Supadata to save tokens.');
   }
 
   // Fallback to youtube-transcript-plus

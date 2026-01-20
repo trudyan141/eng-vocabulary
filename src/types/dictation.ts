@@ -1,4 +1,11 @@
 // Types for Listening/Dictation feature
+import { 
+  BASIC_VOCABULARY, 
+  ACADEMIC_VOCABULARY, 
+  ADVANCED_VOCABULARY,
+  IDIOMS_AND_PHRASES,
+  COMPLEX_GRAMMAR_PATTERNS 
+} from '@/data/basic-vocabulary';
 
 export type DictationLevel = 'A1' | 'A2' | 'B1' | 'B2' | 'C1' | 'C2' | 'Beginner' | 'Intermediate' | 'Advanced';
 
@@ -35,53 +42,200 @@ export interface DictationHistoryItem {
   createdAt: string;
 }
 
-// Helper to count syllables (heuristic)
-function countSyllables(word: string): number {
-  word = word.toLowerCase().replace(/[^a-z]/g, '');
-  if (word.length <= 3) return 1;
-  word = word.replace(/(?:[^laeiouy]es|ed|[^laeiouy]e)$/, '');
-  word = word.replace(/^y/, '');
-  const syllables = word.match(/[aeiouy]{1,2}/g);
-  return syllables ? syllables.length : 1;
+
+
+// Normalize word for vocabulary lookup
+function normalizeWord(word: string): string {
+  return word.toLowerCase().replace(/[^a-z'-]/g, '');
 }
 
-// Estimate difficulty level based on Flesch-Kincaid Grade Level and Speech Rate
+// Analyze vocabulary complexity
+function analyzeVocabulary(text: string): { 
+  basicRatio: number; 
+  academicRatio: number; 
+  advancedRatio: number;
+  avgWordLength: number;
+} {
+  const words = text.split(/\s+/)
+    .map(normalizeWord)
+    .filter(w => w.length > 1); // Filter out single char
+  
+  if (words.length === 0) {
+    return { basicRatio: 1, academicRatio: 0, advancedRatio: 0, avgWordLength: 0 };
+  }
+
+  let basicCount = 0;
+  let academicCount = 0;
+  let advancedCount = 0;
+  let totalLength = 0;
+
+  for (const word of words) {
+    totalLength += word.length;
+    
+    if (BASIC_VOCABULARY.has(word)) {
+      basicCount++;
+    } else if (ADVANCED_VOCABULARY.has(word)) {
+      advancedCount++;
+    } else if (ACADEMIC_VOCABULARY.has(word)) {
+      academicCount++;
+    }
+    // Words not in any list are considered "unknown" - potentially difficult
+  }
+
+  return {
+    basicRatio: basicCount / words.length,
+    academicRatio: academicCount / words.length,
+    advancedRatio: advancedCount / words.length,
+    avgWordLength: totalLength / words.length,
+  };
+}
+
+// Check for complex grammar patterns
+function analyzeGrammar(text: string): { 
+  complexPatternCount: number;
+  idiomCount: number;
+  avgSentenceLength: number;
+  hasComplexStructures: boolean;
+} {
+  const sentences = text.split(/[.!?]+/).filter(s => s.trim().length > 0);
+  const totalWords = text.split(/\s+/).filter(w => w.length > 0).length;
+  const avgSentenceLength = sentences.length > 0 ? totalWords / sentences.length : 0;
+  
+  let complexPatternCount = 0;
+  for (const pattern of COMPLEX_GRAMMAR_PATTERNS) {
+    const matches = text.match(pattern);
+    if (matches) {
+      complexPatternCount += matches.length;
+    }
+  }
+
+  let idiomCount = 0;
+  const lowerText = text.toLowerCase();
+  for (const idiom of IDIOMS_AND_PHRASES) {
+    if (lowerText.includes(idiom)) {
+      idiomCount++;
+    }
+  }
+
+  // Check for complex structures
+  const hasComplexStructures = 
+    /\b(however|therefore|nevertheless|furthermore|moreover|although|whereas|despite|notwithstanding)\b/i.test(text) ||
+    /\b(in order to|as a result|on the other hand|in addition to|due to the fact|in spite of)\b/i.test(text);
+
+  return {
+    complexPatternCount,
+    idiomCount,
+    avgSentenceLength,
+    hasComplexStructures,
+  };
+}
+
+// Calculate vocabulary score (1-6 scale, maps to A1-C2)
+function getVocabularyScore(vocabAnalysis: ReturnType<typeof analyzeVocabulary>): number {
+  const { basicRatio, academicRatio, advancedRatio, avgWordLength } = vocabAnalysis;
+  
+  // High basic vocab + low academic/advanced = easier
+  // Low basic vocab + high academic/advanced = harder
+  
+  if (basicRatio > 0.85 && advancedRatio < 0.02) {
+    return 1; // A1 - Almost all basic words
+  }
+  if (basicRatio > 0.75 && advancedRatio < 0.05) {
+    return 2; // A2 - Mostly basic words
+  }
+  if (basicRatio > 0.60 && advancedRatio < 0.08) {
+    return 3; // B1 - Some academic vocabulary
+  }
+  if (basicRatio > 0.45 && (academicRatio > 0.10 || advancedRatio > 0.05)) {
+    return 4; // B2 - Mix of vocabulary types
+  }
+  if (advancedRatio > 0.08 || academicRatio > 0.20) {
+    return 5; // C1 - Significant advanced vocabulary
+  }
+  if (advancedRatio > 0.15 || avgWordLength > 7) {
+    return 6; // C2 - High proportion of advanced vocabulary
+  }
+  
+  // Default based on word length
+  if (avgWordLength < 4.5) return 2;
+  if (avgWordLength < 5.5) return 3;
+  if (avgWordLength < 6.5) return 4;
+  return 5;
+}
+
+// Calculate grammar score (1-6 scale)
+function getGrammarScore(grammarAnalysis: ReturnType<typeof analyzeGrammar>): number {
+  const { complexPatternCount, idiomCount, avgSentenceLength, hasComplexStructures } = grammarAnalysis;
+  
+  let score = 2; // Base score (A2)
+  
+  // Adjust based on sentence length
+  if (avgSentenceLength > 25) score += 2;
+  else if (avgSentenceLength > 18) score += 1;
+  else if (avgSentenceLength < 8) score -= 1;
+  
+  // Adjust based on complex patterns
+  if (complexPatternCount >= 5) score += 2;
+  else if (complexPatternCount >= 2) score += 1;
+  
+  // Adjust for idioms
+  if (idiomCount >= 3) score += 1;
+  
+  // Adjust for complex structures
+  if (hasComplexStructures) score += 1;
+  
+  return Math.max(1, Math.min(6, score));
+}
+
+// Calculate speech rate score (1-6 scale)
+function getSpeechRateScore(wpm: number): number {
+  // Native speech: 150-180 wpm
+  // Slow/clear: 100-130 wpm
+  // Fast: 180-220 wpm
+  
+  if (wpm < 100) return 1;      // Very slow - A1
+  if (wpm < 120) return 2;      // Slow - A2
+  if (wpm < 145) return 3;      // Moderate - B1
+  if (wpm < 165) return 4;      // Normal native - B2
+  if (wpm < 185) return 5;      // Fast - C1
+  return 6;                      // Very fast - C2
+}
+
+// Main function: Estimate difficulty level combining all factors
 export function estimateLevel(segments: TranscriptSegment[]): DictationLevel {
-  if (segments.length === 0) return 'B1'; // Default
+  if (segments.length === 0) return 'Intermediate'; // Default
   
   const totalText = segments.map(s => s.text).join(' ');
   const totalWords = totalText.split(/\s+/).filter(w => w.length > 0).length;
-  const totalSentences = totalText.split(/[.!?]+/).filter(s => s.trim().length > 0).length || 1;
-  const totalSyllables = totalText.split(/\s+/).reduce((sum, word) => sum + countSyllables(word), 0);
-  const totalDuration = segments.reduce((sum, seg) => sum + seg.duration, 0);
-
-  // Flesch-Kincaid Grade Level
-  // Formula: 0.39 * (words/sentences) + 11.8 * (syllables/words) - 15.59
-  const avgWordsPerSentence = totalWords / totalSentences;
-  const avgSyllablesPerWord = totalSyllables / totalWords;
-  const fkGrade = 0.39 * avgWordsPerSentence + 11.8 * avgSyllablesPerWord - 15.59;
   
-  // Speech Rate (Words Per Minute)
-  const wpm = (totalWords / totalDuration) * 60;
+  // Need minimum content for analysis
+  if (totalWords < 20) {
+    return 'Intermediate'; // Not enough content to analyze
+  }
+  
+  const totalDuration = segments.reduce((sum, seg) => sum + seg.duration, 0);
+  const wpm = totalDuration > 0 ? (totalWords / totalDuration) * 60 : 150;
 
-  // Base CEFR mapping from FK Grade
-  // Adjusted thresholds to be more lenient based on user feedback
-  // < 4: A1, 4-6: A2, 6-8: B1, 8-11: B2, 11-14: C1, > 14: C2
-  let score = 0;
-  if (fkGrade < 4) score = 1;       // A1
-  else if (fkGrade < 6) score = 2;  // A2
-  else if (fkGrade < 8) score = 3;  // B1
-  else if (fkGrade < 11) score = 4; // B2
-  else if (fkGrade < 14) score = 5; // C1
-  else score = 6;                   // C2
-
-  // Adjust based on speed
-  // Slow speech (< 120 wpm) reduces difficulty
-  // Fast speech (> 160 wpm) increases difficulty
-  if (wpm < 120) score = Math.max(1, score - 1);
-  else if (wpm > 170) score = Math.min(6, score + 1);
-
-  switch (score) {
+  // Analyze all three factors
+  const vocabAnalysis = analyzeVocabulary(totalText);
+  const grammarAnalysis = analyzeGrammar(totalText);
+  
+  // Get individual scores (1-6 scale)
+  const vocabScore = getVocabularyScore(vocabAnalysis);
+  const grammarScore = getGrammarScore(grammarAnalysis);
+  const speechScore = getSpeechRateScore(wpm);
+  
+  // Weighted combination:
+  // - Vocabulary: 40% (most important for comprehension)
+  // - Grammar: 30% (complex structures affect understanding)
+  // - Speech Rate: 30% (important for listening)
+  const weightedScore = (vocabScore * 0.4) + (grammarScore * 0.3) + (speechScore * 0.3);
+  
+  // Round to nearest level
+  const finalScore = Math.round(weightedScore);
+  
+  // Map to simplified levels
+  switch (finalScore) {
     case 1: 
     case 2: return 'Beginner';
     case 3: 

@@ -16,6 +16,7 @@ import { AppSettings, SavedWord, FlashcardState, WordPronunciationScore } from '
 import { RoleplaySession } from '@/types/roleplay';
 import { IPAScore } from '@/hooks/useIPAScores';
 import { ReadingHistoryItem, GeneratedStory } from '@/types/reading';
+import { DictationHistoryItem, DictationSession } from '@/types/dictation';
 
 // Constants for reading feature
 const READING_STORAGE_KEY = 'reading_history';
@@ -38,6 +39,10 @@ interface ExportData {
   reading?: {
     history: ReadingHistoryItem[];
     stories: GeneratedStory[];
+  };
+  dictation?: {
+    history: DictationHistoryItem[];
+    sessions: Record<string, DictationSession>;
   };
 }
 
@@ -117,6 +122,37 @@ export async function exportData(): Promise<string> {
     } catch (e) { console.error('Failed to export reading data', e); }
   }
 
+  // Dictation History & Sessions
+  let dictationData: { history: DictationHistoryItem[], sessions: Record<string, DictationSession> } = { history: [], sessions: {} };
+  if (typeof window !== 'undefined') {
+    try {
+      const dictationHistoryJson = localStorage.getItem('dictation_history');
+      const history = dictationHistoryJson ? JSON.parse(dictationHistoryJson) : [];
+      
+      const sessions: Record<string, DictationSession> = {};
+      const DICTATION_SESSION_KEY = 'dictation_sessions';
+      
+      for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i);
+        if (key && key.startsWith(`${DICTATION_SESSION_KEY}_`)) {
+          try {
+            const value = localStorage.getItem(key);
+            if (value) {
+              const session: DictationSession = JSON.parse(value);
+              // Extract ID from key: dictation_sessions_dict_123 -> dict_123
+              const id = key.replace(`${DICTATION_SESSION_KEY}_`, '');
+              sessions[id] = session;
+            }
+          } catch (e) {
+            console.warn('Failed to parse dictation session', key, e);
+          }
+        }
+      }
+      
+      dictationData = { history, sessions };
+    } catch (e) { console.error('Failed to export dictation data', e); }
+  }
+
   // Sanitize settings to remove API keys before export
   const safeSettings = { ...settings };
   
@@ -146,6 +182,7 @@ export async function exportData(): Promise<string> {
     ipaScores,
     wordPronunciationScores,
     reading: readingData,
+    dictation: dictationData,
   };
 
   return JSON.stringify(data, null, 2);
@@ -310,9 +347,68 @@ export async function importData(jsonContent: string): Promise<{ success: boolea
       }
     }
 
+    // 8. Import Dictation Data
+    let newDictationSessions = 0;
+    if (data.dictation) {
+      try {
+        const DICTATION_STORAGE_KEY = 'dictation_history';
+        const DICTATION_SESSION_KEY = 'dictation_sessions';
+
+        // History
+        const currentDictationHistoryStr = localStorage.getItem(DICTATION_STORAGE_KEY);
+        const currentDictationHistory: DictationHistoryItem[] = currentDictationHistoryStr ? JSON.parse(currentDictationHistoryStr) : [];
+        const importedDictationHistory = data.dictation.history || [];
+        
+        const mergedDictationHistory = [...currentDictationHistory];
+        
+        importedDictationHistory.forEach(importedItem => {
+          // Check if exists
+          const existingIndex = mergedDictationHistory.findIndex(h => h.id === importedItem.id);
+          if (existingIndex === -1) {
+              mergedDictationHistory.push(importedItem);
+          } else {
+             // Prefer the one with more progress
+             const existing = mergedDictationHistory[existingIndex];
+             if ((importedItem.progress || 0) > (existing.progress || 0)) {
+                 mergedDictationHistory[existingIndex] = importedItem; // Replace with better progress
+             }
+          }
+        });
+        
+        // Sort
+        mergedDictationHistory.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+        localStorage.setItem(DICTATION_STORAGE_KEY, JSON.stringify(mergedDictationHistory));
+        
+        // Sessions
+        const importedSessions = data.dictation.sessions || {};
+        Object.entries(importedSessions).forEach(([id, session]) => {
+           const key = `${DICTATION_SESSION_KEY}_${id}`;
+           const existingStr = localStorage.getItem(key);
+           
+           if (!existingStr) {
+               // New session, just add
+               localStorage.setItem(key, JSON.stringify(session));
+               newDictationSessions++;
+           } else {
+               // Existing session, check progress
+               try {
+                   const existingSession: DictationSession = JSON.parse(existingStr);
+                   if ((session.progress || 0) > (existingSession.progress || 0)) {
+                       // Imported has more progress, overwrite
+                       localStorage.setItem(key, JSON.stringify(session));
+                   }
+               } catch(e) { console.warn('Error parsing existing session', e); }
+           }
+        });
+
+      } catch (e) {
+        console.error('Failed to import dictation data', e);
+      }
+    }
+
     return { 
       success: true, 
-      message: `Imported successfully!\nAdded: ${newHistoryItems} conversations, ${newSessions} sessions, ${newWords} words, ${newStories} reading stories.` 
+      message: `Imported successfully!\nAdded/Updated:\n- ${newHistoryItems} conversations\n- ${newSessions} roleplay sessions\n- ${newWords} words\n- ${newStories} reading stories\n- ${newDictationSessions} dictation sessions` 
     };
 
   } catch (error) {
