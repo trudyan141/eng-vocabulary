@@ -23,12 +23,42 @@ export default function ChangelogModal({ onClose }: ChangelogModalProps) {
         </div>
         
         <div className="px-6 py-4 space-y-6">
+          {/* Version 5.1.0 */}
+          <div>
+            <div className="flex items-center gap-2 mb-3">
+              <span className="px-2 py-1 bg-violet-600 text-white rounded text-sm font-bold shadow-[0_0_15px_rgba(139,92,246,0.5)]">v5.1.0</span>
+              <span className="text-xs text-gray-400 border border-violet-500/30 px-2 py-0.5 rounded-full">New Feature</span>
+              <span className="text-xs text-gray-500">Current</span>
+            </div>
+            <div className="space-y-3 pl-3 border-l-2 border-violet-500">
+              <div>
+                <h4 className="text-sm font-medium text-white">✍️ Reading Exercise Mode</h4>
+                <p className="text-xs text-gray-400 mt-1">
+                  Transform passive reading into active practice! We&apos;ve added a new interactive <strong>Exercise Mode</strong> to all reading materials.
+                </p>
+                <ul className="list-disc list-inside text-xs text-gray-400 mt-1 space-y-1">
+                   <li>
+                     <span className="text-gray-300 font-medium">Smart Cloze Tests:</span> The system automatically hides key words based on the text&apos;s CEFR level (A1-C2), creating personalized fill-in-the-blank exercises.
+                   </li>
+                   <li>
+                     <span className="text-gray-300 font-medium">Interactive Learning:</span> Type your answers directly into the text. Get instant feedback with <span className="text-green-400">Green</span> (Correct) and <span className="text-red-400">Red</span> (Incorrect) indicators.
+                   </li>
+                   <li>
+                     <span className="text-gray-300 font-medium">Smart Hints:</span> Stuck on an incorrect answer? Hover over any red word to reveal the correct answer in a tooltip.
+                   </li>
+                   <li>
+                     <span className="text-gray-300 font-medium">Optimized Performance:</span> Enjoy a seamless typing experience with our newly optimized rendering engine.
+                   </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
           {/* Version 5.0.0 */}
           <div>
             <div className="flex items-center gap-2 mb-3">
-              <span className="px-2 py-1 bg-violet-600 text-white rounded text-sm font-bold shadow-[0_0_15px_rgba(139,92,246,0.5)]">v5.0.0</span>
-              <span className="text-xs text-gray-400 border border-violet-500/30 px-2 py-0.5 rounded-full">Feature Update</span>
-              <span className="text-xs text-gray-500">Current</span>
+              <span className="px-2 py-1 bg-gray-700 text-gray-300 rounded text-sm font-bold">v5.0.0</span>
+              <span className="text-xs text-gray-400 border border-gray-700 px-2 py-0.5 rounded-full">Feature Update</span>
             </div>
             <div className="space-y-3 pl-3 border-l-2 border-violet-500">
               <div>

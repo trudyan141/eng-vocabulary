@@ -366,6 +366,7 @@ export default function PracticeReadingPage() {
             mode={currentStory.mode}
             voicePair={currentStory.voicePair}
             conversationLines={currentStory.conversationLines}
+            cefrLevel={currentStory.cefrLevel}
           />
         ) : (
           <div className="flex-1 flex flex-col pt-4">

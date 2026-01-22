@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
+import { useState, useEffect, useRef, useCallback, useMemo, memo } from 'react';
 import { Loader2, PlayCircle, PauseCircle } from 'lucide-react';
 import { getSettings, getWordByText } from '@/services/storage';
 import { speakSentence, stopCurrentAudio, setTTSVolume, playURL, pauseCurrentAudio, resumeCurrentAudio, createSpeakerVoiceMap, speakConversationLine } from '@/services/tts';
@@ -47,6 +47,7 @@ interface ArticleReaderProps {
   fallbackImageUrl?: string;
   error?: string | null;
   onRetry?: () => void;
+  cefrLevel?: string;
 }
 
 export default function ArticleReader({
@@ -69,6 +70,7 @@ export default function ArticleReader({
   fallbackImageUrl,
   error,
   onRetry,
+  cefrLevel = 'B1',
 }: ArticleReaderProps) {
     console.log('ArticleReader', { title, content, source, author, pubDate, imageUrl, link, onBack, isLoading, highlightedWords, vocabulary, onProgressUpdate, mode, voicePair, conversationLines });
   // Text-to-speech state
@@ -78,6 +80,95 @@ export default function ArticleReader({
   const [currentDisplayIndex, setCurrentDisplayIndex] = useState<number>(-1); // This is display index for highlighting
   const [ttsSettings, setTtsSettings] = useState<AppSettings['tts'] | null>(null);
   const [geminiApiKey, setGeminiApiKey] = useState<string>('');
+  
+  // Exercise Mode State
+  const [exerciseMode, setExerciseMode] = useState(false);
+  const [hiddenIndices, setHiddenIndices] = useState<Set<string>>(new Set()); // "paragraphIdx-wordIdx"
+  const [userInputs, setUserInputs] = useState<Map<string, string>>(new Map());
+  const [showResults, setShowResults] = useState(false);
+
+  // Generate hidden words for exercise mode
+  const generateHiddenWords = useCallback(() => {
+    const newHidden = new Set<string>();
+    const difficultyMap: Record<string, number> = {
+      'A1': 0.1, 'A2': 0.1, 'Beginner': 0.1,
+      'B1': 0.15, 'B2': 0.15, 'Intermediate': 0.15,
+      'C1': 0.2, 'C2': 0.25, 'Advanced': 0.2,
+      'IELTS': 0.2
+    };
+    const ratio = difficultyMap[cefrLevel] || 0.15;
+    
+    // Helper to process text and find eligible words
+    const processText = (text: string, pIdx: number) => {
+      // Split by bold markers first to avoid hiding bold words if we want, or treat them normally
+      // For simplicity, let's parse the raw text for hideable words
+      // But we need to match the rendering logic's splitting
+      // The rendering logic splits by `(\*\*[^*]+\*\*)` then by `(\s+)`
+      
+      const parts = text.split(/(\*\*[^*]+\*\*)/g);
+      let globalWordIdx = 0; // Tracking visual word index within paragraph
+      
+      parts.forEach((part) => {
+        const isBold = part.startsWith('**') && part.endsWith('**');
+        const content = isBold ? part.slice(2, -2) : part;
+        const subWords = content.split(/(\s+)/);
+        
+        subWords.forEach((word) => {
+          if (!word.match(/^\s+$/)) {
+             // Eligible if: length > 3, contains letters
+             const cleanWord = word.replace(/[.,!?;:()"']/g, '');
+             if (cleanWord.length > 3 && /[a-zA-Z]/.test(cleanWord)) {
+               if (Math.random() < ratio) {
+                 newHidden.add(`${pIdx}-${globalWordIdx}`);
+               }
+             }
+             globalWordIdx++;
+          }
+        });
+      });
+    };
+
+    if (mode === 'conversation' && conversationLines) {
+      conversationLines.forEach((line, idx) => {
+         processText(line.text, idx + 1); // +1 because 0 is title
+      });
+    } else {
+      const paragraphs = content.split('\n\n');
+      paragraphs.forEach((p, idx) => {
+         // Skip images, captions, headers logic mirrored from render
+         if (!p.startsWith('[[IMAGE:') && !p.startsWith('##')) { // Just simple check, detailed check in loop
+             processText(p, idx + 1);
+         }
+      });
+    }
+    setHiddenIndices(newHidden);
+  }, [content, conversationLines, mode, cefrLevel]);
+
+  const toggleExerciseMode = () => {
+    if (!exerciseMode) {
+      generateHiddenWords();
+      setUserInputs(new Map());
+      setShowResults(false);
+      // Stop audio if playing
+      stopSpeaking();
+    }
+    setExerciseMode(!exerciseMode);
+  };
+
+  const handleInputChange = (key: string, value: string) => {
+    setUserInputs(prev => {
+      const next = new Map(prev);
+      next.set(key, value);
+      return next;
+    });
+  };
+
+  const checkAnswers = () => {
+    setShowResults(true);
+  };
+
+
+    
   const paragraphsRef = useRef<string[]>([]);
   const displayIndexMapRef = useRef<number[]>([]); // Maps TTS index -> display index
   const ttsIndexMapRef = useRef<Map<number, number>>(new Map()); // Reverse: display index -> TTS index
@@ -631,6 +722,7 @@ export default function ArticleReader({
         isMuted={isMuted}
         autoTranslate={autoTranslate}
         link={link}
+        exerciseMode={exerciseMode}
         onStartSpeaking={() => startSpeaking(0)}
         onPauseSpeaking={pauseSpeaking}
         onResumeSpeaking={resumeSpeaking}
@@ -639,11 +731,12 @@ export default function ArticleReader({
         onVolumeChange={setVolume}
         onToggleMute={() => setIsMuted(!isMuted)}
         onToggleAutoTranslate={() => setAutoTranslate(!autoTranslate)}
+        onToggleExerciseMode={toggleExerciseMode}
       />
 
       {/* Content */}
       <div className="max-w-3xl mx-auto px-4 pt-6 space-y-6">
-        <article className="bg-gray-900/60 backdrop-blur-sm border border-gray-800/50 rounded-2xl overflow-hidden">
+        <article className="bg-gray-900/60 backdrop-blur-sm border border-gray-800/50 rounded-2xl overflow-hidden pb-8">
           {isLoading && (
             <div className="flex flex-col items-center justify-center py-20 gap-4">
               <Loader2 className="w-10 h-10 text-violet-400 animate-spin" />
@@ -702,12 +795,13 @@ export default function ArticleReader({
                       const isCurrentParagraph = isSpeaking && currentDisplayIndex === paragraphIndex;
                       const words = line.text.split(/(\*\*[^*]+\*\*)/g);
                       const nameColor = speakerColorMap.get(line.speaker) || 'text-gray-400';
-                      
+                      let wordGlobalIndex = 0; // For unique IDs within the paragraph
+
                       return (
                         <div key={idx} ref={el => { paragraphRefs.current[paragraphIndex] = el; }} className="flex items-start gap-2 group">
-                          <button onClick={() => handleParagraphClick(paragraphIndex)} className="flex-shrink-0 mt-1.5 text-gray-500 hover:text-violet-400">
-                            {isCurrentParagraph && !isPaused ? <PauseCircle size={18} /> : <PlayCircle size={18} />}
-                          </button>
+                           <button onClick={() => handleParagraphClick(paragraphIndex)} className="flex-shrink-0 mt-1.5 text-gray-500 hover:text-violet-400">
+                             {isCurrentParagraph && !isPaused ? <PauseCircle size={18} /> : <PlayCircle size={18} />}
+                           </button>
                           <div className="flex-1 min-w-0">
                             <p className={`text-gray-300 text-base md:text-lg leading-relaxed break-words select-none ${isCurrentParagraph ? 'bg-violet-900/30 -mx-2 px-2 py-1 rounded text-white' : ''}`}>
                               {/* Styled speaker name */}
@@ -721,23 +815,34 @@ export default function ArticleReader({
                                   <span key={i} className={isBold ? "text-amber-400 font-bold" : ""}>
                                     {subWords.map((word, wIdx) => {
                                       if (word.match(/^\s+$/)) return <span key={wIdx}>{word}</span>;
-                                      return (
-                                        <span 
+                                      
+                                      const cleanWord = word.replace(/[.,!?;:()"']/g, '');
+                                      const isHighlighted = !isBold && highlightedWords.some(hw => hw.toLowerCase() === cleanWord.toLowerCase());
+                                      const key = `${paragraphIndex}-${wordGlobalIndex}`;
+                                      const isHidden = exerciseMode && hiddenIndices.has(key);
+                                      const userValue = userInputs.get(key) || '';
+                                      
+                                      const el = (
+                                        <WordItem
                                           key={wIdx}
-                                          className={`cursor-pointer hover:bg-violet-500/20 hover:text-violet-300 active:bg-violet-500/40 rounded px-0.5 -mx-0.5 transition-colors ${
-                                            !isBold && highlightedWords.some(hw => hw.toLowerCase() === word.toLowerCase().replace(/[.,!?;:()"']/g, '')) 
-                                              ? 'text-amber-400 font-bold' 
-                                              : ''
-                                          }`}
-                                          onClick={(e) => {
+                                          word={word}
+                                          itemKey={key}
+                                          isBold={isBold}
+                                          isHighlighted={isHighlighted}
+                                          isHidden={isHidden}
+                                          userValue={userValue}
+                                          showResults={showResults}
+                                          exerciseMode={exerciseMode}
+                                          onInputChange={handleInputChange}
+                                          onWordClick={(w, e) => {
                                             e.stopPropagation();
                                             const rect = e.currentTarget.getBoundingClientRect();
-                                            showTooltipAt(word.replace(/[.,!?;:()"']/g, ''), rect);
+                                            showTooltipAt(w, rect);
                                           }}
-                                        >
-                                          {word}
-                                        </span>
+                                        />
                                       );
+                                      wordGlobalIndex++;
+                                      return el;
                                     })}
                                   </span>
                                 );
@@ -761,9 +866,9 @@ export default function ArticleReader({
                       if (paragraph.startsWith('## ')) {
                          return (
                           <div key={idx} ref={el => { paragraphRefs.current[paragraphIndex] = el; }} className="flex items-start gap-2 group mt-6 mb-2">
-                            <button onClick={() => handleParagraphClick(paragraphIndex)} className="flex-shrink-0 mt-1.5 text-violet-400 hover:text-violet-300">
-                              {isCurrentParagraph && !isPaused ? <PauseCircle size={20} /> : <PlayCircle size={20} />}
-                            </button>
+                                <button onClick={() => handleParagraphClick(paragraphIndex)} className="flex-shrink-0 mt-1.5 text-violet-400 hover:text-violet-300">
+                                  {isCurrentParagraph && !isPaused ? <PauseCircle size={20} /> : <PlayCircle size={20} />}
+                                </button>
                             <h2 className={`flex-1 min-w-0 text-xl md:text-2xl font-bold text-violet-300 break-words ${isCurrentParagraph ? 'bg-violet-900/30 -mx-2 px-2 rounded' : ''}`}>
                               {paragraph.replace('## ', '')}
                             </h2>
@@ -773,9 +878,9 @@ export default function ArticleReader({
                       if (paragraph.startsWith('### ')) {
                         return (
                           <div key={idx} ref={el => { paragraphRefs.current[paragraphIndex] = el; }} className="flex items-start gap-2 group mt-4 mb-2">
-                            <button onClick={() => handleParagraphClick(paragraphIndex)} className="flex-shrink-0 mt-1 text-violet-400 hover:text-violet-300">
-                              {isCurrentParagraph && !isPaused ? <PauseCircle size={18} /> : <PlayCircle size={18} />}
-                            </button>
+                                <button onClick={() => handleParagraphClick(paragraphIndex)} className="flex-shrink-0 mt-1 text-violet-400 hover:text-violet-300">
+                                  {isCurrentParagraph && !isPaused ? <PauseCircle size={18} /> : <PlayCircle size={18} />}
+                                </button>
                             <h3 className={`flex-1 min-w-0 text-lg md:text-xl font-semibold text-violet-200 break-words ${isCurrentParagraph ? 'bg-violet-900/30 -mx-2 px-2 rounded' : ''}`}>
                               {paragraph.replace('### ', '')}
                             </h3>
@@ -797,7 +902,7 @@ export default function ArticleReader({
                       
                       // Inline Image marker: [[IMAGE:url]]
                       if (paragraph.startsWith('[[IMAGE:') && paragraph.endsWith(']]')) {
-                        const imageUrl = paragraph.slice(8, -2);
+                        const imageUrl = paragraph.slice(8, -2); // ...
                         return (
                           <div key={idx} className="my-4">
                             <img 
@@ -825,6 +930,8 @@ export default function ArticleReader({
 
                       // Standard paragraph
                       const parts = paragraph.split(/(\*\*[^*]+\*\*)/g);
+                      let wordGlobalIndex = 0;
+
                       return (
                         <div key={idx} ref={el => { paragraphRefs.current[paragraphIndex] = el; }} className="flex items-start gap-2 group">
                           <button onClick={() => handleParagraphClick(paragraphIndex)} className="flex-shrink-0 mt-1.5 text-gray-500 hover:text-violet-400">
@@ -840,23 +947,34 @@ export default function ArticleReader({
                                   <span key={i} className={isBold ? "text-white font-semibold" : ""}>
                                     {words.map((word, wIdx) => {
                                       if (word.match(/^\s+$/)) return <span key={wIdx}>{word}</span>;
-                                      return (
-                                        <span 
+                                      
+                                      const cleanWord = word.replace(/[.,!?;:()"']/g, '');
+                                      const isHighlighted = highlightedWords.some(hw => hw.toLowerCase() === cleanWord.toLowerCase());
+                                      const key = `${paragraphIndex}-${wordGlobalIndex}`;
+                                      const isHidden = exerciseMode && hiddenIndices.has(key);
+                                      const userValue = userInputs.get(key) || '';
+
+                                      const el = (
+                                        <WordItem 
                                           key={wIdx}
-                                          className={`cursor-pointer hover:bg-violet-500/20 hover:text-violet-300 active:bg-violet-500/40 rounded px-0.5 -mx-0.5 transition-colors ${
-                                            highlightedWords.some(hw => hw.toLowerCase() === word.toLowerCase().replace(/[.,!?;:()"']/g, '')) 
-                                              ? 'text-amber-400 font-bold' 
-                                              : ''
-                                          }`}
-                                          onClick={(e) => {
+                                          word={word}
+                                          itemKey={key}
+                                          isBold={isBold}
+                                          isHighlighted={isHighlighted}
+                                          isHidden={isHidden}
+                                          userValue={userValue}
+                                          showResults={showResults}
+                                          exerciseMode={exerciseMode}
+                                          onInputChange={handleInputChange}
+                                          onWordClick={(w, e) => {
                                             e.stopPropagation();
                                             const rect = e.currentTarget.getBoundingClientRect();
-                                            showTooltipAt(word.replace(/[.,!?;:()"']/g, ''), rect);
+                                            showTooltipAt(w, rect);
                                           }}
-                                        >
-                                          {word}
-                                        </span>
+                                        />
                                       );
+                                      wordGlobalIndex++;
+                                      return el;
                                     })}
                                   </span>
                                 );
@@ -873,6 +991,32 @@ export default function ArticleReader({
                     })
                   )}
                 </div>
+
+                {/* Exercise Mode Check Button */}
+                {exerciseMode && !showResults && (
+                   <div className="flex justify-center pt-8 pb-4">
+                      <button 
+                        onClick={checkAnswers}
+                        className="px-8 py-3 bg-violet-600 hover:bg-violet-500 text-white font-semibold rounded-xl shadow-lg shadow-violet-500/20 transition-all transform hover:scale-105"
+                      >
+                         Check Answers
+                      </button>
+                   </div>
+                )}
+                {exerciseMode && showResults && (
+                   <div className="flex justify-center pt-8 pb-4">
+                     <div className="bg-gray-800 text-white px-6 py-3 rounded-xl border border-gray-700">
+                        <p className="text-center font-medium">Check the colors for your results!</p>
+                        <button 
+                             onClick={toggleExerciseMode}
+                             className="mt-2 text-violet-400 hover:text-violet-300 text-sm underline"
+                        >
+                            Exit Exercise Mode
+                        </button>
+                     </div>
+                   </div>
+                )}
+
               </div>
             </>
           )}
@@ -909,3 +1053,88 @@ export default function ArticleReader({
     </div>
   );
 }
+
+interface WordItemProps {
+  word: string;
+  itemKey: string;
+  isBold: boolean;
+  isHighlighted: boolean;
+  isHidden: boolean;
+  userValue: string;
+  showResults: boolean;
+  exerciseMode: boolean;
+  onInputChange: (key: string, value: string) => void;
+  onWordClick: (word: string, e: React.MouseEvent) => void;
+}
+
+const WordItem = memo(({
+  word,
+  itemKey,
+  isBold,
+  isHighlighted,
+  isHidden,
+  userValue,
+  showResults,
+  exerciseMode,
+  onInputChange,
+  onWordClick
+}: WordItemProps) => {
+  const cleanWord = word.replace(/[.,!?;:()"']/g, '');
+  
+  // Actually, splitting by \s+ keeps punctuation attached. e.g "hello,"
+  // Let's extract prefix/suffix punctuation
+  const match = word.match(/^([^\w]*)([\w'-]+)([^\w]*)$/);
+  
+  if (isHidden && match) {
+    const [, prefix, coreWord, suffix] = match;
+    
+    let statusClass = 'border-gray-500 text-gray-300';
+    if (showResults) {
+      if (userValue.toLowerCase().trim() === coreWord.toLowerCase()) {
+         statusClass = 'border-green-500 text-green-400 bg-green-500/10 font-medium';
+      } else {
+         statusClass = 'border-red-500 text-red-400 bg-red-500/10';
+      }
+    }
+
+    return (
+      <span className="inline-flex items-baseline mx-0.5">
+        {prefix}
+        <span className="relative inline-block">
+           <input 
+             type="text"
+             value={userValue}
+             onChange={(e) => onInputChange(itemKey, e.target.value)}
+             className={`bg-transparent border-b-2 outline-none text-center px-1 py-0 min-w-[30px] transition-colors ${statusClass}`}
+             style={{ width: `${Math.max(coreWord.length, 3) * 10}px` }}
+             autoComplete="off"
+             autoCorrect="off"
+             spellCheck="false"
+           />
+           {showResults && userValue.toLowerCase().trim() !== coreWord.toLowerCase() && (
+             <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-1 px-2 py-1 bg-gray-800 border border-gray-700 text-green-400 text-xs rounded shadow-lg whitespace-nowrap z-10 pointer-events-none">
+               {coreWord}
+             </div>
+           )}
+        </span>
+        {suffix}
+      </span>
+    );
+  }
+
+  return (
+    <span 
+      className={`cursor-pointer hover:bg-violet-500/20 hover:text-violet-300 active:bg-violet-500/40 rounded px-0.5 -mx-0.5 transition-colors ${
+        isHighlighted ? 'text-amber-400 font-bold' : (isBold ? 'text-white font-semibold' : '')
+      }`}
+      onClick={(e) => {
+        if (exerciseMode) return; 
+        onWordClick(cleanWord, e);
+      }}
+    >
+      {word}
+    </span>
+  );
+});
+
+WordItem.displayName = 'WordItem';

@@ -1,7 +1,4 @@
-import { 
-  ArrowLeft, Volume2, Play, Pause, SkipForward, Square, VolumeX, Languages, ExternalLink 
-} from 'lucide-react';
-import { Loader2 } from 'lucide-react';
+import { ArrowLeft, Volume2, Play, Pause, SkipForward, Square, VolumeX, Languages, ExternalLink, PenTool } from 'lucide-react';
 import React, { useState } from 'react';
 
 interface ReaderControlsProps {
@@ -16,6 +13,7 @@ interface ReaderControlsProps {
   isMuted: boolean;
   autoTranslate: boolean;
   link?: string;
+  exerciseMode: boolean;
   onStartSpeaking: () => void;
   onPauseSpeaking: () => void;
   onResumeSpeaking: () => void;
@@ -24,6 +22,7 @@ interface ReaderControlsProps {
   onVolumeChange: (volume: number) => void;
   onToggleMute: () => void;
   onToggleAutoTranslate: () => void;
+  onToggleExerciseMode: () => void;
 }
 
 export default function ReaderControls({
@@ -44,7 +43,9 @@ export default function ReaderControls({
   onSkipParagraph,
   onVolumeChange,
   onToggleMute,
-  onToggleAutoTranslate
+  onToggleAutoTranslate,
+  exerciseMode,
+  onToggleExerciseMode
 }: ReaderControlsProps) {
   const [showVolumeSlider, setShowVolumeSlider] = useState(false);
 
@@ -166,6 +167,20 @@ export default function ReaderControls({
             <span className="text-sm hidden sm:inline">Original</span>
           </a>
         )}
+        
+        {/* Exercise Mode Toggle */}
+        <button
+          onClick={onToggleExerciseMode}
+          className={`flex items-center gap-2 px-3 py-2 rounded-lg transition-colors ${
+            exerciseMode 
+              ? 'bg-violet-600 text-white' 
+              : 'bg-gray-800 hover:bg-gray-700 text-gray-400 hover:text-white'
+          }`}
+          title="Toggle Exercise Mode"
+        >
+          <PenTool size={18} />
+          <span className="text-sm hidden sm:inline">Exercise</span>
+        </button>
       </div>
     </div>
   );
