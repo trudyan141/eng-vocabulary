@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { useSpeechInput } from '@/hooks/useSpeechInput';
 import { useSettings } from '@/hooks/useSettings';
+import { validateRoleplayResponse } from '@/lib/roleplay-response';
 import { stopCurrentAudio, speakWithEdgeTTS, speakSentence, suspendAudioContext } from '@/services/tts';
 import {
   RoleplaySession,
@@ -217,7 +218,7 @@ export default function RoleplayPage() {
 
 
   // API call helper
-  const callAPI = useCallback(async (body: object): Promise<Response> => {
+  const callAPI = useCallback(async (body: { action: string } & Record<string, unknown>): Promise<Response> => {
     if(settingsLoading)throw new Error('Đang đọc Cài đặt. Hãy thử lại sau khi tải xong.');
     if (!apiKey) {
       throw new Error('Please set your Gemini API key in Settings first.');
@@ -235,6 +236,7 @@ export default function RoleplayPage() {
       const data = await response.json();
       throw new Error(data.error || 'API request failed');
     }
+    validateRoleplayResponse(await response.clone().json(), body.action);
     return response;
   }, [apiKey,settings.geminiSkillsModel,settingsLoading]);
 

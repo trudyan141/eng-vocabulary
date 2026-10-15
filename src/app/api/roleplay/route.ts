@@ -14,6 +14,8 @@ import {
 
 import {generateJSON,requestModel} from '@/lib/learning/provider.server';
 import {LearningError} from '@/lib/learning/errors';
+import { validateRoleplayResponse } from '@/lib/roleplay-response';
+import { roleplayResponseSchema } from '@/lib/roleplay-response-schema';
 
 // =============================================================================
 // CONFIGURATION
@@ -104,8 +106,10 @@ function getTwoStepsLevel(mode: RoleplayMode, current: CEFRLevel | number): stri
   }
 }
 
-async function callGemini(apiKey:string,modelName:string,signal:AbortSignal,userPrompt:string):Promise<string>{
- return JSON.stringify(await generateJSON(userPrompt,apiKey,signal,{type:'object'},45000,modelName,SYSTEM_PROMPT));
+async function callGemini(apiKey:string,modelName:string,signal:AbortSignal,userPrompt:string,action:RoleplayAPIRequest['action']):Promise<string>{
+ const data = await generateJSON(userPrompt,apiKey,signal,roleplayResponseSchema(action),45000,modelName,SYSTEM_PROMPT);
+ validateRoleplayResponse(data, action);
+ return JSON.stringify(data);
 }
 
 // =============================================================================
@@ -247,7 +251,7 @@ OUTPUT JSON SCHEMA (follow exactly):
   "suggestions": ["string (3-6 possible user replies appropriate for target level)"]
 }`;
 
-  const response = await callGemini(apiKey, modelName, signal, prompt);
+  const response = await callGemini(apiKey, modelName, signal, prompt, 'generateScenario');
   const data: GenerateScenarioResponse = JSON.parse(response);
   
   return NextResponse.json(data);
@@ -295,7 +299,7 @@ OUTPUT JSON SCHEMA:
   "suggestions": ["string (3-4 possible answer starters appropriate for the level)"]
 }`;
 
-  const response = await callGemini(apiKey, modelName, signal, prompt);
+  const response = await callGemini(apiKey, modelName, signal, prompt, 'generateOpinionQuestion');
   const data = JSON.parse(response);
   
   return NextResponse.json(data);
@@ -371,7 +375,7 @@ OUTPUT JSON SCHEMA:
   }
 }`;
 
-  const response = await callGemini(apiKey, modelName, signal, prompt);
+  const response = await callGemini(apiKey, modelName, signal, prompt, 'continueOpinion');
   const data = JSON.parse(response);
   return NextResponse.json(data);
 }
@@ -442,7 +446,7 @@ OUTPUT JSON SCHEMA:
   }
 }`;
 
-  const response = await callGemini(apiKey, modelName, signal, prompt);
+  const response = await callGemini(apiKey, modelName, signal, prompt, 'continueCustomQA');
   const data = JSON.parse(response);
   return NextResponse.json(data);
 }
@@ -470,8 +474,8 @@ async function handleContinueRoleplay(
     .join('\n');
 
   const assessmentFields = body.mode === 'CEFR'
-    ? '"estimatedLevel": "A1|A2|B1|B2|C1|C2"'
-    : '"estimatedIelts": number (4.0-9.0 in 0.5 steps)';
+    ? '"estimatedCEFR": "A1|A2|B1|B2|C1|C2"'
+    : '"estimatedIELTS": number (4.0-9.0 in 0.5 steps)';
 
   const nextLevel = getNextLevel(
     body.mode,
@@ -591,7 +595,7 @@ OUTPUT JSON SCHEMA:
   }
 }`;
 
-  const response = await callGemini(apiKey, modelName, signal, prompt);
+  const response = await callGemini(apiKey, modelName, signal, prompt, 'continueRoleplayAndAssess');
   const data: ContinueRoleplayResponse = JSON.parse(response);
 
   return NextResponse.json(data);
@@ -639,7 +643,7 @@ OUTPUT JSON SCHEMA:
   "suggestions": ["string (3-6 varied suggestions)"]
 }`;
 
-  const response = await callGemini(apiKey, modelName, signal, prompt);
+  const response = await callGemini(apiKey, modelName, signal, prompt, 'regenerateSuggestions');
   const data: RegenerateSuggestionsResponse = JSON.parse(response);
   
   return NextResponse.json(data);

@@ -12,6 +12,11 @@ interface WordTooltipProps {
   loadingQuick: boolean;
   quickTranslation: string | null;
   loadingWord: boolean;
+  lookupError?: string | null;
+  wordMeaning?: string | null;
+  loadingMeaning?: boolean;
+  meaningError?: boolean;
+  onRetryMeaning?: () => void;
   wordData: DictionaryEntry | null;
   vietnamesePron: { vietnamesePronunciation?: string; stressNote?: string } | null;
   isSaved: boolean;
@@ -31,6 +36,11 @@ export default function WordTooltip({
   loadingQuick,
   quickTranslation,
   loadingWord,
+  lookupError,
+  wordMeaning,
+  loadingMeaning,
+  meaningError,
+  onRetryMeaning,
   wordData,
   vietnamesePron,
   isSaved,
@@ -103,12 +113,21 @@ export default function WordTooltip({
            <div className="flex items-center justify-between p-4 bg-gradient-to-r from-blue-600/20 to-teal-600/20 border-b border-blue-500/20">
              <h3 className="text-xl font-bold text-ink">{word}</h3>
              <div className="flex items-center gap-2">
-               <button onClick={onSave} disabled={saving || isSaved} className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${isSaved ? 'bg-emerald-500/20 text-success border border-emerald-500/30' : 'bg-blue-600 hover:bg-blue-500 text-on-accent'}`}>
+               <button onClick={onSave} disabled={loadingWord || !wordData || saving || isSaved} className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all disabled:opacity-60 ${isSaved ? 'bg-emerald-500/20 text-success border border-emerald-500/30' : 'bg-blue-600 hover:bg-blue-500 text-on-accent'}`}>
                  {isSaved ? <Check size={14} /> : <BookmarkPlus size={14} />} {isSaved ? 'Saved' : 'Save'}
                </button>
                <button onClick={onClose} aria-label="Close word details" className="text-muted hover:text-ink p-1.5"><X size={20} /></button>
              </div>
            </div>
+           <section aria-label="Nghĩa tiếng Việt" aria-live="polite" className="px-4 py-3 border-b border-line">
+             <p className="text-xs font-bold text-muted mb-1">Nghĩa tiếng Việt</p>
+             {wordMeaning ? <p className="text-success text-lg font-bold break-words">{wordMeaning}</p>
+               : loadingMeaning ? <p className="text-sm text-muted flex items-center gap-2"><Loader2 size={14} className="animate-spin" />Đang dịch nghĩa từ…</p>
+               : meaningError ? <div>
+                 <p className="text-sm text-muted">Chưa dịch được nghĩa của từ này.</p>
+                 <button onClick={onRetryMeaning} className="min-h-11 text-accent font-semibold underline">Thử dịch lại</button>
+               </div> : <p className="text-sm text-muted">Chưa có nghĩa tiếng Việt.</p>}
+           </section>
            <div className="p-4 max-h-64 overflow-y-auto custom-scrollbar">
              {loadingWord ? (
                <div className="flex items-center justify-center py-8"><Loader2 className="animate-spin text-accent" size={24} /></div>
@@ -159,8 +178,18 @@ export default function WordTooltip({
                      </ul>
                    </div>
                  ))}
+                 {wordData.license?.name && wordData.sourceUrls?.[0] && (
+                   <a href={wordData.sourceUrls[0]} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center text-xs text-accent underline">
+                     Nguồn: {wordData.license.name}
+                   </a>
+                 )}
                </div>
-             ) : <p className="text-muted text-center">Word not found</p>}
+             ) : (
+               <div className="space-y-3 text-center">
+                 <p role="alert" className="text-muted">{lookupError || 'Chưa tải được dữ liệu từ điển.'}</p>
+                 <button onClick={onWordLookup} className="min-h-11 rounded-xl border border-line bg-accent-soft px-4 text-accent font-semibold">Thử lại</button>
+               </div>
+             )}
            </div>
          </div>
       )}

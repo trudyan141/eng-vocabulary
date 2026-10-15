@@ -1,0 +1,80 @@
+{
+  "id": "reading-word-meaning-2026-10-16",
+  "head": "c8877fd",
+  "branch": "fix/roleplay-client-crash",
+  "runtime": "Node24.14.1/npm11.11.0/Playwright Chrome channel",
+  "inputs": {
+    "src/components/reading/ArticleReader.tsx": "fc4bbf439fb900fd972b1bb906aea0462432dcc44719d6bd0da1fd466b5a7f18",
+    "src/components/reading/article/WordTooltip.tsx": "a457743db51218ad8bff0ed2d083608732a0f50ebc629d4d210dcbdf92d97a4d",
+    "src/services/translation.ts": "5404eb1de10d7bfd82ec89433ad4ee75aeb7647fa36493cce0e1399e1be5bf0c",
+    "src/lib/translation-response.ts": "a155b9997e501feb6cab3a2fa7066f07e4896069d7b7a9e8ada1adfcd3216244",
+    "src/lib/http.ts": "83ec3e406fa406ac6c8fee1c80a398dea0bc649dc3241bcf42ca89d5b3ef9b3e",
+    "src/app/api/translate/route.ts": "e136b728ef65c109af3edf32fcd4b6dc99ec9315e2b954f289152ac156d07a7d",
+    "src/types/index.ts": "5ab4a9b9bcad15126872088252840c0edf73b502938ec611c6ee6cc502042365",
+    "src/services/storage.ts": "d145030b041ab2fae8e3b097e9f0ce3848ec7dd81977c2aceb50bed797f8722a",
+    "src/lib/backup.ts": "e0cc7da156221a968fd751056c305f5596ebf239fa71f50450697c5ce6fad586",
+    "src/hooks/useWords.ts": "a985a835c06ac9cc2566e8da0736f6ccac0abd8f5e726508757d2901f4416823",
+    "src/app/reading/practice-reading/page.tsx": "d5ae5c9522a64f3492c3c432ec61e88e4c87abef2ab7da0dc9dc7955f92d5e7d",
+    "tests/e2e/reading-word-meaning.spec.ts": "970d99dc35dcf55518d225607735c07e571d3e353f961948e4fe63856d55c708",
+    "tests/word-meaning.test.ts": "89fd5ded25bb6ed2a64e66c4e8a42d38f116997f9ddf95713e2aa3f1ceb25adc",
+    "package.json": "b502205d5c11bc9fa84f0a69206163fef164f0a7dc4f71efe587b1036456db92",
+    "package-lock.json": "76904d4991911d8b9f489c022a1bc618b5aa13940cab08049b3dec86b154996d",
+    "tsconfig.json": "2ec12791b77c229a4e3258f627d489134227d5627145e72746c1e7bf787b57fd",
+    "next.config.ts": "074b1e5b337880c548b36a98f93a2207800681c04c93da4434294d0cec499c45",
+    "playwright.config.ts": "7000274b5ed449a7f83c8c3a00a72ca6d2df376df101d4b05451b2a507c3998f"
+  },
+  "fixture": "synthetic article/headwords amazing,journey; mocked dictionary and definition translation; explicit live headword translation with no credentials",
+  "build": {
+    "command": "NEXT_DIST_DIR=.local/reading-word-meaning/production-final npm run build -- --webpack",
+    "result": "pass",
+    "id": "eam4Z-YfhQ-QwVMpfD6yf"
+  },
+  "browser": {
+    "command": "RUN_LIVE_DICTIONARY=1 E2E_BASE_URL=http://127.0.0.1:3126 npx playwright test tests/e2e/reading-word-meaning.spec.ts",
+    "result": "10/10pass; desktop1280x900/mobile390x844",
+    "acceptance": [
+      "Headword gloss separate from definition/pronunciation",
+      "Dictionary visible while gloss request held",
+      "Invalid echo produces retry; Enter retry succeeds",
+      "Stale gloss ignored after reselect",
+      "Save/reload retains gloss without translation request",
+      "Older saved entry without gloss translates without dictionary request or record rewrite",
+      "Actual Google/MyMemory word translation returns Vietnamese"
+    ]
+  },
+  "checks": {
+    "initialFullUnit": "126pass before fallback enhancement",
+    "targetedFinalHelper": "4/4pass",
+    "finalFullUnit": "130/130pass",
+    "typecheck": "pass",
+    "scopedEslint": "pass",
+    "workflowCheck": "pass (23tasks/26routes)",
+    "globalDocs": "failed on unrelated concurrent speaking-learning-upgrade START links (tasks.json,tasks/SPK-00.md,preparation-snapshot.json); not modified",
+    "diffWhitespace": "pass"
+  },
+  "failures": [
+    "Initial live Google amazing passed then HTTP429 HTML under Node; first production6/8 and second8/10 failed live requests. Added independent existing MyMemory fallback; live dev2/2 and finalproduction10/10pass.",
+    "curl Google200 did not imply Node provider success.",
+    "Global docs failure from another task; app build/TypeScript/browser unaffected."
+  ],
+  "artifacts": [
+    ".local/reading-word-meaning/build-final.log",
+    ".local/reading-word-meaning/final-production-e2e.log",
+    ".local/reading-word-meaning/live-recovery.log",
+    ".local/reading-word-meaning/gloss-unit.log",
+    ".local/reading-word-meaning/unit-final.log",
+    ".local/reading-word-meaning/typecheck.log",
+    ".local/reading-word-meaning/lint.log",
+    ".local/reading-word-meaning/docs.log",
+    ".local/reading-word-meaning/live-desktop.png",
+    ".local/reading-word-meaning/live-mobile.png",
+    ".local/reading-word-meaning/final-production-report/"
+  ],
+  "limits": [
+    "Live word translation only; dictionary/definition translations mocked in this focused fixture.",
+    "No physical-device or full theme-matrix acceptance.",
+    "Word gloss is provider-produced without sentence-level disambiguation.",
+    "Save records gloss if ready at click time; absent gloss can be translated again on reopening.",
+    "Optional metadata only; no database upgrade/reset."
+  ]
+}

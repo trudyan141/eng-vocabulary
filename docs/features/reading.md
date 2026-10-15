@@ -6,4 +6,14 @@ News API extracts user-selected public sources using shared Cheerio parsing: sem
 
 Storage contract: `docs/data-and-storage.md`. Preserve progress, read status and stories across backup/import. A paragraph has one translation request in flight; stale results must not replace the current paragraph. Stop audio on navigation and before a new reading session.
 
+Paragraph translation rejects empty/malformed responses and unchanged source text; provider failures return an error instead of English labelled as Vietnamese. The client caches only validated successes. Failures show a Vietnamese retry instruction; toggling translation off/on retries. Provider requests have a ten-second deadline and follow request cancellation.
+
+Word Study displays dictionary definitions and IPA as soon as the dictionary returns. Optional Vietnamese pronunciation, definition translations and example translations load concurrently and update progressively; failure does not hide the dictionary. Closing/reselecting a word or leaving the reader cancels supported requests and ignores late results. Saved words use their existing local details.
+
+Study also shows a separate “Nghĩa tiếng Việt” word gloss directly below the headword, ahead of pronunciation and dictionary definitions. It uses the validated translation API independently of dictionary loading, falling back to the existing MyMemory service on API/network failure; both outputs reject empty/source-echo results. Loading/error/retry states and stale-result cancellation apply. Saving includes the currently available optional `vietnameseMeaning`; reopening uses it, and older saved words without a gloss request one without rewriting the original record.
+
+The dictionary proxy starts an independent Wiktionary definition lookup after 300ms or immediately on primary failure; first valid result wins within a 4.5-second server deadline. Wiktionary HTML is converted to plain English definitions/examples with source/license attribution; missing IPA/audio stays absent. Primary HTML404 responses are service failures, not proof a word is missing. Study shows recoverable lookup errors with retry and disables Save until an entry exists. Optional word source/license metadata survives saving and reopening; existing records need no migration.
+
+Generation validates the requested mode and usable text at the API and client boundaries before saving. Missing story content, empty/malformed conversation lines and invalid vocabulary show a recoverable error. Opening an invalid saved story preserves its original record and progress; it offers creating a new reading instead of crashing. `ArticleReader` also handles missing text through its existing error state.
+
 Verify: news add/remove source, article open/back, story history, translation while changing paragraphs, save word, exercise input, audio stop/pause/resume, slow network and failure states.

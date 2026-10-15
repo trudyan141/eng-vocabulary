@@ -1,0 +1,76 @@
+{
+  "id": "reading-dictionary-recovery-2026-10-16",
+  "head": "c8877fd",
+  "branch": "fix/roleplay-client-crash",
+  "runtime": "Node24.14.1 / npm11.11.0 / Playwright Chrome channel",
+  "files": {
+    "src/app/api/dictionary/route.ts": "449b7955ebb7eda30d92aad5004453b44efb9bf83bb3943bbad759c3f23a40fc",
+    "src/lib/dictionary-fallback.server.ts": "d9cca0b6fc48ca48b6bae0210584aaf208d67127e6d14cb70d195172f5a54a28",
+    "src/services/dictionary-request.ts": "377847c68b7f6eb416bd3cf5c5055711479255a5cf111fca42d5b52f000f7e7d",
+    "src/services/dictionary.ts": "aecf334f77253a6beb363f87c12d124063eee60eeb0cd2de3c2d2ea25a392115",
+    "src/lib/http.ts": "83ec3e406fa406ac6c8fee1c80a398dea0bc649dc3241bcf42ca89d5b3ef9b3e",
+    "src/components/reading/ArticleReader.tsx": "5047d4fc70f175710c55cbc1be9099ec3f55b68bef3bb2814e6ff56313844111",
+    "src/components/reading/article/WordTooltip.tsx": "9952c129b1ec3d4bd9a8212bfcee32d707d7859adf4abc84d04d775ca47dbda3",
+    "src/app/page.tsx": "a83c9281404934b48699d0c7caccbb15d5e324f030eb9c7d3a10d1caa126ba1d",
+    "src/types/index.ts": "8fa7cb21396b0857921e0b035cd5837a7c2cd5aa0d1dd6cfd9dfbbba44fd2faa",
+    "src/hooks/useWords.ts": "a985a835c06ac9cc2566e8da0736f6ccac0abd8f5e726508757d2901f4416823",
+    "src/services/storage.ts": "d145030b041ab2fae8e3b097e9f0ce3848ec7dd81977c2aceb50bed797f8722a",
+    "src/lib/backup.ts": "e0cc7da156221a968fd751056c305f5596ebf239fa71f50450697c5ce6fad586",
+    "src/app/reading/practice-reading/page.tsx": "d5ae5c9522a64f3492c3c432ec61e88e4c87abef2ab7da0dc9dc7955f92d5e7d",
+    "tests/dictionary-fallback.test.ts": "1049a0a097524e3b8e1312cb76661557037a197f8879e2d16697252dc7d0eda0",
+    "tests/dictionary-request.test.ts": "cf53ff204ad21dfcd8d03d69191ecfed1d05db9bb1f05b4ff35edc641dd6f5be",
+    "tests/e2e/reading-dictionary-recovery.spec.ts": "3a5ca805c49579f05aa9ded76d7d52d3cdbd07910f96c11ac25ebb04e0319be5",
+    "tests/e2e/reading-study-speed.spec.ts": "6d1043c68336b2cbeb8ab0d3ad14bd504ac018ab91ae7a3472e608882a54b472",
+    "package.json": "b502205d5c11bc9fa84f0a69206163fef164f0a7dc4f71efe587b1036456db92",
+    "package-lock.json": "76904d4991911d8b9f489c022a1bc618b5aa13940cab08049b3dec86b154996d",
+    "next.config.ts": "074b1e5b337880c548b36a98f93a2207800681c04c93da4434294d0cec499c45",
+    "tsconfig.json": "2ec12791b77c229a4e3258f627d489134227d5627145e72746c1e7bf787b57fd",
+    "playwright.config.ts": "7000274b5ed449a7f83c8c3a00a72ca6d2df376df101d4b05451b2a507c3998f"
+  },
+  "reproduction": {
+    "primary": "curl https://api.dictionaryapi.dev/api/v2/entries/en/adventure: HTTP404 HTML,0.18s",
+    "independent": "curl https://en.wiktionary.org/api/rest_v1/page/definition/adventure: HTTP200 English definitions,0.89s",
+    "localUserOrigin": "curl http://localhost:3001/api/dictionary?word=adventure: HTTP200 fallback entry,1.50s"
+  },
+  "checks": {
+    "build": "NEXT_DIST_DIR=.local/reading-dictionary-recovery/production npm run build -- --webpack: pass",
+    "buildId": "gxOvBLbmIBFWqLHYDvuOG",
+    "npmTest": "125/125 pass; subsequently added cancellation test; fallback-final6/6 pass",
+    "typecheck": "pass after correcting optional sourceUrls assertion in test",
+    "scopedEslint": "pass",
+    "docs": "pass",
+    "productionE2E": "12/12 desktop1280x900/mobile390x844; actual live adventure included plus deterministic recovery/speed/races",
+    "keyboardRetryAfterTestChange": "2/2 pass (Enter retry,save/reopen metadata)",
+    "liveBrowserUserOrigin": "4/4 checks at localhost:3001 including2live provider journeys in isolated contexts",
+    "diffWhitespace": "pass"
+  },
+  "liveTimings": {
+    "devOriginNavigationThroughDefinitionMs": {
+      "desktop": 2454,
+      "mobile": 2523
+    },
+    "productionNavigationThroughDefinitionMs": {
+      "desktop": 1867,
+      "mobile": 2204
+    }
+  },
+  "artifacts": [
+    ".local/reading-dictionary-recovery/build.log",
+    ".local/reading-dictionary-recovery/unit.log",
+    ".local/reading-dictionary-recovery/fallback-final.log",
+    ".local/reading-dictionary-recovery/dev-e2e.log",
+    ".local/reading-dictionary-recovery/production-e2e.log",
+    ".local/reading-dictionary-recovery/retry-e2e.log",
+    ".local/reading-dictionary-recovery/live-mobile.png",
+    ".local/reading-dictionary-recovery/live-desktop.png",
+    ".local/reading-dictionary-recovery/error-mobile.png",
+    ".local/reading-dictionary-recovery/error-desktop.png"
+  ],
+  "limits": [
+    "Live measurements are observations, not response-time guarantees; include navigation and interaction setup.",
+    "Wiktionary definitions/examples only; no IPA/audio fabricated.",
+    "No real API credentials or learner data fixtures used. User browser tab was discovered via CUA, had navigated home; no interaction or reload applied.",
+    "No physical device/theme-matrix or live AI pronunciation acceptance.",
+    "SavedWord adds optional attribution fields only, no database version/schema migration or reset."
+  ]
+}

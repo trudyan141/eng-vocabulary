@@ -2,6 +2,7 @@
 
 import { RefreshCw, Send, Loader2, Mic, MicOff, AlertCircle, Lightbulb, ChevronDown, ChevronUp } from 'lucide-react';
 import { useState, useEffect } from 'react';
+import { roleplayTextList } from '@/lib/roleplay-response';
 
 interface ChatInputProps {
   inputText: string;
@@ -40,6 +41,7 @@ export default function ChatInput({
   error,
   silenceCountdown,
 }: ChatInputProps) {
+  const safeSuggestions = roleplayTextList(suggestions);
   const [showSuggestions, setShowSuggestions] = useState(false);
   
   // Auto-resize textarea
@@ -62,7 +64,7 @@ export default function ChatInput({
       )}
 
       {/* Suggestions toggle button */}
-      {isWaitingForUser && suggestions.length > 0 && (
+      {isWaitingForUser && safeSuggestions.length > 0 && (
         <div className="space-y-2">
           <button
             onClick={() => setShowSuggestions(!showSuggestions)}
@@ -90,7 +92,7 @@ export default function ChatInput({
                 )}
               </div>
               <div className="flex flex-wrap gap-2">
-                {suggestions.map((suggestion, idx) => (
+                {safeSuggestions.map((suggestion, idx) => (
                   <button
                     key={idx}
                     onClick={() => onSuggestionClick?.(suggestion)}

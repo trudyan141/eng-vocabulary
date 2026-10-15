@@ -1,0 +1,63 @@
+{
+  "id": "roleplay-upgrade-plan-01",
+  "kind": "source-and-screenshot-review-plus-primary-research",
+  "result": "planning-complete",
+  "date": "2026-10-16",
+  "head": "c8877fde01f7bfe32e03445a18bacb55d34b3d4f",
+  "branch": "fix/roleplay-client-crash",
+  "inputs": {
+    "src/app/speaking/roleplay/page.tsx": "149dcbd864a63f8a1acc92d602d231f1cd66f7aa7ed56d277df3c21770720ec1",
+    "src/app/api/roleplay/route.ts": "2ad7c377c92afeb1a3412dcfb81382525071ce0965b205343cd1677db5409e47",
+    "src/components/roleplay/ChatView.tsx": "a0ae3e12b387a4704e5cba6edcc29a4c8f41e2f22d36dff261e96c3122ffb6be",
+    "src/components/roleplay/MessageBubble.tsx": "7fd633c69e2bf82d09f736531144cd5aa301a3684ffc33689d48a68179613a5e",
+    "src/components/roleplay/ChatInput.tsx": "83bcde751ba0d80b6341b933110b1653178e3fa4896d21bbaf3314b75216d8c0",
+    "src/components/roleplay/ObjectivesPanel.tsx": "d6cded66b904335554990669c6f49e7295332e9b0746c6f671ef565761a97e5d",
+    "src/components/roleplay/utils.ts": "de9cc3dbfe041db99279db9c572db93f5b25a24e3a07f2c3e01c8ae7fff44fd6",
+    "src/hooks/useSpeechInput.ts": "f5e5e177c256d4154ed23fb70492c096d09652c10525f61b280792e853a4a3e5",
+    "src/lib/learning/provider.server.ts": "e16d38c4409154a623d85ea3af1f6e5e3ea7642911e0cc6a1c974d3534c8f401",
+    "src/services/tts/index.ts": "adbf8ac8cdbd9d164f0c930a15048da583750b82107d9a787712c99baa166721",
+    "src/services/tts/edge.ts": "eeb2c50f34ec98e5de0e70afdfd0d53597088d287a9218d67bd208b45e9eac73",
+    "src/services/tts/chunks.ts": "1d11dec1b22e945cabf4c3ae99a0d96cf671cb98218197b6cafaf79db9eaa5f1",
+    "src/app/api/tts/edge/route.ts": "23f9bfcf9579400e6f7969164874e00b2d4ac650046ddd30cff69cb12b0a3b07",
+    "src/constants/settings.ts": "3145fcd9c56371166ea94e1842a470c210279471ff7b49471a56f961b02cecf0",
+    "docs/design/system.md": "5397fdac8f528cd532238e497b38c69567525b828db8774d5be99912d0871aed",
+    "docs/features/speaking.md": "f06f585d0c9f63208bcf33f8af717bde7eef2a02046e4d58ad881c9ea2c39075"
+  },
+  "observations": [
+    "User screenshot 4/3 objective count; raw completedIds.length and unconditional push support duplicate/unknown-ID hypothesis",
+    "Roleplay sends transcript+confidence without audio; score calculated relative to target",
+    "Full JSON response and Edge audio blob are sequential waits; exact latency unmeasured",
+    "Large scenario and fixed input/sidebar layout visible in screenshot and code",
+    "TTS route logs text substring; removal recommended in plan, no implementation this turn"
+  ],
+  "research": [
+    "README pages for 10 repositories; GitHub API stars/push/archive/license snapshot",
+    "Microsoft pronunciation-assessment docs and limitations",
+    "Google Gemini Live capabilities and ephemeral tokens",
+    "MDN SpeechRecognition support",
+    "Local UI-UX search: focus not obscured and submission feedback"
+  ],
+  "artifacts": [
+    "plan.md",
+    "task_plan.md",
+    "github-research.json",
+    "findings.md",
+    "progress.md"
+  ],
+  "limits": [
+    "No latency/ASR/teacher-scoring benchmark performed",
+    "No new live paid provider request",
+    "No installed packages/skills, model downloads or source edits; no deployment",
+    "Effort and acceptance targets are proposals, not measured results"
+  ],
+  "validation": [
+    {
+      "command": "npm run check:docs",
+      "result": "pass: docs/workflow checks and 6 workflow tests"
+    },
+    {
+      "command": "git diff --check",
+      "result": "pass"
+    }
+  ]
+}

@@ -11,6 +11,7 @@ Read only the row relevant to the task. Code defines current implementation; doc
 | News and generated reading | [features/reading.md](features/reading.md) |
 | YouTube dictation | [features/listening.md](features/listening.md) |
 | Roleplay, opinions, custom Q&A, IPA | [features/speaking.md](features/speaking.md) |
+| Speaking upgrade: Roleplay + Opinions + Your questions (docs ready, implementation not started) | [Speaking START](work/speaking-learning-upgrade/START.md), [feature ledger](work/speaking-learning-upgrade/tasks.json) |
 | Settings and integrations | [features/settings.md](features/settings.md) |
 | Theme, components, motion | [design/system.md](design/system.md) |
 | Visual references and choices | [design/references.md](design/references.md) |

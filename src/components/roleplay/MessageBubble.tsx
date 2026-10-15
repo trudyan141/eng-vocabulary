@@ -3,6 +3,7 @@
 import { ChevronDown, ChevronUp, Volume2, VolumeX, Sparkles } from 'lucide-react';
 import { RoleplayMessage, RoleplayAssessment, RoleplayMode, CEFRLevel, IELTSBand } from '@/types/roleplay';
 import { getNextCEFRLevel, getTwoStepsCEFRLevel, calculateFinalScore } from './utils';
+import { roleplayTextList } from '@/lib/roleplay-response';
 
 interface MessageBubbleProps {
   message: RoleplayMessage;
@@ -122,6 +123,9 @@ interface AssessmentCardProps {
 }
 
 function AssessmentCard({ assessment, isExpanded, mode, targetLevel, onToggle }: AssessmentCardProps) {
+  const strengths = roleplayTextList(assessment.strengths);
+  const issues = roleplayTextList(assessment.issues);
+  const whyThisIsHigher = roleplayTextList(assessment.whyThisIsHigher);
   // Calculate total score for this turn
   const totalScore = targetLevel ? calculateFinalScore(
     mode, 
@@ -190,22 +194,22 @@ function AssessmentCard({ assessment, isExpanded, mode, targetLevel, onToggle }:
             </div>
           )}
 
-          {assessment.strengths.length > 0 && (
+          {strengths.length > 0 && (
             <div className="pt-3">
               <p className="text-xs font-medium text-success mb-1">✓ Strengths</p>
               <ul className="text-sm text-secondary space-y-1">
-                {assessment.strengths.map((s, i) => (
+                {strengths.map((s, i) => (
                   <li key={i}>• {s}</li>
                 ))}
               </ul>
             </div>
           )}
 
-          {assessment.issues.length > 0 && (
+          {issues.length > 0 && (
             <div>
               <p className="text-xs font-medium text-warning mb-1">⚠ Areas to Improve</p>
               <ul className="text-sm text-secondary space-y-1">
-                {assessment.issues.map((s, i) => (
+                {issues.map((s, i) => (
                   <li key={i}>• {s}</li>
                 ))}
               </ul>
@@ -221,11 +225,11 @@ function AssessmentCard({ assessment, isExpanded, mode, targetLevel, onToggle }:
             <p className="text-sm text-ink italic">
               &ldquo;{assessment.improvedAnswerOneLevelUp}&rdquo;
             </p>
-            {assessment.whyThisIsHigher.length > 0 && (
+            {whyThisIsHigher.length > 0 && (
               <div className="mt-2 pt-2 border-t border-blue-500/20">
                 <p className="text-xs text-muted">Why this is higher:</p>
                 <ul className="text-xs text-muted mt-1">
-                  {assessment.whyThisIsHigher.map((w, i) => (
+                  {whyThisIsHigher.map((w, i) => (
                     <li key={i}>• {w}</li>
                   ))}
                 </ul>

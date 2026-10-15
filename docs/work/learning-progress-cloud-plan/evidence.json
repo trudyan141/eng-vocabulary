@@ -1,0 +1,71 @@
+{
+  "id": "learning-progress-cloud-plan-docs-20261016",
+  "taskId": "learning-progress-cloud-plan",
+  "kind": "static-audit-and-docs-validation",
+  "date": "2026-10-16",
+  "inputs": "audit-inputs.json",
+  "runtime": {
+    "node": "24.19.0",
+    "npm": "10.9.2",
+    "expectedPackageManager": "npm@11.6.0",
+    "lockChangedByTask": false
+  },
+  "checks": [
+    {
+      "command": "npm run check:docs",
+      "result": "fail",
+      "reason": "Global Markdown link check found missing links in concurrently added docs/work/speaking-learning-upgrade/START.md",
+      "missing": [
+        "tasks.json",
+        "tasks/SPK-00.md",
+        "preparation-snapshot.json"
+      ]
+    },
+    {
+      "command": "node docs/ai/workflow.mjs check",
+      "result": "pass",
+      "tasks": 23,
+      "routes": 26,
+      "bootstrapBytes": 7551
+    },
+    {
+      "command": "node --test docs/ai/workflow.test.mjs",
+      "result": "pass",
+      "tests": 6
+    },
+    {
+      "command": "node docs/ai/workflow.mjs next",
+      "result": "pass",
+      "output": "No automatically ready task"
+    },
+    {
+      "command": "node docs/ai/workflow.mjs context W5-ACCEPT",
+      "result": "pass",
+      "note": "Read-only confirmation of independent task routing; rebuild status remains partial"
+    },
+    {
+      "command": "Python task-local Markdown links/whitespace and source SHA-256 verification",
+      "result": "pass",
+      "sourceFiles": 117,
+      "changedHashes": []
+    },
+    {
+      "command": "git diff --check",
+      "result": "pass"
+    }
+  ],
+  "artifacts": [
+    "task_plan.md",
+    "plan.md",
+    "findings.md",
+    "progress.md",
+    "audit-inputs.json"
+  ],
+  "limits": [
+    "No implementation/runtime validation",
+    "No Google project/service configured",
+    "No live provider/physical multi-device/mic/HTTPS-PWA testing",
+    "Repository-wide docs check did not pass at execution; outside-task incomplete references preserved",
+    "Only available npm10.9.2 used; requested npm11.6.0 not installed in this task"
+  ]
+}

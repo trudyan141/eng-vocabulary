@@ -1,0 +1,73 @@
+{
+  "id": "speaking-execution-docs-01",
+  "taskId": "speaking-learning-upgrade-docs",
+  "date": "2026-10-16",
+  "kind": "documentation-preparation",
+  "result": "pass",
+  "scope": "Docs only; no task claimed, no app implementation/provider/device acceptance",
+  "checks": [
+    {
+      "command": "Ad hoc JSON/dependency/status/path/link/acceptance consistency validation",
+      "result": {
+        "result": "pass",
+        "coreTasks": 12,
+        "optionalDeferred": 1,
+        "tasksClaimed": 0,
+        "implementationAuthorized": false,
+        "dependencyGraph": "acyclic",
+        "acceptanceIds": 39,
+        "localLinksChecked": true,
+        "sourcePathsChecked": true,
+        "errors": []
+      }
+    },
+    {
+      "command": "npm run check:docs",
+      "result": "pass: active docs and workflow; 6 workflow tests"
+    },
+    {
+      "command": "git diff --check",
+      "result": "pass"
+    }
+  ],
+  "artifacts": [
+    "START.md",
+    "tasks.json",
+    "progress.md",
+    "preparation-snapshot.json",
+    ".local/speaking-learning-upgrade-docs/packet-check.json"
+  ],
+  "limits": [
+    "No app tests/build/provider calls for docs-only request",
+    "Source checkout was already dirty with earlier/concurrent work; preserved",
+    "Instructions and acceptance criteria are future requirements, not proof they are implemented"
+  ],
+  "repairNote": "First ad hoc link check ran before preparation-evidence.json existed; file was created and complete packet rechecked successfully.",
+  "documentHashes": {
+    "HANDOFF.md": "659b9c42754efa44888876f3bb29dc5170992c7e5b2eadf4bf87215a716d9b18",
+    "README.md": "a79983e41ce68b1c5afdd49dc78c94aa9fcb62f5bfb9751dd7ca1138208af76a",
+    "START.md": "5c979aa8f98e8a4b83f6965d3b161574f0098df1c5ffffd9cf8695b95a507a59",
+    "data-contract.md": "f88e5e890a478214b5548e7e723909c72b99c4d45dc6173d5265f4db7bd7c2e1",
+    "decisions.md": "65a4f7ee7805aeb8895bddcde52d11aa32d47d33f73aac2b6e6dd6151a5b550a",
+    "learning-contract.md": "1689fb9fc4563d352924380a977080ca3d3ec8c83b958eb00c9ffb1f8651823d",
+    "preparation-snapshot.json": "724d3f53a10b10820527e6ed2ab1519fc716d8bfedd421bb70a0847f0089fa4f",
+    "progress.md": "d126f40612bb50b21532f449dfd85cf76d2443a18429109068e247abf2491b0a",
+    "scope.md": "b790029c497d764e548e30a750654fb8ed46c56e0085d07d818566e705cfea63",
+    "tasks/SPK-00.md": "a843f35766597218438193ef9bb1b48871bdea989a286aadd3a744e399fa313d",
+    "tasks/SPK-01.md": "1002a0e789ab3628b3f9845b92d5cf1bd6de37376a5fc0791316162b5440e431",
+    "tasks/SPK-02.md": "566878b95e3efc0854de45cdaf93a63ba9060e66c7d09a2cb88b2aaa6a5033d9",
+    "tasks/SPK-03.md": "b51f77e86fa5bc159ffce3dddc0e8f8cfd74d74987aba94e5360c5e4c19d5201",
+    "tasks/SPK-04.md": "8e6c1f5cd30d707e1a0ed6cdaea6bb3a68ad768525d512d971e32df84c46c462",
+    "tasks/SPK-05.md": "c970b885c4420198f2b5dc42c9cb86e0fe3c12cf7d2dc3991f8a45ce5143588a",
+    "tasks/SPK-06.md": "2e7eb7b4f6cb5aeb3c2643f9f9b4ce53c3f95ea6e3cd46afaf2cf235ffad5114",
+    "tasks/SPK-07.md": "7b1c0ebef96b6869945a74349869a537fb443be1d530df838d813c4669eccaab",
+    "tasks/SPK-08.md": "665ca21dc088486ff504a2cd5ecf7e38ad8a7278736d6fa0d790126928762469",
+    "tasks/SPK-09.md": "04c5e29a77facb5d25af79902cd2c1afb20b52ba5da5530f12ea73e16f1c35e3",
+    "tasks/SPK-10.md": "f9a6bdefb5b068c53ef4ee49c7a42e835eb46bf82ba5bbe079a497ec365fb778",
+    "tasks/SPK-11.md": "9136f19669eb731803f620cfbe341d76c799afa41cc7b14a7cea60b03c9c2031",
+    "tasks/SPK-X1.md": "9180026f83b2e40755d366fd0746ec6ed48e2be31a752c0cfde96060974aa658",
+    "tasks.json": "1bf3373c1ed53bd2c5875d8ab079f07827542ad4729c44c8a3bee1808d8b63f6",
+    "ui-audio-contract.md": "cd132f02af0f73c752a55b5cd57c67aac3bf7edc39437ef021d6222e3f2c83ce",
+    "validation.md": "df3715ecb590b78c9d237dd343a843a29c870982e7867440cb0d606bbea28cc7"
+  }
+}

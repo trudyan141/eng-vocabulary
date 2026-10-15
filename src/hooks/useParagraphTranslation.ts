@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { createAsyncCache } from '@/lib/async-cache';
+import { validateTranslation } from '@/lib/translation-response';
 
 const translations = createAsyncCache<string>(100);
 
@@ -17,11 +18,10 @@ export function useParagraphTranslation(text: string | undefined, enabled: boole
             body: JSON.stringify({ text, from: 'en', to: 'vi' }), signal: AbortSignal.timeout(15_000) });
           if (!response.ok) throw new Error('Translation unavailable');
           const result = await response.json();
-          if (typeof result.translated !== 'string') throw new Error('Invalid translation');
-          return result.translated;
+          return validateTranslation(result.translated, text);
         });
         if (active) setState({ text, value, loading: false });
-      } catch { if (active) setState({ text, value: 'Translation unavailable. Try this paragraph again.', loading: false }); }
+      } catch { if (active) setState({ text, value: 'Chưa dịch được đoạn này. Hãy tắt rồi bật lại Dịch để thử lại.', loading: false }); }
     };
     void load();
     return () => { active = false; };

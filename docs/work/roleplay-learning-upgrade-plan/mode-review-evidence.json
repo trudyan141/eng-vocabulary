@@ -1,0 +1,58 @@
+{
+  "id": "speaking-modes-plan-v2",
+  "date": "2026-10-16",
+  "kind": "source-review-and-synthetic-condition-probes",
+  "result": "planning-complete",
+  "head": "c8877fde01f7bfe32e03445a18bacb55d34b3d4f",
+  "files": {
+    "src/components/roleplay/WelcomeScreen.tsx": "083288d779e28b22647aaea115b3901ae5329561fc67ce65c737a3a0dd224474",
+    "src/components/roleplay/ChatView.tsx": "a0ae3e12b387a4704e5cba6edcc29a4c8f41e2f22d36dff261e96c3122ffb6be",
+    "src/components/roleplay/ChatInput.tsx": "83bcde751ba0d80b6341b933110b1653178e3fa4896d21bbaf3314b75216d8c0",
+    "src/components/roleplay/ObjectivesPanel.tsx": "d6cded66b904335554990669c6f49e7295332e9b0746c6f671ef565761a97e5d",
+    "src/components/roleplay/MessageBubble.tsx": "7fd633c69e2bf82d09f736531144cd5aa301a3684ffc33689d48a68179613a5e",
+    "src/components/roleplay/Sidebar.tsx": "664636cf26961baf1a808926827d2f370f6b69dd63487ffd5ef9c08966486d6f",
+    "src/components/roleplay/utils.ts": "de9cc3dbfe041db99279db9c572db93f5b25a24e3a07f2c3e01c8ae7fff44fd6",
+    "src/app/speaking/roleplay/page.tsx": "149dcbd864a63f8a1acc92d602d231f1cd66f7aa7ed56d277df3c21770720ec1",
+    "src/app/api/roleplay/route.ts": "2ad7c377c92afeb1a3412dcfb81382525071ce0965b205343cd1677db5409e47",
+    "src/types/roleplay.ts": "c0afd489c17d5eb4fcd2039efb2f049fc991393f255b01e3eaf5b4e09b7576d6",
+    "src/lib/roleplay-response-schema.ts": "89a569ebe47a97113081ed0d1ec362a933b7d0d546da2de785852b3ac03d5649",
+    "tests/e2e/app.spec.ts": "c710907548352266bbecc08eca35fecb9cc67ff10e623d45de4c1eb240b83bbe",
+    "tests/roleplay-api.test.ts": "27881a2b63f8834ee20e2efc5561a7bcb2f81fb86e1632f213c45f135d3599d8",
+    "tests/roleplay-render.test.ts": "675fcaa27f42f78d2966cf31a2c60f1d1ff28c66518b95bc652eef9657959c11"
+  },
+  "probes": {
+    "explicitQuestionsSelection": {
+      "input": "What do you enjoy about your work?\nWhy is it important?",
+      "requestedMode": "custom_qa",
+      "detectedMode": "opinions"
+    },
+    "substantiveOpinionAnswer": {
+      "input": "Yes, because daily practice helps me.",
+      "classifiedAsRetry": true
+    }
+  },
+  "artifacts": [
+    "plan.md",
+    "opinions-and-questions.md",
+    "task_plan.md",
+    "findings.md",
+    "progress.md",
+    ".local/roleplay-upgrade-plan/mode-routing-probe.json"
+  ],
+  "limits": [
+    "No application implementation or new persistent tests",
+    "Source probes confirm predicates; full browser/live-provider sessions not executed",
+    "Effort is provisional18–28person-days, replacing prior12–20; no promised speed/scoring results",
+    "External GitHub research reused as dated same-day snapshot; no new external claims"
+  ],
+  "validation": [
+    {
+      "command": "npm run check:docs",
+      "result": "pass: docs/workflow and 6 workflow tests"
+    },
+    {
+      "command": "git diff --check",
+      "result": "pass"
+    }
+  ]
+}

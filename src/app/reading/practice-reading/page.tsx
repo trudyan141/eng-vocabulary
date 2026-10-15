@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import Link from 'next/link';
 import ArticleReader from '@/components/reading/ArticleReader';
+import { parseGeneratedReadingStory } from '@/lib/reading-response';
 
 import { READING_STORAGE_KEY, loadReadingHistory as loadHistory, saveReadingStory as saveToHistory, loadReadingStory as loadStoryById, deleteReadingStory as deleteStory } from '@/services/readingStorage';
 
@@ -78,17 +79,17 @@ export default function PracticeReadingPage() {
 
       const data = await response.json();
 
-      if (!data.success) {
-        throw new Error(data.error || 'Failed to generate story');
+      if (!response.ok || !data?.success) {
+        throw new Error(typeof data?.error === 'string' ? data.error : 'Failed to generate story');
       }
 
       const storyWithDate = {
-        ...data.story,
+        ...parseGeneratedReadingStory(data.story, mode),
         createdAt: new Date().toISOString()
       };
 
-      setCurrentStory(storyWithDate);
       saveToHistory(storyWithDate);
+      setCurrentStory(storyWithDate);
       setHistory(loadHistory());
       setInputText('');
     } catch (err) {
@@ -100,17 +101,22 @@ export default function PracticeReadingPage() {
 
   // Load story from history
   const handleLoadStory = useCallback((id: string) => {
+    stopCurrentAudio();
+    setError(null);
+    setSidebarOpen(false);
     const story = loadStoryById(id);
-    if (story) {
-      setCurrentStory(story);
-      stopCurrentAudio();
-      setSidebarOpen(false);
+    try {
+      setCurrentStory(parseGeneratedReadingStory(story));
+    } catch {
+      setCurrentStory(null);
+      setError('Bài đọc đã lưu thiếu nội dung hoặc sai định dạng. Dữ liệu cũ vẫn được giữ; hãy thử tạo bài mới.');
     }
   }, []);
 
   // New story
   const handleNewStory = useCallback(() => {
     setCurrentStory(null);
+    setError(null);
     stopCurrentAudio();
     setInputText('');
     setSidebarOpen(false);

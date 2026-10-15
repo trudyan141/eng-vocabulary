@@ -1,0 +1,525 @@
+{
+  "schemaVersion": 1,
+  "project": "eng-vocabulary",
+  "feature": "speaking-learning-upgrade",
+  "createdDate": "2026-10-16",
+  "authorization": {
+    "currentScope": "documentation_only",
+    "implementationAuthorized": false,
+    "startCondition": "A subsequent direct user instruction to implement this feature; this document is not authorization.",
+    "routineLocalWorkAfterStart": "Proceed within assigned scope without repeated permission requests.",
+    "prohibited": [
+      "push/deploy/merge/main change",
+      "data reset",
+      "delegation without current user authorization",
+      "new provider/spending/audio-retention scope without a decision"
+    ]
+  },
+  "executionStatus": "docs_ready_awaiting_start",
+  "statusRules": {
+    "allowed": [
+      "pending",
+      "in_progress",
+      "partial",
+      "blocked",
+      "done",
+      "deferred"
+    ],
+    "singleWriter": true,
+    "doneRequires": "Every mandatory acceptance ID has relevant passed evidence; dependencies done; no falsely-labelled live/device checks.",
+    "partial": "Required external/device/capability evidence missing; state what is verified and next independent work.",
+    "checkpoint": "Resume pointer only, not a parallel checklist.",
+    "optional": "SPK-X1 remains deferred until explicitly assigned."
+  },
+  "tasks": [
+    {
+      "id": "SPK-00",
+      "title": "Khóa phạm vi, baseline và quyết định dữ liệu",
+      "status": "pending",
+      "owner": null,
+      "dependsOn": [],
+      "packet": "tasks/SPK-00.md",
+      "contracts": [
+        "scope.md",
+        "data-contract.md",
+        "decisions.md",
+        "validation.md"
+      ],
+      "sourcePaths": [
+        "src/types/roleplay.ts",
+        "src/components/roleplay/utils.ts",
+        "src/app/speaking/roleplay/page.tsx",
+        "src/hooks/useSpeechInput.ts",
+        "src/app/api/roleplay/route.ts",
+        "src/lib/backup.ts",
+        "src/components/settings/DataManagement.tsx"
+      ],
+      "checks": [
+        "DOCS",
+        "DATA",
+        "PERF"
+      ],
+      "acceptanceIds": [
+        "AC00-1",
+        "AC00-2",
+        "AC00-3"
+      ],
+      "evidence": [],
+      "note": "Not claimed; implementation not authorized yet."
+    },
+    {
+      "id": "SPK-01",
+      "title": "Sửa chọn chế độ, ý định retry và mục tiêu",
+      "status": "pending",
+      "owner": null,
+      "dependsOn": [
+        "SPK-00"
+      ],
+      "packet": "tasks/SPK-01.md",
+      "contracts": [
+        "learning-contract.md",
+        "data-contract.md",
+        "validation.md"
+      ],
+      "sourcePaths": [
+        "src/components/roleplay/WelcomeScreen.tsx",
+        "src/components/roleplay/ObjectivesPanel.tsx",
+        "src/app/speaking/roleplay/page.tsx",
+        "src/app/api/roleplay/route.ts",
+        "src/lib/roleplay-response.ts",
+        "src/lib/roleplay-response-schema.ts",
+        "tests/roleplay-api.test.ts"
+      ],
+      "checks": [
+        "FLOW",
+        "PROVIDER",
+        "PROGRESS"
+      ],
+      "acceptanceIds": [
+        "AC01-1",
+        "AC01-2",
+        "AC01-3"
+      ],
+      "evidence": [],
+      "note": "Not claimed; implementation not authorized yet."
+    },
+    {
+      "id": "SPK-02",
+      "title": "Dữ liệu phiên, câu hỏi, lần thử và backup tương thích",
+      "status": "pending",
+      "owner": null,
+      "dependsOn": [
+        "SPK-01"
+      ],
+      "packet": "tasks/SPK-02.md",
+      "contracts": [
+        "data-contract.md",
+        "learning-contract.md",
+        "validation.md"
+      ],
+      "sourcePaths": [
+        "src/types/roleplay.ts",
+        "src/components/roleplay/utils.ts",
+        "src/app/speaking/roleplay/page.tsx",
+        "src/lib/backup.ts",
+        "src/components/settings/DataManagement.tsx",
+        "tests/data-contracts.test.ts",
+        "tests/e2e/backup.spec.ts"
+      ],
+      "checks": [
+        "DATA",
+        "FLOW",
+        "PROGRESS"
+      ],
+      "acceptanceIds": [
+        "AC02-1",
+        "AC02-2",
+        "AC02-3"
+      ],
+      "evidence": [],
+      "note": "Not claimed; implementation not authorized yet."
+    },
+    {
+      "id": "SPK-03",
+      "title": "Quản lý request, bản nháp, mic và playback chung",
+      "status": "pending",
+      "owner": null,
+      "dependsOn": [
+        "SPK-02"
+      ],
+      "packet": "tasks/SPK-03.md",
+      "contracts": [
+        "data-contract.md",
+        "ui-audio-contract.md",
+        "validation.md"
+      ],
+      "sourcePaths": [
+        "src/app/speaking/roleplay/page.tsx",
+        "src/hooks/useSpeechInput.ts",
+        "src/services/tts/index.ts",
+        "src/app/api/tts/edge/route.ts",
+        "src/constants/settings.ts",
+        "src/components/settings/SpeakingModeSettings.tsx",
+        "tests/audio-lifecycle.test.ts",
+        "tests/e2e/audio.spec.ts"
+      ],
+      "checks": [
+        "GENERATION",
+        "AUDIO",
+        "FLOW"
+      ],
+      "acceptanceIds": [
+        "AC03-1",
+        "AC03-2",
+        "AC03-3"
+      ],
+      "evidence": [],
+      "note": "Not claimed; implementation not authorized yet."
+    },
+    {
+      "id": "SPK-04",
+      "title": "Bố cục và thao tác chung cho ba kiểu bài",
+      "status": "pending",
+      "owner": null,
+      "dependsOn": [
+        "SPK-03"
+      ],
+      "packet": "tasks/SPK-04.md",
+      "contracts": [
+        "learning-contract.md",
+        "ui-audio-contract.md",
+        "validation.md"
+      ],
+      "sourcePaths": [
+        "src/components/roleplay/WelcomeScreen.tsx",
+        "src/components/roleplay/ChatView.tsx",
+        "src/components/roleplay/ChatInput.tsx",
+        "src/components/roleplay/Sidebar.tsx",
+        "src/components/roleplay/MessageBubble.tsx",
+        "src/components/roleplay/ObjectivesPanel.tsx",
+        "src/app/speaking/roleplay/page.tsx"
+      ],
+      "checks": [
+        "UI",
+        "FLOW",
+        "AUDIO"
+      ],
+      "acceptanceIds": [
+        "AC04-1",
+        "AC04-2",
+        "AC04-3"
+      ],
+      "evidence": [],
+      "note": "Not claimed; implementation not authorized yet."
+    },
+    {
+      "id": "SPK-05",
+      "title": "Opinions: trả lời, nói lại và thảo luận có hướng dẫn",
+      "status": "pending",
+      "owner": null,
+      "dependsOn": [
+        "SPK-04"
+      ],
+      "packet": "tasks/SPK-05.md",
+      "contracts": [
+        "learning-contract.md",
+        "data-contract.md",
+        "ui-audio-contract.md",
+        "validation.md"
+      ],
+      "sourcePaths": [
+        "src/app/api/roleplay/route.ts",
+        "src/app/speaking/roleplay/page.tsx",
+        "src/components/roleplay/WelcomeScreen.tsx",
+        "src/components/roleplay/ChatView.tsx",
+        "src/components/roleplay/ChatInput.tsx",
+        "src/lib/roleplay-response-schema.ts"
+      ],
+      "checks": [
+        "FLOW",
+        "ASSESSMENT",
+        "PROVIDER",
+        "UI"
+      ],
+      "acceptanceIds": [
+        "AC05-1",
+        "AC05-2",
+        "AC05-3"
+      ],
+      "evidence": [],
+      "note": "Not claimed; implementation not authorized yet."
+    },
+    {
+      "id": "SPK-06",
+      "title": "Your questions: intake, điều hướng, resume và kết buổi",
+      "status": "pending",
+      "owner": null,
+      "dependsOn": [
+        "SPK-04",
+        "SPK-02"
+      ],
+      "packet": "tasks/SPK-06.md",
+      "contracts": [
+        "learning-contract.md",
+        "data-contract.md",
+        "ui-audio-contract.md",
+        "validation.md"
+      ],
+      "sourcePaths": [
+        "src/components/roleplay/WelcomeScreen.tsx",
+        "src/app/speaking/roleplay/page.tsx",
+        "src/components/roleplay/ChatView.tsx",
+        "src/components/roleplay/ObjectivesPanel.tsx",
+        "src/app/api/roleplay/route.ts",
+        "src/types/roleplay.ts"
+      ],
+      "checks": [
+        "FLOW",
+        "DATA",
+        "UI",
+        "PROGRESS"
+      ],
+      "acceptanceIds": [
+        "AC06-1",
+        "AC06-2",
+        "AC06-3"
+      ],
+      "evidence": [],
+      "note": "Not claimed; implementation not authorized yet."
+    },
+    {
+      "id": "SPK-07",
+      "title": "Tách phản hồi nhanh khỏi góp ý dài, đo độ trễ",
+      "status": "pending",
+      "owner": null,
+      "dependsOn": [
+        "SPK-03",
+        "SPK-05",
+        "SPK-06"
+      ],
+      "packet": "tasks/SPK-07.md",
+      "contracts": [
+        "ui-audio-contract.md",
+        "data-contract.md",
+        "decisions.md",
+        "validation.md"
+      ],
+      "sourcePaths": [
+        "src/app/api/roleplay/route.ts",
+        "src/app/speaking/roleplay/page.tsx",
+        "src/lib/learning/provider.server.ts",
+        "src/services/tts/index.ts",
+        "src/services/tts/edge.ts",
+        "src/services/tts/chunks.ts",
+        "tests/tts-chunks.test.ts",
+        "tests/learning-provider.test.ts"
+      ],
+      "checks": [
+        "PERF",
+        "PROVIDER",
+        "GENERATION",
+        "AUDIO"
+      ],
+      "acceptanceIds": [
+        "AC07-1",
+        "AC07-2",
+        "AC07-3"
+      ],
+      "evidence": [],
+      "note": "Not claimed; implementation not authorized yet."
+    },
+    {
+      "id": "SPK-08",
+      "title": "Nhận giọng nói: fallback, VAD và benchmark lựa chọn",
+      "status": "pending",
+      "owner": null,
+      "dependsOn": [
+        "SPK-03",
+        "SPK-07"
+      ],
+      "packet": "tasks/SPK-08.md",
+      "contracts": [
+        "ui-audio-contract.md",
+        "decisions.md",
+        "validation.md"
+      ],
+      "sourcePaths": [
+        "src/hooks/useSpeechInput.ts",
+        "src/services/tts/index.ts",
+        "src/components/roleplay/ChatInput.tsx",
+        "src/constants/settings.ts",
+        "src/components/settings/SpeakingModeSettings.tsx"
+      ],
+      "checks": [
+        "AUDIO",
+        "PROVIDER",
+        "PERF"
+      ],
+      "acceptanceIds": [
+        "AC08-1",
+        "AC08-2",
+        "AC08-3"
+      ],
+      "evidence": [],
+      "note": "Not claimed; implementation not authorized yet."
+    },
+    {
+      "id": "SPK-09",
+      "title": "Rubric riêng ba mode và chấm âm thanh có căn cứ",
+      "status": "pending",
+      "owner": null,
+      "dependsOn": [
+        "SPK-02",
+        "SPK-05",
+        "SPK-06",
+        "SPK-07"
+      ],
+      "packet": "tasks/SPK-09.md",
+      "contracts": [
+        "learning-contract.md",
+        "data-contract.md",
+        "decisions.md",
+        "validation.md"
+      ],
+      "sourcePaths": [
+        "src/app/api/roleplay/route.ts",
+        "src/lib/roleplay-response-schema.ts",
+        "src/lib/roleplay-response.ts",
+        "src/components/roleplay/utils.ts",
+        "src/components/roleplay/MessageBubble.tsx",
+        "src/types/roleplay.ts"
+      ],
+      "checks": [
+        "ASSESSMENT",
+        "PROVIDER",
+        "DATA"
+      ],
+      "acceptanceIds": [
+        "AC09-1",
+        "AC09-2",
+        "AC09-3"
+      ],
+      "evidence": [],
+      "note": "Not claimed; implementation not authorized yet."
+    },
+    {
+      "id": "SPK-10",
+      "title": "Tổng kết, lịch sử lần thử và ôn câu yếu",
+      "status": "pending",
+      "owner": null,
+      "dependsOn": [
+        "SPK-02",
+        "SPK-05",
+        "SPK-06",
+        "SPK-09"
+      ],
+      "packet": "tasks/SPK-10.md",
+      "contracts": [
+        "data-contract.md",
+        "learning-contract.md",
+        "validation.md"
+      ],
+      "sourcePaths": [
+        "src/components/roleplay/Sidebar.tsx",
+        "src/app/speaking/roleplay/page.tsx",
+        "src/components/roleplay/utils.ts",
+        "src/types/roleplay.ts",
+        "src/lib/backup.ts",
+        "src/components/settings/DataManagement.tsx"
+      ],
+      "checks": [
+        "PROGRESS",
+        "DATA",
+        "FLOW",
+        "UI"
+      ],
+      "acceptanceIds": [
+        "AC10-1",
+        "AC10-2",
+        "AC10-3"
+      ],
+      "evidence": [],
+      "note": "Not claimed; implementation not authorized yet."
+    },
+    {
+      "id": "SPK-11",
+      "title": "Nghiệm thu tích hợp và bàn giao giới hạn thật",
+      "status": "pending",
+      "owner": null,
+      "dependsOn": [
+        "SPK-08",
+        "SPK-10"
+      ],
+      "packet": "tasks/SPK-11.md",
+      "contracts": [
+        "scope.md",
+        "data-contract.md",
+        "learning-contract.md",
+        "ui-audio-contract.md",
+        "validation.md",
+        "decisions.md"
+      ],
+      "sourcePaths": [
+        "src/app/speaking/roleplay/page.tsx",
+        "src/app/api/roleplay/route.ts",
+        "src/components/roleplay",
+        "src/hooks/useSpeechInput.ts",
+        "src/services/tts",
+        "tests/e2e",
+        "package.json",
+        "playwright.config.ts"
+      ],
+      "checks": [
+        "RELEASE",
+        "UI",
+        "AUDIO",
+        "DATA",
+        "PERF",
+        "ASSESSMENT"
+      ],
+      "acceptanceIds": [
+        "AC11-1",
+        "AC11-2",
+        "AC11-3"
+      ],
+      "evidence": [],
+      "note": "Not claimed; implementation not authorized yet."
+    },
+    {
+      "id": "SPK-X1",
+      "title": "Tùy chọn: prototype hội thoại như cuộc gọi",
+      "status": "deferred",
+      "owner": null,
+      "dependsOn": [
+        "SPK-11"
+      ],
+      "packet": "tasks/SPK-X1.md",
+      "contracts": [
+        "scope.md",
+        "ui-audio-contract.md",
+        "data-contract.md",
+        "decisions.md",
+        "validation.md"
+      ],
+      "sourcePaths": [
+        "src/app/speaking/roleplay/page.tsx",
+        "src/hooks/useSpeechInput.ts",
+        "src/services/tts/index.ts",
+        "src/constants/settings.ts"
+      ],
+      "checks": [
+        "AUDIO",
+        "PROVIDER",
+        "PERF",
+        "FLOW"
+      ],
+      "acceptanceIds": [
+        "ACX1-1",
+        "ACX1-2",
+        "ACX1-3"
+      ],
+      "evidence": [],
+      "note": "Requires separate explicit realtime assignment."
+    }
+  ]
+}

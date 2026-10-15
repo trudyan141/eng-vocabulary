@@ -5,12 +5,11 @@ import {
   GeneratedStory,
   CEFRLevel,
   ReadingMode,
-  VoicePair,
-  ConversationLine,
   calculateTargetWordCount
 } from '@/types/reading';
 import {generateJSON,requestModel,requestKey} from '@/lib/learning/provider.server';
 import {failure} from '@/lib/learning/errors';
+import { parseReadingMaterial, parseGeneratedReadingStory, readingResponseSchema } from '@/lib/reading-response';
 
 const CEFR_LEVELS: CEFRLevel[] = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
 
@@ -160,49 +159,26 @@ System Requirements:
 User request: ${prompt || `Create an interesting ${finalDuration}-minute story for ${finalCefrLevel} level English learners`}`;
         }
 
-    const responseText=JSON.stringify(await generateJSON(systemPrompt,apiKey,request.signal,{type:'object'},45000,modelName));
-
-    let parsed;
-    try {
-      // Try parsing directly first (since we requested JSON)
-      parsed = JSON.parse(responseText);
-    } catch {
-      console.warn('Direct JSON parse failed, trying regex fallback...');
-      // Fallback: Parse JSON from response if it contains extra text
-      const jsonMatch = responseText.match(/\{[\s\S]*\}/);
-      if (!jsonMatch) {
-
-         throw new Error('Failed to parse AI response: No JSON found');
-      }
-      try {
-        parsed = JSON.parse(jsonMatch[0]);
-      } catch {
-
-        throw new Error('Failed to parse AI response: Invalid JSON');
-      }
-    }
+    const result = await generateJSON(systemPrompt, apiKey, request.signal, readingResponseSchema(readingMode), 45000, modelName);
+    const material = parseReadingMaterial(result, readingMode);
+    // parseReadingMaterial has established the object boundary and core content.
+    const parsed = result as Record<string, unknown>;
 
     const imageUrl='/brand/news-placeholder.svg';
 
     // Create the story/conversation object
-    const story: GeneratedStory = {
+    const story: GeneratedStory = parseGeneratedReadingStory({
       id: generateId(),
-      title: parsed.title,
-      content: readingMode === 'conversation'
-        ? parsed.conversationLines?.map((line: ConversationLine) => `${line.speaker}: ${line.text}`).join('\n\n') || ''
-        : parsed.content,
+      ...material,
       cefrLevel: parsed.cefrLevel || parsed.detectedLevel || finalCefrLevel,
       ieltsLevel: parsed.ieltsLevel || ieltsLevel,
       duration: parsed.duration || parsed.detectedDuration || finalDuration,
       topic: parsed.topic || parsed.detectedTopic || topic || 'General',
-      vocabularyWords: parsed.vocabularyWords || [],
       imageUrl: imageUrl,
       createdAt: new Date().toISOString(),
       // Conversation mode specific fields
       mode: readingMode,
-      voicePair: readingMode === 'conversation' ? (parsed.voicePair as VoicePair) : undefined,
-      conversationLines: readingMode === 'conversation' ? parsed.conversationLines : undefined,
-    };
+    });
 
 
     return NextResponse.json({ success: true, story });

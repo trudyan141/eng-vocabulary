@@ -1,0 +1,34 @@
+{
+  "id": "reading-translation-2026-10-16",
+  "head": "c8877fd",
+  "branch": "fix/roleplay-client-crash",
+  "runtime": "Node 24.14.1; npm from selected Node 24 installation (see progress)",
+  "fixture": "synthetic paragraph; mocked upstream success, HTTP429, offline, malformed, echo, timeout, abort",
+  "checks": {
+    "before": "3/3 tests failed; upstream offline returned HTTP200 with English source",
+    "after": "5/5 targeted tests passed",
+    "typecheck": "passed",
+    "targeted eslint": "passed",
+    "check:docs": "passed",
+    "git diff --check": "passed"
+  },
+  "files": {
+    "src/app/api/translate/route.ts": "e136b728ef65c109af3edf32fcd4b6dc99ec9315e2b954f289152ac156d07a7d",
+    "src/hooks/useParagraphTranslation.ts": "31d58d2b74d4f08fdd053580e9424bd8cd0c81118f8043599c9846acea7875eb",
+    "src/lib/translation-response.ts": "a155b9997e501feb6cab3a2fa7066f07e4896069d7b7a9e8ada1adfcd3216244",
+    "src/lib/http.ts": "83ec3e406fa406ac6c8fee1c80a398dea0bc649dc3241bcf42ca89d5b3ef9b3e",
+    "src/lib/async-cache.ts": "9acafad2910b39b7ec67b2dd2d9de85ebb4fa14b5339c2314cfc4bed745b1d9c",
+    "src/components/reading/ArticleReader.tsx": "d50bf08023093a0248bab2a74ce0f32aad8fdcc85dbddd81302cf52c5bf6a86f",
+    "src/components/reading/article/ArticleParagraph.tsx": "9caced34bba9a6359ccec0d3f2f30aace5a344ff9535c6c129076baca51b712c",
+    "src/components/reading/article/ArticleHeader.tsx": "19f7c6176cce0687fe7a531e41db9645dcdc3065317fed588cafc7092357147d",
+    "tests/reading-translation.test.ts": "b8b50defa2f058782ef890c24255bedd19e5cc7f9aaaf51e3a7193dcfda4a4ab",
+    "package.json": "b502205d5c11bc9fa84f0a69206163fef164f0a7dc4f71efe587b1036456db92",
+    "package-lock.json": "76904d4991911d8b9f489c022a1bc618b5aa13940cab08049b3dec86b154996d",
+    "tsconfig.json": "2ec12791b77c229a4e3258f627d489134227d5627145e72746c1e7bf787b57fd"
+  },
+  "limits": [
+    "No production build/browser E2E run; no layout changes.",
+    "No live translation-provider or user-session network verification.",
+    "Source-echo rejection is conservative; identical proper names may show an unavailable error."
+  ]
+}

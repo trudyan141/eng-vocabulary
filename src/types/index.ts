@@ -49,6 +49,9 @@ export interface ExampleSentence {
 export interface SavedWord {
   id: string;
   word: string;
+  vietnameseMeaning?: string;
+  license?: DictionaryEntry['license'];
+  sourceUrls?: string[];
   ukIpa?: string;
   usIpa?: string;
   ukAudioUrl?: string;

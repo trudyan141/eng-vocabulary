@@ -8,6 +8,10 @@ Reading canonical keys: `reading_stories` (history) and `story_<id>` (full story
 
 Speaking keys are centralized in `components/roleplay/utils.ts`. Dictation uses `dictation_history` and `dictation_sessions_<id>`. IPA and word pronunciation scores have separate score maps.
 
+Saved words may carry optional dictionary `license` and `sourceUrls` attribution. These additive record fields require no IndexedDB version change; older words remain valid.
+
+Reading Study can additionally save an optional `vietnameseMeaning` headword gloss. This is distinct from pronunciation and definition translations; missing values in existing records remain valid and are not filled by a background storage migration.
+
 Backup invariants:
 - Export contains learning data and non-secret preferences, never credentials, including Supadata and any future API key/token fields.
 - Import merges data, preserves local credentials when the backup omits them, and does not reset better local progress.

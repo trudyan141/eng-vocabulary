@@ -1,0 +1,86 @@
+{
+  "id": "reading-study-speed-2026-10-16",
+  "head": "c8877fd",
+  "runtime": "Node 24.14.1 / npm 11.11.0 / Playwright 1.64.1",
+  "inputs": {
+    "src/components/reading/ArticleReader.tsx": "a5f71cc7ca9d53ac02ec78c39738f36632eb658e048e169b91da7d7c102126bc",
+    "src/components/reading/article/WordTooltip.tsx": "06c4c47a8a1219bdde6940590001ac7dd6606460521daacf3175bf9a8046ac18",
+    "src/app/reading/practice-reading/page.tsx": "d5ae5c9522a64f3492c3c432ec61e88e4c87abef2ab7da0dc9dc7955f92d5e7d",
+    "src/services/dictionary.ts": "aecf334f77253a6beb363f87c12d124063eee60eeb0cd2de3c2d2ea25a392115",
+    "src/services/dictionary-request.ts": "377847c68b7f6eb416bd3cf5c5055711479255a5cf111fca42d5b52f000f7e7d",
+    "src/services/translation.ts": "1cd8cff2c8ccbd16296afa05edbf030146152855115fb05930fc90d412d38a86",
+    "src/services/pronunciation.ts": "c3088017afa2472e24fb64adb60c56f207ff8c783e7e70a0a8c13af8fcfebfe4",
+    "src/services/storage.ts": "d145030b041ab2fae8e3b097e9f0ce3848ec7dd81977c2aceb50bed797f8722a",
+    "src/services/readingStorage.ts": "2144aa331969b60660de6b2e0d8d263237373e4c6a937d7bd6604bf7cf49d783",
+    "src/hooks/useWords.ts": "a985a835c06ac9cc2566e8da0736f6ccac0abd8f5e726508757d2901f4416823",
+    "src/lib/http.ts": "83ec3e406fa406ac6c8fee1c80a398dea0bc649dc3241bcf42ca89d5b3ef9b3e",
+    "tests/e2e/reading-study-speed.spec.ts": "6d1043c68336b2cbeb8ab0d3ad14bd504ac018ab91ae7a3472e608882a54b472",
+    "playwright.config.ts": "7000274b5ed449a7f83c8c3a00a72ca6d2df376df101d4b05451b2a507c3998f",
+    "tsconfig.json": "2ec12791b77c229a4e3258f627d489134227d5627145e72746c1e7bf787b57fd",
+    "next.config.ts": "074b1e5b337880c548b36a98f93a2207800681c04c93da4434294d0cec499c45",
+    "package.json": "b502205d5c11bc9fa84f0a69206163fef164f0a7dc4f71efe587b1036456db92",
+    "package-lock.json": "76904d4991911d8b9f489c022a1bc618b5aa13940cab08049b3dec86b154996d"
+  },
+  "fixture": "synthetic curiosity; dictionary delayed 100ms; 3 definitions + 3 example translations delayed 1200ms each; no AI key",
+  "baselineReaderHash": "d50bf08023093a0248bab2a74ce0f32aad8fdcc85dbddd81302cf52c5bf6a86f",
+  "before": {
+    "mode": "Next Turbopack dev; localhost:3125; desktop1280x900; fresh isolated contexts; no CPU/network throttling beyond fixture delay",
+    "clickToDefinitionMs": [
+      5038,
+      5414,
+      5412
+    ],
+    "medianMs": 5412
+  },
+  "afterComparable": {
+    "mode": "same dev/viewport/fixture; no extra throttling",
+    "desktopMs": [
+      300,
+      246,
+      270
+    ],
+    "medianMs": 270,
+    "mobile390x844Ms": [
+      331,
+      224,
+      242
+    ]
+  },
+  "production": {
+    "command": "NEXT_DIST_DIR=.local/reading-study-speed/production npm run build -- --webpack; npm start port3126; E2E_BASE_URL=http://127.0.0.1:3126 npx playwright test tests/e2e/reading-study-speed.spec.ts",
+    "buildId": "7BxJC0vZ2EQkJGbV1X0ZQ",
+    "result": "8/8 passed",
+    "desktopMs": [
+      244,
+      320,
+      271
+    ],
+    "mobileMs": [
+      245,
+      228,
+      222
+    ]
+  },
+  "checks": {
+    "typecheck": "pass",
+    "scopedEslint": "pass",
+    "docs": "pass",
+    "diffWhitespace": "pass"
+  },
+  "artifacts": [
+    ".local/reading-study-speed/baseline.log",
+    ".local/reading-study-speed/after-dev.log",
+    ".local/reading-study-speed/build.log",
+    ".local/reading-study-speed/production-e2e.log",
+    ".local/reading-study-speed/production-report/",
+    ".local/reading-study-speed/study-mobile-1.png",
+    ".local/reading-study-speed/study-desktop-1.png"
+  ],
+  "limits": [
+    "Synthetic local interaction timing, not live provider latency, field INP or physical mobile evidence.",
+    "Baseline/after comparison uses dev on both sides; production reported separately.",
+    "Optional AI pronunciation was not exercised by browser fixture (no credentials). It now runs independently and stale completions are ignored.",
+    "Six concurrent optional translation requests may encounter provider limits; failures leave dictionary visible.",
+    "Saving before enrichment completes saves details available at click time, including untranslated example text."
+  ]
+}

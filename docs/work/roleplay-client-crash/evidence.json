@@ -1,0 +1,90 @@
+{
+  "id": "roleplay-client-crash-01",
+  "taskId": "roleplay-client-crash",
+  "date": "2026-10-16",
+  "kind": "synthetic-unit-and-mocked-browser",
+  "result": "pass",
+  "inputs": {
+    "head": "c8877fde01f7bfe32e03445a18bacb55d34b3d4f",
+    "files": {
+      "next.config.ts": "074b1e5b337880c548b36a98f93a2207800681c04c93da4434294d0cec499c45",
+      "package-lock.json": "76904d4991911d8b9f489c022a1bc618b5aa13940cab08049b3dec86b154996d",
+      "package.json": "b502205d5c11bc9fa84f0a69206163fef164f0a7dc4f71efe587b1036456db92",
+      "playwright.config.ts": "7000274b5ed449a7f83c8c3a00a72ca6d2df376df101d4b05451b2a507c3998f",
+      "src/app/api/roleplay/route.ts": "b5d5701b1c142e8c4f351f97ae57201f2f426446a2a44479f86a3adb76d03197",
+      "src/app/speaking/roleplay/page.tsx": "149dcbd864a63f8a1acc92d602d231f1cd66f7aa7ed56d277df3c21770720ec1",
+      "src/components/SettingsProvider.tsx": "0fc5d22e3925e3fbe9fa5bfa0d6ca05ac4355619cb10922311229f95c38a9dd5",
+      "src/components/roleplay/ChatInput.tsx": "83bcde751ba0d80b6341b933110b1653178e3fa4896d21bbaf3314b75216d8c0",
+      "src/components/roleplay/ChatView.tsx": "a0ae3e12b387a4704e5cba6edcc29a4c8f41e2f22d36dff261e96c3122ffb6be",
+      "src/components/roleplay/MessageBubble.tsx": "7fd633c69e2bf82d09f736531144cd5aa301a3684ffc33689d48a68179613a5e",
+      "src/components/roleplay/ObjectivesPanel.tsx": "d6cded66b904335554990669c6f49e7295332e9b0746c6f671ef565761a97e5d",
+      "src/components/roleplay/Sidebar.tsx": "664636cf26961baf1a808926827d2f370f6b69dd63487ffd5ef9c08966486d6f",
+      "src/components/roleplay/WelcomeScreen.tsx": "083288d779e28b22647aaea115b3901ae5329561fc67ce65c737a3a0dd224474",
+      "src/components/roleplay/index.ts": "263424c4914dda1f8d6829c70b655c6360ff264e1fa9640ff743a75835b4ebea",
+      "src/components/roleplay/utils.ts": "de9cc3dbfe041db99279db9c572db93f5b25a24e3a07f2c3e01c8ae7fff44fd6",
+      "src/constants/skills-models.ts": "f49b155260d51ac34c4b0c3c61bba7b8306b5f0dfa0083bf9c683a0fa5e3becb",
+      "src/hooks/useSettings.ts": "e33ac6ed55b5988b6b349af125b30b4ef1b1c381f679181caa35febf47900213",
+      "src/hooks/useSpeechInput.ts": "f5e5e177c256d4154ed23fb70492c096d09652c10525f61b280792e853a4a3e5",
+      "src/lib/learning/errors.ts": "142eb77642bd754dcebeb73c48c68f4b80c8ccdcefda97335a8571cdc1bba330",
+      "src/lib/learning/provider.server.ts": "e16d38c4409154a623d85ea3af1f6e5e3ea7642911e0cc6a1c974d3534c8f401",
+      "src/lib/learning/schema.ts": "02583f81ff89cce855e7fd0f7d7a90dfa591d4970969e762d820df62c968766a",
+      "src/lib/roleplay-response.ts": "fccf943ec4ba304be62e313b4435021dbc6e524e7f0cf3ed6f3c4f2a0ecb4375",
+      "src/services/tts/browser.ts": "cf9fb59ef99a99a0b8d06eb0d66350f1e89f3f05c1bf31c1cc431d891c3df7e2",
+      "src/services/tts/chunks.ts": "1d11dec1b22e945cabf4c3ae99a0d96cf671cb98218197b6cafaf79db9eaa5f1",
+      "src/services/tts/edge.ts": "eeb2c50f34ec98e5de0e70afdfd0d53597088d287a9218d67bd208b45e9eac73",
+      "src/services/tts/elevenlabs.ts": "8ee72b0eea32df8f7365558331891b5d6d0b4e914c93e4b2b09b83a24cf84898",
+      "src/services/tts/index.ts": "adbf8ac8cdbd9d164f0c930a15048da583750b82107d9a787712c99baa166721",
+      "src/services/tts/murf.ts": "a7ceb57bedff8ab6a40a7c93cd3bea2b578bdb023798dca2dacb989d0f6c92ff",
+      "src/services/tts/puter.ts": "9cb4396e3d17ab75431c36d74b21628b60352d0e8f9da6124cd3da99c4451eeb",
+      "src/services/tts/speechma.ts": "e381ec2dc26b78e8d75fae59af557183e840d2291d61ab7fd679f135240cbc93",
+      "src/types/index.ts": "b1cd62000ff4aa0f8f87775bda32dcc14e2122df03458a6b94c2090a386430dc",
+      "src/types/roleplay.ts": "c0afd489c17d5eb4fcd2039efb2f049fc991393f255b01e3eaf5b4e09b7576d6",
+      "tests/e2e/roleplay-crash.spec.ts": "d1de5f0e3847802f0f6d320be8c4e7bd95b5d46c94cff3c0037f64589e26f1a7",
+      "tests/roleplay-render.test.ts": "675fcaa27f42f78d2966cf31a2c60f1d1ff28c66518b95bc652eef9657959c11",
+      "tsconfig.json": "2ec12791b77c229a4e3258f627d489134227d5627145e72746c1e7bf787b57fd"
+    },
+    "runtime": "Node 24.14.1 / npm 11.11.0; local Playwright Chrome",
+    "build": "L6c-QF6oG0u2iFdyqF1dM / Next 16.1.1 Turbopack",
+    "fixture": "roleplay-crash.spec.ts sparse hello assessment + malformed reply; synthetic key; providers mocked",
+    "viewport": [
+      "390x844",
+      "1280x900"
+    ]
+  },
+  "commands": [
+    {
+      "command": "node --import tsx --test tests/roleplay-render.test.ts (before fix)",
+      "result": "failed as expected: TypeError reading length at AssessmentCard MessageBubble.tsx:193"
+    },
+    {
+      "command": "npm run check",
+      "result": "pass: docs, typecheck, 104 tests, lint"
+    },
+    {
+      "command": "NEXT_DIST_DIR=.next-roleplay-fix npm run build",
+      "result": "pass"
+    },
+    {
+      "command": "E2E_BASE_URL=http://127.0.0.1:3118 E2E_OUTPUT_DIR=.local/roleplay-client-crash/e2e PLAYWRIGHT_HTML_OUTPUT_DIR=.local/roleplay-client-crash/report npm run test:e2e -- tests/e2e/roleplay-crash.spec.ts",
+      "result": "2 passed; 0 pageerrors"
+    }
+  ],
+  "acceptance": [
+    "Sparse hello assessment renders expanded without throwing",
+    "Null suggestions safe",
+    "Saved sparse assessment survives reload and expansion",
+    "Malformed AI message shows inline error and usable input"
+  ],
+  "artifacts": [
+    ".local/roleplay-client-crash/check.log",
+    ".local/roleplay-client-crash/build.log",
+    ".local/roleplay-client-crash/e2e.log",
+    ".local/roleplay-client-crash/mobile.png",
+    ".local/roleplay-client-crash/desktop.png"
+  ],
+  "limits": [
+    "No live production console/stack; observed bug is reproduced candidate cause, not confirmed exact production incident",
+    "No physical microphone, live Gemini or device acceptance",
+    "No deployment/push; production unchanged"
+  ]
+}
