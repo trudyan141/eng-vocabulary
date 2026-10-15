@@ -1,0 +1,83 @@
+{
+  "id": "pami-floating-visibility-2026-10-15",
+  "result": "pass",
+  "inputs": {
+    "startingHead": "a0c4a4e5ac0a5d94723dacf41b9d41bdead2f835",
+    "verificationHead": "877710d8fe9739d23f3191cbd569e86760d965fc",
+    "files": {
+      "src/components/manga/ChibiMascot.tsx": "3e30cc43df06ec0b1b17376168ed9ab7122f5889b43377e20110c171742f4199",
+      "src/components/manga/FloatingPami.tsx": "9704ffc9d8443df23a9d8d693d9ec78a97df345e653d49b675aa78e6b54ded74",
+      "src/components/settings/AppearanceSettings.tsx": "0f9b63987e8025baf68ba278436e02b07f49cf448e4717b6dc8a765d179fe8a2",
+      "src/components/skills/PracticeLevels.tsx": "ec98541e84b3f0ad899b4d8069d2f8a058bce4ddde9c494b1a54a8eefae8c8ed",
+      "src/components/SettingsProvider.tsx": "0fc5d22e3925e3fbe9fa5bfa0d6ca05ac4355619cb10922311229f95c38a9dd5",
+      "src/hooks/useSettings.ts": "e33ac6ed55b5988b6b349af125b30b4ef1b1c381f679181caa35febf47900213",
+      "src/app/globals.css": "6a99f6993c173f561a29de46cd274f493d7aeaa98643085342038b65f2dbc30c",
+      "src/app/practice/practice.css": "cc40c6843e8f0c5eb86ae00d1c3c0d908a2a6bc59339c651fca3cc3f60fa1035",
+      "src/constants/settings.ts": "3145fcd9c56371166ea94e1842a470c210279471ff7b49471a56f961b02cecf0",
+      "public/brand/pami-atlas-small.webp": "4d33b168124e8c3df49d1f68b314339e027a44d745cc64463924d595941c32f3",
+      "public/brand/pami-atlas.webp": "33aa881d85ae4ee4c3b2367ed092e83c876d91b79e72e34ebf6998219a3b2eda",
+      "tests/e2e/pami-visibility.spec.ts": "0418ebedf1d903852ca70b8a273cd90e71d2e7603c2a4c5e8a6f80fb12101315",
+      "tests/e2e/audio-practice-pami.spec.ts": "3ab0f0716913a5cadbe251fa73f96372567f1f6ac6e0daf050b41ec81f27c50b",
+      "playwright.config.ts": "7000274b5ed449a7f83c8c3a00a72ca6d2df376df101d4b05451b2a507c3998f",
+      "next.config.ts": "074b1e5b337880c548b36a98f93a2207800681c04c93da4434294d0cec499c45",
+      "tsconfig.json": "2ec12791b77c229a4e3258f627d489134227d5627145e72746c1e7bf787b57fd",
+      "package.json": "b502205d5c11bc9fa84f0a69206163fef164f0a7dc4f71efe587b1036456db92",
+      "package-lock.json": "76904d4991911d8b9f489c022a1bc618b5aa13940cab08049b3dec86b154996d"
+    },
+    "runtime": "Node24.14.1/npm11.11.0/Chrome155.0.8059.40",
+    "build": "kwhJwZGLakQ-sIWP0YMD5 webpack .local/pami-visibility/build",
+    "fixture": "fresh isolated browser contexts, default curated practice data; no credentials/provider calls",
+    "viewports": [
+      "390x844 mobile emulation",
+      "1280x900 desktop"
+    ],
+    "themes": [
+      "Sunshine",
+      "Sakura",
+      "Mint",
+      "Night"
+    ]
+  },
+  "checks": [
+    {
+      "command": "npm run check",
+      "result": "pass: docs/typecheck/94 tests/lint",
+      "artifact": ".local/pami-visibility/check.log"
+    },
+    {
+      "command": "NEXT_DIST_DIR=.local/pami-visibility/build npm run build -- --webpack",
+      "result": "pass",
+      "artifact": ".local/pami-visibility/build.log"
+    },
+    {
+      "command": "E2E_BASE_URL=http://127.0.0.1:3119 npx playwright test tests/e2e/pami-visibility.spec.ts tests/e2e/audio-practice-pami.spec.ts --grep 'companion off|floating Pami supports'",
+      "result": "4/4 pass",
+      "artifact": ".local/pami-visibility/browser.log"
+    }
+  ],
+  "acceptance": [
+    "Hide via floating menu removes only floating companion",
+    "All9 activity card sprites stay visible and decode from real asset URLs with companion off, after reload and in all4 themes",
+    "Settings gallery remains visible while companion off; Today hero visible",
+    "Keyboard switch reenables floating companion and persists on reload",
+    "Existing pointer/keyboard/resize/hide behavior remains passing",
+    "Reduced-motion mode preserves artwork",
+    "No horizontal overflow at checked viewports"
+  ],
+  "artifacts": [
+    ".local/pami-visibility/practice-off-desktop-mint.png",
+    ".local/pami-visibility/practice-off-desktop-night.png",
+    ".local/pami-visibility/practice-off-desktop-sakura.png",
+    ".local/pami-visibility/practice-off-desktop-sunshine.png",
+    ".local/pami-visibility/practice-off-mobile-mint.png",
+    ".local/pami-visibility/practice-off-mobile-night.png",
+    ".local/pami-visibility/practice-off-mobile-sakura.png",
+    ".local/pami-visibility/practice-off-mobile-sunshine.png"
+  ],
+  "limits": [
+    "No production deployment performed by agent",
+    "No physical-device validation; remaining viewport sizes covered by existing layout rather than rerun here",
+    "Next temporarily added build type include paths; removed after build, no authored tsconfig change",
+    "Checkout was externally committed during verification; no agent git staging/commit/branch operations"
+  ]
+}

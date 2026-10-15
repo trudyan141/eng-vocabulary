@@ -49,3 +49,5 @@ Reading/Speaking/Listening/Words feature links share Practice's surface, outline
 
 ## Companion visibility scope · 15/10/2026
 `mascotEnabled` controls only the draggable floating Pami, its greetings and reminders. Switching it off or choosing “Ẩn Pami” must preserve Pami artwork in activity/feature cards, heroes, lessons and the expression gallery. The reusable `ChibiMascot` renders contextual artwork independently of this preference; `FloatingPami` owns the visibility gate. Reduced motion and cue-sound preferences keep their separate behavior.
+
+Floating Pami, its message and menu share a layer above the desktop sidebar (45 vs40), while navigation/modal overlays at50+ retain priority. Verify hit targets where the companion menu extends over the sidebar, rather than checking z-index alone.

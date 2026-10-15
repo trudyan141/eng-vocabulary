@@ -1,6 +1,6 @@
 import { DictionaryEntry } from '@/types';
 
-import { fetchJSON } from '@/lib/http';
+import { requestDictionary, DictionaryRequestError } from './dictionary-request';
 
 export interface DictionaryResult {
   success: boolean;
@@ -10,7 +10,7 @@ export interface DictionaryResult {
 
 export async function lookupWord(word: string, signal?: AbortSignal): Promise<DictionaryResult> {
   try {
-    const { response, data } = await fetchJSON<DictionaryEntry[] & { error?: string }>(`/api/dictionary?word=${encodeURIComponent(word.toLowerCase().trim())}`, { signal }, 9_000);
+    const { response, data } = await requestDictionary(word, signal);
     
     if (!response.ok) {
       if (response.status === 404) {
@@ -59,7 +59,7 @@ export async function lookupWord(word: string, signal?: AbortSignal): Promise<Di
   } catch (error) {
     return {
       success: false,
-      error: error instanceof Error && error.name === 'TimeoutError' ? 'The dictionary did not respond in time. Please try again.' : 'Could not connect to the dictionary. Check your connection and try again.'
+      error: error instanceof DictionaryRequestError ? error.message : error instanceof Error && error.name === 'TimeoutError' ? 'The dictionary did not respond in time. Please try again.' : 'Could not connect to the dictionary. Check your connection and try again.'
     };
   }
 }

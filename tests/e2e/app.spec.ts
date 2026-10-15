@@ -2,6 +2,7 @@ import { test, expect, type Page } from '@playwright/test';
 
 // Local lab samples only: no entered text or credentials are collected.
 test.beforeEach(async ({ page }) => {
+  await page.route('https://api.dictionaryapi.dev/**', route => route.abort());
   await page.addInitScript(() => {
     const samples: { type: string; name: string; duration: number }[] = [];
     Object.defineProperty(window, '__labTimings', { value: samples });

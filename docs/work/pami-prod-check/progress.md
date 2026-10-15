@@ -1,12 +1,20 @@
-# Production Pami check · 2026-10-15
+# Pami companion visibility · 2026-10-15
 
-User requested testing missing Pami images at production /practice. Repo main HEAD a0c4a4e5ac0a5d94723dacf41b9d41bdead2f835; prior dirty CSS/audio work preserved.
+Complete locally. User clarified that disabling Pami must hide only the floating draggable companion, preserving all contextual/card artwork. The earlier diagnosis correctly found the OFF switch but the suggested “turn it on” workaround did not satisfy that requirement and is superseded.
 
-Confirmed in user's native Chrome production tab: Settings → Bạn đồng hành Pami is OFF. Pami expression gallery renders all sprites correctly despite companion disabled (preview=true). Production CSS has valid sprite background rules; small/large atlas and avatar all return200 image/webp. ChibiMascot returns null when mascotEnabled=false unless preview, which also hides decorative cats inside activity cards while purple art wrappers/icons remain.
+Implementation: ChibiMascot no longer subscribes to mascotEnabled or hides contextual artwork. Removed the now-unnecessary gallery preview bypass. FloatingPami retains its existing visibility/lifecycle gate; no preference/schema migration. Settings help explicitly says that turning it off only hides the floating Pami.
 
-Decision: no deployment/asset fix needed for reported symptom. No source changes, user preference toggles, storage exports/resets, credential reveals or provider requests. Browser remains on Settings at visible Pami switch/gallery for user action. Next: enable Bạn đồng hành Pami to display cats on /practice. Future UX refinement could distinguish decorative illustrations from companion visibility, but no new scope selected here.
+Verification: npm run check passed (94 tests, docs, typecheck and lint); isolated webpack production build passed. Targeted production Chrome E2E4/4 passed across390x844 and1280x900: hide via menu,9 card images + actual asset decoding, reload persistence, all four themes, gallery + Today hero, reduced motion, keyboard reenable and existing drag/resize/hide. Reviewed mobile/desktop Sunshine screenshots. See visibility-evidence.json and ignored .local/pami-visibility logs/screenshots. No physical device/production deployment claim.
 
-Evidence: evidence.json and ignored .local/pami-prod-check HTTP artifacts. No build/tests required for read-only diagnosis. Tool browser entrypoint failed policy initialization; native Chrome inspection succeeded. Python TLS CA setup failed; curl verification remained enabled and succeeded.
+Repo started at main a0c4a4e5ac0a5d94723dacf41b9d41bdead2f835 with pre-existing CSS/audio work preserved. Checkout was externally committed during verification to877710d8fe9739d23f3191cbd569e86760d965fc; agent did no staging/commit/push/branch change. All work stays local. Temporary verification server on3119 stopped after checks; existing servers untouched.
 
-## User correction / implementation in progress
-User clarified the intended behavior: turning off the companion should hide only floating Pami. The earlier suggested workaround is superseded by this requirement. Remove settings gating from reusable ChibiMascot, retain FloatingPami's existing gate, and clarify settings help. Verify off/on, card artwork, reload, keyboard and contextual artwork on a production build with isolated browser fixtures. No production deployment authorized.
+Original production evidence remains in evidence.json: gallery assets rendered and three asset URLs returned200, while companion preference was OFF. Browser policy initialization failed; native Chrome inspection succeeded without changing the user's production preferences.
+
+Next operation: deploy the revision containing this fix through the user's normal deployment workflow and confirm /practice with the existing OFF preference. No remaining local implementation steps.
+
+## Remove duplicate listening mascot · 2026-10-15
+User requested removing the small Pami with “Cứ nghe theo nhịp của bạn nhé.” because the global floating companion already exists. Removed only that trailing ChibiMascot from DiagnosticListening in src/components/skills/DiagnosticUI.tsx. Other contextual artwork and FloatingPami unchanged. No storage/provider changes.
+
+Verification: Node24.14.1 `npm run typecheck` and `npx eslint src/components/skills/DiagnosticUI.tsx` passed; `git diff --check` passed. Logs: .local/pami-listening-duplicate/typecheck.log and lint.log. Source inspection confirms the requested JSX/message is removed; no new tests for this reversible presentational deletion, no runtime/build rerun or production deployment claimed.
+
+HEAD877710d8fe9739d23f3191cbd569e86760d965fc. Input SHA256: DiagnosticUI.tsx=3f5be7276265766242ee320f66ec18d4734b03a0bc92f37528c1794cabb5d546; unchanged FloatingPami.tsx=9704ffc9d8443df23a9d8d693d9ec78a97df345e653d49b675aa78e6b54ded74. Existing work preserved. Next: include this source deletion in the user's next deployment and confirm the assessment listening footer has no duplicate mascot.

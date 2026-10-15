@@ -277,7 +277,7 @@ html[data-motion=reduced] *,html[data-motion=reduced] *:before,html[data-motion=
 @media(max-width:480px){.news-hero{padding:24px 16px}.news-page .px-4{padding-left:8px;padding-right:8px}}
 
 /* Draggable Pami: one companion, clear focus, silent occasional expressions. */
-.floating-pami{position:fixed;top:0;left:0;width:104px;height:156px;z-index:35;pointer-events:none;contain:layout;will-change:transform}
+.floating-pami{position:fixed;top:0;left:0;width:104px;height:156px;z-index:45;pointer-events:none;contain:layout;will-change:transform}
 .floating-pami-drag{display:block;width:104px;height:104px;padding:0;border:0;background:none;border-radius:28px;cursor:grab;touch-action:none;pointer-events:auto}
 .floating-pami-drag .pami{width:104px;pointer-events:none}.floating-pami.dragging .floating-pami-drag{cursor:grabbing}
 .floating-pami-options{display:grid;place-items:center;position:absolute;right:30px;bottom:0;min-width:44px;min-height:44px;border:2px solid var(--line-strong);border-radius:14px;background:var(--surface);color:var(--accent);pointer-events:auto}
