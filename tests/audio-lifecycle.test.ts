@@ -109,3 +109,101 @@ test('selected provider failure never silently switches voice by default',async(
  const old=globalThis.fetch;globalThis.fetch=async()=>new Response('',{status:500});
  try{await assert.rejects(speakSentence('Selected voice fixture',{provider:'edge',selectedVoice:'chosen-voice'},undefined,()=>{}));assert.equal(utterances,0)}finally{globalThis.fetch=old}
 });
+
+const longScript = 'A student told a funny story at school. ' + 'The teacher smiled as the class listened to the story. '.repeat(10);
+async function until(check: () => boolean) {
+  for (let n = 0; !check() && n < 1000; n++) await new Promise(resolve => setImmediate(resolve));
+  assert.ok(check(), 'expected audio lifecycle transition');
+}
+
+test('long Edge speech starts before the remainder is ready, preserves config/order and reuses cached chunks', async () => {
+  const old = globalThis.fetch;
+  const requests: { body: { text: string; voiceId: string; speed: number; pitch: number }; resolve: (r: Response) => void }[] = [];
+  globalThis.fetch = (_url, init) => new Promise(resolve => requests.push({ body: JSON.parse(String(init!.body)), resolve }));
+  const settings = { provider: 'edge' as const, selectedVoice: 'chunk-fixture', speed: 1.25 };
+  try {
+    let starts = 0;
+    let finished = false;
+    const speech = speakSentence(longScript, settings, { pitch: 1.1 }, () => { starts++; });
+    void speech.then(() => { finished = true; });
+    await until(() => requests.length === 1);
+    assert.ok(requests[0].body.text.length <= 240);
+    requests[0].resolve(new Response('opening audio'));
+    await until(() => MockAudio.instances[0]?.src.startsWith('blob:') && requests.length === 2);
+    // Second provider response is deliberately held: first playback must already be usable.
+    const audio = MockAudio.instances[0] as MockAudio & { onplaying: (() => void) | null };
+    audio.onplaying!();
+    assert.equal(starts, 1);
+    assert.equal(finished, false);
+    assert.equal(requests.map(r => r.body.text).join(''), longScript);
+    for (const r of requests) assert.deepEqual({ ...r.body, text: '' }, { text: '', voiceId: 'chunk-fixture', speed: 1.25, pitch: 1.1 });
+    requests[1].resolve(new Response('remaining audio'));
+    const previousUrl = audio.src;
+    audio.onended!();
+    await until(() => audio.src.startsWith('blob:') && audio.src !== previousUrl);
+    audio.onplaying!();audio.onended!();
+    await speech;
+    assert.equal(starts, 2);
+    const { getCachedAudio } = await import('../src/services/storage');
+    // Wait for optional background cache writes, then replay without any provider calls.
+    for (const r of requests) {
+      let cached: Blob | undefined;
+      for (let n = 0; !cached && n < 100; n++) cached = await getCachedAudio(r.body.text, 'edge', 'chunk-fixture', 1.25, 1.1);
+      assert.ok(cached);
+    }
+    const replay = speakSentence(longScript, settings, { pitch: 1.1 });
+    await until(() => MockAudio.instances.at(-1)!.src.startsWith('blob:'));
+    const replayAudio = MockAudio.instances.at(-1)!;
+    const firstUrl = replayAudio.src;replayAudio.onended!();
+    await until(() => replayAudio.src.startsWith('blob:') && replayAudio.src !== firstUrl);
+    replayAudio.onended!();await replay;
+    assert.equal(requests.length, 2);
+  } finally { stopCurrentAudio();globalThis.fetch = old; }
+});
+
+test('stop during Edge lookahead aborts it and a late reply cannot play the next chunk', async () => {
+  const old = globalThis.fetch;
+  const requests: { signal: AbortSignal; resolve: (r: Response) => void }[] = [];
+  globalThis.fetch = (_url, init) => new Promise(resolve => requests.push({ signal: init!.signal!, resolve }));
+  try {
+    const speech = speakSentence(longScript, { provider: 'edge', selectedVoice: 'chunk-cancel-fixture' });
+    const rejected = assert.rejects(speech, { name: 'AbortError' });
+    await until(() => requests.length === 1);requests[0].resolve(new Response('opening'));
+    await until(() => requests.length === 2 && MockAudio.instances[0].src.startsWith('blob:'));
+    const audio = MockAudio.instances[0];
+    stopCurrentAudio();await rejected;
+    assert.equal(requests[1].signal.aborted, true);
+    requests[1].resolve(new Response('late remainder'));
+    await new Promise(resolve => setTimeout(resolve, 20));
+    assert.equal(audio.src, '');assert.equal(audio.onended, null);
+  } finally { stopCurrentAudio();globalThis.fetch = old; }
+});
+
+test('a failed lookahead settles after the first clip with no fallback or unhandled rejection', async () => {
+  const old = globalThis.fetch;let calls = 0;
+  globalThis.fetch = async () => ++calls === 1 ? new Response('opening') : new Response('', { status: 503 });
+  try {
+    const speech = speakSentence(longScript, { provider: 'edge', selectedVoice: 'chunk-error-fixture' });
+    const rejected = assert.rejects(speech, /Unknown error/);
+    await until(() => calls === 2 && MockAudio.instances[0].src.startsWith('blob:'));
+    await new Promise(resolve => setTimeout(resolve, 20));
+    MockAudio.instances[0].onended!();await rejected;
+    assert.equal(utterances, 0);
+  } finally { stopCurrentAudio();globalThis.fetch = old; }
+});
+
+test('Edge playback remains usable when the optional cache write fails', async () => {
+  const oldFetch = globalThis.fetch;
+  const oldPut = IDBObjectStore.prototype.put;
+  globalThis.fetch = async () => new Response('synthetic audio');
+  IDBObjectStore.prototype.put = function (...args: Parameters<typeof oldPut>) {
+    if (this.name === 'audioCache') throw new DOMException('Synthetic quota failure', 'QuotaExceededError');
+    return oldPut.apply(this, args);
+  };
+  try {
+    const speech = speakSentence('Cache quota fixture', { provider: 'edge', selectedVoice: 'quota-fixture' });
+    await until(() => MockAudio.instances[0]?.src.startsWith('blob:'));
+    MockAudio.instances[0].onended!();await speech;
+    assert.equal(utterances, 0);
+  } finally { stopCurrentAudio();globalThis.fetch = oldFetch;IDBObjectStore.prototype.put = oldPut; }
+});

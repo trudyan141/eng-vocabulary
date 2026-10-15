@@ -1,0 +1,78 @@
+{
+  "id": "tts-startup-2026-10-15",
+  "result": "pass-with-limits",
+  "inputs": {
+    "head": "a0c4a4e5ac0a5d94723dacf41b9d41bdead2f835",
+    "files": {
+      "next.config.ts": "074b1e5b337880c548b36a98f93a2207800681c04c93da4434294d0cec499c45",
+      "package-lock.json": "76904d4991911d8b9f489c022a1bc618b5aa13940cab08049b3dec86b154996d",
+      "package.json": "b502205d5c11bc9fa84f0a69206163fef164f0a7dc4f71efe587b1036456db92",
+      "playwright.config.ts": "7000274b5ed449a7f83c8c3a00a72ca6d2df376df101d4b05451b2a507c3998f",
+      "src/app/api/tts/edge/route.ts": "23f9bfcf9579400e6f7969164874e00b2d4ac650046ddd30cff69cb12b0a3b07",
+      "src/app/globals.css": "6a99f6993c173f561a29de46cd274f493d7aeaa98643085342038b65f2dbc30c",
+      "src/components/SettingsProvider.tsx": "0fc5d22e3925e3fbe9fa5bfa0d6ca05ac4355619cb10922311229f95c38a9dd5",
+      "src/components/skills/AudioPlayer.tsx": "a291fa6674d682bbc6327f2a1176227170c0c5646e64533e5c2d5d1a852c610b",
+      "src/components/skills/ExerciseRunner.tsx": "28b694fcbd48482ce7357ab4a24f631f717eb3feb937afa33cbee5ea9a153fa0",
+      "src/hooks/useTTS.ts": "308777c6abde8bc99da2f7d3a7d2eb4b9a4657ce33b80ac46be2144ea4e903d5",
+      "src/lib/learning/curated.ts": "fdcda8dab47f3abb7fd3715190421ed0f1e1f865c9e7a9803fb2dec362e9283b",
+      "src/lib/learning/types.ts": "c5ab5064c67d2f04b879ce44643ea750118a6fe287655233048c811731048432",
+      "src/services/storage.ts": "d145030b041ab2fae8e3b097e9f0ce3848ec7dd81977c2aceb50bed797f8722a",
+      "src/services/tts/browser.ts": "cf9fb59ef99a99a0b8d06eb0d66350f1e89f3f05c1bf31c1cc431d891c3df7e2",
+      "src/services/tts/chunks.ts": "1d11dec1b22e945cabf4c3ae99a0d96cf671cb98218197b6cafaf79db9eaa5f1",
+      "src/services/tts/edge.ts": "eeb2c50f34ec98e5de0e70afdfd0d53597088d287a9218d67bd208b45e9eac73",
+      "src/services/tts/elevenlabs.ts": "8ee72b0eea32df8f7365558331891b5d6d0b4e914c93e4b2b09b83a24cf84898",
+      "src/services/tts/index.ts": "adbf8ac8cdbd9d164f0c930a15048da583750b82107d9a787712c99baa166721",
+      "src/services/tts/murf.ts": "a7ceb57bedff8ab6a40a7c93cd3bea2b578bdb023798dca2dacb989d0f6c92ff",
+      "src/services/tts/puter.ts": "9cb4396e3d17ab75431c36d74b21628b60352d0e8f9da6124cd3da99c4451eeb",
+      "src/services/tts/speechma.ts": "e381ec2dc26b78e8d75fae59af557183e840d2291d61ab7fd679f135240cbc93",
+      "src/types/index.ts": "b1cd62000ff4aa0f8f87775bda32dcc14e2122df03458a6b94c2090a386430dc",
+      "tests/audio-lifecycle.test.ts": "b56bb782130dd8de626bf10ff60701b4e642259ff3cd5fa03f95391138ff9e1f",
+      "tests/e2e/audio-practice-pami.spec.ts": "3ab0f0716913a5cadbe251fa73f96372567f1f6ac6e0daf050b41ec81f27c50b",
+      "tests/e2e/edge-startup.spec.ts": "639830c6e5d05a06b5719e226a1396cd2c01f5965b7d3c376c11fbd4d98fab16",
+      "tests/tts-chunks.test.ts": "1904d50c5a8cd14c7b5ae9ec0d43f397043dfdca369d359eb5250f728e5f5f02",
+      "tsconfig.json": "2ec12791b77c229a4e3258f627d489134227d5627145e72746c1e7bf787b57fd"
+    },
+    "runtime": "Node24.14.1/npm11.11.0; Chrome155.0.8059.40; Playwright1.64.1",
+    "build": "WPs45TqI0cowcqGUjoFK7 webpack NEXT_DIST_DIR=.next-tts-startup",
+    "fixture": "synthetic-school-story + isolated B2 curated speed_listener + silent5s WAV",
+    "viewport": [
+      "390x844 mobile emulation",
+      "1280x900 desktop"
+    ],
+    "provider": "mocked browser API; separate live synthetic direct Edge calls"
+  },
+  "checks": [
+    {
+      "command": "npm run check",
+      "result": "pass: docs/typecheck/94 tests/lint",
+      "artifact": ".local/tts-startup/check-verified.log"
+    },
+    {
+      "command": "NEXT_DIST_DIR=.next-tts-startup npm run build -- --webpack",
+      "result": "pass",
+      "artifact": ".local/tts-startup/build.log"
+    },
+    {
+      "command": "E2E_BASE_URL=http://127.0.0.1:3118 npx playwright test tests/e2e/edge-startup.spec.ts",
+      "result": "2/2 pass",
+      "artifact": ".local/tts-startup/browser-verified.log"
+    },
+    {
+      "command": "E2E_BASE_URL=http://127.0.0.1:3118 npx playwright test tests/e2e/audio-practice-pami.spec.ts --grep 'audio waits'",
+      "result": "2/2 pass; executed in combined initial run where new test final assertion failed, corrected separately",
+      "artifact": ".local/tts-startup/browser.log"
+    },
+    {
+      "command": "node .local/tts-startup/provider-opening-timing.mjs",
+      "result": "3 paired live calls: opening median3929ms range3205\u201311818; full median7153ms range6729\u20137377",
+      "artifact": ".local/tts-startup/provider-opening-timing.log"
+    }
+  ],
+  "limits": [
+    "No physical mobile/device or audible-join verification",
+    "Direct provider synthesis timings exclude browser/cache/audio-start overhead; connection/order/network variance",
+    "Initial live full request exceeded15s; slow network can still cause startup/inter-clip gaps",
+    "Hidden visibility event simulated in browser",
+    "Build automatically added temporary type-output include; removed afterwards, final typecheck passed; app runtime sources unchanged"
+  ]
+}

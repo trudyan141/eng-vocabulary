@@ -46,3 +46,6 @@ The user subsequently requested a draggable floating Pami with occasional emotio
 
 ## Follow-up: illustrated feature navigation and Pami tap
 Reading/Speaking/Listening/Words feature links share Practice's surface, outlined base, small icon and themed Pami illustration. Floating Pami tap/Enter cycles six distinct friendly poses, finite gestures and complete messages (8s reading window); occasional expressions remain5s and silent. Reduced motion retains pose/text. The Pami menu exposes the shared sound opt-in/mute; muted bubble explains how to enable. Click cues are locally synthesized meow/purr/chirp (no key/network), bounded under0.5s, same single playback owner as other cues; no sounds on drag, hover or idle. Desktop positioning stays outside sidebar; bubbles flip below near the viewport top.
+
+## Companion visibility scope · 15/10/2026
+`mascotEnabled` controls only the draggable floating Pami, its greetings and reminders. Switching it off or choosing “Ẩn Pami” must preserve Pami artwork in activity/feature cards, heroes, lessons and the expression gallery. The reusable `ChibiMascot` renders contextual artwork independently of this preference; `FloatingPami` owns the visibility gate. Reduced motion and cue-sound preferences keep their separate behavior.

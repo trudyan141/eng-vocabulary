@@ -1,0 +1,30 @@
+{
+  "date": "2026-10-15",
+  "task": "pami-prod-check",
+  "head": "a0c4a4e5ac0a5d94723dacf41b9d41bdead2f835",
+  "result": "cause confirmed; no code change",
+  "localInputs": {
+    "src/components/manga/ChibiMascot.tsx": "d0683b3b80a2b16d57f768f9e06ff9ccc84ce99f83707fa6d1dd872c60fb0473",
+    "src/components/skills/PracticeLevels.tsx": "ec98541e84b3f0ad899b4d8069d2f8a058bce4ddde9c494b1a54a8eefae8c8ed",
+    "src/app/practice/practice.css": "cc40c6843e8f0c5eb86ae00d1c3c0d908a2a6bc59339c651fca3cc3f60fa1035",
+    "src/app/globals.css": "6a99f6993c173f561a29de46cd274f493d7aeaa98643085342038b65f2dbc30c"
+  },
+  "production": "https://coachmyenglish.vercel.app/practice",
+  "checks": [
+    "Production practice HTTP200; CSS pami-sprite background references valid atlas URLs",
+    "All three atlas-small/atlas/avatar HEAD requests200 image/webp",
+    "Native Chrome AX: settings switch Bạn đồng hành Pami=off",
+    "Native Chrome screenshot: Pami gallery sprites visibly render while companion off"
+  ],
+  "artifacts": [
+    ".local/pami-prod-check/practice.html",
+    ".local/pami-prod-check/style-0.css",
+    ".local/pami-prod-check/asset-headers.json"
+  ],
+  "limits": [
+    "Production deployment commit unknown; local hashes explain logic but are not production revision proof",
+    "No preference toggles/data writes/deploy performed",
+    "Browser-tab control failed due tool request-header-policy initialization; native Chrome succeeded",
+    "Python HTTPS fetch failed on local CA configuration; curl succeeded with certificate verification enabled"
+  ]
+}

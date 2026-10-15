@@ -1,4 +1,5 @@
-@import "tailwindcss";
+/* Scan application sources only; build output and reports can contain invalid candidates. */
+@import "tailwindcss" source("../");
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {

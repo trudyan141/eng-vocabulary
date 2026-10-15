@@ -7,6 +7,7 @@ import * as murfTTS from './murf';
 import * as speechmaTTS from './speechma';
 import * as puterTTS from './puter';
 import * as edgeTTS from './edge';
+import { splitSpeechText } from './chunks';
 import type { SpeakerGender } from '@/types/reading';
 
 // Conversation mode voice configuration (Edge TTS specific)
@@ -220,6 +221,41 @@ async function playBlob(blob: Blob, existingAudio?: HTMLAudioElement, onStart?: 
   return playSource(URL.createObjectURL(blob), existingAudio, true, onStart);
 }
 
+async function playEdgeChunks(text: string, config: VoiceConfig, audio: HTMLAudioElement, epoch: number, onStart?: () => void): Promise<void> {
+  const chunks = splitSpeechText(text);
+  const prepare = async (chunk: string) => {
+    const cached = await getCachedAudio(chunk, 'edge', config.voiceId, config.speed, config.pitch).catch(() => undefined);
+    ensureCurrent(epoch);
+    if (cached) return cached;
+    const blob = await edgeTTS.speak(chunk, config);
+    ensureCurrent(epoch);
+    // Cache is optional: slow or full storage must not delay/block listening.
+    void cacheAudio(chunk, 'edge', blob, config.voiceId, config.speed, config.pitch).catch(() => {});
+    return blob;
+  };
+  // Handle lookahead rejection immediately, even if the current clip is still playing.
+  const upcoming = (chunk: string) => prepare(chunk).then(
+    blob => ({ blob, error: undefined }),
+    (error: unknown) => ({ blob: undefined, error }),
+  );
+  let pending = upcoming(chunks[0]);
+  try {
+    for (let i = 0; i < chunks.length; i++) {
+      const result = await pending;
+      ensureCurrent(epoch);
+      if (!result.blob) throw result.error;
+      // One request ahead only; never synthesize the entire lesson speculatively.
+      if (i + 1 < chunks.length) pending = upcoming(chunks[i + 1]);
+      await playBlob(result.blob, audio, onStart);
+      ensureCurrent(epoch);
+    }
+  } catch (error) {
+    // Do not cancel a newer playback's request when an old clip settles late.
+    if (epoch === playbackEpoch) edgeTTS.cancel();
+    throw error;
+  }
+}
+
 export async function speakSentence(
   text: string,
   settings: TTSSettings,
@@ -267,7 +303,7 @@ export async function speakSentence(
   dedicatedAudio.play().catch(() => {});
 
   // Check cache first for other providers
-  const cachedAudio = await getCachedAudio(text, provider, cacheVoice, effectiveVoiceConfig.speed, effectiveVoiceConfig.pitch);
+  const cachedAudio = await getCachedAudio(text, provider, cacheVoice, effectiveVoiceConfig.speed, effectiveVoiceConfig.pitch).catch(() => undefined);
   ensureCurrent(epoch);
   if (cachedAudio) {
     console.log(`[TTS] Using cached audio for voice: ${effectiveVoiceConfig.voiceId}`);
@@ -282,6 +318,10 @@ export async function speakSentence(
   let audioBlob: Blob;
 
   try {
+    if (provider === 'edge') {
+      await playEdgeChunks(text, effectiveVoiceConfig, dedicatedAudio, epoch, onStart);
+      return;
+    }
     switch (provider) {
       case 'elevenlabs':
         if (!settings.elevenLabsApiKey) {
@@ -306,9 +346,6 @@ export async function speakSentence(
           return;
         }
         audioBlob = puterResult;
-        break;
-      case 'edge':
-        audioBlob = await edgeTTS.speak(text, effectiveVoiceConfig);
         break;
       default:
         throw new Error('Chọn dịch vụ giọng đọc hợp lệ trong Cài đặt.');
