@@ -1,0 +1,82 @@
+[
+  {
+    "client": 305,
+    "page": "today",
+    "scroll": 305,
+    "width": 320
+  },
+  {
+    "client": 305,
+    "page": "roadmap",
+    "scroll": 305,
+    "width": 320
+  },
+  {
+    "client": 305,
+    "page": "practice",
+    "scroll": 305,
+    "width": 320
+  },
+  {
+    "client": 305,
+    "page": "words",
+    "scroll": 305,
+    "width": 320
+  },
+  {
+    "client": 375,
+    "page": "today",
+    "scroll": 375,
+    "width": 390
+  },
+  {
+    "client": 375,
+    "page": "roadmap",
+    "scroll": 375,
+    "width": 390
+  },
+  {
+    "client": 375,
+    "page": "practice",
+    "scroll": 375,
+    "width": 390
+  },
+  {
+    "client": 375,
+    "page": "words",
+    "scroll": 375,
+    "width": 390
+  },
+  {
+    "client": 415,
+    "page": "today",
+    "scroll": 415,
+    "width": 430
+  },
+  {
+    "client": 415,
+    "page": "roadmap",
+    "scroll": 415,
+    "width": 430
+  },
+  {
+    "client": 415,
+    "page": "practice",
+    "scroll": 415,
+    "width": 430
+  },
+  {
+    "client": 415,
+    "page": "words",
+    "scroll": 415,
+    "width": 430
+  },
+  {
+    "bg": "rgb(28, 29, 42)",
+    "client": 415,
+    "page": "settings",
+    "scroll": 415,
+    "theme": "night",
+    "width": 430
+  }
+]

@@ -1,0 +1,37 @@
+{
+  "installed": "2026-10-15",
+  "skills": [
+    {
+      "name": "project-maintenance",
+      "source": "project-owned",
+      "notes": "Original concise workflow, informed by approved research; no upstream hooks."
+    },
+    {
+      "name": "vercel-react-best-practices",
+      "repository": "https://github.com/vercel-labs/agent-skills",
+      "revision": "063bee94c3f4df8453406c830b0a7df0f2860278",
+      "path": "skills/react-best-practices",
+      "license": "MIT",
+      "notes": "MIT as declared in upstream SKILL.md; upstream checkout has no separate root LICENSE file. Upstream author and license metadata retained."
+    },
+    {
+      "name": "ui-ux-pro-max",
+      "repository": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill",
+      "revision": "616663179c5f9b5e2b3e07cab23ac9cad76378f3",
+      "path": ".claude/skills/ui-ux-pro-max",
+      "license": "MIT",
+      "modifications": [
+        "Use project-relative Python entrypoint for Codex/Antigravity."
+      ]
+    }
+  ],
+  "reuse_installed": [
+    "frontend-design",
+    "performance",
+    "web-design-guidelines",
+    "skill-creator"
+  ],
+  "mcp": {
+    "inspo": "0.1.16; Codex already registered; endpoint https://inspomcp.dev/api/mcp"
+  }
+}

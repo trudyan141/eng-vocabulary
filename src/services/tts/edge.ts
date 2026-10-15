@@ -55,14 +55,15 @@ export async function speak(text: string, config?: VoiceConfig): Promise<Blob> {
   cancel();
   
   // Create new AbortController for this request
-  currentAbortController = new AbortController();
-  const signal = currentAbortController.signal;
+  const controller = new AbortController();
+  currentAbortController = controller;
+  const signal = controller.signal;
   
   const voiceId = config?.voiceId || 'en-US-AvaNeural'; // Default to Ava - best natural voice
   const speed = config?.speed || 1.0;
   const pitch = config?.pitch || 1.0;
 
-  console.log('[EdgeTTS] Requesting audio from API:', { text: text.substring(0, 50), voiceId, speed });
+  console.log('[EdgeTTS] Requesting audio from API:', { voiceId, speed });
 
   try {
     const response = await fetch('/api/tts/edge', {
@@ -88,7 +89,7 @@ export async function speak(text: string, config?: VoiceConfig): Promise<Blob> {
     console.log('[EdgeTTS] Received audio blob:', audioBlob.size, 'bytes');
     
     // Clear the controller since request completed successfully
-    currentAbortController = null;
+    if (currentAbortController === controller) currentAbortController = null;
     
     return audioBlob;
   } catch (error) {

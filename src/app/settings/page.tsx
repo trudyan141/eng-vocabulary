@@ -1,21 +1,22 @@
 'use client';
 
+import PageHeader from '@/components/PageHeader';
 import { useState, useEffect } from 'react';
 import { useSettings } from '@/hooks/useSettings';
+import AppearanceSettings from '@/components/settings/AppearanceSettings';
 import { useTTS } from '@/hooks/useTTS';
 import VoiceProviderSettings from '@/components/settings/VoiceProviderSettings';
 import AvailableVoices from '@/components/settings/AvailableVoices';
 import SpeakingModeSettings from '@/components/settings/SpeakingModeSettings';
 import GeminiSettings from '@/components/settings/GeminiSettings';
 import SupadataSettings from '@/components/settings/SupadataSettings';
-import DataManagement from '@/components/settings/DataManagement';
 import StorageSettings from '@/components/settings/StorageSettings';
 import AppInstallation from '@/components/settings/AppInstallation';
 import AboutSettings from '@/components/settings/AboutSettings';
 import ChangelogModal from '@/components/settings/ChangelogModal';
 
 export default function SettingsPage() {
-  const { settings, updateTTSSettings, updateSettings, voices, loadingVoices, refreshVoices, loading } = useSettings();
+  const { settings, updateTTSSettings, updateSettings, voices, loadingVoices, refreshVoices, loading } = useSettings({ voices: true });
   const { speak, isLoading } = useTTS();
   const [elevenLabsKey, setElevenLabsKey] = useState('');
   const [murfKey, setMurfKey] = useState('');
@@ -44,8 +45,11 @@ export default function SettingsPage() {
   };
 
   return (
-    <div className="space-y-6">
-      <h1 className="text-3xl font-bold text-white">Settings</h1>
+    <div>
+      <PageHeader title="Settings" description="Góc học của bạn: màu sắc, Pami, âm thanh, giọng đọc và dữ liệu."/>
+      <div className="settings-layout"><div className="settings-group">
+
+      <AppearanceSettings />
 
       <VoiceProviderSettings
         settings={settings}
@@ -72,6 +76,7 @@ export default function SettingsPage() {
         updateSettings={updateSettings}
       />
 
+      </div><div className="settings-group">
       <GeminiSettings
         settings={settings}
         updateSettings={updateSettings}
@@ -86,8 +91,6 @@ export default function SettingsPage() {
         setSupadataKey={setSupadataKey}
       />
 
-      <DataManagement />
-
       <StorageSettings />
 
       <AppInstallation />
@@ -96,6 +99,7 @@ export default function SettingsPage() {
         onShowChangelog={() => setShowChangelog(true)} 
       />
 
+      </div></div>
       {showChangelog && (
         <ChangelogModal onClose={() => setShowChangelog(false)} />
       )}

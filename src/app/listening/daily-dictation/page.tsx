@@ -9,6 +9,7 @@ import DictationPlayer from '@/components/listening/dictation/DictationPlayer';
 import DictationInput from '@/components/listening/dictation/DictationInput';
 import NewSessionView from '@/components/listening/dictation/NewSessionView';
 import SiteFooter from '@/components/SiteFooter';
+import { useCancellableTimer } from '@/hooks/useCancellableTimer';
 import { useSettings } from '@/hooks/useSettings';
 
 type TabType = 'dictation' | 'transcript';
@@ -124,6 +125,8 @@ export default function DailyDictationPage() {
   // Player state
   const playerRef = useRef<YouTubePlayer | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
+  const { schedule: scheduleStop, cancel: cancelStop } = useCancellableTimer();
+  const { schedule: scheduleAdvance, cancel: cancelAdvance } = useCancellableTimer();
 
   // Settings for API key
   const { settings } = useSettings();
@@ -193,6 +196,8 @@ export default function DailyDictationPage() {
         throw new Error(data.error || 'Failed to load transcript');
       }
       
+      cancelStop();
+      cancelAdvance();
       const sessionId = `dict_${data.videoId}_${Date.now()}`;
       const level = estimateLevel(data.segments);
       const duration = calculateTotalDuration(data.segments);
@@ -305,24 +310,27 @@ export default function DailyDictationPage() {
     playerRef.current.playVideo();
     setIsPlaying(true);
     
-    setTimeout(() => {
+    scheduleStop(() => {
       playerRef.current?.pauseVideo();
       setIsPlaying(false);
     }, segment.duration * 1000);
-  }, [currentIndex, segments]);
+  }, [currentIndex, segments, scheduleStop]);
 
   const togglePlay = useCallback(() => {
     if (!playerRef.current) return;
     
     if (isPlaying) {
+      cancelStop();
       playerRef.current.pauseVideo();
       setIsPlaying(false);
     } else {
       playCurrentSegment();
     }
-  }, [isPlaying, playCurrentSegment]);
+  }, [isPlaying, playCurrentSegment, cancelStop]);
 
   const goToSegment = useCallback((index: number) => {
+    cancelStop();
+    cancelAdvance();
     setCurrentIndex(index);
     setUserInput('');
     setShowResult(false);
@@ -335,12 +343,12 @@ export default function DailyDictationPage() {
       setIsPlaying(true);
       
       // Pause after segment ends
-      setTimeout(() => {
+      scheduleStop(() => {
         playerRef.current?.pauseVideo();
         setIsPlaying(false);
       }, segment.duration * 1000);
     }
-  }, [segments]);
+  }, [segments, scheduleStop, cancelStop, cancelAdvance]);
 
   const skipSegment = useCallback(() => {
     if (currentIndex < segments.length - 1) {
@@ -371,7 +379,7 @@ export default function DailyDictationPage() {
     if (result.correct) {
       markSegmentComplete(segments[currentIndex].id);
       // Auto advance after 1.5s
-      setTimeout(() => {
+      scheduleAdvance(() => {
         if (currentIndex < segments.length - 1) {
           nextSegment();
         }
@@ -418,7 +426,7 @@ export default function DailyDictationPage() {
   };
 
   return (
-    <div className="fixed inset-0 md:pt-16 flex bg-gray-950">
+    <div className="study-shell">
       <HistorySidebar
         isOpen={sidebarOpen}
         onClose={() => setSidebarOpen(false)}
@@ -432,7 +440,7 @@ export default function DailyDictationPage() {
 
       {/* Main content */}
       <div className="flex-1 flex flex-col h-full relative overflow-y-auto">
-        <div className="absolute inset-0 -z-10 bg-gradient-to-b from-violet-950/20 via-gray-950 to-gray-950" />
+
         
         {videoId && segments.length > 0 ? (
           /* Active Session */
@@ -441,26 +449,26 @@ export default function DailyDictationPage() {
             <div className="flex items-center gap-2 mb-4">
               <button
                 onClick={handleNewSession}
-                className="p-2 text-gray-400 hover:text-white transition-colors"
+                className="p-2 text-muted hover:text-ink transition-colors"
                 title="Back to New Session"
               >
                 <ArrowLeft size={24} />
               </button>
               <button
                 onClick={() => setSidebarOpen(true)}
-                className="p-2 text-gray-400 hover:text-white transition-colors lg:hidden"
+                className="p-2 text-muted hover:text-ink transition-colors lg:hidden"
               >
                 <History size={24} />
               </button>
               <div className="flex-1">
-                <h1 className="text-lg font-semibold text-white truncate">{videoTitle}</h1>
+                <h1 className="text-lg font-semibold text-ink truncate">{videoTitle}</h1>
                 <div className="flex items-center gap-2 text-sm">
-                  <span className={`px-2 py-0.5 rounded text-white text-xs ${getLevelColor(currentLevel)}`}>
+                  <span className={`px-2 py-0.5 rounded text-ink text-xs ${getLevelColor(currentLevel)}`}>
                     {currentLevel}
                   </span>
-                  <span className="text-gray-400">{currentDuration} min</span>
-                  <span className="text-gray-400">•</span>
-                  <span className={progress === 100 ? 'text-green-400' : 'text-violet-400'}>
+                  <span className="text-muted">{currentDuration} min</span>
+                  <span className="text-muted">•</span>
+                  <span className={progress === 100 ? 'text-success' : 'text-accent'}>
                     {progress}%
                   </span>
                 </div>
@@ -468,11 +476,11 @@ export default function DailyDictationPage() {
             </div>
 
             {/* Tabs */}
-            <div className="flex gap-1 mb-4 bg-gray-900 p-1 rounded-lg w-fit">
+            <div className="flex gap-1 mb-4 bg-surface p-1 rounded-lg w-fit">
               <button
                 onClick={() => setActiveTab('dictation')}
                 className={`px-4 py-2 rounded-md font-medium transition-colors ${
-                  activeTab === 'dictation' ? 'bg-violet-600 text-white' : 'text-gray-400 hover:text-white'
+                  activeTab === 'dictation' ? 'bg-blue-600 text-on-accent' : 'text-muted hover:text-ink'
                 }`}
               >
                 Dictation
@@ -480,7 +488,7 @@ export default function DailyDictationPage() {
               <button
                 onClick={() => setActiveTab('transcript')}
                 className={`px-4 py-2 rounded-md font-medium transition-colors ${
-                  activeTab === 'transcript' ? 'bg-violet-600 text-white' : 'text-gray-400 hover:text-white'
+                  activeTab === 'transcript' ? 'bg-blue-600 text-on-accent' : 'text-muted hover:text-ink'
                 }`}
               >
                 Full Transcript
@@ -501,7 +509,7 @@ export default function DailyDictationPage() {
               />
 
               {/* Right Panel */}
-              <div className="bg-gray-900 rounded-xl border border-gray-800 p-6 h-fit">
+              <div className="bg-surface rounded-xl border border-line p-6 h-fit">
                 {activeTab === 'dictation' ? (
                   <DictationInput
                     userInput={userInput}
@@ -521,15 +529,15 @@ export default function DailyDictationPage() {
                         key={segment.id}
                         onClick={() => goToSegment(idx)}
                         className={`w-full text-left p-3 rounded-lg transition-colors flex items-start gap-3 ${
-                          idx === currentIndex ? 'bg-violet-600/20 border border-violet-500' : 'bg-gray-800 hover:bg-gray-700 border border-transparent'
+                          idx === currentIndex ? 'bg-blue-600/20 border border-blue-500' : 'bg-panel hover:bg-hover border border-transparent'
                         }`}
                       >
                         <div className={`w-8 h-8 flex items-center justify-center rounded-full flex-shrink-0 ${
-                          completedSegments.has(segment.id) ? 'bg-green-600' : idx === currentIndex ? 'bg-violet-600' : 'bg-gray-700'
+                          completedSegments.has(segment.id) ? 'bg-green-600' : idx === currentIndex ? 'bg-blue-600' : 'bg-hover'
                         }`}>
-                          {completedSegments.has(segment.id) ? <CheckCircle size={14} className="text-white" /> : <Play size={14} className="text-white" />}
+                          {completedSegments.has(segment.id) ? <CheckCircle size={14} className="text-ink" /> : <Play size={14} className="text-ink" />}
                         </div>
-                        <span className={`text-sm ${idx === currentIndex ? 'text-white' : 'text-gray-300'}`}>{segment.text}</span>
+                        <span className={`text-sm ${idx === currentIndex ? 'text-ink' : 'text-secondary'}`}>{segment.text}</span>
                       </button>
                     ))}
                   </div>
@@ -537,9 +545,9 @@ export default function DailyDictationPage() {
               </div>
             </div>
 
-            <div className="mt-4 text-center text-gray-500 text-sm">
-              Press <kbd className="px-2 py-1 bg-gray-800 rounded">Space</kbd> to Play/Pause · 
-              Press <kbd className="px-2 py-1 bg-gray-800 rounded">←</kbd> <kbd className="px-2 py-1 bg-gray-800 rounded">→</kbd> to navigate
+            <div className="mt-4 text-center text-muted text-sm">
+              Press <kbd className="px-2 py-1 bg-panel rounded">Space</kbd> to Play/Pause ·
+              Press <kbd className="px-2 py-1 bg-panel rounded">←</kbd> <kbd className="px-2 py-1 bg-panel rounded">→</kbd> to navigate
             </div>
           </div>
         ) : (

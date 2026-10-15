@@ -1,15 +1,16 @@
 // Reading Story/Conversation Generation API - Uses Gemini AI
 import { NextRequest, NextResponse } from 'next/server';
-import { GoogleGenerativeAI } from '@google/generative-ai';
-import { 
-  GeneratedStory, 
-  CEFRLevel, 
+
+import {
+  GeneratedStory,
+  CEFRLevel,
   ReadingMode,
   VoicePair,
   ConversationLine,
-  calculateTargetWordCount 
+  calculateTargetWordCount
 } from '@/types/reading';
-import { GEMINI_MODELS } from '@/constants/ai';
+import {generateJSON,requestModel,requestKey} from '@/lib/learning/provider.server';
+import {failure} from '@/lib/learning/errors';
 
 const CEFR_LEVELS: CEFRLevel[] = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
 
@@ -28,10 +29,10 @@ function generateId(): string {
 
 // Conversation prompt template
 function getConversationPrompt(
-  finalCefrLevel: CEFRLevel, 
-  targetWordCount: number, 
-  finalDuration: number, 
-  topic: string | undefined, 
+  finalCefrLevel: CEFRLevel,
+  targetWordCount: number,
+  finalDuration: number,
+  topic: string | undefined,
   ieltsLevel: string | undefined,
   prompt: string | undefined
 ): string {
@@ -94,35 +95,19 @@ export async function POST(request: NextRequest) {
     const targetWordCount = calculateTargetWordCount(finalCefrLevel, finalDuration);
 
     // Get API key from settings or environment
-    const apiKey = process.env.GEMINI_API_KEY || request.headers.get('x-gemini-key');
-    
+    const apiKey = requestKey(request);
+
     if (!apiKey) {
-      return NextResponse.json({ 
-        success: false, 
-        error: 'Gemini API key not configured. Please add GEMINI_API_KEY to environment or settings.' 
+      return NextResponse.json({
+        success: false,
+        error: 'Gemini API key not configured. Please add GEMINI_API_KEY to environment or settings.'
       }, { status: 400 });
     }
 
-    const genAI = new GoogleGenerativeAI(apiKey);
-
-    let lastError;
-    let successfulResult;
-    let usedModelName = '';
-
-    // Iterate through models until one succeeds
-    for (const modelName of GEMINI_MODELS) {
-      try {
-        console.log(`Attempting generation with model: ${modelName}`);
-        const model = genAI.getGenerativeModel({ 
-          model: modelName,
-          generationConfig: {
-            responseMimeType: "application/json",
-          },
-        });
-
+    const modelName=requestModel(request);
         // Select prompt based on mode
         let systemPrompt: string;
-        
+
         if (readingMode === 'conversation') {
           systemPrompt = getConversationPrompt(finalCefrLevel, targetWordCount, finalDuration, topic, ieltsLevel, prompt);
         } else {
@@ -175,72 +160,35 @@ System Requirements:
 User request: ${prompt || `Create an interesting ${finalDuration}-minute story for ${finalCefrLevel} level English learners`}`;
         }
 
-        const result = await model.generateContent(systemPrompt);
-        successfulResult = result;
-        usedModelName = modelName;
-        break; // Success! Exit loop
+    const responseText=JSON.stringify(await generateJSON(systemPrompt,apiKey,request.signal,{type:'object'},45000,modelName));
 
-      } catch (error: any) {
-        console.warn(`Model ${modelName} failed:`, error.message);
-        lastError = error;
-        
-        // Only retry on specific errors (Overloaded, Too Many Requests, Server Error)
-        // 503: Service Unavailable (Overloaded)
-        // 429: Too Many Requests
-        // 500: Internal Server Error
-        const isRetryable = 
-          error.message?.includes('503') || 
-          error.message?.includes('429') || 
-          error.message?.includes('500') ||
-          error.message?.includes('overloaded');
-
-        if (!isRetryable) {
-           throw error; // If it's a prompt error or parsing error, don't retry with other models
-        }
-      }
-    }
-
-    if (!successfulResult) {
-      console.error('All models failed. Last error:', lastError);
-      throw lastError || new Error('All models failed to generate content');
-    }
-
-    const responseText = successfulResult.response.text();
-    
     let parsed;
     try {
       // Try parsing directly first (since we requested JSON)
       parsed = JSON.parse(responseText);
-    } catch (e) {
+    } catch {
       console.warn('Direct JSON parse failed, trying regex fallback...');
       // Fallback: Parse JSON from response if it contains extra text
       const jsonMatch = responseText.match(/\{[\s\S]*\}/);
       if (!jsonMatch) {
-         console.error('Failed response text:', responseText);
+
          throw new Error('Failed to parse AI response: No JSON found');
       }
       try {
         parsed = JSON.parse(jsonMatch[0]);
-      } catch (innerError) {
-        console.error('Failed response text (regex match):', jsonMatch[0]);
+      } catch {
+
         throw new Error('Failed to parse AI response: Invalid JSON');
       }
     }
 
-    console.log(`Successfully generated with ${usedModelName}`);
-    console.log('parsed=>', parsed);
-    
-    // Generate image using Pollinations.ai (Free, no-key)
-    const imagePrompt = `beautiful scene of ${parsed.topic || 'story'} - ${parsed.title}. bright, sunny, vibrant colors, cinematic lighting`;
-    const randomSeed = Math.floor(Math.random() * 10000);
-    const imageUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent(imagePrompt)}?width=1280&height=720&nologo=true&model=turbo&seed=${randomSeed}`;
-    console.log('imageUrl=>pollinations', imageUrl);
-    
+    const imageUrl='/brand/news-placeholder.svg';
+
     // Create the story/conversation object
     const story: GeneratedStory = {
       id: generateId(),
       title: parsed.title,
-      content: readingMode === 'conversation' 
+      content: readingMode === 'conversation'
         ? parsed.conversationLines?.map((line: ConversationLine) => `${line.speaker}: ${line.text}`).join('\n\n') || ''
         : parsed.content,
       cefrLevel: parsed.cefrLevel || parsed.detectedLevel || finalCefrLevel,
@@ -248,7 +196,7 @@ User request: ${prompt || `Create an interesting ${finalDuration}-minute story f
       duration: parsed.duration || parsed.detectedDuration || finalDuration,
       topic: parsed.topic || parsed.detectedTopic || topic || 'General',
       vocabularyWords: parsed.vocabularyWords || [],
-      imageUrl: imageUrl, 
+      imageUrl: imageUrl,
       createdAt: new Date().toISOString(),
       // Conversation mode specific fields
       mode: readingMode,
@@ -256,14 +204,14 @@ User request: ${prompt || `Create an interesting ${finalDuration}-minute story f
       conversationLines: readingMode === 'conversation' ? parsed.conversationLines : undefined,
     };
 
-    console.log(story);
+
     return NextResponse.json({ success: true, story });
 
   } catch (error) {
-    console.error('[Reading Generate API] Error:', error);
-    return NextResponse.json({ 
-      success: false, 
-      error: error instanceof Error ? error.message : 'Failed to generate story' 
-    }, { status: 500 });
+    const issue=failure(error);
+    return NextResponse.json({
+      success: false,
+      error: issue.message
+    }, { status: issue.status });
   }
 }

@@ -1,0 +1,58 @@
+{
+  "taskId": "W5-PERF",
+  "result": "pass",
+  "checks": [
+    "PERF",
+    "AUDIO"
+  ],
+  "inputs": {
+    "files": {
+      "docs/performance/README.md": "403fa7702acac4d909d995c39b48437a4ab82ba8cfaf0b42dde32e2f4b03c872",
+      "docs/work/rebuild-audit-2026-10-15/performance.md": "9a10f20c92f2ea58f3907dd02a47f4442b688dbd525d18539fac6a84f61a1d2f",
+      "scripts/performance.mjs": "cb18b51d1bfe0998366f9c3b83f4868014f7998c0c66e008226e6111cf8f31b6",
+      "src/app/layout.tsx": "a713d6f0814772ba56a9aeafafd078bed3c983a792e1c509f6f9452e697b0a2c",
+      "src/components/Navigation.tsx": "e5248b03567d8d32b810b6d01bc29507df29f346ff296467102bf4b3eeb55afd",
+      "src/app/skills/page.tsx": "9da5a1e1279103375ed98b5a4ef488f89aae707924aff19972481665d77d6d06",
+      "src/app/skills/progress/page.tsx": "8bdc2179abaef7a46124f7c290e9c6fe29d3abfb0ff2046fcf19711c45240d1d",
+      "src/app/skills/roadmap/page.tsx": "a332ebbf33c76d2ed1780598b4c0650c22fb3f40fe28799d1da31a2fae82cb46",
+      "src/app/skills/training/page.tsx": "d692e464657206ce1f1e3d54336c384d9f62c68cd7d40f340815bb88a4bc62b3",
+      "src/app/skills/assessment/page.tsx": "b3fd4bca466009bf2f3e560e723a3da7f8c7e8ce2fb8b8d735095eafaef6bdc8",
+      "src/app/skills/assessment/listening/page.tsx": "970b4d77eda22cac50b1c877e1ad7772d1d0261412efa1af284a818b59740f97",
+      "src/app/skills/assessment/results/page.tsx": "60ae2b2690c216f0736f76436349cbfc2de13c4896a2737baf982aa400f427a5",
+      "src/app/skills/assessment/speaking/page.tsx": "f79825ceaf829e6705140500ae8af539382bd6ba25c5329c80524cc368b633f5",
+      "src/lib/learning/schema.ts": "02583f81ff89cce855e7fd0f7d7a90dfa591d4970969e762d820df62c968766a",
+      "src/lib/learning/snapshot.ts": "c4bc28c7c52d73e83b6ee5e36e80061c5da87ecf9da8a414f18471c39862d1fd",
+      "src/lib/learning/grade.ts": "dde8dd3f2f16b40c3be75b91c12c275c2db7358b05bdeb268223c9550daba708",
+      "src/lib/learning/repository.ts": "6b0c5663833857e694bec05b6874c2c399b39d4a3c93755c8b7ba89dfb2b2c96",
+      "src/lib/learning/content-schema.ts": "6834cc9522cfdd1d280616eb26c24b85cc518958b7a33c289721cdfbf9595240",
+      "src/lib/learning/progress.ts": "59c75ae2fb4d8d1f1d1c52834a9d7ce2a9c2b73076fc6670372d640f926bed9c",
+      "src/lib/learning/errors.ts": "142eb77642bd754dcebeb73c48c68f4b80c8ccdcefda97335a8571cdc1bba330",
+      "src/lib/learning/diagnostic.ts": "89d0e13adff9601b0de9484b8559f31bf453448a1b3f856ec9a500075d668c02",
+      "src/lib/learning/curated.ts": "306d39fcd64a6c75930e042e328a374e8cf385f4681cf0d77943b08c1c900948",
+      "src/lib/learning/types.ts": "bf259b14fedfc2f0d8c859503deabeb75dd2e389af3de1152e9a5ae2a1bef64f",
+      "src/lib/learning/active-time.ts": "bc1ff406ec6645a44c275d0b70063421ed8f5822bd01b04757d0d769597046b2",
+      "src/lib/learning/client.ts": "d7df5e6e26bac31a0b40fad9d290d1dc5f4a87e9c835328f80f524132c334aa7",
+      "src/lib/learning/generation.ts": "3aecdfb01b86d35cc83f8e76af0f256bf3b6a385e8343de5db96edf6d46011bb",
+      "src/lib/learning/provider.server.ts": "25f35d4561aff2ec813086329537e827549127bedeea5d130cb777829db469fe",
+      "src/lib/learning/curriculum.ts": "a7c4411addf0e743911732362c2664d957b873f5656196595c4f13f14e63d72e",
+      "src/lib/learning/backup.ts": "56859189a0637ec2178924359d9bc275e78175b92f337e6cacb58c2fcf8fc4d9",
+      "src/components/skills/ExerciseRunner.tsx": "d4b70cd23017ba5678efd89f2d4e684911644e523e9ecdd3959aa6e55881ac78",
+      "src/components/skills/AudioPlayer.tsx": "abc6d781537d4da5f21160f8d7cab735d203ea4b487302dc94e7fb03e362049c",
+      "src/components/skills/SkillRadarChart.tsx": "d4730c1e7dbdf3ee1996f142f211a65364f6952534e7c025d34b999e2db3bbfe",
+      "src/components/skills/LearningUI.tsx": "65959c1ce3b69210e5d7b24a36c92d0cab981d9ece1df4f7bb5475bbb2d3f9f0",
+      "src/components/skills/DiagnosticUI.tsx": "057c8efa4a26bbd6ec19f5ea11fb33166f36f7c5f38bc4c870c0eef5d6eab0bd",
+      "src/components/SettingsProvider.tsx": "0fc5d22e3925e3fbe9fa5bfa0d6ca05ac4355619cb10922311229f95c38a9dd5",
+      "src/app/globals.css": "004b53c9fe506ebb886ca4fad9568072e70781abc353ad77cf3550d74b231ed2",
+      "src/hooks/usePracticeRecording.ts": "4816e26b50c57094db45f4fbde9410cd0e5e13c9c0e04abe55bdee9dbbc59b88",
+      "src/hooks/useTTS.ts": "d5f4885dde74d3099c059b575f6705e3c354ad7bcc7a6fcc1f60568570d1f4b7",
+      "package.json": "b502205d5c11bc9fa84f0a69206163fef164f0a7dc4f71efe587b1036456db92",
+      "package-lock.json": "76904d4991911d8b9f489c022a1bc618b5aa13940cab08049b3dec86b154996d"
+    },
+    "head": "426c8883d4ba268edd0e3ffea558a90195f3f074",
+    "runtime": "Node24.19/npm11.6"
+  },
+  "summary": "Matched webpack production4routes\u00d73cold final serialized after E2E; compact evidence performance-local.json and docs/performance/pami-v3.md preserve medians/ranges/runtime/limits. Mobile atlas153\u219242KB, preload fonts, reduce unused prefetch, prevent footer shifts; first-partyJS/transfer/fonts/TBT/CLS budgets pass. LCP remains above2.5s with explicit exception E-LCP-01.500/5000words and100sessions/100paragraph reader fixtures passed,10minute soak passed. No physical/field certification.",
+  "limits": [
+    "Local implementation/fixtures, live provider/physical devices/HTTPS PWA remain separately unverified unless specified."
+  ]
+}

@@ -1,20 +1,17 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
 import "./globals.css";
+import FloatingPami from '@/components/manga/FloatingPami';
 import Navigation from "@/components/Navigation";
 import { Toaster } from "sonner";
 import SiteFooter from "@/components/SiteFooter";
 import Script from "next/script";
-
-const inter = Inter({
-  subsets: ["latin"],
-  variable: "--font-inter",
-});
+import WebVitalsReporter from "@/components/WebVitalsReporter";
+import SettingsProvider from "@/components/SettingsProvider";
 
 export const metadata: Metadata = {
   // Primary SEO - Vietnamese focus
   title: "Học Tiếng Anh Miễn Phí với AI 🚀",
-  description: "Luyện Speaking, Reading với AI hoàn toàn miễn phí. App học tiếng Anh thông minh cho người mất gốc - Không cần đăng ký, không giới hạn!",
+  description: "Học tiếng Anh cùng Pami: từ vựng, nghe, nói và lộ trình theo kỹ năng. Dữ liệu học lưu trên thiết bị; các dịch vụ AI có thể yêu cầu key riêng.",
   
   // Extensive keywords for SEO
   keywords: [
@@ -71,14 +68,14 @@ export const metadata: Metadata = {
   
   // Icons
   icons: {
-    icon: "/favicon.png",
+    icon: [{ url: "/brand/pami-avatar.webp", type: "image/webp" }, { url: "/favicon.ico", sizes: "any" }],
     apple: "/apple-touch-icon.png",
   },
   
   // Open Graph - Vietnamese
   openGraph: {
     title: "CoachMyEnglish | Học Tiếng Anh Miễn Phí với AI 🚀",
-    description: "Luyện Speaking, Reading với AI hoàn toàn miễn phí. App học tiếng Anh thông minh cho người mất gốc - Không cần đăng ký, không giới hạn!",
+    description: "Học tiếng Anh cùng Pami: từ vựng, nghe, nói và lộ trình theo kỹ năng. Dữ liệu học lưu trên thiết bị; các dịch vụ AI có thể yêu cầu key riêng.",
     type: "website",
     locale: "vi_VN",
     alternateLocale: "en_US",
@@ -98,7 +95,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "CoachMyEnglish | Học Tiếng Anh Miễn Phí với AI 🎯",
-    description: "Luyện Speaking, Reading với AI hoàn toàn miễn phí. App học tiếng Anh thông minh cho người mất gốc - Không cần đăng ký, không giới hạn!",
+    description: "Học tiếng Anh cùng Pami: từ vựng, nghe, nói và lộ trình theo kỹ năng. Dữ liệu học lưu trên thiết bị; các dịch vụ AI có thể yêu cầu key riêng.",
     images: ["https://coachmyenglish.vercel.app/og-image.png"],
     creator: "@coachmyenglish",
   },
@@ -116,7 +113,7 @@ export const metadata: Metadata = {
     "mobile-web-app-capable": "yes",
     "apple-mobile-web-app-capable": "yes",
     "application-name": "CoachMyEnglish",
-    "msapplication-TileColor": "#8b5cf6",
+    "msapplication-TileColor": "#7550B4",
   },
 };
 
@@ -126,29 +123,35 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="vi" className="dark">
-      <body className={`${inter.variable} font-sans antialiased min-h-screen bg-background text-foreground`}>
+    <html lang="vi" suppressHydrationWarning>
+      <head><link rel="preload" href="/fonts/nunito-latin.woff2" as="font" type="font/woff2" crossOrigin="anonymous"/><link rel="preload" href="/fonts/nunito-vietnamese.woff2" as="font" type="font/woff2" crossOrigin="anonymous"/><script dangerouslySetInnerHTML={{ __html: `(function(){try{document.documentElement.dataset.palette=({manga:'sunshine',orchid:'sakura',ocean:'mint',graphite:'sunshine'})[localStorage.getItem('coach-palette')]||localStorage.getItem('coach-palette')||'sunshine';var t=localStorage.getItem('coach-theme')||'system';var d=t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.dataset.theme=d?'dark':'light';document.documentElement.classList.toggle('dark',d);document.documentElement.style.colorScheme=d?'dark':'light'}catch(e){}})()` }} /></head>
+      <body className="font-sans antialiased min-h-screen bg-background text-foreground">
+        <SettingsProvider>
+        <WebVitalsReporter />
         <Navigation />
-        <main className="pt-4 pb-20 md:pt-20 md:pb-8 px-4 max-w-4xl mx-auto min-h-[calc(100vh-140px)]">
+        <main id="main-content" className="app-main">
           {children}
         </main>
         
         <SiteFooter />
+        <FloatingPami />
+
 
         <Toaster 
           position="top-right"
           toastOptions={{
             style: {
-              background: '#1f1f25',
-              border: '1px solid #3f3f46',
-              color: '#f5f5f7',
+              background: 'var(--surface)',
+              border: '1px solid var(--line)',
+              color: 'var(--foreground)',
             },
           }}
         />
+        </SettingsProvider>
         <script
           dangerouslySetInnerHTML={{
             __html: `
-              if ('serviceWorker' in navigator) {
+              if ('serviceWorker' in navigator && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') {
                 window.addEventListener('load', function() {
                   navigator.serviceWorker.register('/sw.js').then(
                     function(registration) {
@@ -174,9 +177,9 @@ export default function RootLayout({
         {/* Google Analytics */}
         <Script
           src="https://www.googletagmanager.com/gtag/js?id=G-Q03XCPM2ZQ"
-          strategy="afterInteractive"
+          strategy="lazyOnload"
         />
-        <Script id="google-analytics" strategy="afterInteractive">
+        <Script id="google-analytics" strategy="lazyOnload">
           {`
             window.dataLayer = window.dataLayer || [];
             function gtag(){dataLayer.push(arguments);}

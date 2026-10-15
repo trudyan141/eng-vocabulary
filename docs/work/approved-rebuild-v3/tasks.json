@@ -1,0 +1,769 @@
+{
+  "schemaVersion": 1,
+  "project": "eng-vocabulary",
+  "approvalDate": "2026-10-15",
+  "plan": "docs/work/rebuild-audit-2026-10-15/plan-vi.md",
+  "statusPolicy": "Only this file tracks task status/dependencies/evidence. Packet docs are contracts; progress is a resume pointer.",
+  "tasks": [
+    {
+      "id": "W0-DOCS",
+      "title": "Approved entry, scoped contracts, ledger and handoff",
+      "status": "done",
+      "owner": "codex-docs",
+      "dependsOn": [],
+      "packet": "docs/work/approved-rebuild-v3/packets/W0.md",
+      "section": "W0-DOCS",
+      "contracts": [
+        "docs/ai/START.md",
+        "docs/ai/VALIDATION.md"
+      ],
+      "sourcePaths": [
+        "AGENTS.md",
+        "docs/README.md",
+        "docs/agents.md"
+      ],
+      "checks": [
+        "DOCS"
+      ],
+      "evidence": [
+        "docs/work/approved-rebuild-v3/evidence/W0-DOCS.json"
+      ],
+      "note": "Approved documentation/guards/route map complete. Application implementation remains in pending tasks."
+    },
+    {
+      "id": "W0-TOOLCHAIN",
+      "title": "Resolve npm metadata and record actual code baseline",
+      "status": "done",
+      "owner": "codex",
+      "dependsOn": [
+        "W0-DOCS"
+      ],
+      "packet": "docs/work/approved-rebuild-v3/packets/W0.md",
+      "section": "W0-TOOLCHAIN",
+      "contracts": [
+        "docs/development.md"
+      ],
+      "sourcePaths": [
+        "package.json",
+        "package-lock.json",
+        ".nvmrc",
+        ".github/workflows/quality.yml",
+        "tests/e2e/app.spec.ts"
+      ],
+      "checks": [
+        "TOOLCHAIN"
+      ],
+      "evidence": [
+        "docs/work/approved-rebuild-v3/evidence/W0-TOOLCHAIN.json"
+      ],
+      "note": "npm11.6 metadata aligned, lockfile untouched; npm run check passes docs/graph/six workflow tests/types/14 data/audio tests/lint. CI inherits workflow guard through check:docs. Known desktop navigation assertion will be replaced by semantic v3 navigation assertions in W2 browser tests."
+    },
+    {
+      "id": "W1-SCHEMAS",
+      "title": "Versioned IDs and nine content/result schemas",
+      "status": "done",
+      "owner": "codex",
+      "dependsOn": [
+        "W0-TOOLCHAIN"
+      ],
+      "packet": "docs/work/approved-rebuild-v3/packets/W1.md",
+      "section": "W1-SCHEMAS",
+      "contracts": [
+        "docs/features/skills-data.md",
+        "docs/features/training.md"
+      ],
+      "sourcePaths": [
+        "src/types/skills.ts",
+        "src/app/api/skills/exercise/route.ts",
+        "src/lib/learning/"
+      ],
+      "checks": [
+        "DATA",
+        "PROVIDER"
+      ],
+      "evidence": [
+        "docs/work/approved-rebuild-v3/evidence/W1-SCHEMAS.json"
+      ],
+      "note": "All nine original curated content types runtime-validated; three schema tests pass including invalid/empty/mismatched IDs/types/choice/rounds; typecheck passes. New schemas in src/lib/learning/types.ts and schema.ts preserve legacy type API."
+    },
+    {
+      "id": "W1-STORAGE",
+      "title": "Additive stores, legacy migration and atomic repository",
+      "status": "done",
+      "owner": "codex",
+      "dependsOn": [
+        "W1-SCHEMAS"
+      ],
+      "packet": "docs/work/approved-rebuild-v3/packets/W1.md",
+      "section": "W1-STORAGE",
+      "contracts": [
+        "docs/features/skills-data.md",
+        "docs/data-and-storage.md"
+      ],
+      "sourcePaths": [
+        "src/services/storage.ts",
+        "src/services/skillAssessment.ts",
+        "src/types/skills.ts",
+        "src/lib/learning/"
+      ],
+      "checks": [
+        "DATA"
+      ],
+      "evidence": [
+        "docs/work/approved-rebuild-v3/evidence/W1-STORAGE.json"
+      ],
+      "note": "IDB v2 additive migration/repositories implemented. Seven fake-indexeddb tests pass: v1 data preserved, repeat/corrupt legacy recovery, stale checkpoint guard, atomic/replayed completion, aborted transaction, blocked-tab upgrade and quota errors. Typecheck passes; original legacy keys retained."
+    },
+    {
+      "id": "W1-BACKUP",
+      "title": "Skills v2 backup, legacy merge and credential safety",
+      "status": "done",
+      "owner": "codex",
+      "dependsOn": [
+        "W1-STORAGE"
+      ],
+      "packet": "docs/work/approved-rebuild-v3/packets/W1.md",
+      "section": "W1-BACKUP",
+      "contracts": [
+        "docs/features/skills-data.md",
+        "docs/data-and-storage.md"
+      ],
+      "sourcePaths": [
+        "src/services/dataTransfer.ts",
+        "src/lib/backup.ts",
+        "src/services/readingStorage.ts",
+        "src/lib/learning/"
+      ],
+      "checks": [
+        "DATA"
+      ],
+      "evidence": [
+        "docs/work/approved-rebuild-v3/evidence/W1-BACKUP.json"
+      ],
+      "note": "Backup v2 now carries all Skills records and bounded audio evidence; v1 accepted. Thirteen targeted legacy/data/Skills backup tests pass incl repeated import, immutable collision graph remap, dangling reference prevalidation, recursive secret stripping and Blob roundtrip/limits. Typecheck passes."
+    },
+    {
+      "id": "W1-PROVIDER",
+      "title": "Configured-key typed generation/evaluation client",
+      "status": "done",
+      "owner": "codex",
+      "dependsOn": [
+        "W1-SCHEMAS"
+      ],
+      "packet": "docs/work/approved-rebuild-v3/packets/W1.md",
+      "section": "W1-PROVIDER",
+      "contracts": [
+        "docs/features/roadmap.md"
+      ],
+      "sourcePaths": [
+        "src/hooks/useSettings.ts",
+        "src/components/SettingsProvider.tsx",
+        "src/lib/http.ts",
+        "src/constants/ai.ts",
+        "src/app/api/skills/",
+        "src/lib/learning/"
+      ],
+      "checks": [
+        "PROVIDER"
+      ],
+      "evidence": [
+        "docs/work/approved-rebuild-v3/evidence/W1-PROVIDER.json"
+      ],
+      "note": "REST Gemini structured JSON schema/header and bounded deadline, max one transient retry; key/quota/cancel/error classification; explicit curated source. Five provider tests pass including no empty80/90 and null acoustic measures. Typecheck passes. Official GenerateContent/structured-output docs checked15Oct2026; model gemini-3.8-flash configurable by GEMINI_SKILLS_MODEL. Live key not used."
+    },
+    {
+      "id": "W1-GENERATION",
+      "title": "Persisted job, dedupe/lease, cancel and stale guard",
+      "status": "done",
+      "owner": "codex",
+      "dependsOn": [
+        "W1-STORAGE",
+        "W1-PROVIDER"
+      ],
+      "packet": "docs/work/approved-rebuild-v3/packets/W1.md",
+      "section": "W1-GENERATION",
+      "contracts": [
+        "docs/features/roadmap.md",
+        "docs/features/skills-data.md"
+      ],
+      "sourcePaths": [
+        "src/services/skillAssessment.ts",
+        "src/app/api/skills/roadmap/route.ts",
+        "src/app/skills/roadmap/page.tsx",
+        "src/lib/learning/"
+      ],
+      "checks": [
+        "GENERATION",
+        "DATA"
+      ],
+      "evidence": [
+        "docs/work/approved-rebuild-v3/evidence/W1-GENERATION.json"
+      ],
+      "note": "Four lease/generation integration tests pass: same-tab dedupe, IDB fallback/two owners, expired takeover/late response rejection, cancellation and invalid-content recovery. Canonical content+ready saved atomically, 15s heartbeat/60s lease, Web Locks optional. Typecheck passes; browser multi-tab journey remains covered by W2 acceptance."
+    },
+    {
+      "id": "W2-SHELL",
+      "title": "Approved chibi shell, themes, Pami, sound and focus",
+      "status": "done",
+      "owner": "codex",
+      "dependsOn": [
+        "W1-STORAGE"
+      ],
+      "packet": "docs/work/approved-rebuild-v3/packets/W2.md",
+      "section": "W2-SHELL",
+      "contracts": [
+        "docs/design/system.md"
+      ],
+      "sourcePaths": [
+        "src/app/globals.css",
+        "src/app/layout.tsx",
+        "src/components/Navigation.tsx",
+        "src/components/manga/",
+        "src/constants/settings.ts",
+        "src/components/SettingsProvider.tsx",
+        "src/lib/learning/",
+        "src/components/skills/",
+        "src/hooks/usePracticeRecording.ts",
+        "src/hooks/useTTS.ts"
+      ],
+      "checks": [
+        "UI",
+        "AUDIO"
+      ],
+      "evidence": [
+        "docs/work/approved-rebuild-v3/evidence/W2-SHELL.json"
+      ],
+      "note": "App shell/fonts/three light palettes plus actual dark tokens/new kitten/avatar/nav More/settings toggles implemented. Typecheck/scoped ESLint pass. Chrome390px verified real dark background, palette persistence after reload, six secondary destinations in More, Escape and manual reduced motion; live Connected Speech feedback correct/wrong states inspected. No global sparkle/idle mascot loop. Browser extension injects cz-shortcut-listen causing development-only body hydration warning; not masked."
+    },
+    {
+      "id": "W2-CURRICULUM",
+      "title": "56-day metadata, target profile and identity links",
+      "status": "done",
+      "owner": "codex",
+      "dependsOn": [
+        "W1-STORAGE",
+        "W1-SCHEMAS"
+      ],
+      "packet": "docs/work/approved-rebuild-v3/packets/W2.md",
+      "section": "W2-CURRICULUM",
+      "contracts": [
+        "docs/features/roadmap.md"
+      ],
+      "sourcePaths": [
+        "src/services/skillAssessment.ts",
+        "src/app/skills/roadmap/page.tsx",
+        "src/app/skills/page.tsx",
+        "src/lib/learning/",
+        "src/components/skills/",
+        "src/components/SettingsProvider.tsx",
+        "src/app/globals.css",
+        "src/hooks/usePracticeRecording.ts",
+        "src/hooks/useTTS.ts"
+      ],
+      "checks": [
+        "DATA",
+        "GENERATION"
+      ],
+      "evidence": [
+        "docs/work/approved-rebuild-v3/evidence/W2-CURRICULUM.json"
+      ],
+      "note": "56 days/224 stable exercise IDs and frozen word sets implemented; two curriculum tests pass proving four blocks/60min each, all nine valid type contents, independent skills and target retention. Legacy type adapter supplied. Typecheck passes; metadata API no longer returns fake four-week fallback."
+    },
+    {
+      "id": "W2-FLOW",
+      "title": "Connected Speech generated-content to saved next-item journey",
+      "status": "done",
+      "owner": "codex",
+      "dependsOn": [
+        "W1-GENERATION",
+        "W1-BACKUP",
+        "W2-SHELL",
+        "W2-CURRICULUM"
+      ],
+      "packet": "docs/work/approved-rebuild-v3/packets/W2.md",
+      "section": "W2-FLOW",
+      "contracts": [
+        "docs/features/training.md",
+        "docs/features/roadmap.md"
+      ],
+      "sourcePaths": [
+        "src/app/skills/training/page.tsx",
+        "src/app/skills/roadmap/page.tsx",
+        "src/app/skills/page.tsx",
+        "src/hooks/useTTS.ts",
+        "src/lib/learning/",
+        "src/components/skills/",
+        "src/components/SettingsProvider.tsx",
+        "src/app/globals.css",
+        "src/hooks/usePracticeRecording.ts"
+      ],
+      "checks": [
+        "FLOW",
+        "AUDIO"
+      ],
+      "evidence": [
+        "docs/work/approved-rebuild-v3/evidence/W2-FLOW.json"
+      ],
+      "note": "Actual mobile roadmap → generated connected-speech → blank/wrong/correct → persisted draft/reload → saved completion/reload → actual next sprint verified in Chrome. Screenshot connected-complete-mobile.png. Production webpack build passed. Added atomic restart and bounded round timer; 15 targeted grade/generation/storage tests and typecheck pass. Full production matrix belongs W3/W5."
+    },
+    {
+      "id": "W3-ASSESS",
+      "title": "Listening diagnostic coverage, device check and drafts",
+      "status": "done",
+      "owner": "codex",
+      "dependsOn": [
+        "W2-FLOW"
+      ],
+      "packet": "docs/work/approved-rebuild-v3/packets/W3.md",
+      "section": "W3-ASSESS",
+      "contracts": [
+        "docs/features/assessment.md"
+      ],
+      "sourcePaths": [
+        "src/app/skills/assessment/",
+        "src/services/skillAssessment.ts",
+        "src/lib/learning/",
+        "src/components/skills/",
+        "src/components/SettingsProvider.tsx",
+        "src/app/globals.css",
+        "src/hooks/usePracticeRecording.ts",
+        "src/hooks/useTTS.ts"
+      ],
+      "checks": [
+        "ASSESSMENT",
+        "AUDIO"
+      ],
+      "evidence": [
+        "docs/work/approved-rebuild-v3/evidence/W3-ASSESS.json"
+      ],
+      "note": "72 authored versioned bank items; deterministic coverage selector/min12/max20/no repeats; exact selected item persisted before display, accepted answers atomic/deduped. Four diagnostic tests cover coverage boundaries, stopping, invalid/blank, retest. Production Chrome mobile answered20, reload after6 retained exact question, proceeded speaking. Typecheck/lint passed."
+    },
+    {
+      "id": "W3-SPEAK",
+      "title": "Speaking evidence, actual profile history and retest",
+      "status": "done",
+      "owner": "codex",
+      "dependsOn": [
+        "W3-ASSESS",
+        "W1-PROVIDER"
+      ],
+      "packet": "docs/work/approved-rebuild-v3/packets/W3.md",
+      "section": "W3-SPEAK",
+      "contracts": [
+        "docs/features/assessment.md",
+        "docs/features/roadmap.md"
+      ],
+      "sourcePaths": [
+        "src/app/skills/assessment/speaking/page.tsx",
+        "src/app/skills/assessment/results/page.tsx",
+        "src/hooks/useSpeechInput.ts",
+        "src/app/api/skills/assess/route.ts",
+        "src/lib/learning/",
+        "src/components/skills/",
+        "src/components/SettingsProvider.tsx",
+        "src/app/globals.css",
+        "src/hooks/usePracticeRecording.ts",
+        "src/hooks/useTTS.ts"
+      ],
+      "checks": [
+        "ASSESSMENT",
+        "AUDIO",
+        "FLOW"
+      ],
+      "evidence": [
+        "docs/work/approved-rebuild-v3/evidence/W3-SPEAK.json"
+      ],
+      "note": "Production mobile: edited synthetic transcript → blur/save → reload retained → finalized real listening B1 provisional and Speaking/acoustics Chưa đo → created56-day course. Screenshot diagnostic-results-mobile.png. No-key explicitly unscored; provider failure/retry shared validated gateway. Finalize idempotence and immutable retest/current draft revision tests pass. Live mic/provider require manual integration check."
+    },
+    {
+      "id": "W3-LISTEN",
+      "title": "Speed, Dictation Pro and vocabulary-context runners",
+      "status": "done",
+      "owner": "codex",
+      "dependsOn": [
+        "W2-FLOW"
+      ],
+      "packet": "docs/work/approved-rebuild-v3/packets/W3.md",
+      "section": "W3-LISTEN",
+      "contracts": [
+        "docs/features/training.md",
+        "docs/features/listening.md"
+      ],
+      "sourcePaths": [
+        "src/app/skills/training/page.tsx",
+        "src/components/listening/dictation/",
+        "src/lib/learning/",
+        "src/components/skills/",
+        "src/components/SettingsProvider.tsx",
+        "src/app/globals.css",
+        "src/hooks/usePracticeRecording.ts",
+        "src/hooks/useTTS.ts"
+      ],
+      "checks": [
+        "RUNNERS",
+        "AUDIO"
+      ],
+      "evidence": [
+        "docs/work/approved-rebuild-v3/evidence/W3-LISTEN.json"
+      ],
+      "note": "Production mobile Playwright matrix passes content→blank rejection→actual response→grade→persist/reload→completion/replay/restart for speed_listener, dictation_pro, vocab_in_context; segment-based TTS script source explicit. All9 matrix11 tests pass in15.4s. Provider generation/schema cancellation unit cases separately passed."
+    },
+    {
+      "id": "W3-VOICE",
+      "title": "Shadow and 4-3-2 sprint runners with real timing",
+      "status": "done",
+      "owner": "codex",
+      "dependsOn": [
+        "W2-FLOW"
+      ],
+      "packet": "docs/work/approved-rebuild-v3/packets/W3.md",
+      "section": "W3-VOICE",
+      "contracts": [
+        "docs/features/training.md"
+      ],
+      "sourcePaths": [
+        "src/app/skills/training/page.tsx",
+        "src/hooks/useSpeechInput.ts",
+        "src/hooks/useCancellableTimer.ts",
+        "src/lib/learning/",
+        "src/components/skills/",
+        "src/components/SettingsProvider.tsx",
+        "src/app/globals.css",
+        "src/hooks/usePracticeRecording.ts",
+        "src/hooks/useTTS.ts"
+      ],
+      "checks": [
+        "RUNNERS",
+        "AUDIO"
+      ],
+      "evidence": [
+        "docs/work/approved-rebuild-v3/evidence/W3-VOICE.json"
+      ],
+      "note": "Shadow and sprint complete real separate item/round evidence, replay and restart in production mobile matrix. Deterministic clock proves4min countdown/pause/resume; typed mode explicit, acoustic null. Added per-round checkpoint time and microphone cleanup/clear to prevent prior audio attaching to next round; final full build rechecks pending. Physical microphone/audio quality remains manual."
+    },
+    {
+      "id": "W3-WORDS",
+      "title": "Activator, Forbidden Word and Sentence Builder runners",
+      "status": "done",
+      "owner": "codex",
+      "dependsOn": [
+        "W2-FLOW"
+      ],
+      "packet": "docs/work/approved-rebuild-v3/packets/W3.md",
+      "section": "W3-WORDS",
+      "contracts": [
+        "docs/features/training.md",
+        "docs/features/vocabulary.md"
+      ],
+      "sourcePaths": [
+        "src/app/skills/training/page.tsx",
+        "src/hooks/useWords.ts",
+        "src/app/api/skills/exercise/route.ts",
+        "src/lib/learning/",
+        "src/components/skills/",
+        "src/components/SettingsProvider.tsx",
+        "src/app/globals.css",
+        "src/hooks/usePracticeRecording.ts",
+        "src/hooks/useTTS.ts"
+      ],
+      "checks": [
+        "RUNNERS"
+      ],
+      "evidence": [
+        "docs/work/approved-rebuild-v3/evidence/W3-WORDS.json"
+      ],
+      "note": "Production browser matrix passes frozen-word activator, blacklist paraphrase and chunk sentence builder through grade/save/reload/completion/restart. Local grader token/inflection tests reject substring and blank. Language without provider explicitly unscored; objective sentence compares normalized keys/alternatives. Standalone fallback words labelled, roadmap frozen saved words retained by immutable retest test."
+    },
+    {
+      "id": "W3-REGISTRY",
+      "title": "All nine real renderer/save paths and negative cases",
+      "status": "done",
+      "owner": "codex",
+      "dependsOn": [
+        "W3-LISTEN",
+        "W3-VOICE",
+        "W3-WORDS",
+        "W3-SPEAK"
+      ],
+      "packet": "docs/work/approved-rebuild-v3/packets/W3.md",
+      "section": "W3-REGISTRY",
+      "contracts": [
+        "docs/features/training.md"
+      ],
+      "sourcePaths": [
+        "src/types/skills.ts",
+        "src/app/skills/training/page.tsx",
+        "tests/e2e/",
+        "src/lib/learning/",
+        "src/components/skills/",
+        "src/components/SettingsProvider.tsx",
+        "src/app/globals.css",
+        "src/hooks/usePracticeRecording.ts",
+        "src/hooks/useTTS.ts"
+      ],
+      "checks": [
+        "RUNNERS",
+        "FLOW",
+        "AUDIO"
+      ],
+      "evidence": [
+        "docs/work/approved-rebuild-v3/evidence/W3-REGISTRY.json"
+      ],
+      "note": "All9 types passed production mobile content/answer/grade/save/resume/replay/restart. Unknown type recovery passes. Shared runtime validator verifies schema/renderer/identity, provider tests and generation race/failed save tests pass. Browser full scope journey production assessment→roadmap completed; summary screenshot retained. Final broader desktop/multi-theme checks assigned W5."
+    },
+    {
+      "id": "W4-WORDS",
+      "title": "Dictionary, saved words, cards and word exercise UI",
+      "status": "done",
+      "owner": "codex",
+      "dependsOn": [
+        "W3-REGISTRY"
+      ],
+      "packet": "docs/work/approved-rebuild-v3/packets/W4.md",
+      "section": "W4-WORDS",
+      "contracts": [
+        "docs/design/system.md",
+        "docs/features/vocabulary.md"
+      ],
+      "sourcePaths": [
+        "src/app/page.tsx",
+        "src/app/vocabulary/",
+        "src/app/exercise/",
+        "src/components/Flashcard.tsx",
+        "src/components/WordResult.tsx",
+        "src/components/skills/",
+        "src/components/SettingsProvider.tsx",
+        "src/app/globals.css",
+        "src/hooks/usePracticeRecording.ts",
+        "src/hooks/useTTS.ts"
+      ],
+      "checks": [
+        "UI",
+        "AUDIO"
+      ],
+      "evidence": [
+        "docs/work/approved-rebuild-v3/evidence/W4-WORDS.json"
+      ],
+      "note": "Dictionary search/optional translation timeout/cancel/save, populated writing deep link and keyboard flashcard flip/rating pass mobile+desktop production E2E. All26 routes no overflow320/430/768. Semantic card/page styles, original scheduling preserved. Measured5000 words before155224nodes/3554ms; paginated/filter after40cards/1472nodes/109ms unthrottled lab;500 words93ms. Raw lab in e2e-final.log and stress-before.log."
+    },
+    {
+      "id": "W4-READ",
+      "title": "Reading/news/practice and Dictation UI without regressions",
+      "status": "done",
+      "owner": "codex",
+      "dependsOn": [
+        "W3-REGISTRY"
+      ],
+      "packet": "docs/work/approved-rebuild-v3/packets/W4.md",
+      "section": "W4-READ",
+      "contracts": [
+        "docs/design/system.md",
+        "docs/features/reading.md",
+        "docs/features/listening.md"
+      ],
+      "sourcePaths": [
+        "src/app/practice/",
+        "src/app/reading/",
+        "src/app/news/",
+        "src/app/listening/",
+        "src/components/reading/",
+        "src/components/listening/dictation/",
+        "src/components/skills/",
+        "src/components/SettingsProvider.tsx",
+        "src/app/globals.css",
+        "src/hooks/usePracticeRecording.ts",
+        "src/hooks/useTTS.ts"
+      ],
+      "checks": [
+        "UI",
+        "AUDIO"
+      ],
+      "evidence": [
+        "docs/work/approved-rebuild-v3/evidence/W4-READ.json"
+      ],
+      "note": "Shared header/cards/palette restyle retains old reading/news redirect/dictation and practice links. Production mobile+desktop saved-story→cloze/history, actual dictation fixture answer, translation stalled/failure recovery tests pass. All26 routes320/430/768; extra100paragraph reader +100session fixture navigable with no overflow, progress navigation121ms. Actual external news/video integrations remain separately manual."
+    },
+    {
+      "id": "W4-SPEAK",
+      "title": "Roleplay modes and all IPA catalogue routes UI",
+      "status": "done",
+      "owner": "codex",
+      "dependsOn": [
+        "W3-REGISTRY"
+      ],
+      "packet": "docs/work/approved-rebuild-v3/packets/W4.md",
+      "section": "W4-SPEAK",
+      "contracts": [
+        "docs/design/system.md",
+        "docs/features/speaking.md"
+      ],
+      "sourcePaths": [
+        "src/app/speaking/",
+        "src/components/roleplay/",
+        "src/components/speaking/",
+        "src/components/skills/",
+        "src/components/SettingsProvider.tsx",
+        "src/app/globals.css",
+        "src/hooks/usePracticeRecording.ts",
+        "src/hooks/useTTS.ts"
+      ],
+      "checks": [
+        "UI",
+        "AUDIO"
+      ],
+      "evidence": [
+        "docs/work/approved-rebuild-v3/evidence/W4-SPEAK.json"
+      ],
+      "note": "Speaking hub/header/shared palette and real IPA catalogue deep links verified across26-route matrix320/430/768. Production Roleplay/Opinions/Your questions typed flows pass mobile+desktop with isolated provider/speech fixtures; private settings preserved. Local recording cleanup added to common learning hook. Actual hardware mic/provider quality remains manual and is not claimed."
+    },
+    {
+      "id": "W4-SETTINGS",
+      "title": "Preferences/integrations/backup and PWA brand assets",
+      "status": "done",
+      "owner": "codex",
+      "dependsOn": [
+        "W3-REGISTRY",
+        "W1-BACKUP"
+      ],
+      "packet": "docs/work/approved-rebuild-v3/packets/W4.md",
+      "section": "W4-SETTINGS",
+      "contracts": [
+        "docs/design/system.md",
+        "docs/features/settings.md"
+      ],
+      "sourcePaths": [
+        "src/app/settings/",
+        "src/components/settings/",
+        "src/components/InstallPWA.tsx",
+        "public/manifest.json",
+        "public/sw.js",
+        "src/components/skills/",
+        "src/components/SettingsProvider.tsx",
+        "src/app/globals.css",
+        "src/hooks/usePracticeRecording.ts",
+        "src/hooks/useTTS.ts",
+        "scripts/brand-assets.mjs",
+        "public/brand/"
+      ],
+      "checks": [
+        "UI",
+        "AUDIO",
+        "DATA"
+      ],
+      "evidence": [
+        "docs/work/approved-rebuild-v3/evidence/W4-SETTINGS.json"
+      ],
+      "note": "Sunshine/Sakura/Mint and Night/system preferences, Pami gallery, sound/motion state shared/persisted. Production appearance reload tests mobile+desktop pass; Settings exportv2→clean browser import→completed Skills lesson/reload passes, configured sentinel absent in export. Generated PNG16/32/192/512/apple180/maskable512 plus ICO/SVG from approved kitten. Local fonts52KB; atlas small42KB. HTTPS SW/device installation explicitly manual."
+    },
+    {
+      "id": "W5-PROGRESS",
+      "title": "Event-derived stats, badges and safe adaptation",
+      "status": "done",
+      "owner": "codex",
+      "dependsOn": [
+        "W3-REGISTRY"
+      ],
+      "packet": "docs/work/approved-rebuild-v3/packets/W5.md",
+      "section": "W5-PROGRESS",
+      "contracts": [
+        "docs/features/progress.md",
+        "docs/features/skills-data.md"
+      ],
+      "sourcePaths": [
+        "src/app/skills/progress/page.tsx",
+        "src/app/skills/page.tsx",
+        "src/app/skills/roadmap/page.tsx",
+        "src/lib/learning/",
+        "src/components/skills/",
+        "src/components/SettingsProvider.tsx",
+        "src/app/globals.css",
+        "src/hooks/usePracticeRecording.ts",
+        "src/hooks/useTTS.ts"
+      ],
+      "checks": [
+        "PROGRESS",
+        "DATA",
+        "UI"
+      ],
+      "evidence": [
+        "docs/work/approved-rebuild-v3/evidence/W5-PROGRESS.json"
+      ],
+      "note": "Event projection with interval union/replay dedupe, timezone/DST/qualified-day streak, unassisted objective denominator and assisted/skip/unscored counts; versioned badge evidence and per-tag bounded explicit adaptation. Four pure progress tests plus immutable revision test pass. Chrome production real completed3assisted answers produces1completed/1streak/3assisted/0of0accuracy, no invented score; profile history and retest preserving opened exercise pass mobile E2E."
+    },
+    {
+      "id": "W5-PERF",
+      "title": "Matched mobile measurements and evidence-driven fixes",
+      "status": "done",
+      "owner": "codex",
+      "dependsOn": [
+        "W4-WORDS",
+        "W4-READ",
+        "W4-SPEAK",
+        "W4-SETTINGS",
+        "W5-PROGRESS"
+      ],
+      "packet": "docs/work/approved-rebuild-v3/packets/W5.md",
+      "section": "W5-PERF",
+      "contracts": [
+        "docs/performance/README.md",
+        "docs/work/rebuild-audit-2026-10-15/performance.md"
+      ],
+      "sourcePaths": [
+        "scripts/performance.mjs",
+        "src/app/layout.tsx",
+        "src/components/Navigation.tsx",
+        "src/app/skills/",
+        "src/lib/learning/",
+        "src/components/skills/",
+        "src/components/SettingsProvider.tsx",
+        "src/app/globals.css",
+        "src/hooks/usePracticeRecording.ts",
+        "src/hooks/useTTS.ts"
+      ],
+      "checks": [
+        "PERF",
+        "AUDIO"
+      ],
+      "evidence": [
+        "docs/work/approved-rebuild-v3/evidence/W5-PERF.json"
+      ],
+      "note": "Matched webpack production4routes×3cold final serialized after E2E; compact evidence performance-local.json and docs/performance/pami-v3.md preserve medians/ranges/runtime/limits. Mobile atlas153→42KB, preload fonts, reduce unused prefetch, prevent footer shifts; first-partyJS/transfer/fonts/TBT/CLS budgets pass. LCP remains above2.5s with explicit exception E-LCP-01.500/5000words and100sessions/100paragraph reader fixtures passed,10minute soak passed. No physical/field certification."
+    },
+    {
+      "id": "W5-ACCEPT",
+      "title": "Integrated acceptance, route coverage and honest handoff",
+      "status": "partial",
+      "owner": "codex",
+      "dependsOn": [
+        "W5-PERF"
+      ],
+      "packet": "docs/work/approved-rebuild-v3/packets/W5.md",
+      "section": "W5-ACCEPT",
+      "contracts": [
+        "docs/ai/VALIDATION.md"
+      ],
+      "sourcePaths": [
+        "tests/",
+        "playwright.config.ts",
+        ".github/workflows/quality.yml",
+        "src/lib/learning/",
+        "src/components/skills/",
+        "src/components/SettingsProvider.tsx",
+        "src/app/globals.css",
+        "src/hooks/usePracticeRecording.ts",
+        "src/hooks/useTTS.ts"
+      ],
+      "checks": [
+        "RELEASE",
+        "UI",
+        "DATA",
+        "FLOW",
+        "AUDIO"
+      ],
+      "evidence": [
+        "docs/work/approved-rebuild-v3/evidence/release-local.json"
+      ],
+      "note": "Local implementation complete; check/types/lint/53unit+6workflow, webpack build,62production E2E,10minute soak pass. Await user manual acceptance, physical iOS/Android/live mic/provider, HTTPS PWA and real Antigravity discovery/execution. Cold-lab LCP exception E-LCP-01 documented. No push/deploy/main merge."
+    }
+  ]
+}

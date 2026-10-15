@@ -46,8 +46,8 @@ export default function MessageBubble({
         <div
           className={`px-4 py-3 rounded-2xl ${
             message.role === 'user'
-              ? 'bg-violet-600 text-white rounded-br-md'
-              : 'bg-gray-800 text-gray-100 rounded-bl-md'
+              ? 'bg-blue-600 text-on-accent rounded-br-md'
+              : 'bg-panel text-ink rounded-bl-md'
           }`}
         >
           <div className="whitespace-pre-wrap">
@@ -56,10 +56,10 @@ export default function MessageBubble({
                 return <p key={i} className="font-bold text-lg mb-2">{line.slice(2, -2)}</p>;
               }
               if (line.startsWith('*') && line.endsWith('*')) {
-                return <p key={i} className="italic text-gray-300 mb-2">{line.slice(1, -1)}</p>;
+                return <p key={i} className="italic text-secondary mb-2">{line.slice(1, -1)}</p>;
               }
               if (line === '---') {
-                return <hr key={i} className="border-gray-600 my-3" />;
+                return <hr key={i} className="border-line-strong my-3" />;
               }
               return line ? <p key={i} className="mb-1">{line.replace(/\*\*/g, '')}</p> : <br key={i} />;
             })}
@@ -68,7 +68,7 @@ export default function MessageBubble({
           {message.role === 'ai' && (
             <button
               onClick={() => isSpeaking ? onStopSpeaking() : onSpeak(message.content)}
-              className="mt-2 flex items-center gap-1 text-xs text-gray-400 hover:text-white transition-colors"
+              className="mt-2 flex items-center gap-1 text-xs text-muted hover:text-ink transition-colors"
             >
               {isSpeaking ? <VolumeX size={14} /> : <Volume2 size={14} />}
               {isSpeaking ? 'Stop' : 'Listen'}
@@ -132,18 +132,18 @@ function AssessmentCard({ assessment, isExpanded, mode, targetLevel, onToggle }:
   ) : 0;
 
   return (
-    <div className="w-full bg-gray-800/60 border border-gray-700/50 rounded-xl overflow-hidden">
+    <div className="w-full bg-panel/60 border border-line/50 rounded-xl overflow-hidden">
       <button
         onClick={onToggle}
-        className="w-full px-4 py-3 flex items-center justify-between hover:bg-gray-700/30 transition-colors"
+        className="w-full px-4 py-3 flex items-center justify-between hover:bg-hover/30 transition-colors"
       >
         <div className="flex items-center gap-3">
-          <span className="text-sm font-medium text-gray-300">Assessment</span>
+          <span className="text-sm font-medium text-secondary">Assessment</span>
           <div className="flex gap-2">
             <span className={`px-2 py-0.5 rounded text-xs font-bold ${
               mode === 'CEFR'
-                ? 'bg-blue-500/20 text-blue-400'
-                : 'bg-green-500/20 text-green-400'
+                ? 'bg-blue-500/20 text-accent'
+                : 'bg-green-500/20 text-success'
             }`}>
               {mode === 'CEFR'
                 ? assessment.estimatedCEFR
@@ -151,21 +151,21 @@ function AssessmentCard({ assessment, isExpanded, mode, targetLevel, onToggle }:
             </span>
             {/* Show Total Score if available */}
             {totalScore > 0 && (
-               <span className="px-2 py-0.5 rounded text-xs font-bold bg-purple-500/20 text-purple-400">
+               <span className="px-2 py-0.5 rounded text-xs font-bold bg-purple-500/20 text-accent">
                  {totalScore}/100
                </span>
             )}
           </div>
         </div>
-        {isExpanded ? <ChevronUp size={16} className="text-gray-400" /> : <ChevronDown size={16} className="text-gray-400" />}
+        {isExpanded ? <ChevronUp size={16} className="text-muted" /> : <ChevronDown size={16} className="text-muted" />}
       </button>
 
       {isExpanded && (
-        <div className="px-4 pb-4 space-y-3 border-t border-gray-700/50">
+        <div className="px-4 pb-4 space-y-3 border-t border-line/50">
           
           {/* Detailed Breakdown */}
           {assessment.detailedBreakdown && (
-            <div className="pt-3 grid gap-3 border-b border-gray-700/50 pb-3">
+            <div className="pt-3 grid gap-3 border-b border-line/50 pb-3">
                <BreakdownItem 
                  label="Pronunciation" 
                  level={assessment.detailedBreakdown.pronunciationLevel} 
@@ -192,8 +192,8 @@ function AssessmentCard({ assessment, isExpanded, mode, targetLevel, onToggle }:
 
           {assessment.strengths.length > 0 && (
             <div className="pt-3">
-              <p className="text-xs font-medium text-green-400 mb-1">✓ Strengths</p>
-              <ul className="text-sm text-gray-300 space-y-1">
+              <p className="text-xs font-medium text-success mb-1">✓ Strengths</p>
+              <ul className="text-sm text-secondary space-y-1">
                 {assessment.strengths.map((s, i) => (
                   <li key={i}>• {s}</li>
                 ))}
@@ -203,8 +203,8 @@ function AssessmentCard({ assessment, isExpanded, mode, targetLevel, onToggle }:
 
           {assessment.issues.length > 0 && (
             <div>
-              <p className="text-xs font-medium text-yellow-400 mb-1">⚠ Areas to Improve</p>
-              <ul className="text-sm text-gray-300 space-y-1">
+              <p className="text-xs font-medium text-warning mb-1">⚠ Areas to Improve</p>
+              <ul className="text-sm text-secondary space-y-1">
                 {assessment.issues.map((s, i) => (
                   <li key={i}>• {s}</li>
                 ))}
@@ -212,19 +212,19 @@ function AssessmentCard({ assessment, isExpanded, mode, targetLevel, onToggle }:
             </div>
           )}
 
-          <div className="p-3 bg-gradient-to-r from-violet-500/10 to-fuchsia-500/10 border border-violet-500/20 rounded-lg">
-            <p className="text-xs font-medium text-violet-400 mb-2">
+          <div className="p-3 bg-gradient-to-r from-blue-500/10 to-teal-500/10 border border-blue-500/20 rounded-lg">
+            <p className="text-xs font-medium text-accent mb-2">
               ⬆️ Same response at {mode === 'CEFR'
                 ? getNextCEFRLevel(assessment.estimatedCEFR as CEFRLevel)
                 : `Band ${(assessment.estimatedIELTS || 6) + 0.5}`} level:
             </p>
-            <p className="text-sm text-gray-200 italic">
+            <p className="text-sm text-ink italic">
               &ldquo;{assessment.improvedAnswerOneLevelUp}&rdquo;
             </p>
             {assessment.whyThisIsHigher.length > 0 && (
-              <div className="mt-2 pt-2 border-t border-violet-500/20">
-                <p className="text-xs text-gray-400">Why this is higher:</p>
-                <ul className="text-xs text-gray-400 mt-1">
+              <div className="mt-2 pt-2 border-t border-blue-500/20">
+                <p className="text-xs text-muted">Why this is higher:</p>
+                <ul className="text-xs text-muted mt-1">
                   {assessment.whyThisIsHigher.map((w, i) => (
                     <li key={i}>• {w}</li>
                   ))}
@@ -236,26 +236,26 @@ function AssessmentCard({ assessment, isExpanded, mode, targetLevel, onToggle }:
             {/* Two Levels Up Response */}
             {assessment.improvedAnswerTwoLevelsUp && (
               <div className="bg-amber-500/10 border border-amber-500/30 rounded-lg p-3">
-                <div className="flex items-center gap-2 mb-2 text-amber-300">
+                <div className="flex items-center gap-2 mb-2 text-warning">
                   <Sparkles size={14} />
                   <span className="text-xs font-bold uppercase tracking-wider">
                     Response at {getTwoStepsCEFRLevel(assessment.estimatedCEFR || 'A1')} level
                   </span>
                 </div>
-                <p className="italic text-gray-300">&quot;{assessment.improvedAnswerTwoLevelsUp}&quot;</p>
+                <p className="italic text-secondary">&quot;{assessment.improvedAnswerTwoLevelsUp}&quot;</p>
               </div>
             )}
 
             {/* Native Response */}
             {assessment.improvedAnswerNative && (
               <div className="bg-emerald-500/10 border border-emerald-500/30 rounded-lg p-3">
-                <div className="flex items-center gap-2 mb-2 text-emerald-300">
+                <div className="flex items-center gap-2 mb-2 text-success">
                   <Sparkles size={14} />
                   <span className="text-xs font-bold uppercase tracking-wider">
                     Native Level Response
                   </span>
                 </div>
-                <p className="italic text-gray-300">&quot;{assessment.improvedAnswerNative}&quot;</p>
+                <p className="italic text-secondary">&quot;{assessment.improvedAnswerNative}&quot;</p>
               </div>
             )}
 
@@ -276,46 +276,46 @@ function BreakdownItem({
 }) {
   const getLevelColor = (lvl: string | number) => {
     // Return gray if no level or "not applicable"
-    if (!lvl || lvl === 'Not applicable') return 'text-gray-500';
+    if (!lvl || lvl === 'Not applicable') return 'text-muted';
 
     if (mode === 'CEFR' && targetLevel) {
        const CEFR_MAP: Record<string, number> = { 'A1': 1, 'A2': 2, 'B1': 3, 'B2': 4, 'C1': 5, 'C2': 6 };
        const targetNum = CEFR_MAP[targetLevel as string] || 0;
        const actualNum = CEFR_MAP[lvl as string] || 0;
        
-       if (actualNum === 0 || targetNum === 0) return 'text-gray-400'; // Unknown
+       if (actualNum === 0 || targetNum === 0) return 'text-muted'; // Unknown
 
        const diff = actualNum - targetNum;
-       if (diff >= 0) return 'text-green-400'; // Equal or better
-       if (diff === -1) return 'text-yellow-400'; // 1 Level below
-       return 'text-red-400'; // 2+ Levels below
+       if (diff >= 0) return 'text-success'; // Equal or better
+       if (diff === -1) return 'text-warning'; // 1 Level below
+       return 'text-danger'; // 2+ Levels below
     }
 
     // Default or IELTS fallback (simple logic for now or implement band comparison)
     if (typeof lvl === 'number') {
        if (targetLevel && typeof targetLevel === 'number') {
           const diff = lvl - targetLevel;
-          if (diff >= 0) return 'text-green-400';
-          if (diff >= -0.5) return 'text-yellow-400'; // 0.5 below
-          return 'text-red-400';
+          if (diff >= 0) return 'text-success';
+          if (diff >= -0.5) return 'text-warning'; // 0.5 below
+          return 'text-danger';
        }
        // Absolute fallback
-       if (lvl >= 7.0) return 'text-green-400';
-       if (lvl >= 5.0) return 'text-yellow-400';
-       return 'text-red-400';
+       if (lvl >= 7.0) return 'text-success';
+       if (lvl >= 5.0) return 'text-warning';
+       return 'text-danger';
     }
     
     // Fallback absolute CEFR usage if no targetLevel passed
     const safeLvl = (lvl || '').toString().toUpperCase();
-    if (['C1', 'C2', 'B2'].some(l => safeLvl.includes(l))) return 'text-green-400';
-    if (['B1', 'A2'].some(l => safeLvl.includes(l))) return 'text-yellow-400';
-    return 'text-red-400'; 
+    if (['C1', 'C2', 'B2'].some(l => safeLvl.includes(l))) return 'text-success';
+    if (['B1', 'A2'].some(l => safeLvl.includes(l))) return 'text-warning';
+    return 'text-danger';
   };
 
   return (
-    <div className="bg-gray-900/50 p-2 rounded-lg">
+    <div className="bg-surface/50 p-2 rounded-lg">
       <div className="flex items-center justify-between mb-1">
-        <span className="text-xs font-semibold text-gray-300">{label}</span>
+        <span className="text-xs font-semibold text-secondary">{label}</span>
         <span className={`text-xs font-bold ${getLevelColor(level)}`}>
           {(() => {
              // Check if level is a standard code
@@ -338,7 +338,7 @@ function BreakdownItem({
           })()}
         </span>
       </div>
-      {notes && <p className="text-xs text-gray-400">{notes}</p>}
+      {notes && <p className="text-xs text-muted">{notes}</p>}
     </div>
   );
 }

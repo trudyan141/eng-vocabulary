@@ -1,0 +1,2219 @@
+[
+  {
+    "path": "src/app/api/dictionary/route.ts",
+    "bytes": 1108,
+    "lines": 17,
+    "sha256": "a479f9f60754b3b1caf334baaab35cc06733efafa0333f18a11f6f8b0f2890bf",
+    "exports": [
+      "GET"
+    ],
+    "imports": [
+      "next/server",
+      "@/lib/http"
+    ]
+  },
+  {
+    "path": "src/app/api/news/article/route.ts",
+    "bytes": 13312,
+    "lines": 377,
+    "sha256": "017aec3f07b11dd0d7f639077b5fe13f639277673bbdbeafdd6ad5f36090283a",
+    "exports": [
+      "GET"
+    ],
+    "imports": [
+      "next/server",
+      "@/data/newsData",
+      "cheerio"
+    ]
+  },
+  {
+    "path": "src/app/api/news/meta/route.ts",
+    "bytes": 4426,
+    "lines": 127,
+    "sha256": "9cf084eb35116601cf0567d434dc9f91e86f98ebf646d0d40d16b5394d51f0ce",
+    "exports": [
+      "GET"
+    ],
+    "imports": [
+      "next/server",
+      "node-html-parser"
+    ]
+  },
+  {
+    "path": "src/app/api/news/route.ts",
+    "bytes": 7995,
+    "lines": 234,
+    "sha256": "51260a49ee6c444d1720cb3f09d0075b607536143a1d84f842fd4a3fa394f2c2",
+    "exports": [
+      "GET"
+    ],
+    "imports": [
+      "next/server",
+      "@/data/newsData"
+    ]
+  },
+  {
+    "path": "src/app/api/reading/generate/route.ts",
+    "bytes": 11025,
+    "lines": 270,
+    "sha256": "f3aa07765d7f165d995c45f9684fe96968792fa0e0bfc83bf36dad3a10182550",
+    "exports": [
+      "POST"
+    ],
+    "imports": [
+      "next/server",
+      "@google/generative-ai",
+      "@/constants/ai"
+    ]
+  },
+  {
+    "path": "src/app/api/roleplay/route.ts",
+    "bytes": 29184,
+    "lines": 719,
+    "sha256": "53387af02ba75767d9ea56c8c558365199f7bbd72cff1c568db4644c89e34a80",
+    "exports": [
+      "POST"
+    ],
+    "imports": [
+      "next/server",
+      "@google/generative-ai",
+      "@/constants/ai"
+    ]
+  },
+  {
+    "path": "src/app/api/skills/assess/route.ts",
+    "bytes": 3708,
+    "lines": 98,
+    "sha256": "a56480a5fa4fb46bde1c274f387c6ce0724dec7dba37031d2ee120bb1fffb574",
+    "exports": [
+      "POST"
+    ],
+    "imports": [
+      "next/server",
+      "@google/generative-ai",
+      "@/constants/ai"
+    ]
+  },
+  {
+    "path": "src/app/api/skills/exercise/route.ts",
+    "bytes": 5598,
+    "lines": 144,
+    "sha256": "d68bf65bb8d040fd67dee48c6acecc6fe258b30e2b007d3f8ae055859a66a84e",
+    "exports": [
+      "POST"
+    ],
+    "imports": [
+      "next/server",
+      "@google/generative-ai",
+      "@/constants/ai"
+    ]
+  },
+  {
+    "path": "src/app/api/skills/roadmap/route.ts",
+    "bytes": 4571,
+    "lines": 131,
+    "sha256": "58cdf93b4a557fae7e2763ab38ca44a12d239d5de40488259a96f57799bdd0d0",
+    "exports": [
+      "POST"
+    ],
+    "imports": [
+      "next/server",
+      "@google/generative-ai",
+      "@/constants/ai",
+      "@/services/skillAssessment",
+      "@/types/skills"
+    ]
+  },
+  {
+    "path": "src/app/api/translate/route.ts",
+    "bytes": 2161,
+    "lines": 67,
+    "sha256": "b3682766edd16418279f8146ccc8768ee7e7ca5bb535c2b8ae9e3bc9e50d66b3",
+    "exports": [
+      "POST"
+    ],
+    "imports": [
+      "next/server"
+    ]
+  },
+  {
+    "path": "src/app/api/tts/edge/route.ts",
+    "bytes": 5206,
+    "lines": 113,
+    "sha256": "23f9bfcf9579400e6f7969164874e00b2d4ac650046ddd30cff69cb12b0a3b07",
+    "exports": [
+      "runtime",
+      "POST",
+      "GET"
+    ],
+    "imports": [
+      "next/server",
+      "@hocgin/edge-tts"
+    ]
+  },
+  {
+    "path": "src/app/api/youtube/transcript/route.ts",
+    "bytes": 6824,
+    "lines": 224,
+    "sha256": "8c5899af1c6cc9c188998cfdb051e4ec383a23021c4cde071afe7aefd155d613",
+    "exports": [
+      "GET"
+    ],
+    "imports": [
+      "next/server",
+      "youtube-transcript-plus"
+    ]
+  },
+  {
+    "path": "src/app/exercise/[wordId]/page.tsx",
+    "bytes": 11265,
+    "lines": 302,
+    "sha256": "1874e2e9bd44e6247dbccfa4c07567a8dfdd5cc00a3052b3aa667f04477ce048",
+    "exports": [
+      "ExercisePage"
+    ],
+    "imports": [
+      "react",
+      "next/navigation",
+      "@/types",
+      "@/services/storage",
+      "@/services/grammar",
+      "@/components/ui/Card",
+      "@/components/ui/Button",
+      "@/components/ui/Input",
+      "lucide-react"
+    ]
+  },
+  {
+    "path": "src/app/globals.css",
+    "bytes": 10809,
+    "lines": 226,
+    "sha256": "c48e67660eea4720f3a280deb92b9b59339e0737f782b971b391576c9877537c",
+    "exports": [],
+    "imports": []
+  },
+  {
+    "path": "src/app/layout.tsx",
+    "bytes": 6761,
+    "lines": 207,
+    "sha256": "1bcde1e4e4eb0438b31dfc71154fbbdb19abcc2ec5ddeb2a5b281c824176419f",
+    "exports": [
+      "metadata",
+      "RootLayout"
+    ],
+    "imports": [
+      "next",
+      "next/font/google",
+      "@/components/Navigation",
+      "sonner",
+      "@/components/SiteFooter",
+      "next/script",
+      "@/components/WebVitalsReporter",
+      "@/components/SettingsProvider",
+      "@/components/manga/SparkleCursor"
+    ]
+  },
+  {
+    "path": "src/app/listening/daily-dictation/layout.tsx",
+    "bytes": 350,
+    "lines": 14,
+    "sha256": "89df8e9d6ad720531902baeea5622f5124cba8c4780813da680d819708b96621",
+    "exports": [
+      "metadata",
+      "DailyDictationLayout"
+    ],
+    "imports": [
+      "next"
+    ]
+  },
+  {
+    "path": "src/app/listening/daily-dictation/page.tsx",
+    "bytes": 19849,
+    "lines": 571,
+    "sha256": "1375017d518f5820881c7f68ccb6896a8ecf9fc4979d659e29cfa27ea8c6ae38",
+    "exports": [
+      "DailyDictationPage"
+    ],
+    "imports": [
+      "react",
+      "react-youtube",
+      "lucide-react",
+      "@/types/dictation",
+      "@/components/listening/dictation/HistorySidebar",
+      "@/components/listening/dictation/DictationPlayer",
+      "@/components/listening/dictation/DictationInput",
+      "@/components/listening/dictation/NewSessionView",
+      "@/components/SiteFooter",
+      "@/hooks/useCancellableTimer",
+      "@/hooks/useSettings"
+    ]
+  },
+  {
+    "path": "src/app/listening/layout.tsx",
+    "bytes": 338,
+    "lines": 14,
+    "sha256": "f96d8d6bdb20ce5aba3def218c4c370e6c7df74e5296067a94c7d703d61b5a28",
+    "exports": [
+      "metadata",
+      "ListeningLayout"
+    ],
+    "imports": [
+      "next"
+    ]
+  },
+  {
+    "path": "src/app/listening/page.tsx",
+    "bytes": 655,
+    "lines": 12,
+    "sha256": "f25dd4560e8d75e1bf7c704665656b85b4e37fd699b96d79ac7f2d04916ab768",
+    "exports": [
+      "Page"
+    ],
+    "imports": [
+      "@/components/PageHeader",
+      "@/components/FeatureLink",
+      "lucide-react"
+    ]
+  },
+  {
+    "path": "src/app/news/page.tsx",
+    "bytes": 122,
+    "lines": 2,
+    "sha256": "6efdb018fa1a4a1b91b18f89f8186b4bc8068847f8bc0ed531d37752b2ccd689",
+    "exports": [
+      "LegacyNewsPage"
+    ],
+    "imports": [
+      "next/navigation"
+    ]
+  },
+  {
+    "path": "src/app/page.tsx",
+    "bytes": 19004,
+    "lines": 367,
+    "sha256": "33ee5f38bc8b8ab57746c4ff6298dc9a07746d0b089d0b8fb65b04d624f5579e",
+    "exports": [
+      "SearchPage"
+    ],
+    "imports": [
+      "react",
+      "@/types",
+      "@/services/dictionary",
+      "@/services/translation",
+      "@/services/pronunciation",
+      "@/services/autocomplete",
+      "@/services/storage",
+      "@/hooks/useWords",
+      "@/hooks/useSettings",
+      "@/components/WordResult",
+      "@/components/manga/ChibiMascot",
+      "lucide-react",
+      "next/link",
+      "sonner",
+      "@/lib/http"
+    ]
+  },
+  {
+    "path": "src/app/practice/page.tsx",
+    "bytes": 1252,
+    "lines": 15,
+    "sha256": "3d2c0910c2168d3ff4b5dd21d99c7f48f2804a26913178df57d57996baf86c95",
+    "exports": [
+      "Page"
+    ],
+    "imports": [
+      "@/components/PageHeader",
+      "@/components/FeatureLink",
+      "lucide-react"
+    ]
+  },
+  {
+    "path": "src/app/reading/layout.tsx",
+    "bytes": 981,
+    "lines": 28,
+    "sha256": "c5b60cde92ea0b92f42fc01258a4932a2764dfc34f92718a0c0b1ed95eefe92a",
+    "exports": [
+      "metadata",
+      "ReadingLayout"
+    ],
+    "imports": [
+      "next"
+    ]
+  },
+  {
+    "path": "src/app/reading/page.tsx",
+    "bytes": 872,
+    "lines": 13,
+    "sha256": "e889404401f86a0b00cd44d13a69319b642eb2a55e33980dcc6fad8fff836a4d",
+    "exports": [
+      "Page"
+    ],
+    "imports": [
+      "@/components/PageHeader",
+      "@/components/FeatureLink",
+      "lucide-react"
+    ]
+  },
+  {
+    "path": "src/app/reading/practice-reading/page.tsx",
+    "bytes": 17384,
+    "lines": 441,
+    "sha256": "33486563e57edace7029dad3ff1d0ec0e3b0b77472a0f2ed6be0f9c21ca7f65d",
+    "exports": [
+      "PracticeReadingPage"
+    ],
+    "imports": [
+      "react",
+      "next/navigation",
+      "@/hooks/useSettings",
+      "@/services/tts",
+      "next/link",
+      "@/components/reading/ArticleReader",
+      "@/services/readingStorage"
+    ]
+  },
+  {
+    "path": "src/app/reading/today-news/page.tsx",
+    "bytes": 21275,
+    "lines": 553,
+    "sha256": "d202ebdda83a40d6487f06ea2b11d56dc90ff6b65f22e0ee4d125784eeff6ee8",
+    "exports": [
+      "NewsPage"
+    ],
+    "imports": [
+      "react",
+      "next/link",
+      "@/data/newsData",
+      "@/components/reading/article/ArticleThumbnail",
+      "@/components/reading/ArticleReader"
+    ]
+  },
+  {
+    "path": "src/app/settings/page.tsx",
+    "bytes": 3737,
+    "lines": 107,
+    "sha256": "47dfb5ae60b6a92e22e54f310e0c3c8198daf138d3febaf8390dfe7e1d772a0f",
+    "exports": [
+      "SettingsPage"
+    ],
+    "imports": [
+      "react",
+      "@/hooks/useSettings",
+      "@/components/settings/AppearanceSettings",
+      "@/hooks/useTTS",
+      "@/components/settings/VoiceProviderSettings",
+      "@/components/settings/AvailableVoices",
+      "@/components/settings/SpeakingModeSettings",
+      "@/components/settings/GeminiSettings",
+      "@/components/settings/SupadataSettings",
+      "@/components/settings/StorageSettings",
+      "@/components/settings/AppInstallation",
+      "@/components/settings/AboutSettings",
+      "@/components/settings/ChangelogModal"
+    ]
+  },
+  {
+    "path": "src/app/skills/assessment/listening/page.tsx",
+    "bytes": 7239,
+    "lines": 192,
+    "sha256": "ffa6d67e8f9f5917cf7c52f71b63e51e775b87f3c48d563f5d04cb46391e055a",
+    "exports": [
+      "ListeningAssessmentPage"
+    ],
+    "imports": [
+      "react",
+      "next/navigation",
+      "@/services/skillAssessment",
+      "@/components/manga/ChibiMascot",
+      "lucide-react",
+      "sonner"
+    ]
+  },
+  {
+    "path": "src/app/skills/assessment/page.tsx",
+    "bytes": 4847,
+    "lines": 98,
+    "sha256": "24a3865727d5afe057cb37917f159e77ebb00808e421a2ed279cece9350d89aa",
+    "exports": [
+      "AssessmentIntroPage"
+    ],
+    "imports": [
+      "next/link",
+      "@/components/manga/ChibiMascot",
+      "lucide-react"
+    ]
+  },
+  {
+    "path": "src/app/skills/assessment/results/page.tsx",
+    "bytes": 8899,
+    "lines": 180,
+    "sha256": "a3f71143533e10b18fbb2b2612c194f2428819fca5cf710a95e2dc3746b2e650",
+    "exports": [
+      "AssessmentResultsPage"
+    ],
+    "imports": [
+      "react",
+      "next/link",
+      "@/services/skillAssessment",
+      "@/types/skills",
+      "@/components/manga/ChibiMascot",
+      "@/components/skills/SkillRadarChart",
+      "lucide-react",
+      "canvas-confetti",
+      "@/components/manga/KawaiiSound"
+    ]
+  },
+  {
+    "path": "src/app/skills/assessment/speaking/page.tsx",
+    "bytes": 13869,
+    "lines": 384,
+    "sha256": "6be57a9facfd52c7122c94717bd149e0a8012c44f183ec429f3f0fa32749c0cc",
+    "exports": [
+      "SpeakingAssessmentPage"
+    ],
+    "imports": [
+      "react",
+      "next/navigation",
+      "@/services/skillAssessment",
+      "@/types/skills",
+      "@/components/manga/ChibiMascot",
+      "lucide-react",
+      "sonner"
+    ]
+  },
+  {
+    "path": "src/app/skills/page.tsx",
+    "bytes": 18027,
+    "lines": 383,
+    "sha256": "52d5ecb4a3f589f25c85b54bdc3eac08d9556edfe505c7181643b2e254c6c484",
+    "exports": [
+      "SkillsDashboardPage"
+    ],
+    "imports": [
+      "react",
+      "next/link",
+      "framer-motion",
+      "@/services/skillAssessment",
+      "@/types/skills",
+      "@/components/manga/ChibiMascot",
+      "@/components/skills/SkillRadarChart",
+      "@/components/manga/KawaiiSound",
+      "lucide-react"
+    ]
+  },
+  {
+    "path": "src/app/skills/progress/page.tsx",
+    "bytes": 9861,
+    "lines": 243,
+    "sha256": "30610d5f6dd6158ef8d37dd2ed0d801e460f14848082efac8f83ad0b17ee770e",
+    "exports": [
+      "ProgressDashboardPage"
+    ],
+    "imports": [
+      "react",
+      "next/link",
+      "@/services/skillAssessment",
+      "@/types/skills",
+      "@/components/manga/ChibiMascot",
+      "@/components/skills/SkillRadarChart",
+      "@/components/manga/KawaiiSound",
+      "lucide-react"
+    ]
+  },
+  {
+    "path": "src/app/skills/roadmap/page.tsx",
+    "bytes": 7415,
+    "lines": 160,
+    "sha256": "c46a6246ee843cce7cc546d417239f323057ebc9ac46070fa369a6a5c669ab22",
+    "exports": [
+      "RoadmapPage"
+    ],
+    "imports": [
+      "react",
+      "next/link",
+      "@/services/skillAssessment",
+      "@/types/skills",
+      "@/components/manga/ChibiMascot",
+      "lucide-react"
+    ]
+  },
+  {
+    "path": "src/app/skills/training/page.tsx",
+    "bytes": 36334,
+    "lines": 915,
+    "sha256": "4e0afb2021d0bb7afeea992c234bb240848e211904d58e56f22298d17c61d32b",
+    "exports": [
+      "TrainingSessionPage"
+    ],
+    "imports": [
+      "react",
+      "next/navigation",
+      "next/link",
+      "framer-motion",
+      "@/components/manga/ChibiMascot",
+      "@/components/manga/KawaiiSound",
+      "@/hooks/useWords",
+      "canvas-confetti",
+      "sonner"
+    ]
+  },
+  {
+    "path": "src/app/speaking/ipa-pronounciation/[category]/[sound]/page.tsx",
+    "bytes": 7345,
+    "lines": 201,
+    "sha256": "2ad3fb7979562a2dafa44c76345b20f7ea6c9966bac5d9e7c55f0a181cff3095",
+    "exports": [
+      "SoundPage"
+    ],
+    "imports": [
+      "next/navigation",
+      "@/data/ipa-data",
+      "lucide-react",
+      "@/hooks/useSettings",
+      "@/services/tts",
+      "react",
+      "next/dynamic",
+      "@/components/speaking/IPAPracticeModal",
+      "@/hooks/useIPAScores"
+    ]
+  },
+  {
+    "path": "src/app/speaking/ipa-pronounciation/[category]/page.tsx",
+    "bytes": 3581,
+    "lines": 95,
+    "sha256": "1eb85fbb0d8ce554d8a0a2c061905671ac64116a12ded3e89c55b9cf9573c0f9",
+    "exports": [
+      "CategoryPage"
+    ],
+    "imports": [
+      "next/navigation",
+      "@/data/ipa-data",
+      "lucide-react",
+      "react",
+      "@/hooks/useIPAScores"
+    ]
+  },
+  {
+    "path": "src/app/speaking/ipa-pronounciation/page.tsx",
+    "bytes": 4826,
+    "lines": 110,
+    "sha256": "8ae7ae7acd088a19c189b264fc8a1fbeabcf57a48836445c9ef80f401b5dcdb9",
+    "exports": [
+      "IpaPronunciationPage"
+    ],
+    "imports": [
+      "next/navigation",
+      "@/components/ui/Card",
+      "@/data/ipa-data",
+      "lucide-react"
+    ]
+  },
+  {
+    "path": "src/app/speaking/layout.tsx",
+    "bytes": 969,
+    "lines": 27,
+    "sha256": "bd829b3f9bde4866266d5646b9f8bb546ea5ebf29c60b46c3d406c2f52d1277f",
+    "exports": [
+      "metadata",
+      "SpeakingLayout"
+    ],
+    "imports": [
+      "next"
+    ]
+  },
+  {
+    "path": "src/app/speaking/page.tsx",
+    "bytes": 901,
+    "lines": 13,
+    "sha256": "19092832715da1617a1833e5d461bb00803ec95f4fdb3e9bfce39fafd0e4675c",
+    "exports": [
+      "Page"
+    ],
+    "imports": [
+      "@/components/PageHeader",
+      "@/components/FeatureLink",
+      "lucide-react"
+    ]
+  },
+  {
+    "path": "src/app/speaking/roleplay/page.tsx",
+    "bytes": 34549,
+    "lines": 919,
+    "sha256": "87abb527a15e6eed5347c619e9c5f283064b6541a2714e4542ae18d965868422",
+    "exports": [
+      "RoleplayPage"
+    ],
+    "imports": [
+      "react",
+      "@/hooks/useSpeechInput",
+      "@/hooks/useSettings",
+      "@/services/tts"
+    ]
+  },
+  {
+    "path": "src/app/vocabulary/flashcards/page.tsx",
+    "bytes": 2709,
+    "lines": 91,
+    "sha256": "20db55d75b4df1cba7e6a90bc72b2146d86620f17c4e58f83854ce593a5f871c",
+    "exports": [
+      "FlashcardsPage"
+    ],
+    "imports": [
+      "@/hooks/useFlashcards",
+      "@/hooks/useSettings",
+      "@/hooks/useWords",
+      "@/components/Flashcard",
+      "@/components/ui/Card",
+      "@/components/ui/Button",
+      "lucide-react"
+    ]
+  },
+  {
+    "path": "src/app/vocabulary/layout.tsx",
+    "bytes": 909,
+    "lines": 27,
+    "sha256": "4b4cdc3be6d54f9d005ecb465a714f38f4327d22d591d7f6d940df7068c126e3",
+    "exports": [
+      "metadata",
+      "VocabularyLayout"
+    ],
+    "imports": [
+      "next"
+    ]
+  },
+  {
+    "path": "src/app/vocabulary/my-words/page.tsx",
+    "bytes": 12104,
+    "lines": 309,
+    "sha256": "88a472ab701aa8a42ed338025b9e4e8b8c263f10ababfe18430f1bbb3732e4e8",
+    "exports": [
+      "MyWordsPage"
+    ],
+    "imports": [
+      "react",
+      "next/navigation",
+      "@/types",
+      "@/hooks/useWords",
+      "@/hooks/useSettings",
+      "@/hooks/useTTS",
+      "@/components/ui/Card",
+      "@/components/ui/SpeakerIcon",
+      "@/components/ui/Button",
+      "@/components/ExampleSentence",
+      "lucide-react",
+      "sonner",
+      "@/components/speaking/IPAPracticeModal",
+      "@/data/ipa-data",
+      "@/services/wordPronunciation",
+      "react"
+    ]
+  },
+  {
+    "path": "src/app/vocabulary/page.tsx",
+    "bytes": 1064,
+    "lines": 16,
+    "sha256": "ebf151192633164dda265ffe846ba262e05ec9ccfd2c4ee1793e5ad3dda3be7f",
+    "exports": [
+      "VocabularyPage"
+    ],
+    "imports": [
+      "@/components/PageHeader",
+      "@/components/FeatureLink",
+      "lucide-react",
+      "@/hooks/useWords"
+    ]
+  },
+  {
+    "path": "src/components/ExampleSentence.tsx",
+    "bytes": 969,
+    "lines": 39,
+    "sha256": "120fa18b6531f9717e2b7d94d6e58524ae29f6aa8dcbfb63626c7f78916112e7",
+    "exports": [
+      "ExampleSentenceCard"
+    ],
+    "imports": [
+      "@/types",
+      "./ui/SpeakerIcon"
+    ]
+  },
+  {
+    "path": "src/components/FeatureLink.tsx",
+    "bytes": 912,
+    "lines": 11,
+    "sha256": "a812f5f42a083f0ba824fd76d26ead979fd1ef398468ff673d5f1e1fffb57269",
+    "exports": [
+      "FeatureLink"
+    ],
+    "imports": [
+      "next/link",
+      "lucide-react"
+    ]
+  },
+  {
+    "path": "src/components/Flashcard.tsx",
+    "bytes": 9194,
+    "lines": 244,
+    "sha256": "fa5899fb8d5bd940cb579cabd330c76aa0824383c401b8a325113b978bd7f9ca",
+    "exports": [
+      "Flashcard"
+    ],
+    "imports": [
+      "react",
+      "@/types",
+      "./ui/SpeakerIcon",
+      "@/hooks/useTTS"
+    ]
+  },
+  {
+    "path": "src/components/InstallPWA.tsx",
+    "bytes": 3604,
+    "lines": 114,
+    "sha256": "52141fb7bb59b119f8fdf26d1b53eea5bee6b22a942922cc4e202f8f835fc968",
+    "exports": [
+      "InstallPWA"
+    ],
+    "imports": [
+      "react",
+      "./ui/Button",
+      "lucide-react"
+    ]
+  },
+  {
+    "path": "src/components/Navigation.tsx",
+    "bytes": 8109,
+    "lines": 228,
+    "sha256": "be96ee1495f10fc257f4c03abfffbb970387f26182f0704428df69b6df834d34",
+    "exports": [
+      "Navigation"
+    ],
+    "imports": [
+      "next/link",
+      "next/image",
+      "next/navigation",
+      "lucide-react",
+      "./manga/KawaiiSound"
+    ]
+  },
+  {
+    "path": "src/components/PageHeader.tsx",
+    "bytes": 450,
+    "lines": 8,
+    "sha256": "43b3229f0872beb42d6c0d99f1031d81afdda60b049e31950e8565064604c4e8",
+    "exports": [
+      "PageHeader"
+    ],
+    "imports": [
+      "react"
+    ]
+  },
+  {
+    "path": "src/components/SettingsProvider.tsx",
+    "bytes": 2815,
+    "lines": 60,
+    "sha256": "eb1b4a35407e643d45ee4136769d494ce1f6a5be3927970de595785135009603",
+    "exports": [
+      "SettingsPatch",
+      "SettingsContext",
+      "SettingsProvider"
+    ],
+    "imports": [
+      "react",
+      "@/types",
+      "@/constants/settings",
+      "@/services/storage",
+      "sonner"
+    ]
+  },
+  {
+    "path": "src/components/SiteFooter.tsx",
+    "bytes": 635,
+    "lines": 18,
+    "sha256": "6a54266475c27765d1aee9c2274652946187f0239f115e67872b074b72f24ff2",
+    "exports": [
+      "SiteFooter"
+    ],
+    "imports": [
+      "lucide-react"
+    ]
+  },
+  {
+    "path": "src/components/WebVitalsReporter.tsx",
+    "bytes": 616,
+    "lines": 12,
+    "sha256": "22982396757f50715c49e5de178c16094c6cc11df61f0fc80cbbf34020bcce31",
+    "exports": [
+      "WebVitalsReporter"
+    ],
+    "imports": [
+      "next/web-vitals"
+    ]
+  },
+  {
+    "path": "src/components/WordResult.tsx",
+    "bytes": 8052,
+    "lines": 232,
+    "sha256": "b223979ad16ecb4092ce3326771a69d7e19acad0860daeb2e7f3730e68d5f4a6",
+    "exports": [
+      "WordResult"
+    ],
+    "imports": [
+      "@/types",
+      "./ui/Card",
+      "./ui/SpeakerIcon",
+      "./ui/Button",
+      "./ExampleSentence",
+      "lucide-react",
+      "@/hooks/useTTS"
+    ]
+  },
+  {
+    "path": "src/components/listening/dictation/DictationInput.tsx",
+    "bytes": 4577,
+    "lines": 127,
+    "sha256": "abd9048ac0015c33a01932d09fafba29541ae3c11dd2e07acac0041ae28def92",
+    "exports": [
+      "DictationInput"
+    ],
+    "imports": [
+      "lucide-react"
+    ]
+  },
+  {
+    "path": "src/components/listening/dictation/DictationPlayer.tsx",
+    "bytes": 2175,
+    "lines": 78,
+    "sha256": "71003bb932035e32ed1c1ea6283ddef9103ab248ffc29a007ef4ca383fc7d8b8",
+    "exports": [
+      "DictationPlayer"
+    ],
+    "imports": [
+      "react-youtube",
+      "lucide-react",
+      "@/types/dictation",
+      "react"
+    ]
+  },
+  {
+    "path": "src/components/listening/dictation/HistorySidebar.tsx",
+    "bytes": 5328,
+    "lines": 145,
+    "sha256": "6ee5af05dce72f510038b87b7ea3cd693c30a142943e7cb74b554c0c022bc722",
+    "exports": [
+      "HistorySidebar"
+    ],
+    "imports": [
+      "@/types/dictation",
+      "lucide-react"
+    ]
+  },
+  {
+    "path": "src/components/listening/dictation/NewSessionView.tsx",
+    "bytes": 6131,
+    "lines": 153,
+    "sha256": "b00ac644fe4ee5c83cc281ab0614172e29008e476a2b10b6a85a1a252879c578",
+    "exports": [
+      "NewSessionView"
+    ],
+    "imports": [
+      "react",
+      "next/navigation",
+      "lucide-react",
+      "next/link"
+    ]
+  },
+  {
+    "path": "src/components/manga/ChibiMascot.tsx",
+    "bytes": 5743,
+    "lines": 165,
+    "sha256": "a06a32c5448952ee3996992045f6b2653671bcea2f0a3ea46541d9d1a0d451da",
+    "exports": [
+      "MascotMood",
+      "ChibiMascot"
+    ],
+    "imports": [
+      "react",
+      "next/image",
+      "framer-motion",
+      "./KawaiiSound"
+    ]
+  },
+  {
+    "path": "src/components/manga/KawaiiSound.ts",
+    "bytes": 3260,
+    "lines": 131,
+    "sha256": "247371ca8d430435c4e32ad5f8273c62af2f9f27a0ecf9a106dd2142db72c3be",
+    "exports": [
+      "kawaiiSound"
+    ],
+    "imports": []
+  },
+  {
+    "path": "src/components/manga/MouseSparkles.tsx",
+    "bytes": 4009,
+    "lines": 139,
+    "sha256": "3279c735519eff99e4790ce3120687b42729cea04390138026179c2863891baa",
+    "exports": [
+      "MouseSparkles"
+    ],
+    "imports": [
+      "react"
+    ]
+  },
+  {
+    "path": "src/components/manga/SparkleCursor.tsx",
+    "bytes": 3471,
+    "lines": 123,
+    "sha256": "0706fc68065ac778c3325bfc63deb6d0193c6ddeb6b5c3fee249173728f3d43f",
+    "exports": [
+      "SparkleCursor"
+    ],
+    "imports": [
+      "react"
+    ]
+  },
+  {
+    "path": "src/components/reading/ArticleReader.tsx",
+    "bytes": 42342,
+    "lines": 1017,
+    "sha256": "5a51cdaa29d8634becf5aedea995b221235651243e0193d608a9a16b3ae02383",
+    "exports": [
+      "ArticleReader"
+    ],
+    "imports": [
+      "react",
+      "next/image",
+      "@/hooks/useParagraphTranslation",
+      "./article/WordItem",
+      "lucide-react",
+      "@/services/storage",
+      "@/services/tts",
+      "@/types",
+      "@/services/dictionary",
+      "@/services/translation",
+      "@/hooks/useWords",
+      "@/types",
+      "@/services/pronunciation",
+      "@/types/reading",
+      "./article/ReaderControls",
+      "./article/WordTooltip",
+      "./article/VocabularyList",
+      "./article/ArticleImage",
+      "./article/ArticleHeader"
+    ]
+  },
+  {
+    "path": "src/components/reading/article/ArticleHeader.tsx",
+    "bytes": 2781,
+    "lines": 90,
+    "sha256": "19f7c6176cce0687fe7a531e41db9645dcdc3065317fed588cafc7092357147d",
+    "exports": [
+      "ArticleHeader"
+    ],
+    "imports": [
+      "lucide-react"
+    ]
+  },
+  {
+    "path": "src/components/reading/article/ArticleImage.tsx",
+    "bytes": 4114,
+    "lines": 126,
+    "sha256": "5bf9c676388f702a474b0e1f69997d5c682c190d1300a6ddc33bfcd1f7b662b2",
+    "exports": [
+      "ArticleImage"
+    ],
+    "imports": [
+      "react",
+      "lucide-react"
+    ]
+  },
+  {
+    "path": "src/components/reading/article/ArticleParagraph.tsx",
+    "bytes": 5402,
+    "lines": 141,
+    "sha256": "9caced34bba9a6359ccec0d3f2f30aace5a344ff9535c6c129076baca51b712c",
+    "exports": [],
+    "imports": [
+      "react",
+      "lucide-react"
+    ]
+  },
+  {
+    "path": "src/components/reading/article/ArticleThumbnail.tsx",
+    "bytes": 614,
+    "lines": 12,
+    "sha256": "52c35a95ffc34a0aaf037d302bf3c2ecca6433ca57ba46e8bbde3a02c7ee916e",
+    "exports": [
+      "ArticleThumbnail"
+    ],
+    "imports": [
+      "next/image",
+      "react"
+    ]
+  },
+  {
+    "path": "src/components/reading/article/ReaderControls.tsx",
+    "bytes": 7896,
+    "lines": 193,
+    "sha256": "9133550951ec239114f4085adc2a5bd8fb4f26684fd0c0e6ba584a97e13c07cb",
+    "exports": [
+      "ReaderControls"
+    ],
+    "imports": [
+      "lucide-react",
+      "react"
+    ]
+  },
+  {
+    "path": "src/components/reading/article/VocabularyList.tsx",
+    "bytes": 1273,
+    "lines": 34,
+    "sha256": "a2c1f938a6d82ae71742c3017eaa41de0ebd899bb72a8c4c76e0dedc55feb1b9",
+    "exports": [
+      "VocabularyList"
+    ],
+    "imports": [
+      "react",
+      "lucide-react"
+    ]
+  },
+  {
+    "path": "src/components/reading/article/WordItem.tsx",
+    "bytes": 2720,
+    "lines": 90,
+    "sha256": "8cbd99d67a62ce6c94732401799762f389cd9b5ead2f2db6abe523a5b04e12dc",
+    "exports": [],
+    "imports": [
+      "react"
+    ]
+  },
+  {
+    "path": "src/components/reading/article/WordTooltip.tsx",
+    "bytes": 8566,
+    "lines": 170,
+    "sha256": "06c4c47a8a1219bdde6940590001ac7dd6606460521daacf3175bf9a8046ac18",
+    "exports": [
+      "WordTooltip"
+    ],
+    "imports": [
+      "@/hooks/useDialogFocus",
+      "react",
+      "react-dom",
+      "lucide-react",
+      "@/types",
+      "@/services/dictionary"
+    ]
+  },
+  {
+    "path": "src/components/roleplay/ChatInput.tsx",
+    "bytes": 6662,
+    "lines": 176,
+    "sha256": "35f7f685ac1ed3b33f6550d8ae4670a73277eb1bc7be00528d8dcc64f4d3b1f2",
+    "exports": [
+      "ChatInput"
+    ],
+    "imports": [
+      "lucide-react",
+      "react"
+    ]
+  },
+  {
+    "path": "src/components/roleplay/ChatView.tsx",
+    "bytes": 7101,
+    "lines": 199,
+    "sha256": "a0ae3e12b387a4704e5cba6edcc29a4c8f41e2f22d36dff261e96c3122ffb6be",
+    "exports": [
+      "ChatView"
+    ],
+    "imports": [
+      "lucide-react",
+      "@/types/roleplay",
+      "./MessageBubble",
+      "./ChatInput",
+      "./ObjectivesPanel",
+      "./utils"
+    ]
+  },
+  {
+    "path": "src/components/roleplay/MessageBubble.tsx",
+    "bytes": 14485,
+    "lines": 344,
+    "sha256": "f7d2f566b7ffaf315fee75bc07e24457477de2ed52d46de6b5e0c633dd5fd79b",
+    "exports": [
+      "MessageBubble"
+    ],
+    "imports": [
+      "lucide-react",
+      "@/types/roleplay",
+      "./utils"
+    ]
+  },
+  {
+    "path": "src/components/roleplay/ObjectivesPanel.tsx",
+    "bytes": 4289,
+    "lines": 112,
+    "sha256": "d6cded66b904335554990669c6f49e7295332e9b0746c6f671ef565761a97e5d",
+    "exports": [
+      "ObjectivesPanel"
+    ],
+    "imports": [
+      "lucide-react",
+      "react",
+      "@/types/roleplay"
+    ]
+  },
+  {
+    "path": "src/components/roleplay/Sidebar.tsx",
+    "bytes": 5054,
+    "lines": 130,
+    "sha256": "664636cf26961baf1a808926827d2f370f6b69dd63487ffd5ef9c08966486d6f",
+    "exports": [
+      "Sidebar"
+    ],
+    "imports": [
+      "lucide-react",
+      "@/components/ui/CircularProgress",
+      "./utils"
+    ]
+  },
+  {
+    "path": "src/components/roleplay/WelcomeScreen.tsx",
+    "bytes": 8665,
+    "lines": 210,
+    "sha256": "083288d779e28b22647aaea115b3901ae5329561fc67ce65c737a3a0dd224474",
+    "exports": [
+      "WelcomeScreen"
+    ],
+    "imports": [
+      "react",
+      "next/navigation",
+      "lucide-react",
+      "./utils"
+    ]
+  },
+  {
+    "path": "src/components/roleplay/index.ts",
+    "bytes": 359,
+    "lines": 7,
+    "sha256": "263424c4914dda1f8d6829c70b655c6360ff264e1fa9640ff743a75835b4ebea",
+    "exports": [],
+    "imports": []
+  },
+  {
+    "path": "src/components/roleplay/utils.ts",
+    "bytes": 13480,
+    "lines": 404,
+    "sha256": "de9cc3dbfe041db99279db9c572db93f5b25a24e3a07f2c3e01c8ae7fff44fd6",
+    "exports": [
+      "HistoryItem",
+      "SpeechRecognitionEvent",
+      "SpeechRecognitionResultList",
+      "SpeechRecognitionResult",
+      "SpeechRecognitionAlternative",
+      "SpeechRecognition",
+      "STORAGE_KEY",
+      "HISTORY_KEY",
+      "MAX_HISTORY",
+      "QUICK_PROMPTS",
+      "QUICK_PROMPTS_OPINIONS",
+      "generateId",
+      "createEmptySession",
+      "saveSession",
+      "loadSession",
+      "loadHistory",
+      "saveHistory",
+      "saveSessionToHistory",
+      "calculateFinalScore",
+      "loadSessionFromHistory",
+      "saveSessionWithId",
+      "deleteFromHistory",
+      "parseUserRequest",
+      "extractPlainText",
+      "formatTimeAgo",
+      "getNextCEFRLevel",
+      "getTwoStepsCEFRLevel",
+      "getAssessment"
+    ],
+    "imports": [
+      "@/types/roleplay"
+    ]
+  },
+  {
+    "path": "src/components/settings/AboutSettings.tsx",
+    "bytes": 920,
+    "lines": 30,
+    "sha256": "18da515271a97349f515fd208e7cb679a0d222acd6f8b06907dc64b27fa461ef",
+    "exports": [
+      "AboutSettings"
+    ],
+    "imports": [
+      "@/components/ui/Card"
+    ]
+  },
+  {
+    "path": "src/components/settings/AppInstallation.tsx",
+    "bytes": 682,
+    "lines": 22,
+    "sha256": "e065e3e420e98ae3efa42210c709e29ce89d0c91ec502c2656e8d6894cd1c993",
+    "exports": [
+      "AppInstallation"
+    ],
+    "imports": [
+      "@/components/ui/Card",
+      "@/components/InstallPWA",
+      "lucide-react"
+    ]
+  },
+  {
+    "path": "src/components/settings/AppearanceSettings.tsx",
+    "bytes": 2623,
+    "lines": 28,
+    "sha256": "46faeac7ddc293b029d9ccb61a79dc8ada7acd86fd00567f1d43d006bb1282a9",
+    "exports": [
+      "AppearanceSettings"
+    ],
+    "imports": [
+      "lucide-react",
+      "@/hooks/useSettings",
+      "@/components/ui/Card"
+    ]
+  },
+  {
+    "path": "src/components/settings/AvailableVoices.tsx",
+    "bytes": 3111,
+    "lines": 87,
+    "sha256": "e58c64c26b80c32b72bd51d43aa1102f18740ed84ae6713f171557ce1c548620",
+    "exports": [
+      "AvailableVoices"
+    ],
+    "imports": [
+      "@/types",
+      "@/components/ui/Card",
+      "@/components/ui/Button",
+      "sonner"
+    ]
+  },
+  {
+    "path": "src/components/settings/ChangelogModal.tsx",
+    "bytes": 24717,
+    "lines": 448,
+    "sha256": "f1a2f48c758eef51e376a7325405432f3fdc63687ace2cb3225cc3edbcad321a",
+    "exports": [
+      "ChangelogModal"
+    ],
+    "imports": [
+      "react",
+      "@/hooks/useDialogFocus"
+    ]
+  },
+  {
+    "path": "src/components/settings/DataManagement.tsx",
+    "bytes": 3265,
+    "lines": 108,
+    "sha256": "c3fb46ac825fc2c0be9acbe397b3537f4e61ff3a135a2142d17e2204adc6793d",
+    "exports": [
+      "DataManagement"
+    ],
+    "imports": [
+      "@/components/ui/Card",
+      "@/components/ui/Button",
+      "lucide-react",
+      "react",
+      "sonner",
+      "@/services/dataTransfer"
+    ]
+  },
+  {
+    "path": "src/components/settings/GeminiSettings.tsx",
+    "bytes": 2578,
+    "lines": 77,
+    "sha256": "544e3855e0a09403178f72820398c4c1de72a81b3ea80eb20cdf3a9e56720c5a",
+    "exports": [
+      "GeminiSettings"
+    ],
+    "imports": [
+      "@/types",
+      "@/components/ui/Card",
+      "@/components/ui/Button",
+      "@/components/ui/Input",
+      "lucide-react",
+      "react",
+      "sonner"
+    ]
+  },
+  {
+    "path": "src/components/settings/SpeakingModeSettings.tsx",
+    "bytes": 3139,
+    "lines": 69,
+    "sha256": "362eb4e8c2ff4ab5794c034b06da5ef7cc3bdb028ea059abbe50c2db4c3ae553",
+    "exports": [
+      "SpeakingModeSettings"
+    ],
+    "imports": [
+      "@/types",
+      "@/components/ui/Card"
+    ]
+  },
+  {
+    "path": "src/components/settings/StorageSettings.tsx",
+    "bytes": 3775,
+    "lines": 119,
+    "sha256": "bfb95a0bf1affc9430917c978a14bf7514b5170b3fbcfe7909a022fc66c516c4",
+    "exports": [
+      "StorageSettings"
+    ],
+    "imports": [
+      "@/components/ui/Card",
+      "@/components/ui/Button",
+      "lucide-react",
+      "@/services/storage",
+      "@/services/dataTransfer",
+      "sonner",
+      "react"
+    ]
+  },
+  {
+    "path": "src/components/settings/SupadataSettings.tsx",
+    "bytes": 2611,
+    "lines": 77,
+    "sha256": "adfd3216f8d5dc2342e3f77c7af906381bce27d8e59b377ef4fd23576f65cfcb",
+    "exports": [
+      "SupadataSettings"
+    ],
+    "imports": [
+      "@/types",
+      "@/components/ui/Card",
+      "@/components/ui/Button",
+      "@/components/ui/Input",
+      "lucide-react",
+      "react",
+      "sonner"
+    ]
+  },
+  {
+    "path": "src/components/settings/VoiceProviderSettings.tsx",
+    "bytes": 8386,
+    "lines": 217,
+    "sha256": "33e86312e9175651120fe8a62d7a064e77c0c5a5a6636755456ed61397f1f10e",
+    "exports": [
+      "VoiceProviderSettings"
+    ],
+    "imports": [
+      "@/types",
+      "@/components/ui/Card",
+      "@/components/ui/Button",
+      "lucide-react",
+      "react",
+      "sonner"
+    ]
+  },
+  {
+    "path": "src/components/skills/SkillRadarChart.tsx",
+    "bytes": 7020,
+    "lines": 208,
+    "sha256": "d4730c1e7dbdf3ee1996f142f211a65364f6952534e7c025d34b999e2db3bbfe",
+    "exports": [
+      "SkillRadarChart"
+    ],
+    "imports": []
+  },
+  {
+    "path": "src/components/speaking/IPAPracticeModal.tsx",
+    "bytes": 23269,
+    "lines": 647,
+    "sha256": "2893cfbdabe63335e7085493beb7324d1d43d67ef61322a389a9dbfa8755071d",
+    "exports": [
+      "IPAPracticeModal"
+    ],
+    "imports": [
+      "react",
+      "lucide-react",
+      "@/data/ipa-data",
+      "@/services/tts",
+      "@/hooks/useSettings",
+      "@/components/roleplay/utils",
+      "@/hooks/useDialogFocus"
+    ]
+  },
+  {
+    "path": "src/components/ui/Button.tsx",
+    "bytes": 1607,
+    "lines": 61,
+    "sha256": "52f5a56099f13378563a985f773dc2c12336fc965dd2a5bc3b68604c51604f99",
+    "exports": [
+      "Button"
+    ],
+    "imports": [
+      "react",
+      "lucide-react"
+    ]
+  },
+  {
+    "path": "src/components/ui/Card.tsx",
+    "bytes": 1752,
+    "lines": 72,
+    "sha256": "b5cda828fba795eb2b4c78dd9b67348d247b704a4d5f34d13978810d7e766b45",
+    "exports": [
+      "Card",
+      "CardHeader",
+      "CardTitle",
+      "CardContent"
+    ],
+    "imports": [
+      "react"
+    ]
+  },
+  {
+    "path": "src/components/ui/CircularProgress.tsx",
+    "bytes": 1535,
+    "lines": 51,
+    "sha256": "2d9c180f7619d10cb7b0b07a4b388a4ea81dfcd38b8a4d262d43e15a7e2da15c",
+    "exports": [
+      "CircularProgress"
+    ],
+    "imports": [
+      "react"
+    ]
+  },
+  {
+    "path": "src/components/ui/Input.tsx",
+    "bytes": 1852,
+    "lines": 62,
+    "sha256": "1b1d67c4514bcc7845d20a753301a5af006af24ed580655f0a01ab81d2039bcf",
+    "exports": [],
+    "imports": [
+      "react",
+      "lucide-react"
+    ]
+  },
+  {
+    "path": "src/components/ui/SpeakerIcon.tsx",
+    "bytes": 1865,
+    "lines": 75,
+    "sha256": "486313db000355f122803e04b5fb2e98f9c2a62258b5e9e5bf25bb613adef515",
+    "exports": [
+      "SpeakerIcon"
+    ],
+    "imports": [
+      "lucide-react"
+    ]
+  },
+  {
+    "path": "src/constants/ai.ts",
+    "bytes": 815,
+    "lines": 27,
+    "sha256": "2f233698757652dc7b93ec4a6af59eda0c94468c812cc56fd2849ffab4967d9d",
+    "exports": [
+      "GEMINI_MODELS",
+      "GEMINI_MODEL",
+      "DEFAULT_AI_CONFIG"
+    ],
+    "imports": []
+  },
+  {
+    "path": "src/constants/settings.ts",
+    "bytes": 214,
+    "lines": 7,
+    "sha256": "87da831753d10931864de5123965fa269e0acedc6f12eae47d3c05a545beaef6",
+    "exports": [
+      "DEFAULT_SETTINGS"
+    ],
+    "imports": [
+      "@/types"
+    ]
+  },
+  {
+    "path": "src/data/basic-vocabulary.ts",
+    "bytes": 30329,
+    "lines": 515,
+    "sha256": "e195c18994b701b3b32141176f5fa06072a1431736f927697dfa974704003300",
+    "exports": [
+      "BASIC_VOCABULARY",
+      "ACADEMIC_VOCABULARY",
+      "ADVANCED_VOCABULARY",
+      "IDIOMS_AND_PHRASES",
+      "COMPLEX_GRAMMAR_PATTERNS"
+    ],
+    "imports": []
+  },
+  {
+    "path": "src/data/ipa-data.ts",
+    "bytes": 46621,
+    "lines": 928,
+    "sha256": "10b35fbaf781019a82ccb6a2e2348c7ccf989b73798dd2a72d3d140f65342dd5",
+    "exports": [
+      "IpaExample",
+      "IpaSound",
+      "IpaCategory",
+      "ipaData"
+    ],
+    "imports": []
+  },
+  {
+    "path": "src/data/newsData.ts",
+    "bytes": 1249,
+    "lines": 58,
+    "sha256": "371286d10b41b5b3324849a5d14f870153d8835791d15e66e3edd8d33434ad57",
+    "exports": [
+      "NewsSite",
+      "newsSites",
+      "NewsArticle",
+      "ArticleDetail"
+    ],
+    "imports": []
+  },
+  {
+    "path": "src/hooks/useCancellableTimer.ts",
+    "bytes": 641,
+    "lines": 17,
+    "sha256": "9e3a408c1b5a45e8298b7d79bd88f9961408067076f43688649621539858992e",
+    "exports": [
+      "useCancellableTimer"
+    ],
+    "imports": [
+      "react"
+    ]
+  },
+  {
+    "path": "src/hooks/useDialogFocus.ts",
+    "bytes": 1444,
+    "lines": 27,
+    "sha256": "4198405ca1cae3ba00d81c0986a6000dc3b0165a0c093480658f9fe58bc2e6e0",
+    "exports": [
+      "useDialogFocus"
+    ],
+    "imports": [
+      "react"
+    ]
+  },
+  {
+    "path": "src/hooks/useFlashcards.ts",
+    "bytes": 4458,
+    "lines": 152,
+    "sha256": "becf00521866e58744f33dfab1f2b3aad995dc24070913896d742dbb9a64cbde",
+    "exports": [
+      "useFlashcards"
+    ],
+    "imports": [
+      "react",
+      "@/types",
+      "@/services/storage",
+      "./useWords"
+    ]
+  },
+  {
+    "path": "src/hooks/useIPAScores.ts",
+    "bytes": 1356,
+    "lines": 62,
+    "sha256": "7dc76917142dde1f1414852acab91aeeef098b9c2936714a4b86b7e950fe56d5",
+    "exports": [
+      "IPAScore",
+      "useIPAScores"
+    ],
+    "imports": [
+      "react"
+    ]
+  },
+  {
+    "path": "src/hooks/useParagraphTranslation.ts",
+    "bytes": 1550,
+    "lines": 31,
+    "sha256": "a51fc81e59a4a611ffb6be69f64800b39a2a0d9f47ef3fa9a79b6cefd02a78e4",
+    "exports": [
+      "useParagraphTranslation"
+    ],
+    "imports": [
+      "react",
+      "@/lib/async-cache"
+    ]
+  },
+  {
+    "path": "src/hooks/useSettings.ts",
+    "bytes": 1652,
+    "lines": 38,
+    "sha256": "e33ac6ed55b5988b6b349af125b30b4ef1b1c381f679181caa35febf47900213",
+    "exports": [
+      "useSettings"
+    ],
+    "imports": [
+      "react",
+      "@/types",
+      "@/components/SettingsProvider"
+    ]
+  },
+  {
+    "path": "src/hooks/useSpeechInput.ts",
+    "bytes": 12168,
+    "lines": 302,
+    "sha256": "f5e5e177c256d4154ed23fb70492c096d09652c10525f61b280792e853a4a3e5",
+    "exports": [
+      "useSpeechInput"
+    ],
+    "imports": [
+      "react",
+      "@/types",
+      "@/components/roleplay/utils"
+    ]
+  },
+  {
+    "path": "src/hooks/useTTS.ts",
+    "bytes": 2317,
+    "lines": 92,
+    "sha256": "9d84d271c7502815054bcb23069c3928b5a63fa7ee46e3df9144027a2cc21805",
+    "exports": [
+      "useTTS"
+    ],
+    "imports": [
+      "react",
+      "@/types",
+      "@/services/tts"
+    ]
+  },
+  {
+    "path": "src/hooks/useWords.ts",
+    "bytes": 2171,
+    "lines": 88,
+    "sha256": "a985a835c06ac9cc2566e8da0736f6ccac0abd8f5e726508757d2901f4416823",
+    "exports": [
+      "useWords"
+    ],
+    "imports": [
+      "react",
+      "@/types",
+      "@/lib/spaced-repetition"
+    ]
+  },
+  {
+    "path": "src/lib/async-cache.ts",
+    "bytes": 867,
+    "lines": 20,
+    "sha256": "9acafad2910b39b7ec67b2dd2d9de85ebb4fa14b5339c2314cfc4bed745b1d9c",
+    "exports": [
+      "createAsyncCache"
+    ],
+    "imports": []
+  },
+  {
+    "path": "src/lib/backup.ts",
+    "bytes": 4217,
+    "lines": 69,
+    "sha256": "51ce3f7842a1a2f4eab9e8e65bff4426bf3408b62281bbb36059a1455835f630",
+    "exports": [
+      "withoutCredentials",
+      "mergeBackupSettings",
+      "assertBackup"
+    ],
+    "imports": [
+      "@/types"
+    ]
+  },
+  {
+    "path": "src/lib/examples.ts",
+    "bytes": 740,
+    "lines": 25,
+    "sha256": "44c37302ea7cd21a6af5eb5179da4075ef3cb44840174bcb1d8c92b1d2aa64fd",
+    "exports": [
+      "ExampleCategory",
+      "ExampleWithTranslation",
+      "processExamples",
+      "getNoExamplesMessage"
+    ],
+    "imports": []
+  },
+  {
+    "path": "src/lib/http.ts",
+    "bytes": 861,
+    "lines": 16,
+    "sha256": "a26be7857a96ba5275564206d68305a8aff2b1c3955d0de13df4be25dff08211",
+    "exports": [
+      "fetchJSON",
+      "withDeadline"
+    ],
+    "imports": []
+  },
+  {
+    "path": "src/lib/spaced-repetition.ts",
+    "bytes": 2922,
+    "lines": 116,
+    "sha256": "bdd9b89f4d811dd6125d9c42abd74e0fa27912ffc50160889fb9353bb89fc02f",
+    "exports": [
+      "createFlashcardState",
+      "calculateNextReview",
+      "getIntervalLabel",
+      "getRatingLabel",
+      "getNextIntervalPreview"
+    ],
+    "imports": [
+      "@/types"
+    ]
+  },
+  {
+    "path": "src/services/autocomplete.ts",
+    "bytes": 1334,
+    "lines": 44,
+    "sha256": "9f65c9fbab0fb66053e79cca1f388d43e20a66f01298aea6280611f61980a082",
+    "exports": [
+      "WordSuggestion",
+      "getWordSuggestions",
+      "getWordSuggestionsDebounced"
+    ],
+    "imports": []
+  },
+  {
+    "path": "src/services/dataTransfer.ts",
+    "bytes": 14839,
+    "lines": 394,
+    "sha256": "249c78a0a844d3eaa3bff3f1b3b73d149b3d7f795b04c39ac30aa0d7b6714079",
+    "exports": [
+      "exportData",
+      "importData"
+    ],
+    "imports": [
+      "@/types",
+      "@/types/roleplay",
+      "@/hooks/useIPAScores",
+      "@/types/reading",
+      "@/types/dictation",
+      "./readingStorage",
+      "@/lib/backup"
+    ]
+  },
+  {
+    "path": "src/services/dictionary.ts",
+    "bytes": 3910,
+    "lines": 133,
+    "sha256": "e0d399142fa73fde0b4b9f8e01bae713d1ac5430b019d33cca7c68472a2459b6",
+    "exports": [
+      "DictionaryResult",
+      "lookupWord",
+      "extractPhonetics",
+      "extractExamplesFromEntry"
+    ],
+    "imports": [
+      "@/types",
+      "@/lib/http"
+    ]
+  },
+  {
+    "path": "src/services/grammar.ts",
+    "bytes": 2948,
+    "lines": 101,
+    "sha256": "68b9243ad39f180c5e4e4ffb6e54f33d551ac08954e34397138f43b1f81f833d",
+    "exports": [
+      "GrammarError",
+      "GrammarCheckResult",
+      "checkGrammar"
+    ],
+    "imports": []
+  },
+  {
+    "path": "src/services/pronunciation.ts",
+    "bytes": 4006,
+    "lines": 111,
+    "sha256": "8d63d0901dd686510f918fc1aae4c64e7da2f068092e1032ce57ab10d71dd988",
+    "exports": [
+      "getVietnamesePronunciation",
+      "getCachedPronunciation",
+      "cachePronunciation"
+    ],
+    "imports": [
+      "@google/generative-ai"
+    ]
+  },
+  {
+    "path": "src/services/readingStorage.ts",
+    "bytes": 3063,
+    "lines": 66,
+    "sha256": "2144aa331969b60660de6b2e0d8d263237373e4c6a937d7bd6604bf7cf49d783",
+    "exports": [
+      "READING_STORAGE_KEY",
+      "loadReadingHistory",
+      "loadReadingStory",
+      "saveReadingStory",
+      "deleteReadingStory",
+      "getReadingBackup"
+    ],
+    "imports": [
+      "@/types/reading"
+    ]
+  },
+  {
+    "path": "src/services/skillAssessment.ts",
+    "bytes": 13117,
+    "lines": 346,
+    "sha256": "c72ee931fa961027719fec8214f4dfa02bcc85df796552bd794f3d263024d3a1",
+    "exports": [
+      "CEFR_LEVELS",
+      "LISTENING_QUESTIONS",
+      "SPEAKING_TASKS",
+      "getStoredSkillProfile",
+      "saveSkillProfile",
+      "getStoredRoadmap",
+      "saveRoadmap",
+      "generateDefaultRoadmap"
+    ],
+    "imports": []
+  },
+  {
+    "path": "src/services/storage.ts",
+    "bytes": 5048,
+    "lines": 158,
+    "sha256": "06c0ac99d8fcd519099e9ffb1f7de7f817bd76fdaa38282c4e6092ad23362b40",
+    "exports": [
+      "getDB",
+      "saveWord",
+      "getWord",
+      "getWordByText",
+      "getAllWords",
+      "deleteWord",
+      "saveFlashcard",
+      "getFlashcard",
+      "getDueFlashcards",
+      "getAllFlashcards",
+      "generateAudioCacheKey",
+      "getCachedAudio",
+      "cacheAudio",
+      "getSettings",
+      "saveSettings",
+      "clearAudioCache"
+    ],
+    "imports": [
+      "idb",
+      "@/constants/settings",
+      "@/types"
+    ]
+  },
+  {
+    "path": "src/services/translation.ts",
+    "bytes": 1380,
+    "lines": 45,
+    "sha256": "1cd8cff2c8ccbd16296afa05edbf030146152855115fb05930fc90d412d38a86",
+    "exports": [
+      "TranslationResult",
+      "translateToVietnamese",
+      "translateBatch"
+    ],
+    "imports": [
+      "@/lib/http"
+    ]
+  },
+  {
+    "path": "src/services/tts/browser.ts",
+    "bytes": 11747,
+    "lines": 321,
+    "sha256": "1c2f5238b2701b0b32e77a482e72b6e6d09f4118ccde4a7ca426459795074716",
+    "exports": [
+      "getVoices",
+      "speak",
+      "cancel",
+      "setVolume"
+    ],
+    "imports": [
+      "@/types"
+    ]
+  },
+  {
+    "path": "src/services/tts/edge.ts",
+    "bytes": 4644,
+    "lines": 103,
+    "sha256": "e565318bc4d7109c1e7a810d7eec21772e05e7dc78b2f09afc44cfd550b7a1ff",
+    "exports": [
+      "EDGE_VOICES",
+      "getVoices",
+      "cancel",
+      "speak"
+    ],
+    "imports": [
+      "@/types"
+    ]
+  },
+  {
+    "path": "src/services/tts/elevenlabs.ts",
+    "bytes": 1804,
+    "lines": 73,
+    "sha256": "ca7f9d0b91d059a977a3e7341ad816a583b2574d3a5e558012667e7b4770c2c0",
+    "exports": [
+      "getVoices",
+      "synthesize",
+      "speak"
+    ],
+    "imports": [
+      "@/types"
+    ]
+  },
+  {
+    "path": "src/services/tts/index.ts",
+    "bytes": 13936,
+    "lines": 428,
+    "sha256": "bfc70fd56f2d0a4ee658814c525aa300728e033143482468fb3ce93cffa23d24",
+    "exports": [
+      "isAudioCancellation",
+      "suspendAudioContext",
+      "stopCurrentAudio",
+      "pauseCurrentAudio",
+      "resumeCurrentAudio",
+      "setTTSVolume",
+      "getVoices",
+      "speakSentence",
+      "playURL",
+      "playAudioFromUrl",
+      "createSpeakerVoiceMap",
+      "speakConversationLine",
+      "speakWithEdgeTTS"
+    ],
+    "imports": [
+      "@/types",
+      "@/services/storage",
+      "./browser",
+      "./elevenlabs",
+      "./murf",
+      "./speechma",
+      "./puter",
+      "./edge",
+      "@/types/reading"
+    ]
+  },
+  {
+    "path": "src/services/tts/murf.ts",
+    "bytes": 1994,
+    "lines": 78,
+    "sha256": "a7ceb57bedff8ab6a40a7c93cd3bea2b578bdb023798dca2dacb989d0f6c92ff",
+    "exports": [
+      "getVoices",
+      "synthesize",
+      "speak"
+    ],
+    "imports": [
+      "@/types"
+    ]
+  },
+  {
+    "path": "src/services/tts/puter.ts",
+    "bytes": 6732,
+    "lines": 192,
+    "sha256": "4af24425bf104d1ef30f0c1b29fe85ad9441d45b260b10b8a05cfa5b8293cf94",
+    "exports": [
+      "signIn",
+      "getVoices",
+      "speak"
+    ],
+    "imports": [
+      "@/types"
+    ]
+  },
+  {
+    "path": "src/services/tts/speechma.ts",
+    "bytes": 2078,
+    "lines": 67,
+    "sha256": "e381ec2dc26b78e8d75fae59af557183e840d2291d61ab7fd679f135240cbc93",
+    "exports": [
+      "getVoices",
+      "synthesize",
+      "speak"
+    ],
+    "imports": [
+      "@/types"
+    ]
+  },
+  {
+    "path": "src/services/wordPronunciation.ts",
+    "bytes": 1726,
+    "lines": 73,
+    "sha256": "74d2fbc2babec2ff309c149ce118a616c3681de0f3d6b3e9cfa34082fd56eb7f",
+    "exports": [
+      "getWordScores",
+      "getWordScore",
+      "saveWordScore",
+      "deleteWordScore"
+    ],
+    "imports": [
+      "@/types"
+    ]
+  },
+  {
+    "path": "src/types/dictation.ts",
+    "bytes": 7729,
+    "lines": 254,
+    "sha256": "eb5a5770f392e40ccc57607fabd83ac8c89bee007abdbb8e823c292b3c64bd14",
+    "exports": [
+      "DictationLevel",
+      "TranscriptSegment",
+      "DictationSession",
+      "DictationHistoryItem",
+      "estimateLevel",
+      "calculateTotalDuration"
+    ],
+    "imports": []
+  },
+  {
+    "path": "src/types/index.ts",
+    "bytes": 2817,
+    "lines": 134,
+    "sha256": "48c0b2c4febb206dd9e876faa2cb86bf6d468a5d1085b37289c06d296bf2f64e",
+    "exports": [
+      "Phonetic",
+      "Definition",
+      "Meaning",
+      "DictionaryEntry",
+      "ExampleSentence",
+      "SavedWord",
+      "FlashcardState",
+      "TTSProvider",
+      "TTSSettings",
+      "VoiceConfig",
+      "Voice",
+      "AudioCacheEntry",
+      "RoleplaySettings",
+      "AppSettings",
+      "ReviewRating",
+      "WordPronunciationScore"
+    ],
+    "imports": []
+  },
+  {
+    "path": "src/types/reading.ts",
+    "bytes": 2632,
+    "lines": 84,
+    "sha256": "3496614c62d9ff64372e86a8b4dfa78f7ab4cc6694de025e6f6ba69fc2d6ef27",
+    "exports": [
+      "CEFRLevel",
+      "IELTSLevel",
+      "ReadingMode",
+      "VoicePair",
+      "SpeakerGender",
+      "ConversationLine",
+      "VocabularyWord",
+      "GeneratedStory",
+      "ReadingHistoryItem",
+      "GenerateStoryRequest",
+      "GenerateStoryResponse",
+      "CEFR_READING_SPEED",
+      "calculateTargetWordCount"
+    ],
+    "imports": []
+  },
+  {
+    "path": "src/types/roleplay.ts",
+    "bytes": 6042,
+    "lines": 218,
+    "sha256": "c0afd489c17d5eb4fcd2039efb2f049fc991393f255b01e3eaf5b4e09b7576d6",
+    "exports": [
+      "SpeakingType",
+      "RoleplayMode",
+      "CEFRLevel",
+      "IELTSBand",
+      "ScenarioRules",
+      "RoleplayObjective",
+      "RoleplayScenario",
+      "OpinionQuestion",
+      "RoleplayMessage",
+      "DetailedAssessment",
+      "RoleplayAssessment",
+      "RoleplaySession",
+      "GenerateScenarioRequest",
+      "ContinueRoleplayRequest",
+      "RegenerateSuggestionsRequest",
+      "GenerateOpinionRequest",
+      "ContinueOpinionRequest",
+      "RoleplayAPIRequest",
+      "ContinueCustomQARequest",
+      "GenerateScenarioResponse",
+      "GenerateOpinionResponse",
+      "ContinueRoleplayResponse",
+      "RegenerateSuggestionsResponse"
+    ],
+    "imports": []
+  },
+  {
+    "path": "src/types/skills.ts",
+    "bytes": 2566,
+    "lines": 108,
+    "sha256": "64e5d93885c9f7621567dd035f3344ed4bf475fcb288d5d351df63afe47e8e16",
+    "exports": [
+      "CEFRLevel",
+      "SpeakingBreakdown",
+      "ListeningBreakdown",
+      "AssessmentSnapshot",
+      "SkillProfile",
+      "ExerciseType",
+      "PlannedExercise",
+      "RoadmapWeek",
+      "LearningRoadmap",
+      "ListeningQuestion",
+      "SpeakingTask"
+    ],
+    "imports": []
+  },
+  {
+    "path": "scripts/check-docs.mjs",
+    "bytes": 1593,
+    "lines": 32,
+    "sha256": "3ca450abf83620a1a60dc79fd7ae8b05ebb84a96b0eddee18996b151507d86d7",
+    "exports": [],
+    "imports": [
+      "node:fs",
+      "node:path"
+    ]
+  },
+  {
+    "path": "scripts/check-performance.mjs",
+    "bytes": 1558,
+    "lines": 27,
+    "sha256": "dbf39177dacf91bc83c158a465f74d837a685fb8bd37c660b279fbbebf706e2c",
+    "exports": [],
+    "imports": [
+      "node:fs",
+      "node:path"
+    ]
+  },
+  {
+    "path": "scripts/performance.mjs",
+    "bytes": 2980,
+    "lines": 46,
+    "sha256": "190403bb2e3104bb86752b011e082132f5e7f47b86f9dc04fd1d4b227519a5b5",
+    "exports": [],
+    "imports": [
+      "node:child_process",
+      "node:fs",
+      "node:path"
+    ]
+  },
+  {
+    "path": "tests/audio-lifecycle.test.ts",
+    "bytes": 4355,
+    "lines": 98,
+    "sha256": "65dd7c883f21364b9544e11019d5d5d200e922840a8e2376817824e5da3e8841",
+    "exports": [],
+    "imports": [
+      "node:test",
+      "node:assert/strict",
+      "../src/services/tts"
+    ]
+  },
+  {
+    "path": "tests/data-contracts.test.ts",
+    "bytes": 6901,
+    "lines": 117,
+    "sha256": "cd01bb6d31ead7cbaf391e9d4aab006354c19dfdecd4ccd2877119a9da6e736d",
+    "exports": [],
+    "imports": [
+      "node:test",
+      "node:assert/strict",
+      "../src/services/storage",
+      "../src/services/dataTransfer",
+      "../src/services/readingStorage",
+      "../src/lib/backup",
+      "../src/lib/async-cache",
+      "../src/types"
+    ]
+  },
+  {
+    "path": "tests/e2e/app.spec.ts",
+    "bytes": 12079,
+    "lines": 184,
+    "sha256": "6866b1cac03534093d77c9daa1f772c74faf7f76c2931bc77adffe1da21bdde8",
+    "exports": [],
+    "imports": [
+      "@playwright/test"
+    ]
+  }
+]

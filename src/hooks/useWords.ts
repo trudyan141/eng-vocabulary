@@ -1,14 +1,13 @@
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
-import { SavedWord, FlashcardState, ExampleSentence } from '@/types';
+import { SavedWord } from '@/types';
 import { 
   getAllWords, 
   saveWord as saveWordToDb, 
   deleteWord as deleteWordFromDb,
   getWordByText,
   saveFlashcard,
-  getFlashcard,
 } from '@/services/storage';
 import { createFlashcardState } from '@/lib/spaced-repetition';
 

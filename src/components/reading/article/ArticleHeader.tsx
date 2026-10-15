@@ -48,13 +48,13 @@ export default function ArticleHeader({
       {/* Metadata */}
       <div className="flex flex-wrap items-center gap-2 text-sm">
         {source && (
-          <span className="px-3 py-1 bg-violet-500/20 text-violet-400 rounded-full font-medium">
+          <span className="px-3 py-1 bg-blue-500/20 text-accent rounded-full font-medium">
             {source}
           </span>
         )}
-        {author && <span className="text-gray-400">by {author}</span>}
+        {author && <span className="text-muted">by {author}</span>}
         {pubDate && (
-          <span className="flex items-center gap-1 text-gray-500">
+          <span className="flex items-center gap-1 text-muted">
             <Clock size={14} /> {formatDate(pubDate)}
           </span>
         )}
@@ -64,16 +64,16 @@ export default function ArticleHeader({
       <div className="flex items-start gap-2 group mb-4">
         <button 
           onClick={onTitleClick} 
-          className="flex-shrink-0 mt-2 text-violet-400 hover:text-violet-300 transition-colors"
+          className="flex-shrink-0 mt-2 text-accent hover:text-accent transition-colors"
         >
           {isTitleActive && !isPaused ? <PauseCircle size={24} /> : <PlayCircle size={24} />}
         </button>
         <div className="flex-1 min-w-0">
-          <h1 className={`text-2xl md:text-3xl font-bold text-white leading-tight break-words transition-colors ${isTitleActive ? 'bg-violet-900/30 -mx-2 px-2 py-1 rounded' : ''}`}>
+          <h1 className={`text-2xl md:text-3xl font-bold text-ink leading-tight break-words transition-colors ${isTitleActive ? 'bg-accent-soft -mx-2 px-2 py-1 rounded' : ''}`}>
             {title}
           </h1>
           {isTitleActive && autoTranslate && (
-            <div className="text-blue-300 text-base italic mt-2 -mx-2 px-2 py-2 bg-blue-900/20 rounded border-l-2 border-blue-500">
+            <div className="text-accent text-base italic mt-2 -mx-2 px-2 py-2 bg-accent-soft rounded border-l-2 border-blue-500">
               {translationLoading ? (
                 <span className="flex items-center gap-2">
                   <Loader2 size={14} className="animate-spin"/> Translating...

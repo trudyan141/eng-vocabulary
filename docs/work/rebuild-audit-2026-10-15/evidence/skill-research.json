@@ -1,0 +1,208 @@
+{
+  "checked": "2026-10-15",
+  "repositories": [
+    {
+      "full_name": "anthropics/skills",
+      "html_url": "https://github.com/anthropics/skills",
+      "stargazers_count": 181200,
+      "forks_count": 21445,
+      "pushed_at": "2026-10-09T18:45:52Z",
+      "archived": false,
+      "default_branch": "main",
+      "license": null,
+      "reviewed_revision": "dbd4588f9e1033efb41dad4bef2f7947c8993d44"
+    },
+    {
+      "full_name": "vercel-labs/agent-skills",
+      "html_url": "https://github.com/vercel-labs/agent-skills",
+      "stargazers_count": 32436,
+      "forks_count": 2831,
+      "pushed_at": "2026-10-14T17:58:45Z",
+      "archived": false,
+      "default_branch": "main",
+      "license": null,
+      "reviewed_revision": "063bee94c3f4df8453406c830b0a7df0f2860278"
+    },
+    {
+      "full_name": "addyosmani/web-quality-skills",
+      "html_url": "https://github.com/addyosmani/web-quality-skills",
+      "stargazers_count": 2941,
+      "forks_count": 256,
+      "pushed_at": "2026-08-24T21:07:36Z",
+      "archived": false,
+      "default_branch": "main",
+      "license": {
+        "key": "mit",
+        "name": "MIT License",
+        "spdx_id": "MIT",
+        "url": "https://api.github.com/licenses/mit",
+        "node_id": "MDc6TGljZW5zZTEz"
+      },
+      "reviewed_revision": "afa8da942115f2961fdbfa80807ea0b232ff6c00"
+    },
+    {
+      "full_name": "nextlevelbuilder/ui-ux-pro-max-skill",
+      "html_url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill",
+      "stargazers_count": 135899,
+      "forks_count": 14448,
+      "pushed_at": "2026-10-15T02:04:34Z",
+      "archived": false,
+      "default_branch": "main",
+      "license": {
+        "key": "mit",
+        "name": "MIT License",
+        "spdx_id": "MIT",
+        "url": "https://api.github.com/licenses/mit",
+        "node_id": "MDc6TGljZW5zZTEz"
+      },
+      "reviewed_revision": "56ea9cf174ed86786187daa9de0e6247cb0747e4"
+    },
+    {
+      "full_name": "obra/superpowers",
+      "html_url": "https://github.com/obra/superpowers",
+      "stargazers_count": 299217,
+      "forks_count": 26727,
+      "pushed_at": "2026-10-10T03:03:30Z",
+      "archived": false,
+      "default_branch": "main",
+      "license": {
+        "key": "mit",
+        "name": "MIT License",
+        "spdx_id": "MIT",
+        "url": "https://api.github.com/licenses/mit",
+        "node_id": "MDc6TGljZW5zZTEz"
+      },
+      "reviewed_revision": "bb92a77741419a4ab5f06e711a283343f1ada0c3"
+    },
+    {
+      "full_name": "gastownhall/beads",
+      "html_url": "https://github.com/gastownhall/beads",
+      "stargazers_count": 27887,
+      "forks_count": 1887,
+      "pushed_at": "2026-10-14T23:22:06Z",
+      "archived": false,
+      "default_branch": "main",
+      "license": {
+        "key": "mit",
+        "name": "MIT License",
+        "spdx_id": "MIT",
+        "url": "https://api.github.com/licenses/mit",
+        "node_id": "MDc6TGljZW5zZTEz"
+      },
+      "reviewed_revision": "7838c4b44992be20ad4b52db1a3d6f68e957c1af"
+    },
+    {
+      "full_name": "Fission-AI/OpenSpec",
+      "html_url": "https://github.com/Fission-AI/OpenSpec",
+      "stargazers_count": 71972,
+      "forks_count": 4919,
+      "pushed_at": "2026-10-15T00:18:09Z",
+      "archived": false,
+      "default_branch": "main",
+      "license": {
+        "key": "mit",
+        "name": "MIT License",
+        "spdx_id": "MIT",
+        "url": "https://api.github.com/licenses/mit",
+        "node_id": "MDc6TGljZW5zZTEz"
+      },
+      "reviewed_revision": "f80d860fc510ba4f51180c8ddde35b91b32de657"
+    },
+    {
+      "full_name": "openai/skills",
+      "html_url": "https://github.com/openai/skills",
+      "stargazers_count": 28077,
+      "forks_count": 1930,
+      "pushed_at": "2026-09-08T20:35:26Z",
+      "archived": false,
+      "default_branch": "main",
+      "license": null,
+      "reviewed_revision": "49f948faa9258a0c61caceaf225e179651397431"
+    },
+    {
+      "full_name": "gsd-build/get-shit-done",
+      "html_url": "https://github.com/gsd-build/get-shit-done",
+      "stargazers_count": 64295,
+      "forks_count": 5433,
+      "pushed_at": "2026-05-31T17:46:54Z",
+      "archived": true,
+      "default_branch": "main",
+      "license": {
+        "key": "mit",
+        "name": "MIT License",
+        "spdx_id": "MIT",
+        "url": "https://api.github.com/licenses/mit",
+        "node_id": "MDc6TGljZW5zZTEz"
+      },
+      "reviewed_revision": "bdcaab2c752d9a33a1a1ca9acf3a3c81fb991815"
+    },
+    {
+      "full_name": "DietrichGebert/ponytail",
+      "html_url": "https://github.com/DietrichGebert/ponytail",
+      "stargazers_count": 163697,
+      "forks_count": 8824,
+      "pushed_at": "2026-10-15T01:02:15Z",
+      "archived": false,
+      "default_branch": "main",
+      "license": {
+        "key": "mit",
+        "name": "MIT License",
+        "spdx_id": "MIT",
+        "url": "https://api.github.com/licenses/mit",
+        "node_id": "MDc6TGljZW5zZTEz"
+      },
+      "reviewed_revision": "84740e3d344b69b4a133201fa519eb37a62a2b2a"
+    },
+    {
+      "full_name": "OthmanAdi/planning-with-files",
+      "html_url": "https://github.com/OthmanAdi/planning-with-files",
+      "stargazers_count": 27456,
+      "forks_count": 2275,
+      "pushed_at": "2026-10-14T19:23:27Z",
+      "archived": false,
+      "default_branch": "master",
+      "license": {
+        "key": "mit",
+        "name": "MIT License",
+        "spdx_id": "MIT",
+        "url": "https://api.github.com/licenses/mit",
+        "node_id": "MDc6TGljZW5zZTEz"
+      },
+      "reviewed_revision": "96b79bf1d64f22ab5f68442e0a45704eef06ddfc"
+    },
+    {
+      "full_name": "muratcankoylan/Agent-Skills-for-Context-Engineering",
+      "html_url": "https://github.com/muratcankoylan/Agent-Skills-for-Context-Engineering",
+      "stargazers_count": 18136,
+      "forks_count": 1498,
+      "pushed_at": "2026-10-12T02:06:40Z",
+      "archived": false,
+      "default_branch": "main",
+      "license": {
+        "key": "mit",
+        "name": "MIT License",
+        "spdx_id": "MIT",
+        "url": "https://api.github.com/licenses/mit",
+        "node_id": "MDc6TGljZW5zZTEz"
+      },
+      "reviewed_revision": "9ff0c99108b36d3b886defd825d8ac1f47dba374"
+    },
+    {
+      "full_name": "Nutlope/inspo",
+      "html_url": "https://github.com/Nutlope/inspo",
+      "stargazers_count": 896,
+      "forks_count": 58,
+      "pushed_at": "2026-10-01T22:31:59Z",
+      "archived": false,
+      "default_branch": "main",
+      "license": {
+        "key": "mit",
+        "name": "MIT License",
+        "spdx_id": "MIT",
+        "url": "https://api.github.com/licenses/mit",
+        "node_id": "MDc6TGljZW5zZTEz"
+      },
+      "reviewed_revision": "0e1e6363f980eb303a75428bcf3de4969c69a7df"
+    }
+  ]
+}

@@ -12,8 +12,8 @@ interface SpeakerIconProps {
 }
 
 const sizeClasses = {
-  sm: 'w-7 h-7',
-  md: 'w-9 h-9',
+  sm: 'w-11 h-11',
+  md: 'w-11 h-11',
   lg: 'w-11 h-11',
 };
 
@@ -32,38 +32,29 @@ export default function SpeakerIcon({
   disabled = false,
 }: SpeakerIconProps) {
   const baseClasses = `
-    inline-flex items-center justify-center rounded-full
+    inline-flex items-center justify-center shrink-0 rounded-2xl
     transition-all duration-200 cursor-pointer
-    focus:outline-none focus:ring-2 focus:ring-violet-500 focus:ring-offset-2 focus:ring-offset-gray-900
+    focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent
     disabled:opacity-50 disabled:cursor-not-allowed
   `;
 
   const variantClasses = {
-    default: `
-      bg-gray-800 hover:bg-gray-700 
-      text-violet-400 hover:text-violet-300
-      border border-gray-700 hover:border-gray-600
-    `,
-    uk: `
-      bg-blue-900/50 hover:bg-blue-800/50
-      text-blue-400 hover:text-blue-300
-      border border-blue-800/50 hover:border-blue-700/50
-    `,
-    us: `
-      bg-red-900/50 hover:bg-red-800/50
-      text-red-400 hover:text-red-300
-      border border-red-800/50 hover:border-red-700/50
-    `,
+    default: 'bg-panel hover:bg-hover text-accent border-2 border-line-strong',
+    uk: 'bg-panel hover:bg-hover text-accent border-2 border-line-strong',
+    us: 'bg-surface hover:bg-hover text-accent border-2 border-line-strong',
   };
-
-  const playingClasses = isPlaying ? 'animate-pulse ring-2 ring-violet-500' : '';
+  const playingClasses = isPlaying ? 'ring-2 ring-accent ring-offset-2 ring-offset-surface' : '';
+  const accentLabel = variant === 'default' ? '' : ` (${variant.toUpperCase()})`;
 
   return (
     <button
+      type="button"
       onClick={onClick}
       disabled={disabled || isLoading}
       className={`${baseClasses} ${sizeClasses[size]} ${variantClasses[variant]} ${playingClasses}`}
-      aria-label={isPlaying ? 'Stop audio' : 'Play audio'}
+      aria-label={`${isPlaying ? 'Stop audio' : 'Play audio'}${accentLabel}`}
+      title={`${isPlaying ? 'Stop audio' : 'Play audio'}${accentLabel}`}
+      aria-pressed={isPlaying}
     >
       {isLoading ? (
         <Loader2 size={iconSizes[size]} className="animate-spin" />

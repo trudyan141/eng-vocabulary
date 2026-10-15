@@ -1,0 +1,42 @@
+# Training runner · approved target
+
+Entry `/skills/training`; [identity/provider](roadmap.md), [save transaction](skills-data.md). Renderer registry is exhaustive over the nine-value union in `src/types/skills.ts`. Unsupported types show recovery, never silently alias to another exercise.
+
+## Common runner
+
+Resolve spec→validated content→checkpoint; states loading/generating/ready/answering/evaluating/feedback/saving/completed/error. Shared header/back, current item, player/rate, hint, typed/recorded response, Check/Retry/Next and explicit saved/error status. Back retains exact roadmap/day/revision or standalone origin. One active audio/mic owner, one timer; navigation/unmount/Escape/background/pause cancels requests/playback/recognition/timers. Audio input requires gesture/permission.
+
+Checkpoint input debounced ≤500ms and flushed on blur/pause/step transitions; do not claim beforeunload guarantees async persistence. On storage failure retain the visible draft and warn; retry same attempt. Active time accrues only foreground, unpaused, active practice (cap idle gaps 30s); background and provider wait excluded. Record intervals, not wall-clock since page opened.
+
+Empty/whitespace/silence/missing required response is ungradable: show guidance, no score or completion. Correct/incorrect requires real scoring output. Objective text normalization: Unicode/case/spacing/punctuation with declared alternative answers; preserve actual word errors, do not accept substring/fuzzy match as universally correct. Keep raw response and normalized compare. Retry retains draft; revealed hints/answers are logged as assisted attempts. Skip is recorded as skipped, never counted correct/mastered; day can be traversed but summary shows incomplete mastery.
+
+Grade result before commit; save graded attempt+event+checkpoint atomically, then celebrate/Next. Re-click/reload replay cannot add a second event. Feedback includes explanation and measurable limitation. Successful provider response with failed save remains unsaved; retry save does not regenerate/regrade unnecessarily.
+
+## Renderer/content/evidence matrix
+
+| Type | Validated content and interaction | Evidence before completion |
+|---|---|---|
+| `connected_speech` | script/audio, target chunks, accepted answers + explanation; listen/type/compare | nonempty response per item, correct/incorrect/assisted/skipped and saved cursor |
+| `speed_listener` | script, bounded speeds, gist/detail MCQ keys, optional replay | selected answer scores and actual listening rounds |
+| `dictation_pro` | segmented audio/transcript/timecodes; per-segment diff/input | every visited segment has response/status, no video-form substitution |
+| `vocab_in_context` | passage/audio, target words, cloze/context choices and keys | context answer/meaning feedback; never redirected to unrelated dictation |
+| `shadow_master` | audio+chunks/timing, explicit record/replay or labelled text-only alternative | actual recording/transcript/timing references; unsupported acoustic metrics null |
+| `speaking_sprint_432` | one topic, three active-time rounds 4/3/2 min, prep/pause/replay | separate response/duration for each round, no fake shadow alias or word-count fluency |
+| `vocab_activator` | frozen word set + scenario/constraints | whole-word/inflection coverage plus contextual language evaluation; raw evidence retained |
+| `forbidden_word` | topic, blacklist, paraphrase hints and explicit matching rules | nonempty response; token-level forbidden spans; no substring false positives or empty 90 |
+| `sentence_builder` | chunks/target words, accepted variants/rubric and context | assembled/typed sentence, grammar/meaning feedback and saved attempt |
+
+Objective tasks may grade locally with versioned keys. Open language tasks use validated rubric provider results or explicit “chưa đánh giá”; typed mode is usable but never pretends microphone/acoustic analysis. A submitted evidence-only task can be saved completed-without-acoustic-score, not assigned a default 80. Progress selectors distinguish traversal from correctness and mastered work.
+
+## Interaction contract
+
+Use [approved design system](../design/system.md) and the [Pami/copy/sound matrix](../work/rebuild-audit-2026-10-15/motion-sound-mascot-vi.md). Prototype five-sentence exact matching and in-memory state must never become production personalization/storage. Feedback must work with motion/sound/Pami off. Correct cue only after validation, completion celebration only after committed completion; no forced animation wait.
+
+Proof per renderer: generate/curated provenance→answer→grade→save→reload→resume/next, blank invalid, wrong retry, hint/skip, audio/timer cancel, stale response and failed-save retry. Include browser tests for every registry key, not only a unit union assertion.
+
+## Practice level and audio follow-up · 15/10/2026
+`/practice` displays separate Listening/Speaking suggestions from the latest profile, marks absent/self-selected estimates, and lets the learner pick A1–C2 per skill. Quick Listening types use Listening; productive types use Speaking. An explicit `level` query chooses a new standalone identity without mutating assessment/roadmap or old saved work. Curated v2 has differentiated scripts/prompts for all six bands; old cached curated v1 remains unchanged and warns about its limited level differentiation. Difficulty is an authored practice target, not CEFR certification. External news/videos retain publisher difficulty.
+
+Skills audio starts at1.0 per new player and uses the shared selected TTS provider/voice. It shows preparation until the provider's actual HTML playing / speech onstart event; waves run only during active playback and continue for its duration. Changing rate during preparation/playback restarts the same sample; changing it while stopped does not autoplay. Selected-voice failure is shown instead of silently switching provider. Stop/Escape/navigation/hidden tab cancel pending and active work; late callbacks cannot restart visual playback.
+
+Practice follow-up: the nine level-aware activities are the first content on `/practice`, grouped by Listening/Speaking. Level selection and a collapsible explanation precede them. `Practice your way` links follow below in compact illustrated rows. Activity cards use existing optimized Pami expressions and semantic surface/accent tokens across Sunshine/Sakura/Mint/Night, preserving hide-mascot and reduced-motion preferences.

@@ -1,0 +1,10 @@
+# Checkpoint · audio-practice-pami
+2026-10-15: implementation complete locally on codex/local-app-rebuild HEAD426c8883d4ba268edd0e3ffea558a90195f3f074. Extensive prior dirty work and previous news fixes preserved. See task_plan.md/findings.md/evidence.json.
+
+Implemented: true playback-event-driven waves and loading/error states, stable cancellation/ref ownership, rate1.0/default + active restart at changed rate, selected settings voice/provider with no silent substitution. Independent Listening/Speaking band choice on /practice, explicit runner target/provenance, six-band authored v2 content; old opened work preserved. Masked existing key/model panel + safe model-list/synthetic JSON check; server compatibility corrected and failures classified. Global draggable Pami with keyboard/reset/hide, finite silent emotions, reduced-motion/visibility/audio/input guards and safe mobile title/control space.
+
+Live proof: user's existing key stayed redacted; key/model-list succeeded; responseFormat initially failed400; primary responseMimeType+responseJsonSchema succeeded on SAME key/model gemini-3.8-flash. No new key needed. Real Edge Emma voice from settings showed preparing→playing;1.25restart→playing with active waves;Escape stopped. No live learner answer submission or mic access.
+
+Checks: npm run check (68tests), final Turbopack production build + scoped lint,39 integration/browser tests (one intentional skip), final layout11tests (one intentional skip), final matrix with saved theme assertions and title collision check. Screenshots reviewed. git diff --check clean. Build tooling temporarily appended isolated generated type paths to tsconfig; removed only those added paths, preserving prior config.
+
+Next: user can refresh localhost:3001 and review. Own production verification processes stopped after final checks; pre-existing dev server retained. Limits: viewport emulation, authored CEFR not calibrated, live provider full lesson not certified, old saved content intentionally immutable. No remote action.

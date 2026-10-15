@@ -1,0 +1,26 @@
+{
+  "taskId": "W2-FLOW",
+  "result": "pass",
+  "checks": [
+    "FLOW",
+    "AUDIO"
+  ],
+  "inputs": {
+    "files": {
+      "docs/features/training.md": "42c9e4f568d3fbc796f304628727958156acea668089512fc0c334a422956faf",
+      "docs/features/roadmap.md": "06aa17453c35167fd4e280256cbd2709ba314208549902fb75584e48787047cc",
+      "src/app/skills/training/page.tsx": "d692e464657206ce1f1e3d54336c384d9f62c68cd7d40f340815bb88a4bc62b3",
+      "src/app/skills/roadmap/page.tsx": "3124fca5d549f2c081b3011cc1b865607183510f0cc136dc3ee9029684716bdb",
+      "src/app/skills/page.tsx": "90d06ad411b36ecb7ec6040c71497ef13c7f6597e61a533b7c655b04f8dadb86",
+      "src/hooks/useTTS.ts": "d5f4885dde74d3099c059b575f6705e3c354ad7bcc7a6fcc1f60568570d1f4b7",
+      "package.json": "b502205d5c11bc9fa84f0a69206163fef164f0a7dc4f71efe587b1036456db92",
+      "package-lock.json": "76904d4991911d8b9f489c022a1bc618b5aa13940cab08049b3dec86b154996d"
+    },
+    "head": "426c8883d4ba268edd0e3ffea558a90195f3f074",
+    "runtime": "Node24.19/npm11.6"
+  },
+  "summary": "Actual mobile roadmap \u2192 generated connected-speech \u2192 blank/wrong/correct \u2192 persisted draft/reload \u2192 saved completion/reload \u2192 actual next sprint verified in Chrome. Screenshot connected-complete-mobile.png. Production webpack build passed. Added atomic restart and bounded round timer; 15 targeted grade/generation/storage tests and typecheck pass. Full production matrix belongs W3/W5.",
+  "limits": [
+    "Local implementation/fixtures, live provider/physical devices/HTTPS PWA remain separately unverified unless specified."
+  ]
+}

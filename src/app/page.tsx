@@ -10,8 +10,11 @@ import { getWordByText } from '@/services/storage';
 import { useWords } from '@/hooks/useWords';
 import { useSettings } from '@/hooks/useSettings';
 import WordResult from '@/components/WordResult';
-import { Loader2, Sparkles, Search, Zap } from 'lucide-react';
+import ChibiMascot from '@/components/manga/ChibiMascot';
+import { Loader2, Search, ArrowRight, BookOpen, Headphones, Mic, Library, ArrowUpRight, Bookmark, Sparkles } from 'lucide-react';
+import Link from 'next/link';
 import { toast } from 'sonner';
+import { withDeadline } from '@/lib/http';
 
 export default function SearchPage() {
   const [query, setQuery] = useState('');
@@ -34,18 +37,25 @@ export default function SearchPage() {
   const [suggestions, setSuggestions] = useState<WordSuggestion[]>([]);
   const [showSuggestions, setShowSuggestions] = useState(false);
   
-  const { addWord, isWordSaved } = useWords();
+  const { addWord, words } = useWords();
+  const requestRef = useRef(0);
+  const searchedQuery = useRef('');
+  const searchController = useRef<AbortController | null>(null);
+  useEffect(() => () => { requestRef.current++; searchController.current?.abort(); }, []);
+  const [activeSuggestion, setActiveSuggestion] = useState(-1);
   const { settings } = useSettings();
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    inputRef.current?.focus();
+    if (window.matchMedia('(min-width: 768px)').matches) inputRef.current?.focus();
   }, []);
 
   // Autocomplete effect
   useEffect(() => {
     if (query.length >= 2) {
-      getWordSuggestionsDebounced(query, (newSuggestions) => {
+      return getWordSuggestionsDebounced(query, (newSuggestions) => {
+        if (query.trim().toLowerCase() === searchedQuery.current) return;
+        setActiveSuggestion(-1);
         setSuggestions(newSuggestions);
         setShowSuggestions(newSuggestions.length > 0);
       });
@@ -60,17 +70,27 @@ export default function SearchPage() {
     setShowSuggestions(false);
   };
 
-  const handleSearch = useCallback(async () => {
-    const word = query.trim().toLowerCase();
+  const handleSearch = useCallback(async (searchTerm?: string) => {
+    const word = (searchTerm ?? query).trim().toLowerCase();
     if (!word) return;
 
+    searchController.current?.abort();
+    const controller = new AbortController();
+    searchController.current = controller;
+    const requestId = ++requestRef.current;
+    setQuery(word);
+    searchedQuery.current = word;
+    setSuggestions([]);
+    setTranslating(false);
+    setShowSuggestions(false);
     setLoading(true);
     setError(null);
     setResult(null);
 
     try {
       // 1. First check if word exists in our saved words (local DB)
-      const savedWord = await getWordByText(word);
+      const savedWord = await withDeadline(getWordByText(word), 1_500).catch(() => undefined);
+      if (requestId !== requestRef.current) return;
       
       if (savedWord) {
         // Word found in local DB - use cached data
@@ -88,8 +108,8 @@ export default function SearchPage() {
           usIpa: savedWord.usIpa,
           ukAudioUrl: savedWord.ukAudioUrl,
           usAudioUrl: savedWord.usAudioUrl,
-          vietnamesePronunciation: cachedPronunciation?.vietnamesePronunciation,
-          stressNote: cachedPronunciation?.stressNote,
+          vietnamesePronunciation: savedWord.vietnamesePronunciation || cachedPronunciation?.vietnamesePronunciation,
+          stressNote: savedWord.stressNote || cachedPronunciation?.stressNote,
         });
         setIsSaved(true);
         setLoading(false);
@@ -97,7 +117,8 @@ export default function SearchPage() {
       }
 
       // 2. If not in DB, lookup from dictionary API
-      const lookupResult = await lookupWord(word);
+      const lookupResult = await lookupWord(word, controller.signal);
+      if (requestId !== requestRef.current) return;
       
       if (!lookupResult.success || !lookupResult.data) {
         setError(lookupResult.error || 'Word not found');
@@ -115,7 +136,7 @@ export default function SearchPage() {
       }));
 
       // Check cached pronunciation first
-      let cachedPronunciation = getCachedPronunciation(word);
+      const cachedPronunciation = getCachedPronunciation(word);
       
       setResult({
         entry,
@@ -126,45 +147,33 @@ export default function SearchPage() {
         ...phonetics,
       });
 
-      const saved = await isWordSaved(word);
-      setIsSaved(saved);
+      setIsSaved(words.some(saved => saved.word.toLowerCase() === word));
+      setLoading(false);
 
       // 3. Translate and get pronunciation in background
       setTranslating(true);
       try {
         const definitionTranslations = new Map<string, string>();
         
-        // Translate definitions
-        for (const meaning of entry.meanings.slice(0, 3)) {
-          const firstDef = meaning.definitions[0]?.definition;
-          if (firstDef) {
-            const translation = await translateToVietnamese(firstDef);
-            if (translation) {
-              definitionTranslations.set(firstDef, translation);
-            }
-          }
-        }
-        
-        // Translate examples
-        const translatedExamples = await Promise.all(
-          examples.map(async (ex) => {
-            const translation = await translateToVietnamese(ex.text);
-            return { ...ex, vietnameseTranslation: translation };
-          })
-        );
+        const definitions = entry.meanings.slice(0, 3).map(meaning => meaning.definitions[0]?.definition).filter(Boolean);
+        const [translatedDefinitions, translatedExamples] = await Promise.all([
+          Promise.all(definitions.map(async text => [text, await translateToVietnamese(text, controller.signal)] as const)),
+          Promise.all(examples.map(async (ex, index) => index < 4 ? ({ ...ex, vietnameseTranslation: await translateToVietnamese(ex.text, controller.signal) }) : ex)),
+        ]);
+        for (const [text, translation] of translatedDefinitions) if (translation) definitionTranslations.set(text, translation);
+        if (requestId !== requestRef.current) return;
+        setResult(prev => prev ? { ...prev, examples: translatedExamples, definitionTranslations } : null);
 
         // Get Vietnamese pronunciation from Gemini if not cached
         let pronunciationResult = cachedPronunciation;
-        console.log('Gemini API Key from settings:', settings.geminiApiKey ? 'exists' : 'missing');
         if (!pronunciationResult && settings.geminiApiKey) {
-          console.log('Calling getVietnamesePronunciation...');
           try {
-            pronunciationResult = await getVietnamesePronunciation(
+            pronunciationResult = await withDeadline(getVietnamesePronunciation(
               word,
               phonetics.ukIpa || phonetics.usIpa,
               settings.geminiApiKey
-            );
-            console.log('Pronunciation result:', pronunciationResult);
+            ), 8_000);
+
             
             // Cache the pronunciation
             if (pronunciationResult) {
@@ -182,6 +191,7 @@ export default function SearchPage() {
           }
         }
 
+        if (requestId !== requestRef.current) return;
         setResult(prev => prev ? {
           ...prev,
           examples: translatedExamples,
@@ -192,19 +202,27 @@ export default function SearchPage() {
       } catch (err) {
         console.error('Translation error:', err);
       } finally {
-        setTranslating(false);
+        if (requestId === requestRef.current) setTranslating(false);
       }
     } catch (err) {
-      setError('Failed to lookup word. Please try again.');
+      if (requestId === requestRef.current) setError('Could not look up this word. Check your connection and try again.');
       console.error(err);
     } finally {
-      setLoading(false);
+      if (requestId === requestRef.current) setLoading(false);
     }
-  }, [query, isWordSaved, settings.geminiApiKey]);
+  }, [query, words, settings.geminiApiKey]);
 
-  const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === 'Enter') {
-      handleSearch();
+  const handleKeyDown = (event: React.KeyboardEvent) => {
+    if (event.key === 'Escape') setShowSuggestions(false);
+    if (showSuggestions && suggestions.length && ['ArrowDown', 'ArrowUp'].includes(event.key)) {
+      event.preventDefault();
+      setActiveSuggestion(index => event.key === 'ArrowDown' ? (index + 1) % suggestions.length : (index - 1 + suggestions.length) % suggestions.length);
+    }
+    if (event.key === 'Enter' && showSuggestions && activeSuggestion >= 0) {
+      event.preventDefault();
+      const word = suggestions[activeSuggestion].word;
+      setQuery(word);
+      void handleSearch(word);
     }
   };
 
@@ -252,168 +270,98 @@ export default function SearchPage() {
     }
   };
 
-  return (
-    <div className="min-h-screen relative">
-      {/* Background gradient */}
-      <div className="absolute inset-0 -z-10 bg-gradient-to-b from-violet-950/20 via-gray-950 to-gray-950" />
+  const practice = [
+    { href: '/reading', title: 'Something worth reading', detail: 'News & stories, with a dictionary at your fingertips.', icon: BookOpen, color: 'var(--lilac)', art: 'Aa' },
+    { href: '/listening/daily-dictation', title: 'Catch every word', detail: 'Listen, type, and train your ear for English.', icon: Headphones, color: 'var(--mint)', art: '♪' },
+    { href: '/speaking', title: 'Find the words out loud', detail: 'Conversations & pronunciation, at your pace.', icon: Mic, color: 'var(--peach)', art: '/ə/' },
+  ];
 
-      <div className="relative space-y-8 pt-8">
-        {/* Hero Section */}
-        <div className="text-center space-y-4">
-          {/* Logo */}
-          <div className="flex justify-center">
-            <img 
-              src="/logo.png" 
-              alt="CoachMyEnglish" 
-              className="w-40 h-40 md:w-52 md:h-52 object-cover rounded-full"
-            />
-          </div>
-          
-          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-violet-500/10 border border-violet-500/20 backdrop-blur-sm">
-            <Zap className="w-4 h-4 text-violet-400" />
-            <span className="text-xs text-violet-300 font-medium">AI-Powered Vocabulary</span>
-          </div>
-          
-          <p className="text-gray-400 text-lg max-w-md mx-auto">
-            Master English with OpenAI Human-like Voices, AI Speaking Coach & Smart Flashcards
-          </p>
+  return <div>
+    <header className="desk-header">
+      <div><p className="mb-2 lg:hidden !mt-0 font-bold !text-ink">CoachMyEnglish</p><h1>The language desk</h1><p>A place for the words you want to keep.</p></div>
+      <Link prefetch={false} href="/vocabulary/my-words" className="flex items-center gap-2 text-sm font-semibold text-muted hover:text-accent"><Bookmark size={18} /><span className="hidden sm:inline">Your collection</span><span className="grid size-8 place-items-center rounded-full bg-accent-soft text-accent">{words.length}</span></Link>
+    </header>
+    <form onSubmit={event => { event.preventDefault(); void handleSearch(); }}>
+      <label htmlFor="word-search" className="sr-only">Look up an English word</label>
+      <div className="relative">
+        <div className="desk-search">
+          <Search size={22} className="text-muted shrink-0" aria-hidden="true" />
+          <input id="word-search" ref={inputRef} type="search" value={query}
+            onChange={event => setQuery(event.target.value)} onKeyDown={handleKeyDown}
+            onFocus={() => suggestions.length > 0 && setShowSuggestions(true)} onBlur={() => setShowSuggestions(false)}
+            placeholder="What word is on your mind?" autoComplete="off" spellCheck={false}
+            role="combobox" aria-autocomplete="list" aria-expanded={showSuggestions}
+            aria-controls="word-suggestions" aria-activedescendant={activeSuggestion >= 0 ? `suggestion-${activeSuggestion}` : undefined} />
+          <button type="submit" disabled={loading || !query.trim()} aria-label="Look up word">
+            {loading ? <Loader2 size={19} className="animate-spin" /> : <><span className="hidden sm:inline">Look up</span><ArrowRight size={19} /></>}
+          </button>
         </div>
-
-        {/* Search Input */}
-        <div className="max-w-2xl mx-auto px-4">
-          <div className="relative group">
-            {/* Glow effect */}
-            <div className="absolute -inset-1 bg-gradient-to-r from-violet-600 via-fuchsia-600 to-pink-600 rounded-2xl opacity-30 blur-lg group-hover:opacity-50 transition-opacity duration-500" />
-            
-            <div className="relative flex items-center gap-2 p-2 pl-4 bg-gray-900/80 backdrop-blur-xl border border-gray-700/50 rounded-2xl shadow-2xl">
-              <input
-                ref={inputRef}
-                type="text"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                onKeyDown={handleKeyDown}
-                onFocus={() => suggestions.length > 0 && setShowSuggestions(true)}
-                onBlur={() => setTimeout(() => setShowSuggestions(false), 200)}
-                placeholder="Type a word to explore..."
-                className="flex-1 bg-transparent text-white text-lg placeholder-gray-500 py-3 border-none outline-none focus:outline-none focus:ring-0 focus:border-transparent"
-                style={{ boxShadow: 'none', outline: 'none', border: 'none' }}
-              />
-              
-              <button
-                onClick={handleSearch}
-                disabled={loading || !query.trim()}
-                className="flex items-center justify-center w-12 h-12 bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-500 hover:to-fuchsia-500 disabled:opacity-50 disabled:cursor-not-allowed text-white rounded-xl transition-all duration-300 hover:scale-105 active:scale-95 shadow-lg shadow-violet-500/25"
-              >
-                {loading ? (
-                  <Loader2 className="w-5 h-5 animate-spin" />
-                ) : (
-                  <Search size={20} />
-                )}
-              </button>
-            </div>
-
-            {/* Autocomplete Dropdown */}
-            {showSuggestions && suggestions.length > 0 && (
-              <div className="absolute z-50 left-0 right-0 mt-2 bg-gray-900/95 backdrop-blur-xl border border-gray-700/50 rounded-xl shadow-2xl overflow-hidden">
-                {suggestions.map((suggestion, index) => (
-                  <button
-                    key={`${suggestion.word}-${index}`}
-                    type="button"
-                    onMouseDown={(e) => {
-                      e.preventDefault();
-                      handleSelectSuggestion(suggestion.word);
-                    }}
-                    className="w-full px-4 py-3 text-left text-gray-200 hover:bg-violet-600/30 hover:text-white transition-colors flex items-center gap-3 border-b border-gray-800/50 last:border-b-0"
-                  >
-                    <Search size={16} className="text-gray-500" />
-                    <span>{suggestion.word}</span>
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
-        </div>
-
-        {/* Translation Status */}
-        {translating && (
-          <div className="flex items-center justify-center gap-2 text-sm text-violet-400">
-            <Loader2 className="animate-spin" size={16} />
-            <span>Translating to Vietnamese...</span>
-          </div>
-        )}
-
-        {/* Error */}
-        {error && (
-          <div className="max-w-2xl mx-auto px-4">
-            <div className="p-4 bg-red-900/30 border border-red-500/30 rounded-xl backdrop-blur-sm">
-              <p className="text-red-400 text-center">{error}</p>
-            </div>
-          </div>
-        )}
-
-        {/* Results */}
-        {result && (
-          <div className="px-4">
-            <WordResult
-              entry={result.entry}
-              examples={result.examples}
-              definitionTranslations={result.definitionTranslations}
-              ukIpa={result.ukIpa}
-              usIpa={result.usIpa}
-              ukAudioUrl={result.ukAudioUrl}
-              usAudioUrl={result.usAudioUrl}
-              vietnamesePronunciation={result.vietnamesePronunciation}
-              stressNote={result.stressNote}
-              pronunciationLoading={translating && !result.vietnamesePronunciation}
-              ttsSettings={settings.tts}
-              onSave={handleSave}
-              isSaved={isSaved}
-              saving={saving}
-            />
-          </div>
-        )}
-
-        {/* Empty State */}
-        {!loading && !result && !error && (
-          <div className="text-center py-12 space-y-6">
-            <div className="inline-flex items-center justify-center w-20 h-20 bg-gradient-to-br from-violet-500/20 to-fuchsia-500/20 rounded-full backdrop-blur-sm border border-violet-500/20">
-              <Sparkles className="text-violet-400" size={32} />
-            </div>
-            
-            <div className="space-y-2">
-              <p className="text-gray-300 font-medium">
-                Start exploring English vocabulary
-              </p>
-              <p className="text-gray-500 text-sm">
-                Search for words with pronunciation and Vietnamese translation
-              </p>
-            </div>
-            
-            {/* Quick search suggestions */}
-            <div className="flex flex-wrap justify-center gap-3 mt-6">
-              {['beautiful', 'incredible', 'serendipity', 'eloquent'].map((word) => (
-                <button
-                  key={word}
-                  onClick={() => {
-                    setQuery(word);
-                    setTimeout(handleSearch, 100);
-                  }}
-                  className="px-5 py-2.5 bg-gray-800/50 hover:bg-gray-700/50 border border-gray-700/50 hover:border-violet-500/30 rounded-xl text-sm text-gray-300 hover:text-white transition-all duration-300 backdrop-blur-sm"
-                >
-                  {word}
-                </button>
-              ))}
-            </div>
-
-            {/* Tip about Gemini API */}
-            {!settings.geminiApiKey && (
-              <p className="text-xs text-gray-500 mt-4">
-                💡 Add Gemini API key in Settings for Vietnamese pronunciation
-              </p>
-            )}
-          </div>
-        )}
+        {showSuggestions && suggestions.length > 0 && <ul id="word-suggestions" role="listbox" aria-label="Word suggestions" className="absolute z-30 mt-2 inset-x-0 rounded-xl border border-line bg-surface shadow-lg overflow-hidden">
+          {suggestions.map((suggestion, index) => <li id={`suggestion-${index}`} role="option" aria-selected={activeSuggestion === index} key={`${suggestion.word}-${index}`}>
+            <button type="button" tabIndex={-1} onMouseDown={event => { event.preventDefault(); handleSelectSuggestion(suggestion.word); void handleSearch(suggestion.word); }} className="w-full px-4 py-3 text-left text-ink hover:bg-panel">{suggestion.word}</button>
+          </li>)}
+        </ul>}
       </div>
-    </div>
-  );
+      <div className="flex flex-wrap items-center gap-2 mt-3 text-xs text-muted"><span className="mr-1">Try a word</span>{['curiosity', 'resilient', 'serendipity'].map(word => <button type="button" key={word} onClick={() => void handleSearch(word)} className="px-3 py-2 rounded-full border border-line hover:border-accent hover:text-accent">{word}</button>)}</div>
+    </form>
+
+    <section className="desk-result" aria-live="polite" aria-busy={loading}>
+      {loading && <div role="status" className="p-6 rounded-xl bg-surface border border-line flex items-center gap-3 text-muted"><Loader2 size={20} className="animate-spin" />Looking up “{query}”…<button type="button" className="ml-auto text-sm underline" onClick={() => { requestRef.current++; searchController.current?.abort(); setLoading(false); setTranslating(false); }}>Cancel search</button></div>}
+      {error && <div role="alert" className="rounded-xl border border-danger/30 bg-danger/5 p-5 text-danger"><p>{error}</p><button className="mt-3 underline font-semibold" onClick={() => void handleSearch()}>Try again</button></div>}
+      {result && <WordResult entry={result.entry} examples={result.examples} definitionTranslations={result.definitionTranslations}
+        ukIpa={result.ukIpa} usIpa={result.usIpa} ukAudioUrl={result.ukAudioUrl} usAudioUrl={result.usAudioUrl}
+        vietnamesePronunciation={result.vietnamesePronunciation} stressNote={result.stressNote}
+        pronunciationLoading={Boolean(settings.geminiApiKey) && translating && !result.vietnamesePronunciation} ttsSettings={settings.tts}
+        onSave={handleSave} isSaved={isSaved} saving={saving} />}
+      {translating && <p role="status" className="flex items-center gap-2 text-xs text-muted mt-3"><Loader2 size={14} className="animate-spin" />Adding Vietnamese notes. You can already read or save this word.</p>}
+    </section>
+
+    {!result && !loading && !error && <div className="desk-start">
+      <section className="word-specimen">
+        <div className="flex items-center justify-between gap-3 text-sm font-semibold"><span>A word to explore</span><BookOpen size={22} aria-hidden="true" /></div>
+        <h2 className="word-type specimen-word">serendipity</h2>
+        <p className="text-sm mb-4">/ˌsɛɹənˈdɪpɪti/ <span className="ml-3 italic">noun</span></p>
+        <p>The unexpected discovery of something good.</p>
+        <button onClick={() => void handleSearch('serendipity')} className="specimen-action">Explore this word <ArrowUpRight size={17} /></button>
+      </section>
+      <section className="word-shelf">
+        <h2>Your growing vocabulary</h2><p className="text-xs text-muted mb-3">Words you have made room for.</p>
+        {words.length ? words.slice(-3).reverse().map(word => <button className="shelf-word" key={word.id} onClick={() => void handleSearch(word.word)}><span className="min-w-0"><span className="block font-semibold truncate">{word.word}</span><span className="text-xs text-muted">{word.ukIpa || word.usIpa || 'Saved to your collection'}</span></span><ArrowUpRight size={17} /></button>) : <div className="py-5 text-sm leading-6 text-muted"><Library size={26} className="mb-3" /><p>Found a word you like?<br />Save it here. Come back to it later.</p></div>}
+        <Link prefetch={false} href="/vocabulary/my-words" className="inline-flex gap-2 items-center mt-5 text-sm font-semibold text-accent">Open your collection <ArrowRight size={16} /></Link>
+      </section>
+    </div>}
+
+    {!result && !loading && !error && (
+      <section className="mt-8 gemstone-card p-5 sm:p-6 bg-gradient-to-r from-surface to-panel flex flex-col sm:flex-row items-center justify-between gap-5 border-2 border-line">
+        <div className="flex items-center gap-4">
+          <ChibiMascot size="sm" mood="idle" showBubble={false} />
+          <div className="space-y-1 text-center sm:text-left">
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-accent-pink/15 text-accent-pink text-[11px] font-bold font-manga">
+              <Sparkles size={13} /> Cấp độ CEFR &amp; Lộ trình 8 tuần
+            </div>
+            <h2 className="font-manga text-base sm:text-lg font-bold text-ink">
+              Kiểm tra trình độ Listening &amp; Speaking cùng Pami! 🌟
+            </h2>
+            <p className="text-xs text-secondary">
+              Đo chính xác cấp độ A1 - C1 và nhận lộ trình luyện tập 1 tiếng mỗi ngày.
+            </p>
+          </div>
+        </div>
+        <Link
+          href="/skills"
+          prefetch={false}
+          className="btn-candy text-xs sm:text-sm px-5 py-3 font-bold whitespace-nowrap shrink-0 shadow-sm"
+        >
+          Khám phá Skills Hub 🎯
+        </Link>
+      </section>
+    )}
+
+    <section className="desk-section">
+      <div className="desk-section-heading"><h2>Put your English to work</h2><Link prefetch={false} href="/practice" className="text-sm text-muted hover:text-accent">All practice <ArrowUpRight size={15} className="inline" /></Link></div>
+      <div className="activity-grid">{practice.map(({ href, title, detail, icon: Icon, color, art }) => <Link prefetch={false} key={href} href={href} className="activity-panel" style={{ background: color }}>
+        <div className="activity-art" aria-hidden="true"><span className="word-type">{art}</span><Icon size={32} strokeWidth={1.3} /></div><h3>{title}</h3><p>{detail}</p>
+      </Link>)}</div>
+    </section>
+  </div>;
 }

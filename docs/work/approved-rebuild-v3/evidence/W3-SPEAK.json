@@ -1,0 +1,27 @@
+{
+  "taskId": "W3-SPEAK",
+  "result": "pass",
+  "checks": [
+    "ASSESSMENT",
+    "AUDIO",
+    "FLOW"
+  ],
+  "inputs": {
+    "files": {
+      "docs/features/assessment.md": "708ad66365aa02dd0c051d94d7945935fc3cfca51ccd77285862ec10f51713a1",
+      "docs/features/roadmap.md": "06aa17453c35167fd4e280256cbd2709ba314208549902fb75584e48787047cc",
+      "src/app/skills/assessment/speaking/page.tsx": "f79825ceaf829e6705140500ae8af539382bd6ba25c5329c80524cc368b633f5",
+      "src/app/skills/assessment/results/page.tsx": "60ae2b2690c216f0736f76436349cbfc2de13c4896a2737baf982aa400f427a5",
+      "src/hooks/useSpeechInput.ts": "f5e5e177c256d4154ed23fb70492c096d09652c10525f61b280792e853a4a3e5",
+      "src/app/api/skills/assess/route.ts": "820de277193bc87022b42b8cd3c3bd017d28e43668dcebd14134bf216e50869e",
+      "package.json": "b502205d5c11bc9fa84f0a69206163fef164f0a7dc4f71efe587b1036456db92",
+      "package-lock.json": "76904d4991911d8b9f489c022a1bc618b5aa13940cab08049b3dec86b154996d"
+    },
+    "head": "426c8883d4ba268edd0e3ffea558a90195f3f074",
+    "runtime": "Node24.19/npm11.6"
+  },
+  "summary": "Production mobile: edited synthetic transcript \u2192 blur/save \u2192 reload retained \u2192 finalized real listening B1 provisional and Speaking/acoustics Ch\u01b0a \u0111o \u2192 created56-day course. Screenshot diagnostic-results-mobile.png. No-key explicitly unscored; provider failure/retry shared validated gateway. Finalize idempotence and immutable retest/current draft revision tests pass. Live mic/provider require manual integration check.",
+  "limits": [
+    "Local implementation/fixtures, live provider/physical devices/HTTPS PWA remain separately unverified unless specified."
+  ]
+}

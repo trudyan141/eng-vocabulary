@@ -1,0 +1,37 @@
+{
+  "taskId": "W4-SPEAK",
+  "result": "pass",
+  "checks": [
+    "UI",
+    "AUDIO"
+  ],
+  "inputs": {
+    "files": {
+      "docs/design/system.md": "5d520011b875ba4dc2817adf24757d27453648fb92a8ecfb086bd685dd578993",
+      "docs/features/speaking.md": "65623b2c64a903b2273a561faab20fd942879d090040bc16c9fb06c2ba08acf4",
+      "src/app/speaking/layout.tsx": "bd829b3f9bde4866266d5646b9f8bb546ea5ebf29c60b46c3d406c2f52d1277f",
+      "src/app/speaking/page.tsx": "19092832715da1617a1833e5d461bb00803ec95f4fdb3e9bfce39fafd0e4675c",
+      "src/app/speaking/ipa-pronounciation/page.tsx": "07042130738dd1e008b824373b37bc102d600b6169414c57877f467a351a7eae",
+      "src/app/speaking/roleplay/page.tsx": "87abb527a15e6eed5347c619e9c5f283064b6541a2714e4542ae18d965868422",
+      "src/app/speaking/ipa-pronounciation/[category]/page.tsx": "1eb85fbb0d8ce554d8a0a2c061905671ac64116a12ded3e89c55b9cf9573c0f9",
+      "src/app/speaking/ipa-pronounciation/[category]/[sound]/page.tsx": "2ad3fb7979562a2dafa44c76345b20f7ea6c9966bac5d9e7c55f0a181cff3095",
+      "src/components/roleplay/WelcomeScreen.tsx": "083288d779e28b22647aaea115b3901ae5329561fc67ce65c737a3a0dd224474",
+      "src/components/roleplay/utils.ts": "de9cc3dbfe041db99279db9c572db93f5b25a24e3a07f2c3e01c8ae7fff44fd6",
+      "src/components/roleplay/ChatView.tsx": "a0ae3e12b387a4704e5cba6edcc29a4c8f41e2f22d36dff261e96c3122ffb6be",
+      "src/components/roleplay/MessageBubble.tsx": "f7d2f566b7ffaf315fee75bc07e24457477de2ed52d46de6b5e0c633dd5fd79b",
+      "src/components/roleplay/ObjectivesPanel.tsx": "d6cded66b904335554990669c6f49e7295332e9b0746c6f671ef565761a97e5d",
+      "src/components/roleplay/Sidebar.tsx": "664636cf26961baf1a808926827d2f370f6b69dd63487ffd5ef9c08966486d6f",
+      "src/components/roleplay/index.ts": "263424c4914dda1f8d6829c70b655c6360ff264e1fa9640ff743a75835b4ebea",
+      "src/components/roleplay/ChatInput.tsx": "35f7f685ac1ed3b33f6550d8ae4670a73277eb1bc7be00528d8dcc64f4d3b1f2",
+      "src/components/speaking/IPAPracticeModal.tsx": "2893cfbdabe63335e7085493beb7324d1d43d67ef61322a389a9dbfa8755071d",
+      "package.json": "b502205d5c11bc9fa84f0a69206163fef164f0a7dc4f71efe587b1036456db92",
+      "package-lock.json": "76904d4991911d8b9f489c022a1bc618b5aa13940cab08049b3dec86b154996d"
+    },
+    "head": "426c8883d4ba268edd0e3ffea558a90195f3f074",
+    "runtime": "Node24.19/npm11.6"
+  },
+  "summary": "Speaking hub/header/shared palette and real IPA catalogue deep links verified across26-route matrix320/430/768. Production Roleplay/Opinions/Your questions typed flows pass mobile+desktop with isolated provider/speech fixtures; private settings preserved. Local recording cleanup added to common learning hook. Actual hardware mic/provider quality remains manual and is not claimed.",
+  "limits": [
+    "Local implementation/fixtures, live provider/physical devices/HTTPS PWA remain separately unverified unless specified."
+  ]
+}

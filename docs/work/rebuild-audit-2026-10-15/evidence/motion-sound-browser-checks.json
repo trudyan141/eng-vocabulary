@@ -1,0 +1,561 @@
+{
+  "date": "2026-10-15",
+  "scope": "Static prototype only",
+  "desktop": [
+    {
+      "focus": "H1",
+      "heading": "Chào bạn, cùng học tiếp nhé!",
+      "oldMascot": 0,
+      "overflow": false,
+      "page": "today",
+      "width": 1440
+    },
+    {
+      "focus": "H1",
+      "heading": "Từng buổi, tiến gần mục tiêu.",
+      "oldMascot": 0,
+      "overflow": false,
+      "page": "roadmap",
+      "width": 1440
+    },
+    {
+      "focus": "H1",
+      "heading": "Bạn muốn luyện gì hôm nay?",
+      "oldMascot": 0,
+      "overflow": false,
+      "page": "practice",
+      "width": 1440
+    },
+    {
+      "focus": "H1",
+      "heading": "Những từ đang thành của bạn.",
+      "oldMascot": 0,
+      "overflow": false,
+      "page": "words",
+      "width": 1440
+    },
+    {
+      "focus": "H1",
+      "heading": "Thấy rõ điều mình đã làm.",
+      "oldMascot": 0,
+      "overflow": false,
+      "page": "progress",
+      "width": 1440
+    },
+    {
+      "focus": "H1",
+      "heading": "Một từ mới, một cách để dùng.",
+      "oldMascot": 0,
+      "overflow": false,
+      "page": "dictionary",
+      "width": 1440
+    },
+    {
+      "focus": "H1",
+      "heading": "Đọc điều bạn quan tâm.",
+      "oldMascot": 0,
+      "overflow": false,
+      "page": "reading",
+      "width": 1440
+    },
+    {
+      "focus": "H1",
+      "heading": "Có điều muốn nói?",
+      "oldMascot": 0,
+      "overflow": false,
+      "page": "speaking",
+      "width": 1440
+    },
+    {
+      "focus": "H1",
+      "heading": "Thiết lập cho cách bạn học.",
+      "oldMascot": 0,
+      "overflow": false,
+      "page": "settings",
+      "width": 1440
+    },
+    {
+      "heading": "Tìm đúng điểm bắt đầu.",
+      "overflow": false,
+      "page": "assessment"
+    },
+    {
+      "heading": "Nghe một chút, giỏi thêm chút!",
+      "overflow": false,
+      "page": "session"
+    }
+  ],
+  "mobile": [
+    {
+      "heading": "Chào bạn, cùng học tiếp nhé!",
+      "overflow": false,
+      "page": "today",
+      "width": 320
+    },
+    {
+      "heading": "Chào bạn, cùng học tiếp nhé!",
+      "overflow": false,
+      "page": "today",
+      "width": 390
+    },
+    {
+      "heading": "Chào bạn, cùng học tiếp nhé!",
+      "overflow": false,
+      "page": "today",
+      "width": 430
+    },
+    {
+      "heading": "Từng buổi, tiến gần mục tiêu.",
+      "overflow": false,
+      "page": "roadmap",
+      "width": 320
+    },
+    {
+      "heading": "Từng buổi, tiến gần mục tiêu.",
+      "overflow": false,
+      "page": "roadmap",
+      "width": 390
+    },
+    {
+      "heading": "Từng buổi, tiến gần mục tiêu.",
+      "overflow": false,
+      "page": "roadmap",
+      "width": 430
+    },
+    {
+      "heading": "Bạn muốn luyện gì hôm nay?",
+      "overflow": false,
+      "page": "practice",
+      "width": 320
+    },
+    {
+      "heading": "Bạn muốn luyện gì hôm nay?",
+      "overflow": false,
+      "page": "practice",
+      "width": 390
+    },
+    {
+      "heading": "Bạn muốn luyện gì hôm nay?",
+      "overflow": false,
+      "page": "practice",
+      "width": 430
+    },
+    {
+      "heading": "Những từ đang thành của bạn.",
+      "overflow": false,
+      "page": "words",
+      "width": 320
+    },
+    {
+      "heading": "Những từ đang thành của bạn.",
+      "overflow": false,
+      "page": "words",
+      "width": 390
+    },
+    {
+      "heading": "Những từ đang thành của bạn.",
+      "overflow": false,
+      "page": "words",
+      "width": 430
+    },
+    {
+      "heading": "Thấy rõ điều mình đã làm.",
+      "overflow": false,
+      "page": "progress",
+      "width": 320
+    },
+    {
+      "heading": "Thấy rõ điều mình đã làm.",
+      "overflow": false,
+      "page": "progress",
+      "width": 390
+    },
+    {
+      "heading": "Thấy rõ điều mình đã làm.",
+      "overflow": false,
+      "page": "progress",
+      "width": 430
+    },
+    {
+      "heading": "Một từ mới, một cách để dùng.",
+      "overflow": false,
+      "page": "dictionary",
+      "width": 320
+    },
+    {
+      "heading": "Một từ mới, một cách để dùng.",
+      "overflow": false,
+      "page": "dictionary",
+      "width": 390
+    },
+    {
+      "heading": "Một từ mới, một cách để dùng.",
+      "overflow": false,
+      "page": "dictionary",
+      "width": 430
+    },
+    {
+      "heading": "Đọc điều bạn quan tâm.",
+      "overflow": false,
+      "page": "reading",
+      "width": 320
+    },
+    {
+      "heading": "Đọc điều bạn quan tâm.",
+      "overflow": false,
+      "page": "reading",
+      "width": 390
+    },
+    {
+      "heading": "Đọc điều bạn quan tâm.",
+      "overflow": false,
+      "page": "reading",
+      "width": 430
+    },
+    {
+      "heading": "Có điều muốn nói?",
+      "overflow": false,
+      "page": "speaking",
+      "width": 320
+    },
+    {
+      "heading": "Có điều muốn nói?",
+      "overflow": false,
+      "page": "speaking",
+      "width": 390
+    },
+    {
+      "heading": "Có điều muốn nói?",
+      "overflow": false,
+      "page": "speaking",
+      "width": 430
+    },
+    {
+      "heading": "Thiết lập cho cách bạn học.",
+      "overflow": false,
+      "page": "settings",
+      "width": 320
+    },
+    {
+      "heading": "Thiết lập cho cách bạn học.",
+      "overflow": false,
+      "page": "settings",
+      "width": 390
+    },
+    {
+      "heading": "Thiết lập cho cách bạn học.",
+      "overflow": false,
+      "page": "settings",
+      "width": 430
+    },
+    {
+      "overflow": false,
+      "page": "session",
+      "width": 320
+    },
+    {
+      "overflow": false,
+      "page": "session",
+      "width": 390
+    },
+    {
+      "overflow": false,
+      "page": "session",
+      "width": 430
+    },
+    {
+      "overflow": false,
+      "page": "assessment",
+      "width": 320
+    },
+    {
+      "overflow": false,
+      "page": "assessment",
+      "width": 390
+    },
+    {
+      "overflow": false,
+      "page": "assessment",
+      "width": 430
+    }
+  ],
+  "themes": [
+    {
+      "ctaBottom": 541.375,
+      "mascotWidth": 100.6953125,
+      "overflow": false,
+      "theme": "sunshine",
+      "width": 320
+    },
+    {
+      "ctaBottom": 559.96875,
+      "mascotWidth": 125,
+      "overflow": false,
+      "theme": "sunshine",
+      "width": 390
+    },
+    {
+      "ctaBottom": 559.96875,
+      "mascotWidth": 125,
+      "overflow": false,
+      "theme": "sunshine",
+      "width": 430
+    },
+    {
+      "ctaBottom": 541.375,
+      "mascotWidth": 100.6953125,
+      "overflow": false,
+      "theme": "sakura",
+      "width": 320
+    },
+    {
+      "ctaBottom": 559.96875,
+      "mascotWidth": 125,
+      "overflow": false,
+      "theme": "sakura",
+      "width": 390
+    },
+    {
+      "ctaBottom": 559.96875,
+      "mascotWidth": 125,
+      "overflow": false,
+      "theme": "sakura",
+      "width": 430
+    },
+    {
+      "ctaBottom": 541.375,
+      "mascotWidth": 100.6953125,
+      "overflow": false,
+      "theme": "mint",
+      "width": 320
+    },
+    {
+      "ctaBottom": 559.96875,
+      "mascotWidth": 125,
+      "overflow": false,
+      "theme": "mint",
+      "width": 390
+    },
+    {
+      "ctaBottom": 559.96875,
+      "mascotWidth": 125,
+      "overflow": false,
+      "theme": "mint",
+      "width": 430
+    },
+    {
+      "ctaBottom": 541.375,
+      "mascotWidth": 100.6953125,
+      "overflow": false,
+      "theme": "night",
+      "width": 320
+    },
+    {
+      "ctaBottom": 559.96875,
+      "mascotWidth": 125,
+      "overflow": false,
+      "theme": "night",
+      "width": 390
+    },
+    {
+      "ctaBottom": 559.96875,
+      "mascotWidth": 125,
+      "overflow": false,
+      "theme": "night",
+      "width": 430
+    }
+  ],
+  "poses": [
+    {
+      "selected": "idle",
+      "text": "Mình ở đây, cùng bạn học từng chút một!",
+      "thumbnailStates": [
+        "idle",
+        "hover",
+        "love",
+        "listening",
+        "correct",
+        "retry",
+        "complete",
+        "reminder",
+        "thinking"
+      ]
+    },
+    {
+      "selected": "hover",
+      "text": "Hi bạn! Hôm nay mình khám phá điều gì nhỉ?",
+      "thumbnailStates": [
+        "idle",
+        "hover",
+        "love",
+        "listening",
+        "correct",
+        "retry",
+        "complete",
+        "reminder",
+        "thinking"
+      ]
+    },
+    {
+      "selected": "love",
+      "text": "High-five! Mình thích học cùng bạn lắm!",
+      "thumbnailStates": [
+        "idle",
+        "hover",
+        "love",
+        "listening",
+        "correct",
+        "retry",
+        "complete",
+        "reminder",
+        "thinking"
+      ]
+    },
+    {
+      "selected": "listening",
+      "text": "Tai nhỏ sẵn sàng! Mình nghe cả cụm nhé.",
+      "thumbnailStates": [
+        "idle",
+        "hover",
+        "love",
+        "listening",
+        "correct",
+        "retry",
+        "complete",
+        "reminder",
+        "thinking"
+      ]
+    },
+    {
+      "selected": "correct",
+      "text": "Đúng rồi! Bạn bắt được cả cụm rồi đó!",
+      "thumbnailStates": [
+        "idle",
+        "hover",
+        "love",
+        "listening",
+        "correct",
+        "retry",
+        "complete",
+        "reminder",
+        "thinking"
+      ]
+    },
+    {
+      "selected": "retry",
+      "text": "Một chút nữa thôi. Mình nghe chậm và thử lại nhé!",
+      "thumbnailStates": [
+        "idle",
+        "hover",
+        "love",
+        "listening",
+        "correct",
+        "retry",
+        "complete",
+        "reminder",
+        "thinking"
+      ]
+    },
+    {
+      "selected": "complete",
+      "text": "Yay, bạn đã hoàn thành! Nghỉ một chút cũng xứng đáng.",
+      "thumbnailStates": [
+        "idle",
+        "hover",
+        "love",
+        "listening",
+        "correct",
+        "retry",
+        "complete",
+        "reminder",
+        "thinking"
+      ]
+    },
+    {
+      "selected": "reminder",
+      "text": "Muốn nghỉ một chút không? Bài học vẫn ở đây chờ bạn.",
+      "thumbnailStates": [
+        "idle",
+        "hover",
+        "love",
+        "listening",
+        "correct",
+        "retry",
+        "complete",
+        "reminder",
+        "thinking"
+      ]
+    },
+    {
+      "selected": "thinking",
+      "text": "Mình gợi ý một chút, rồi bạn tự thử nhé!",
+      "thumbnailStates": [
+        "idle",
+        "hover",
+        "love",
+        "listening",
+        "correct",
+        "retry",
+        "complete",
+        "reminder",
+        "thinking"
+      ]
+    }
+  ],
+  "interactions": {
+    "empty": true,
+    "retry": true,
+    "correct": true,
+    "fiveQuestionComplete": "5/5, one retry, zero skipped",
+    "speechStartStopRepeatNavigation": true,
+    "muteRetainsFeedback": true,
+    "wordSearchEmpty": true,
+    "flashcard": true,
+    "articleWordSave": true,
+    "dictionaryKnownUnknownEnter": true,
+    "chartKeyboard": true,
+    "avatarKeyboardAndClick": true,
+    "moreEscape": true,
+    "manualReducedMotion": true,
+    "pamiHide": true,
+    "reminder": "live region message observed after idle; pose returns to idle after six seconds"
+  },
+  "limitations": [
+    "Desktop Chrome emulation, not physical iOS/Android",
+    "No OS media emulation API: manual reduce verified; OS rule inspected",
+    "Actual speaker output not recorded; Web Audio cue state and speech lifecycle observed",
+    "Prototype data; app AI/save/assessment unmodified"
+  ],
+  "consoleErrors": [
+    {
+      "level": "error",
+      "message": "Error: Could not establish connection. Receiving end does not exist.",
+      "timestamp": "2026-10-15T04:23:00.062Z",
+      "url": "http://127.0.0.1:3116/design-review.html"
+    },
+    {
+      "level": "error",
+      "message": "Error: Could not establish connection. Receiving end does not exist.",
+      "timestamp": "2026-10-15T04:27:33.588Z",
+      "url": "http://127.0.0.1:3116/design-review.html"
+    },
+    {
+      "level": "error",
+      "message": "Error: Could not establish connection. Receiving end does not exist.",
+      "timestamp": "2026-10-15T04:27:33.588Z",
+      "url": "http://127.0.0.1:3116/design-review.html"
+    },
+    {
+      "level": "error",
+      "message": "Error: Could not establish connection. Receiving end does not exist.",
+      "timestamp": "2026-10-15T04:27:33.588Z",
+      "url": "http://127.0.0.1:3116/design-review.html"
+    },
+    {
+      "level": "error",
+      "message": "Error: Could not establish connection. Receiving end does not exist.",
+      "timestamp": "2026-10-15T04:27:33.588Z",
+      "url": "http://127.0.0.1:3116/design-review.html"
+    }
+  ]
+}

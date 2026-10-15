@@ -3,6 +3,11 @@
 
 import { Voice, VoiceConfig } from '@/types';
 
+interface PuterSpeechOptions {
+  provider?: 'openai'; model?: string; voice?: string;
+  engine?: 'standard' | 'neural' | 'generative'; language?: string;
+}
+
 // Declare Puter global interface
 declare global {
   interface Window {
@@ -10,24 +15,20 @@ declare global {
       ai?: {
         txt2speech: (
           text: string,
-          options?: {
-            voice?: string;
-            engine?: 'standard' | 'neural' | 'generative';
-            language?: string;
-          }
+          options?: PuterSpeechOptions
         ) => Promise<HTMLAudioElement>;
       };
       auth?: {
-        signIn: () => Promise<any>;
+        signIn: () => Promise<unknown>;
         signOut: () => Promise<void>;
         isSignedIn: () => boolean;
-        getUser: () => any;
+        getUser: () => unknown;
       };
     };
   }
 }
 
-export async function signIn(): Promise<any> {
+export async function signIn(): Promise<unknown> {
     if (!window.puter?.auth?.signIn) {
         throw new Error('Puter.js not loaded');
     }
@@ -36,7 +37,7 @@ export async function signIn(): Promise<any> {
 
 // Puter voices - supports both Amazon Polly and OpenAI TTS
 const PUTER_VOICES: Voice[] = [
-  // OpenAI TTS voices (gpt-4o-mini-tts) - Higher quality, more natural
+  // OpenAI TTS voices; model is selected separately in Settings.
   { id: 'nova', name: 'Nova (OpenAI, Female)', language: 'en-US', gender: 'female' },
   { id: 'alloy', name: 'Alloy (OpenAI, Neutral)', language: 'en-US', gender: 'female' },
   { id: 'echo', name: 'Echo (OpenAI, Male)', language: 'en-US', gender: 'male' },
@@ -58,6 +59,7 @@ const PUTER_VOICES: Voice[] = [
   { id: 'Justin', name: 'Justin (Polly, Male, US)', language: 'en-US', gender: 'male' },
 ];
 
+export function requiresModel(voiceId?:string){return !!voiceId&&OPENAI_VOICES.includes(voiceId)}
 // OpenAI voices use different provider
 const OPENAI_VOICES = ['nova', 'alloy', 'echo', 'fable', 'onyx', 'shimmer'];
 
@@ -68,12 +70,10 @@ export function getVoices(): Voice[] {
 export async function speak(
   text: string,
   voiceConfig?: VoiceConfig
-): Promise<Blob | { url: string }> {
-  console.log('[Puter TTS] Service v2.1 (OpenAI Support)'); // Version check
+): Promise<Blob | { url: string }> { // Version check
   
   if (!window.puter?.ai?.txt2speech) {
     const error = 'Puter.js is not loaded. Please refresh the page.';
-    console.error('[Puter TTS] Error:', error);
     throw new Error(error);
   }
 
@@ -95,7 +95,6 @@ export async function speak(
     
     const voiceId = voiceExists ? requestedVoiceId : 'Joanna';
     if (!voiceExists) {
-      console.warn(`[Puter TTS] Voice ${requestedVoiceId} not found in current list (likely stale code). Falling back to Joanna.`);
     }
 
     // Find voice details to get correct language
@@ -105,30 +104,24 @@ export async function speak(
     // Detect if this is an OpenAI voice
     const isOpenAI = OPENAI_VOICES.includes(voiceId);
     
-    const options: any = isOpenAI 
+    if(isOpenAI&&!voiceConfig?.model?.trim())throw new Error('Chọn model Puter OpenAI trong Cài đặt.');
+    if(!isOpenAI&&!voiceConfig?.engine)throw new Error('Chọn engine Puter Polly trong Cài đặt.');
+    const options: PuterSpeechOptions = isOpenAI
       ? {
           // OpenAI TTS (higher quality)
           provider: "openai",
           voice: voiceId,
-          model: "gpt-4o-mini-tts"
+          model: voiceConfig!.model
         }
       : {
           // Amazon Polly (neural)
           voice: voiceId,
-          engine: 'neural' as const,
+          engine: voiceConfig!.engine,
           language: language,
         };
 
-    console.log('[Puter TTS] Calling Puter API with:', options);
-
     // Get audio element from Puter
     const audio = await window.puter.ai.txt2speech(text, options);
-    
-    console.log('[Puter TTS] Got audio element:', {
-      src: audio.src,
-      type: typeof audio,
-      duration: audio.duration,
-    });
     
     // MOBILE FIX: Check if audio src is valid
     if (!audio.src || audio.src === '') {
@@ -137,7 +130,6 @@ export async function speak(
 
     // Convert audio element to Blob
     // We need to fetch the audio src to get the blob
-    console.log('[Puter TTS] Fetching audio from:', audio.src.substring(0, 100) + '...');
     
     try {
       const response = await fetch(audio.src, {
@@ -149,41 +141,23 @@ export async function speak(
         throw new Error(`HTTP error! status: ${response.status}`);
       }
       
-      console.log('[Puter TTS] Fetch response:', {
-        ok: response.ok,
-        status: response.status,
-        contentType: response.headers.get('content-type'),
-      });
-      
       const blob = await response.blob();
-      
-      console.log('[Puter TTS] Blob created:', {
-        size: blob.size,
-        type: blob.type,
-      });
 
       if (blob.size === 0) {
         throw new Error('Received empty audio blob');
       }
 
       return blob;
-    } catch (fetchError) {
-      console.warn('[Puter TTS] CORS/Fetch error, returning URL instead:', fetchError);
+    } catch {
       // Fallback: If we can't fetch the blob (likely CORS on Vercel), 
       // return the URL object to let the player try playing it directly.
       return { url: audio.src };
     }
 
   } catch (error) {
-    console.error('[Puter TTS] Exception:', error);
     
     // More detailed error for debugging
     if (error instanceof Error) {
-      console.error('[Puter TTS] Error details:', {
-        name: error.name,
-        message: error.message,
-        stack: error.stack,
-      });
     }
     
     throw new Error(`Puter TTS failed: ${error instanceof Error ? error.message : 'Unknown error'}`);

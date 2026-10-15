@@ -1,0 +1,24 @@
+{
+  "taskId": "W3-WORDS",
+  "result": "pass",
+  "checks": [
+    "RUNNERS"
+  ],
+  "inputs": {
+    "files": {
+      "docs/features/training.md": "42c9e4f568d3fbc796f304628727958156acea668089512fc0c334a422956faf",
+      "docs/features/vocabulary.md": "8baa7d43c542abf28c32875e4a3833808729a834d530ff8fa624c89f1349e34b",
+      "src/app/skills/training/page.tsx": "d692e464657206ce1f1e3d54336c384d9f62c68cd7d40f340815bb88a4bc62b3",
+      "src/hooks/useWords.ts": "a985a835c06ac9cc2566e8da0736f6ccac0abd8f5e726508757d2901f4416823",
+      "src/app/api/skills/exercise/route.ts": "07ef5e2d8aefe0f3a8bb5c5d769d348f9f543ec2d51b60794be33ea71d7bb179",
+      "package.json": "b502205d5c11bc9fa84f0a69206163fef164f0a7dc4f71efe587b1036456db92",
+      "package-lock.json": "76904d4991911d8b9f489c022a1bc618b5aa13940cab08049b3dec86b154996d"
+    },
+    "head": "426c8883d4ba268edd0e3ffea558a90195f3f074",
+    "runtime": "Node24.19/npm11.6"
+  },
+  "summary": "Production browser matrix passes frozen-word activator, blacklist paraphrase and chunk sentence builder through grade/save/reload/completion/restart. Local grader token/inflection tests reject substring and blank. Language without provider explicitly unscored; objective sentence compares normalized keys/alternatives. Standalone fallback words labelled, roadmap frozen saved words retained by immutable retest test.",
+  "limits": [
+    "Local implementation/fixtures, live provider/physical devices/HTTPS PWA remain separately unverified unless specified."
+  ]
+}

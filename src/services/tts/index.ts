@@ -19,6 +19,11 @@ const CONVERSATION_VOICES = {
 type SpeakerVoiceMap = Map<string, string>;
 
 let currentAudio: HTMLAudioElement | null = null;
+let playbackEpoch = 0;
+let cancelPlayback: (() => void) | null = null;
+const cancelled = () => new DOMException('Audio playback cancelled', 'AbortError');
+export const isAudioCancellation = (error: unknown) => error instanceof Error && error.name === 'AbortError';
+function ensureCurrent(epoch: number): void { if (epoch !== playbackEpoch) throw cancelled(); }
 let globalVolume: number = 1.0; // Track volume globally
 
 // Web Audio API for Edge TTS (avoids conflict with SpeechRecognition)
@@ -55,7 +60,7 @@ export async function suspendAudioContext(): Promise<void> {
 
 // Play audio blob using Web Audio API (for Edge TTS in Roleplay)
 // This properly releases audio resources without breaking mobile unlock state
-async function playBlobWithWebAudio(blob: Blob, volume: number = 1.0): Promise<void> {
+async function playBlobWithWebAudio(blob: Blob, volume: number = 1.0, epoch = playbackEpoch): Promise<void> {
   const ctx = getAudioContext();
   
   // Resume AudioContext if suspended (mobile requires user gesture)
@@ -63,6 +68,7 @@ async function playBlobWithWebAudio(blob: Blob, volume: number = 1.0): Promise<v
     await ctx.resume();
   }
   
+  ensureCurrent(epoch);
   // Stop any currently playing audio
   if (currentSource) {
     try {
@@ -75,6 +81,7 @@ async function playBlobWithWebAudio(blob: Blob, volume: number = 1.0): Promise<v
   // Decode the audio blob
   const arrayBuffer = await blob.arrayBuffer();
   const audioBuffer = await ctx.decodeAudioData(arrayBuffer);
+  ensureCurrent(epoch);
   
   // Create gain node for volume control
   const gainNode = ctx.createGain();
@@ -88,7 +95,10 @@ async function playBlobWithWebAudio(blob: Blob, volume: number = 1.0): Promise<v
   currentSource = source;
   
   return new Promise((resolve, reject) => {
+    const cancel = () => { source.onended = null; source.disconnect(); gainNode.disconnect(); reject(cancelled()); };
+    cancelPlayback = cancel;
     source.onended = () => {
+      if (cancelPlayback === cancel) cancelPlayback = null;
       source.disconnect();
       gainNode.disconnect();
       if (currentSource === source) {
@@ -109,6 +119,13 @@ async function playBlobWithWebAudio(blob: Blob, volume: number = 1.0): Promise<v
 const SILENT_WAV = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABGDZGF0YQQAAAAAAA==';
 
 export function stopCurrentAudio(): void {
+  playbackEpoch++;
+  cancelPlayback?.();
+  cancelPlayback = null;
+  if (currentSource) {
+    try { currentSource.stop(); currentSource.disconnect(); } catch { /* Already stopped. */ }
+    currentSource = null;
+  }
   if (currentAudio) {
     currentAudio.pause();
     currentAudio.currentTime = 0;
@@ -169,76 +186,78 @@ export async function getVoices(
 }
 
 // Play audio from blob, reusing currentAudio if available
-async function playBlob(blob: Blob, existingAudio?: HTMLAudioElement): Promise<void> {
+function playSource(url: string, existingAudio?: HTMLAudioElement, revoke = false, onStart?: () => void): Promise<void> {
   return new Promise((resolve, reject) => {
-    const url = URL.createObjectURL(blob);
-    
-    // If we have a pre-initialized audio element (unlocked), use it
-    const audioToUse = existingAudio || new Audio();
-    currentAudio = audioToUse;
-    
-    // Set volume
-    audioToUse.volume = globalVolume;
-    
-    // Set src and play
-    audioToUse.src = url;
-    
-    audioToUse.onended = () => {
-      URL.revokeObjectURL(url);
-      if (currentAudio === audioToUse) {
-        currentAudio = null;
-      }
-      resolve();
+    const audio = existingAudio || new Audio();
+    currentAudio = audio;
+    if (!existingAudio) audio.volume = globalVolume;
+    let done = false;
+    const finish = (error?: unknown) => {
+      if (done) return;
+      done = true;
+      audio.onplaying = null;
+      audio.onended = null;
+      audio.onerror = null;
+      audio.pause();
+      audio.removeAttribute('src');
+      if (revoke) URL.revokeObjectURL(url);
+      if (currentAudio === audio) currentAudio = null;
+      if (cancelPlayback === cancel) cancelPlayback = null;
+      if (error) reject(error); else resolve();
     };
-
-    audioToUse.onerror = () => {
-      URL.revokeObjectURL(url);
-      if (currentAudio === audioToUse) {
-        currentAudio = null;
-      }
-      reject(new Error('Failed to play audio'));
-    };
-
-    // Promise based play for modern browsers
-    const playPromise = audioToUse.play();
-    if (playPromise !== undefined) {
-      playPromise.catch(error => {
-        console.error('[TTS] Playback failed:', error);
-        reject(error);
-      });
-    }
+    const cancel = () => finish(cancelled());
+    cancelPlayback = cancel;
+    audio.loop = false;
+    audio.src = url;
+    audio.onplaying = () => onStart?.();
+    audio.onended = () => finish();
+    audio.onerror = () => finish(new Error('Could not play audio. Try another voice.'));
+    audio.play()?.catch(finish);
   });
+}
+
+async function playBlob(blob: Blob, existingAudio?: HTMLAudioElement, onStart?: () => void): Promise<void> {
+  return playSource(URL.createObjectURL(blob), existingAudio, true, onStart);
 }
 
 export async function speakSentence(
   text: string,
   settings: TTSSettings,
-  voiceConfig?: VoiceConfig
+  voiceConfig?: VoiceConfig,
+  onStart?: () => void,
+  allowFallback = false
 ): Promise<void> {
+  stopCurrentAudio();
+  const epoch = playbackEpoch;
   const provider = settings.provider;
   
   // Merge selectedVoice and speed from settings into voiceConfig
   const effectiveVoiceConfig: VoiceConfig = {
     ...voiceConfig,
+    model: provider==='elevenlabs'?settings.elevenLabsModel:provider==='puter'?settings.puterModel:undefined,
+    engine: provider==='puter'?settings.puterEngine:undefined,
     voiceId: voiceConfig?.voiceId || settings.selectedVoice,
-    speed: voiceConfig?.speed || settings.speed || 1.0,
+    speed: voiceConfig?.speed ?? settings.speed ?? 1.0,
+    volume: voiceConfig?.volume ?? globalVolume,
   };
 
+  if(provider==='elevenlabs'&&!effectiveVoiceConfig.model?.trim())throw new Error('Chọn model ElevenLabs trong Cài đặt.');
+  if(provider==='puter'&&(puterTTS.requiresModel(effectiveVoiceConfig.voiceId)?!effectiveVoiceConfig.model?.trim():!effectiveVoiceConfig.engine))throw new Error('Chọn model / engine Puter trong Cài đặt.');
+  const cacheVoice=effectiveVoiceConfig.model||effectiveVoiceConfig.engine?`${effectiveVoiceConfig.voiceId||''}:model:${effectiveVoiceConfig.model||''}:engine:${effectiveVoiceConfig.engine||''}`:effectiveVoiceConfig.voiceId;
   // For browser TTS, speak directly (no caching needed)
   if (provider === 'browser') {
     // Ensure volume is set for browser TTS too
     browserTTS.setVolume(globalVolume);
-    await browserTTS.speak(text, effectiveVoiceConfig);
+    await browserTTS.speak(text, effectiveVoiceConfig, () => { ensureCurrent(epoch); onStart?.(); }, !allowFallback);
     return;
   }
 
-  // MOBILE UNLOCK: Create and play silent audio IMMEDIATELY
-  stopCurrentAudio();
+  // Unlock synchronously while the user gesture is still active.
   const dedicatedAudio = new Audio(SILENT_WAV);
   currentAudio = dedicatedAudio;
   
   // Set volume immediately
-  dedicatedAudio.volume = globalVolume;
+  dedicatedAudio.volume = voiceConfig?.volume ?? globalVolume;
   
   // CRITICAL FIX: Loop the silence so the audio element stays "active" (playing)
   // while we wait for the API. If it ends, some browsers revoke permission.
@@ -248,13 +267,14 @@ export async function speakSentence(
   dedicatedAudio.play().catch(() => {});
 
   // Check cache first for other providers
-  const cachedAudio = await getCachedAudio(text, provider, effectiveVoiceConfig.voiceId);
+  const cachedAudio = await getCachedAudio(text, provider, cacheVoice, effectiveVoiceConfig.speed, effectiveVoiceConfig.pitch);
+  ensureCurrent(epoch);
   if (cachedAudio) {
     console.log(`[TTS] Using cached audio for voice: ${effectiveVoiceConfig.voiceId}`);
     // disable loop before playing real audio
     dedicatedAudio.loop = false;
     // Reuse the unlocked dedicatedAudio
-    await playBlob(cachedAudio, dedicatedAudio);
+    await playBlob(cachedAudio, dedicatedAudio, onStart);
     return;
   }
 
@@ -281,14 +301,9 @@ export async function speakSentence(
       case 'puter':
         const puterResult = await puterTTS.speak(text, effectiveVoiceConfig);
         if ('url' in puterResult) {
-           // Puter return URL fallback (likely CORS prevented blob fetch)
-           console.log('[TTS] Using fallback URL playback for Puter (CORS bypass)');
-           // Disable loop on dedicated audio before switching source
-           dedicatedAudio.loop = false;
-           dedicatedAudio.src = puterResult.url;
-           dedicatedAudio.volume = globalVolume; // Ensure volume set
-           dedicatedAudio.play().catch(e => console.error('[TTS] Playback failed for fallback URL:', e));
-           return; 
+          ensureCurrent(epoch);
+          await playSource(puterResult.url, dedicatedAudio, false, onStart);
+          return;
         }
         audioBlob = puterResult;
         break;
@@ -296,54 +311,32 @@ export async function speakSentence(
         audioBlob = await edgeTTS.speak(text, effectiveVoiceConfig);
         break;
       default:
-        // Fallback to browser
-        browserTTS.setVolume(globalVolume);
-        await browserTTS.speak(text, effectiveVoiceConfig);
-        return;
+        throw new Error('Chọn dịch vụ giọng đọc hợp lệ trong Cài đặt.');
     }
 
-    // Cache the audio WITH voiceId
-    await cacheAudio(text, provider, audioBlob, effectiveVoiceConfig.voiceId);
+    ensureCurrent(epoch);
+    await cacheAudio(text, provider, audioBlob, cacheVoice, effectiveVoiceConfig.speed, effectiveVoiceConfig.pitch);
+    ensureCurrent(epoch);
     
     // Disable loop and play real audio
     dedicatedAudio.loop = false;
-    await playBlob(audioBlob, dedicatedAudio);
+    await playBlob(audioBlob, dedicatedAudio, onStart);
   } catch (error) {
-    console.error(`TTS error with ${provider}:`, error);
-    // Silent audio cleanup if failed
-    if (dedicatedAudio) {
+    if (isAudioCancellation(error) || epoch !== playbackEpoch) {
       dedicatedAudio.pause();
-      if (currentAudio === dedicatedAudio) currentAudio = null;
+      throw cancelled();
     }
-    // Fallback to browser TTS
-    console.log('Falling back to browser TTS');
-    browserTTS.setVolume(globalVolume); 
-    await browserTTS.speak(text, effectiveVoiceConfig);
+    dedicatedAudio.pause();
+    if(currentAudio===dedicatedAudio)currentAudio=null;
+    throw error;
   }
 }
 
 // Play audio from a URL (for dictionary API audio)
-export async function playURL(url: string): Promise<void> {
+export async function playURL(url: string, onStart?: () => void): Promise<void> {
   if (!url) return;
-
   stopCurrentAudio();
-
-  return new Promise((resolve, reject) => {
-    currentAudio = new Audio(url);
-    currentAudio.volume = globalVolume; // Apply global volume
-    
-    currentAudio.onended = () => {
-      currentAudio = null;
-      resolve();
-    };
-
-    currentAudio.onerror = () => {
-      currentAudio = null;
-      reject(new Error('Failed to play audio from URL'));
-    };
-
-    currentAudio.play().catch(reject);
-  });
+  return playSource(url, undefined, false, onStart);
 }
 
 // Alias for backward compatibility if needed, though we just renamed the main function
@@ -384,36 +377,8 @@ export async function speakConversationLine(
   voiceId: string,
   options?: { volume?: number; speed?: number }
 ): Promise<void> {
-  const effectiveVolume = options?.volume ?? globalVolume;
-  const speed = options?.speed ?? 1.0;
-  
-  // Use Edge TTS directly with the specified voice
-  stopCurrentAudio();
-  
-  // Silent audio unlock for mobile
-  const dedicatedAudio = new Audio(SILENT_WAV);
-  currentAudio = dedicatedAudio;
-  dedicatedAudio.volume = effectiveVolume;
-  dedicatedAudio.loop = true;
-  dedicatedAudio.play().catch(() => {});
-  
-  try {
-    // Call Edge TTS with specific voice
-    const audioBlob = await edgeTTS.speak(text, {
-      voiceId,
-      speed,
-      volume: effectiveVolume,
-    });
-    
-    // Disable loop and play real audio
-    dedicatedAudio.loop = false;
-    await playBlob(audioBlob, dedicatedAudio);
-  } catch (error) {
-    console.error('[Conversation TTS] Error:', error);
-    dedicatedAudio.pause();
-    if (currentAudio === dedicatedAudio) currentAudio = null;
-    throw error;
-  }
+  await speakSentence(text, { provider: 'edge', selectedVoice: voiceId, speed: options?.speed ?? 1 },
+    { volume: options?.volume ?? globalVolume });
 }
 
 /**
@@ -429,8 +394,8 @@ export async function speakWithEdgeTTS(
   const volume = options?.volume ?? globalVolume;
   const speed = options?.speed ?? 1.0;
   
-  // Cancel any pending requests
-  edgeTTS.cancel();
+  stopCurrentAudio();
+  const epoch = playbackEpoch;
   
   // Stop any currently playing Web Audio
   if (currentSource) {
@@ -449,9 +414,10 @@ export async function speakWithEdgeTTS(
       volume,
     });
     
-    // Play using Web Audio API (doesn't conflict with SpeechRecognition)
-    await playBlobWithWebAudio(audioBlob, volume);
+    ensureCurrent(epoch);
+    await playBlobWithWebAudio(audioBlob, volume, epoch);
   } catch (error) {
+    if (isAudioCancellation(error) || epoch !== playbackEpoch) throw cancelled();
     console.error('[speakWithEdgeTTS] Error:', error);
     // Fallback to browser TTS
     console.log('[speakWithEdgeTTS] Falling back to browser TTS');

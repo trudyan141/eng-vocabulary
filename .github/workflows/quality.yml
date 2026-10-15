@@ -1,0 +1,38 @@
+name: Quality
+on:
+  pull_request:
+  push:
+    branches: [develop]
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - run: npm run build -- --webpack
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+      - name: Mobile lab budgets (advisory)
+        run: |
+          export CHROME_PATH="$(node -p "require('@playwright/test').chromium.executablePath()")"
+          npm start -- --hostname 127.0.0.1 --port 3101 > .local-server.log 2>&1 &
+          PREVIEW_PID=$!
+          trap 'kill "$PREVIEW_PID" 2>/dev/null || true' EXIT
+          node -e 'const wait = async () => { for (let n = 0; n < 60; n++) { try { if ((await fetch("http://127.0.0.1:3101")).ok) return; } catch {} await new Promise(r => setTimeout(r, 500)); } process.exit(1); }; wait();'
+          npm run perf -- --url http://127.0.0.1:3101 --label ci --runs 1
+          node scripts/check-performance.mjs .local/performance/ci
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mobile-lab-reports
+          path: .local/performance/ci/
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: playwright-report/

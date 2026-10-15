@@ -1,0 +1,24 @@
+{
+  "taskId": "W1-SCHEMAS",
+  "result": "pass",
+  "checks": [
+    "DATA",
+    "PROVIDER"
+  ],
+  "inputs": {
+    "files": {
+      "docs/features/skills-data.md": "cf130df0237917b71c2136720b2c0f5de2d46062bc9d67eeb13f65d3fe49fecf",
+      "docs/features/training.md": "42c9e4f568d3fbc796f304628727958156acea668089512fc0c334a422956faf",
+      "src/types/skills.ts": "64e5d93885c9f7621567dd035f3344ed4bf475fcb288d5d351df63afe47e8e16",
+      "src/app/api/skills/exercise/route.ts": "d68bf65bb8d040fd67dee48c6acecc6fe258b30e2b007d3f8ae055859a66a84e",
+      "package.json": "b502205d5c11bc9fa84f0a69206163fef164f0a7dc4f71efe587b1036456db92",
+      "package-lock.json": "76904d4991911d8b9f489c022a1bc618b5aa13940cab08049b3dec86b154996d"
+    },
+    "head": "426c8883d4ba268edd0e3ffea558a90195f3f074",
+    "runtime": "Node24.19/npm11.6"
+  },
+  "summary": "All nine original curated content types runtime-validated; three schema tests pass including invalid/empty/mismatched IDs/types/choice/rounds; typecheck passes. New schemas in src/lib/learning/types.ts and schema.ts preserve legacy type API.",
+  "limits": [
+    "Local implementation/fixtures, live provider/physical devices/HTTPS PWA remain separately unverified unless specified."
+  ]
+}

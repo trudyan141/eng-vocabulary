@@ -1,0 +1,4 @@
+# Findings
+Assessment exists at /skills/assessment (12–20 adaptive listening + speaking) and results have explicit revision application. Existing-roadmap view hides entry; CourseStart also hides assessment link when any profile exists. Current72item bank uses3 scenarios×6bands×4tags and same two speaking prompts. Preserve original-diagnostic-1 for old drafts; add authored form versions without changing storage shape. Assessment hero has unpositioned large Pami+bubble unlike styled hero-mascot callers, causing excess space.
+
+Implementation chose ten authored versioned question pools rather than runtime AI generation; this keeps listening tests available without keys and freezes drafts.720items derive from180 levelled passages with shared scaffolds; no calibrated-exam claim. Final same-page creation E2E found a stale useLearningQuery snapshot after router.push to same route; explicit post-save onCreated reload fixes it without resetting learner data.

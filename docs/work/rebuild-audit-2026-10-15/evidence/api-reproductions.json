@@ -1,0 +1,150 @@
+[
+  {
+    "case": "empty-shadow",
+    "response": {
+      "success": true,
+      "isFallback": true,
+      "data": {
+        "score": 80,
+        "feedback": "Bài luyện tập đã hoàn thành! Cùng Pami tiếp tục rèn luyện mỗi ngày nhé!",
+        "pamiReaction": "celebrate"
+      }
+    }
+  },
+  {
+    "case": "empty-forbidden",
+    "response": {
+      "success": true,
+      "isFallback": true,
+      "data": {
+        "score": 90,
+        "violatedWords": [],
+        "feedback": "Xuất sắc! Bạn không dùng từ cơ bản nào và đã diễn đạt bằng các cách khác!",
+        "pamiReaction": "celebrate"
+      }
+    }
+  },
+  {
+    "case": "roadmap-fixture",
+    "response": {
+      "success": true,
+      "isFallback": true,
+      "data": {
+        "id": "roadmap-1792034083584",
+        "targetListening": "B2",
+        "targetSpeaking": "B1",
+        "estimatedWeeks": 8,
+        "weeks": [
+          {
+            "weekNumber": 1,
+            "theme": "Phá vỡ rào cản Phát âm & Kích hoạt Từ vựng Thụ động",
+            "focus": "Connected Speech & Lexical Chunks",
+            "unlocked": true,
+            "completedExercises": [],
+            "exercises": [
+              {
+                "id": "w1_ex1",
+                "type": "connected_speech",
+                "title": "Connected Speech Trainer: Nối âm cơ bản",
+                "skill": "listening",
+                "targetSubSkill": "Luyện bắt kịp âm nuốt (elision) & nối âm (linking)",
+                "difficulty": "B1",
+                "estimatedMinutes": 15,
+                "description": "Nghe đoạn hội thoại tốc độ native, phát hiện các cụm nối âm và gõ lại chính xác."
+              },
+              {
+                "id": "w1_ex2",
+                "type": "vocab_activator",
+                "title": "Vocabulary Activator: Biến từ vựng thụ động thành chủ động",
+                "skill": "speaking",
+                "targetSubSkill": "Active retrieval dưới áp lực 60 giây",
+                "difficulty": "A2",
+                "estimatedMinutes": 20,
+                "description": "Rút 5 từ trong kho từ vựng đã lưu, đặt câu nói hoàn chỉnh mô tả một chủ đề quen thuộc."
+              },
+              {
+                "id": "w1_ex3",
+                "type": "speed_listener",
+                "title": "Speed Listener: Thử thách 0.8x → 1.0x → 1.25x",
+                "skill": "listening",
+                "targetSubSkill": "Tăng tốc độ xử lý âm thanh trong não bộ",
+                "difficulty": "B1",
+                "estimatedMinutes": 15,
+                "description": "Nghe cùng một đoạn tin tức với 3 cấp tốc độ tăng dần và trả lời câu hỏi nắm ý."
+              }
+            ]
+          },
+          {
+            "weekNumber": 2,
+            "theme": "Luyện phản xạ Shadowing & Kỹ thuật 4-3-2",
+            "focus": "Fluency & Rhythm Intonation",
+            "unlocked": false,
+            "completedExercises": [],
+            "exercises": [
+              {
+                "id": "w2_ex1",
+                "type": "shadow_master",
+                "title": "Shadow Master: Bắt chước nhịp điệu Native Speaker",
+                "skill": "speaking",
+                "targetSubSkill": "Ngữ điệu, ngắt nghỉ tự nhiên & trọng âm câu",
+                "difficulty": "A2",
+                "estimatedMinutes": 20,
+                "description": "Nghe và nói đuổi đồng thời theo audio native speaker với độ trễ 0.5 giây."
+              },
+              {
+                "id": "w2_ex2",
+                "type": "speaking_sprint_432",
+                "title": "4-3-2 Speaking Sprint: Nói lưu loát không ngập ngừng",
+                "skill": "speaking",
+                "targetSubSkill": "Tăng tốc độ trích xuất từ vựng và ngữ pháp",
+                "difficulty": "A2",
+                "estimatedMinutes": 20,
+                "description": "Nói về 1 chủ đề trong 4 phút → lặp lại trong 3 phút → chốt lại trong 2 phút."
+              }
+            ]
+          },
+          {
+            "weekNumber": 3,
+            "theme": "Chinh phục Cụm từ Nâng cao & Forbidden Word Drill",
+            "focus": "Vocabulary Sophistication & Collocations",
+            "unlocked": false,
+            "completedExercises": [],
+            "exercises": [
+              {
+                "id": "w3_ex1",
+                "type": "forbidden_word",
+                "title": "Forbidden Word Game: Cấm dùng từ đơn giản",
+                "skill": "speaking",
+                "targetSubSkill": "Ép não bộ tìm từ thay thế trình độ B2/C1",
+                "difficulty": "B2",
+                "estimatedMinutes": 20,
+                "description": "Thuyết trình 2 phút nhưng bị cấm dùng các từ như \"good\", \"bad\", \"like\", \"make\"."
+              }
+            ]
+          },
+          {
+            "weekNumber": 4,
+            "theme": "Kiểm tra Đánh giá Giữa kỳ & Mở rộng Đa chất giọng",
+            "focus": "Mid-term Assessment & Multi-accent Listening",
+            "unlocked": false,
+            "completedExercises": [],
+            "exercises": [
+              {
+                "id": "w4_ex1",
+                "type": "dictation_pro",
+                "title": "Dictation Pro: Giọng Anh - Mỹ - Úc",
+                "skill": "listening",
+                "targetSubSkill": "Thích ứng với đa dạng chất giọng native",
+                "difficulty": "B2",
+                "estimatedMinutes": 20,
+                "description": "Nghe và chép chính tả 3 đoạn đối thoại ngắn từ 3 vùng ngữ âm khác nhau."
+              }
+            ]
+          }
+        ],
+        "createdAt": 1792034083584,
+        "updatedAt": 1792034083584
+      }
+    }
+  }
+]

@@ -1,0 +1,30 @@
+{
+  "taskId": "W2-SHELL",
+  "result": "pass",
+  "checks": [
+    "UI",
+    "AUDIO"
+  ],
+  "inputs": {
+    "files": {
+      "docs/design/system.md": "5d520011b875ba4dc2817adf24757d27453648fb92a8ecfb086bd685dd578993",
+      "src/app/globals.css": "b5d2923fde234ba6d823eb2be0be4d412a758be3b14df937c46d5f4f5411accd",
+      "src/app/layout.tsx": "f44622622dc67927edbedde49116f67f8f3865ad7894d0ca3923a6f6b8df42f3",
+      "src/components/Navigation.tsx": "e5248b03567d8d32b810b6d01bc29507df29f346ff296467102bf4b3eeb55afd",
+      "src/components/manga/SparkleCursor.tsx": "0706fc68065ac778c3325bfc63deb6d0193c6ddeb6b5c3fee249173728f3d43f",
+      "src/components/manga/MouseSparkles.tsx": "3279c735519eff99e4790ce3120687b42729cea04390138026179c2863891baa",
+      "src/components/manga/KawaiiSound.ts": "b9da666fbd7bcd0154f4ca0ee922f00c460b3c3b721f8f4658fdcf7e1903d180",
+      "src/components/manga/ChibiMascot.tsx": "d0683b3b80a2b16d57f768f9e06ff9ccc84ce99f83707fa6d1dd872c60fb0473",
+      "src/constants/settings.ts": "8e880a2101f4a0bab0b4bd5a6e7211bc6e60308cbd3ad5e712d844cdb3ebbe1a",
+      "src/components/SettingsProvider.tsx": "68af010b77e3155bb220d9d37be8c4d4f9323d01eb4f6bca45a4688f6360a6d5",
+      "package.json": "b502205d5c11bc9fa84f0a69206163fef164f0a7dc4f71efe587b1036456db92",
+      "package-lock.json": "76904d4991911d8b9f489c022a1bc618b5aa13940cab08049b3dec86b154996d"
+    },
+    "head": "426c8883d4ba268edd0e3ffea558a90195f3f074",
+    "runtime": "Node24.19/npm11.6"
+  },
+  "summary": "App shell/fonts/three light palettes plus actual dark tokens/new kitten/avatar/nav More/settings toggles implemented. Typecheck/scoped ESLint pass. Chrome390px verified real dark background, palette persistence after reload, six secondary destinations in More, Escape and manual reduced motion; live Connected Speech feedback correct/wrong states inspected. No global sparkle/idle mascot loop. Browser extension injects cz-shortcut-listen causing development-only body hydration warning; not masked.",
+  "limits": [
+    "Local implementation/fixtures, live provider/physical devices/HTTPS PWA remain separately unverified unless specified."
+  ]
+}

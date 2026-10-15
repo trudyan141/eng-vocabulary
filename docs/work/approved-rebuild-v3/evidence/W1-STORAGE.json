@@ -1,0 +1,24 @@
+{
+  "taskId": "W1-STORAGE",
+  "result": "pass",
+  "checks": [
+    "DATA"
+  ],
+  "inputs": {
+    "files": {
+      "docs/features/skills-data.md": "cf130df0237917b71c2136720b2c0f5de2d46062bc9d67eeb13f65d3fe49fecf",
+      "docs/data-and-storage.md": "9a84e8ebe5f89ee18db5fb40e86ba7b4002a40214e4d2b64ff41978db0d258bc",
+      "src/services/storage.ts": "332d18cd3dd3075e117adabce92751f24fd562354397f9773cf02fcacbbd5594",
+      "src/services/skillAssessment.ts": "c72ee931fa961027719fec8214f4dfa02bcc85df796552bd794f3d263024d3a1",
+      "src/types/skills.ts": "64e5d93885c9f7621567dd035f3344ed4bf475fcb288d5d351df63afe47e8e16",
+      "package.json": "b502205d5c11bc9fa84f0a69206163fef164f0a7dc4f71efe587b1036456db92",
+      "package-lock.json": "76904d4991911d8b9f489c022a1bc618b5aa13940cab08049b3dec86b154996d"
+    },
+    "head": "426c8883d4ba268edd0e3ffea558a90195f3f074",
+    "runtime": "Node24.19/npm11.6"
+  },
+  "summary": "IDB v2 additive migration/repositories implemented. Seven fake-indexeddb tests pass: v1 data preserved, repeat/corrupt legacy recovery, stale checkpoint guard, atomic/replayed completion, aborted transaction, blocked-tab upgrade and quota errors. Typecheck passes; original legacy keys retained.",
+  "limits": [
+    "Local implementation/fixtures, live provider/physical devices/HTTPS PWA remain separately unverified unless specified."
+  ]
+}

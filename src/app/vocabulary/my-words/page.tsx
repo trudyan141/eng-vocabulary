@@ -1,5 +1,6 @@
 'use client';
 
+import PageHeader from '@/components/PageHeader';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { SavedWord } from '@/types';
@@ -14,29 +15,26 @@ import { Trash2, ChevronDown, ChevronUp, BookOpen, PenLine, Mic } from 'lucide-r
 import { toast } from 'sonner';
 import IPAPracticeModal from '@/components/speaking/IPAPracticeModal';
 import { IpaSound } from '@/data/ipa-data';
-import { getWordScore, saveWordScore } from '@/services/wordPronunciation';
-import { useEffect, useMemo } from 'react';
+import { getWordScores, saveWordScore } from '@/services/wordPronunciation';
+import { useMemo } from 'react';
 
 export default function MyWordsPage() {
   const router = useRouter();
   const { words, loading, removeWord } = useWords();
   const { settings } = useSettings();
   const { speak, playUrl, isPlaying, isLoading } = useTTS();
+  const [filter,setFilter]=useState(''),[page,setPage]=useState(0);
+  const filteredWords=useMemo(()=>words.filter(w=>w.word.toLocaleLowerCase().includes(filter.trim().toLocaleLowerCase())),[words,filter]);
+  const pageCount=Math.max(1,Math.ceil(filteredWords.length/40)),currentPage=Math.min(page,pageCount-1),visibleWords=filteredWords.slice(currentPage*40,currentPage*40+40);
   const [expandedWord, setExpandedWord] = useState<string | null>(null);
   const [practiceWord, setPracticeWord] = useState<SavedWord | null>(null);
   const [wordScores, setWordScores] = useState<Record<string, number>>({});
 
-  // Load pronunciation scores
-  useEffect(() => {
-    const scores: Record<string, number> = {};
-    words.forEach(word => {
-      const score = getWordScore(word.id);
-      if (score) {
-        scores[word.id] = score.score;
-      }
-    });
-   setWordScores(scores);
+  const persistedScores = useMemo(() => {
+    const scores = getWordScores();
+    return Object.fromEntries(words.flatMap(word => scores[word.id] ? [[word.id, scores[word.id].score]] : []));
   }, [words]);
+  const displayScores = { ...persistedScores, ...wordScores };
 
   const handlePlayUK = async (word: SavedWord) => {
     if (word.ukAudioUrl) {
@@ -81,7 +79,7 @@ export default function MyWordsPage() {
   };
 
   const getScoreColor = (score?: number) => {
-    if (!score) return 'bg-gray-700';
+    if (!score) return 'bg-hover';
     if (score >= 80) return 'bg-emerald-500';
     if (score >= 50) return 'bg-yellow-500';
     return 'bg-red-500';
@@ -107,9 +105,9 @@ export default function MyWordsPage() {
   if (loading) {
     return (
       <div className="space-y-4">
-        <h1 className="text-3xl font-bold text-white mb-6">My Words</h1>
+        <PageHeader title="My Words" description="Sổ từ nhỏ của bạn. Nghe, xem ví dụ và mang từ vào bài luyện."/>
         {[1, 2, 3].map((i) => (
-          <div key={i} className="h-24 bg-gray-800/50 rounded-2xl shimmer" />
+          <div key={i} className="h-24 bg-panel/50 rounded-2xl shimmer" />
         ))}
       </div>
     );
@@ -118,19 +116,20 @@ export default function MyWordsPage() {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h1 className="text-3xl font-bold text-white">My Words</h1>
-        <span className="text-gray-400">
+        <PageHeader title="My Words" description="Những từ bạn muốn nhớ, mỗi ngày một chút."/>
+        <span className="text-muted">
           {words.length} {words.length === 1 ? 'word' : 'words'}
         </span>
       </div>
 
+      {words.length>0?<div className="club-form-row"><label htmlFor="word-filter">Tìm trong sổ từ</label><input id="word-filter" type="search" value={filter} onChange={e=>{setFilter(e.target.value);setPage(0)}} placeholder="Từ bạn muốn ôn…"/><p className="club-small">{filteredWords.length} từ phù hợp · tối đa 40 từ mỗi trang để cuộn mượt hơn</p></div>:null}
       {words.length === 0 ? (
         <Card className="text-center py-12">
-          <div className="inline-flex items-center justify-center w-16 h-16 bg-violet-500/10 rounded-full mb-4">
-            <BookOpen className="text-violet-400" size={28} />
+          <div className="inline-flex items-center justify-center w-16 h-16 bg-blue-500/10 rounded-full mb-4">
+            <BookOpen className="text-accent" size={28} />
           </div>
-          <h2 className="text-xl font-semibold text-white mb-2">No words saved yet</h2>
-          <p className="text-gray-400 mb-4">
+          <h2 className="text-xl font-semibold text-ink mb-2">No words saved yet</h2>
+          <p className="text-muted mb-4">
             Search for words and save them to build your vocabulary
           </p>
           <Button onClick={() => window.location.href = '/'}>
@@ -139,23 +138,23 @@ export default function MyWordsPage() {
         </Card>
       ) : (
         <div className="space-y-3">
-          {words.map((word) => (
+          {visibleWords.map((word) => (
             <Card key={word.id} className="overflow-hidden">
               {/* Word Header - Clickable */}
               <div 
-                className="flex items-center justify-between cursor-pointer"
+                className="flex flex-wrap items-center justify-between gap-4 cursor-pointer"
                 onClick={() => toggleExpand(word.id)}
               >
-                <div className="flex items-center gap-4">
+                <div className="flex flex-wrap items-center gap-3 min-w-0">
                   <div>
-                    <h2 className="text-xl font-semibold text-white capitalize">
+                    <h2 className="text-xl font-semibold text-ink capitalize">
                       {word.word}
                     </h2>
                     {/* Progress Bar - Right under word */}
-                    <div className="mt-1 w-full bg-gray-800 rounded-full h-1.5 overflow-hidden">
+                    <div className="mt-1 w-full bg-panel rounded-full h-1.5 overflow-hidden">
                       <div 
-                        className={`h-full transition-all duration-300 ${getScoreColor(wordScores[word.id])}`}
-                        style={{ width: `${wordScores[word.id] || 0}%` }}
+                        className={`h-full transition-all duration-300 ${getScoreColor(displayScores[word.id])}`}
+                        style={{ width: `${displayScores[word.id] || 0}%` }}
                       />
                     </div>
                   </div>
@@ -187,10 +186,10 @@ export default function MyWordsPage() {
                   {/* Practice Pronunciation Button */}
                   <button
                     onClick={(e) => handlePractice(word, e)}
-                    className="p-2 bg-emerald-500/20 hover:bg-emerald-500/40 rounded-lg transition-colors"
+                    className="inline-flex size-11 items-center justify-center bg-panel hover:bg-hover border-2 border-line-strong rounded-2xl transition-colors"
                     title="Practice pronunciation"
                   >
-                    <Mic size={18} className="text-emerald-400" />
+                    <Mic size={18} className="text-success" />
                   </button>
                   {/* Exercise Button */}
                   <button
@@ -198,67 +197,67 @@ export default function MyWordsPage() {
                       e.stopPropagation();
                       router.push(`/exercise/${word.id}`);
                     }}
-                    className="p-2 bg-violet-500/20 hover:bg-violet-500/40 rounded-lg transition-colors"
+                    className="inline-flex size-11 items-center justify-center bg-surface hover:bg-hover border-2 border-line-strong rounded-2xl transition-colors"
                     title="Practice writing"
                   >
-                    <PenLine size={18} className="text-violet-400" />
+                    <PenLine size={18} className="text-accent" />
                   </button>
-                  <span className="text-sm text-gray-400">
+                  <span className="text-sm text-muted">
                     {word.meanings[0]?.partOfSpeech}
                   </span>
                   {expandedWord === word.id ? (
-                    <ChevronUp size={20} className="text-gray-400" />
+                    <ChevronUp size={20} className="text-muted" />
                   ) : (
-                    <ChevronDown size={20} className="text-gray-400" />
+                    <ChevronDown size={20} className="text-muted" />
                   )}
                 </div>
               </div>
 
               {/* Expanded Content */}
               {expandedWord === word.id && (
-                <div className="mt-4 pt-4 border-t border-gray-700 space-y-4">
+                <div className="mt-4 pt-4 border-t border-line space-y-4">
                   {/* IPA */}
                   <div className="flex gap-4 text-sm">
                     {word.ukIpa && (
-                      <span className="text-gray-400">
-                        <span className="text-blue-400">UK</span> {word.ukIpa}
+                      <span className="text-muted">
+                        <span className="text-accent">UK</span> {word.ukIpa}
                       </span>
                     )}
                     {word.usIpa && (
-                      <span className="text-gray-400">
-                        <span className="text-red-400">US</span> {word.usIpa}
+                      <span className="text-muted">
+                        <span className="text-danger">US</span> {word.usIpa}
                       </span>
                     )}
                   </div>
 
                   {/* Vietnamese Pronunciation */}
                   {word.vietnamesePronunciation ? (
-                    <div className="bg-gradient-to-r from-violet-900/30 to-fuchsia-900/30 border border-violet-500/30 rounded-xl p-3">
+                    <div className="bg-panel border border-blue-500/30 rounded-xl p-3">
                       <div className="flex items-center gap-2 mb-1">
-                        <span className="text-violet-400 font-medium text-sm">🇻🇳 Vietnamese Pronunciation</span>
+                        <span className="text-accent font-medium text-sm">🇻🇳 Vietnamese Pronunciation</span>
                       </div>
-                      <p className="text-lg text-violet-200 font-medium">
+                      <p className="text-lg text-accent font-medium">
                         &quot;{word.vietnamesePronunciation}&quot;
                       </p>
                       {word.stressNote && (
-                        <p className="text-sm text-gray-400 mt-1">
+                        <p className="text-sm text-muted mt-1">
                           ({word.stressNote})
                         </p>
                       )}
                     </div>
                   ) : (
-                    <div className="bg-gray-800/30 border border-gray-700/30 rounded-xl p-3">
-                      <span className="text-gray-500 text-sm">🇻🇳 No Vietnamese pronunciation</span>
+                    <div className="bg-panel/30 border border-line/30 rounded-xl p-3">
+                      <span className="text-muted text-sm">🇻🇳 No Vietnamese pronunciation</span>
                     </div>
                   )}
 
                   {/* Meanings */}
                   {word.meanings.slice(0, 2).map((meaning, idx) => (
                     <div key={idx}>
-                      <span className="text-violet-400 text-sm capitalize font-medium">
+                      <span className="text-accent text-sm capitalize font-medium">
                         {meaning.partOfSpeech}
                       </span>
-                      <p className="text-gray-200 text-sm mt-1">
+                      <p className="text-ink text-sm mt-1">
                         {meaning.definitions[0]?.definition}
                       </p>
                     </div>
@@ -266,7 +265,7 @@ export default function MyWordsPage() {
 
                   {/* Examples */}
                   <div className="space-y-2">
-                    <p className="text-sm text-gray-400 font-medium">Examples:</p>
+                    <p className="text-sm text-muted font-medium">Examples:</p>
                     {word.examples.slice(0, 5).map((example) => (
                       <ExampleSentenceCard
                         key={example.id}
@@ -299,6 +298,8 @@ export default function MyWordsPage() {
         </div>
       )}
 
+      {words.length>0?<nav className="club-inline justify-between" aria-label="Trang từ vựng"><button className="club-button secondary" disabled={currentPage===0} onClick={()=>{setPage(currentPage-1);setExpandedWord(null)}}>Trang trước</button><span role="status">Trang {currentPage+1} / {pageCount}</span><button className="club-button secondary" disabled={currentPage+1>=pageCount} onClick={()=>{setPage(currentPage+1);setExpandedWord(null)}}>Trang tiếp</button></nav>:null}
+      {words.length>0&&!filteredWords.length?<p className="club-empty">Chưa tìm thấy từ này trong sổ. Thử một từ ngắn hơn nhé.</p>:null}
       {/* Pronunciation Practice Modal */}
       {practiceWord && wordAsIpaSound && (
         <IPAPracticeModal

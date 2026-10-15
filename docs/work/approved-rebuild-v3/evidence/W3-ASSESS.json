@@ -1,0 +1,26 @@
+{
+  "taskId": "W3-ASSESS",
+  "result": "pass",
+  "checks": [
+    "ASSESSMENT",
+    "AUDIO"
+  ],
+  "inputs": {
+    "files": {
+      "docs/features/assessment.md": "708ad66365aa02dd0c051d94d7945935fc3cfca51ccd77285862ec10f51713a1",
+      "src/app/skills/assessment/page.tsx": "b3fd4bca466009bf2f3e560e723a3da7f8c7e8ce2fb8b8d735095eafaef6bdc8",
+      "src/app/skills/assessment/listening/page.tsx": "970b4d77eda22cac50b1c877e1ad7772d1d0261412efa1af284a818b59740f97",
+      "src/app/skills/assessment/results/page.tsx": "60ae2b2690c216f0736f76436349cbfc2de13c4896a2737baf982aa400f427a5",
+      "src/app/skills/assessment/speaking/page.tsx": "f79825ceaf829e6705140500ae8af539382bd6ba25c5329c80524cc368b633f5",
+      "src/services/skillAssessment.ts": "c72ee931fa961027719fec8214f4dfa02bcc85df796552bd794f3d263024d3a1",
+      "package.json": "b502205d5c11bc9fa84f0a69206163fef164f0a7dc4f71efe587b1036456db92",
+      "package-lock.json": "76904d4991911d8b9f489c022a1bc618b5aa13940cab08049b3dec86b154996d"
+    },
+    "head": "426c8883d4ba268edd0e3ffea558a90195f3f074",
+    "runtime": "Node24.19/npm11.6"
+  },
+  "summary": "72 authored versioned bank items; deterministic coverage selector/min12/max20/no repeats; exact selected item persisted before display, accepted answers atomic/deduped. Four diagnostic tests cover coverage boundaries, stopping, invalid/blank, retest. Production Chrome mobile answered20, reload after6 retained exact question, proceeded speaking. Typecheck/lint passed.",
+  "limits": [
+    "Local implementation/fixtures, live provider/physical devices/HTTPS PWA remain separately unverified unless specified."
+  ]
+}

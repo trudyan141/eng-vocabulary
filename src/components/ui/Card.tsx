@@ -11,21 +11,17 @@ interface CardProps {
 }
 
 export default function Card({ children, className = '', onClick, hoverable = false, style }: CardProps) {
-  const baseClasses = `
-    bg-gray-800/50 backdrop-blur-sm
-    border border-gray-700/50
-    rounded-2xl
-    p-4 md:p-6
-    transition-all duration-200
-  `;
-
-  const hoverClasses = hoverable || onClick
-    ? 'hover:bg-gray-800/70 hover:border-gray-600/50 hover:shadow-lg hover:shadow-violet-500/5 cursor-pointer'
-    : '';
+  const baseClasses = 'bg-surface border-2 border-line rounded-[22px] shadow-[var(--shadow)] p-5 md:p-6';
+  const hoverClasses = hoverable || onClick ? 'hover:border-accent cursor-pointer transition-colors' : '';
 
   return (
     <div
       onClick={onClick}
+      onKeyDown={onClick ? (event) => {
+        if (event.target === event.currentTarget && (event.key === 'Enter' || event.key === ' ')) {
+          event.preventDefault(); onClick();
+        }
+      } : undefined}
       className={`${baseClasses} ${hoverClasses} ${className}`}
       role={onClick ? 'button' : undefined}
       tabIndex={onClick ? 0 : undefined}
@@ -56,7 +52,7 @@ interface CardTitleProps {
 
 export function CardTitle({ children, className = '' }: CardTitleProps) {
   return (
-    <h3 className={`text-lg font-semibold text-white ${className}`}>
+    <h3 className={`text-lg font-semibold text-ink ${className}`}>
       {children}
     </h3>
   );
@@ -69,7 +65,7 @@ interface CardContentProps {
 
 export function CardContent({ children, className = '' }: CardContentProps) {
   return (
-    <div className={`text-gray-300 ${className}`}>
+    <div className={`text-secondary ${className}`}>
       {children}
     </div>
   );

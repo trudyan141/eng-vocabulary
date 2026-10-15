@@ -1,92 +1,38 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
-import { AppSettings, TTSSettings, Voice, TTSProvider } from '@/types';
-import { getSettings, saveSettings } from '@/services/storage';
-import { getVoices } from '@/services/tts';
+import { useCallback, useContext, useEffect, useState } from 'react';
+import type { TTSSettings, Voice } from '@/types';
+import { SettingsContext } from '@/components/SettingsProvider';
 
-const DEFAULT_SETTINGS: AppSettings = {
-  tts: {
-    provider: 'edge', // Default to Edge Neural (best quality, free)
-    selectedVoice: 'en-US-AvaNeural', // Default to Ava - best natural voice
-    speed: 1.0,
-  },
-  roleplay: {
-    autoSubmit: false,
-    silenceDuration: 2000,
-  },
-  theme: 'system',
-};
-
-export function useSettings() {
-  const [settings, setSettings] = useState<AppSettings>(DEFAULT_SETTINGS);
+// Normal learning screens read preferences without downloading voice catalogues.
+export function useSettings(options: { voices?: boolean } = {}) {
+  const context = useContext(SettingsContext);
+  if (!context) throw new Error('useSettings requires SettingsProvider');
+  const { settings, loading, updateSettings } = context;
   const [voices, setVoices] = useState<Voice[]>([]);
-  const [loading, setLoading] = useState(true);
   const [loadingVoices, setLoadingVoices] = useState(false);
-
-  const loadSettings = useCallback(async () => {
-    try {
-      const savedSettings = await getSettings();
-      setSettings(savedSettings);
-    } catch (error) {
-      console.error('Failed to load settings:', error);
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
-  const loadVoices = useCallback(async (provider: TTSProvider, ttsSettings: TTSSettings) => {
-    setLoadingVoices(true);
-    try {
-      const providerVoices = await getVoices(provider, ttsSettings);
-      setVoices(providerVoices);
-    } catch (error) {
-      console.error('Failed to load voices:', error);
-      setVoices([]);
-    } finally {
-      setLoadingVoices(false);
-    }
-  }, []);
-
+  const [refresh, setRefresh] = useState(0);
+  const { provider, elevenLabsApiKey, murfApiKey } = settings.tts;
   useEffect(() => {
-    loadSettings();
-  }, [loadSettings]);
-
-  useEffect(() => {
-    if (!loading) {
-      loadVoices(settings.tts.provider, settings.tts);
-    }
-    // Only depend on provider string, not the whole tts object to avoid infinite loop
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [loading, settings.tts.provider]);
-
-  const updateSettings = async (newSettings: Partial<AppSettings>): Promise<void> => {
-    try {
-      const updated = { ...settings, ...newSettings };
-      await saveSettings(updated);
-      setSettings(updated);
-    } catch (error) {
-      console.error('Failed to save settings:', error);
-    }
-  };
-
-  const updateTTSSettings = async (newTTSSettings: Partial<TTSSettings>): Promise<void> => {
-    const updatedTTS = { ...settings.tts, ...newTTSSettings };
-    await updateSettings({ tts: updatedTTS });
-    
-    // Reload voices if provider changed
-    if (newTTSSettings.provider && newTTSSettings.provider !== settings.tts.provider) {
-      loadVoices(newTTSSettings.provider, updatedTTS);
-    }
-  };
-
-  return {
-    settings,
-    voices,
-    loading,
-    loadingVoices,
-    updateSettings,
-    updateTTSSettings,
-    refreshVoices: () => loadVoices(settings.tts.provider, settings.tts),
-  };
+    if (!options.voices || loading) return;
+    let active = true;
+    const load = async () => {
+      setLoadingVoices(true);
+      try {
+        const { getVoices } = await import('@/services/tts');
+        const result = await getVoices(provider, { provider, elevenLabsApiKey, murfApiKey });
+        if (active) setVoices(result);
+      } catch {
+        if (active) setVoices([]);
+      } finally {
+        if (active) setLoadingVoices(false);
+      }
+    };
+    void load();
+    return () => { active = false; };
+  }, [options.voices, loading, provider, elevenLabsApiKey, murfApiKey, refresh]);
+  const updateTTSSettings = useCallback((patch: Partial<TTSSettings>) =>
+    updateSettings({ tts: patch }), [updateSettings]);
+  return { settings, loading, updateSettings, updateTTSSettings, voices, loadingVoices,
+    refreshVoices: () => setRefresh(value => value + 1) };
 }

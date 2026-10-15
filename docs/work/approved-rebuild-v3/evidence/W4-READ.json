@@ -1,0 +1,46 @@
+{
+  "taskId": "W4-READ",
+  "result": "pass",
+  "checks": [
+    "UI",
+    "AUDIO"
+  ],
+  "inputs": {
+    "files": {
+      "docs/design/system.md": "5d520011b875ba4dc2817adf24757d27453648fb92a8ecfb086bd685dd578993",
+      "docs/features/reading.md": "81874f5cc5add571d5f1cfd962a163dfb898aa8b9003c6c5b355db070f06be32",
+      "docs/features/listening.md": "c522a0c62df2941a79e53e93a67c8fc8b0e77cb24e97d275035f3c70485df462",
+      "src/app/practice/page.tsx": "356b0757db938e9223487274625a316e92c903cfe06c92d9e8d6cc3d3b765898",
+      "src/app/reading/layout.tsx": "c5b60cde92ea0b92f42fc01258a4932a2764dfc34f92718a0c0b1ed95eefe92a",
+      "src/app/reading/page.tsx": "e889404401f86a0b00cd44d13a69319b642eb2a55e33980dcc6fad8fff836a4d",
+      "src/app/reading/practice-reading/page.tsx": "33486563e57edace7029dad3ff1d0ec0e3b0b77472a0f2ed6be0f9c21ca7f65d",
+      "src/app/reading/today-news/page.tsx": "d202ebdda83a40d6487f06ea2b11d56dc90ff6b65f22e0ee4d125784eeff6ee8",
+      "src/app/news/page.tsx": "6efdb018fa1a4a1b91b18f89f8186b4bc8068847f8bc0ed531d37752b2ccd689",
+      "src/app/listening/layout.tsx": "f96d8d6bdb20ce5aba3def218c4c370e6c7df74e5296067a94c7d703d61b5a28",
+      "src/app/listening/page.tsx": "f25dd4560e8d75e1bf7c704665656b85b4e37fd699b96d79ac7f2d04916ab768",
+      "src/app/listening/daily-dictation/layout.tsx": "89df8e9d6ad720531902baeea5622f5124cba8c4780813da680d819708b96621",
+      "src/app/listening/daily-dictation/page.tsx": "1375017d518f5820881c7f68ccb6896a8ecf9fc4979d659e29cfa27ea8c6ae38",
+      "src/components/reading/ArticleReader.tsx": "5a51cdaa29d8634becf5aedea995b221235651243e0193d608a9a16b3ae02383",
+      "src/components/reading/article/ArticleThumbnail.tsx": "52c35a95ffc34a0aaf037d302bf3c2ecca6433ca57ba46e8bbde3a02c7ee916e",
+      "src/components/reading/article/WordItem.tsx": "8cbd99d67a62ce6c94732401799762f389cd9b5ead2f2db6abe523a5b04e12dc",
+      "src/components/reading/article/WordTooltip.tsx": "06c4c47a8a1219bdde6940590001ac7dd6606460521daacf3175bf9a8046ac18",
+      "src/components/reading/article/ArticleHeader.tsx": "19f7c6176cce0687fe7a531e41db9645dcdc3065317fed588cafc7092357147d",
+      "src/components/reading/article/ReaderControls.tsx": "9133550951ec239114f4085adc2a5bd8fb4f26684fd0c0e6ba584a97e13c07cb",
+      "src/components/reading/article/ArticleParagraph.tsx": "9caced34bba9a6359ccec0d3f2f30aace5a344ff9535c6c129076baca51b712c",
+      "src/components/reading/article/VocabularyList.tsx": "a2c1f938a6d82ae71742c3017eaa41de0ebd899bb72a8c4c76e0dedc55feb1b9",
+      "src/components/reading/article/ArticleImage.tsx": "5bf9c676388f702a474b0e1f69997d5c682c190d1300a6ddc33bfcd1f7b662b2",
+      "src/components/listening/dictation/NewSessionView.tsx": "b00ac644fe4ee5c83cc281ab0614172e29008e476a2b10b6a85a1a252879c578",
+      "src/components/listening/dictation/DictationInput.tsx": "abd9048ac0015c33a01932d09fafba29541ae3c11dd2e07acac0041ae28def92",
+      "src/components/listening/dictation/HistorySidebar.tsx": "6ee5af05dce72f510038b87b7ea3cd693c30a142943e7cb74b554c0c022bc722",
+      "src/components/listening/dictation/DictationPlayer.tsx": "71003bb932035e32ed1c1ea6283ddef9103ab248ffc29a007ef4ca383fc7d8b8",
+      "package.json": "b502205d5c11bc9fa84f0a69206163fef164f0a7dc4f71efe587b1036456db92",
+      "package-lock.json": "76904d4991911d8b9f489c022a1bc618b5aa13940cab08049b3dec86b154996d"
+    },
+    "head": "426c8883d4ba268edd0e3ffea558a90195f3f074",
+    "runtime": "Node24.19/npm11.6"
+  },
+  "summary": "Shared header/cards/palette restyle retains old reading/news redirect/dictation and practice links. Production mobile+desktop saved-story\u2192cloze/history, actual dictation fixture answer, translation stalled/failure recovery tests pass. All26 routes320/430/768; extra100paragraph reader +100session fixture navigable with no overflow, progress navigation121ms. Actual external news/video integrations remain separately manual.",
+  "limits": [
+    "Local implementation/fixtures, live provider/physical devices/HTTPS PWA remain separately unverified unless specified."
+  ]
+}

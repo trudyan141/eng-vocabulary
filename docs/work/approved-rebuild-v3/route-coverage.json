@@ -1,0 +1,681 @@
+{
+  "schemaVersion": 1,
+  "routes": [
+    {
+      "route": "/exercise/[wordId]",
+      "source": "src/app/exercise/[wordId]/page.tsx",
+      "ownerTask": "W4-WORDS",
+      "dynamic": true,
+      "journey": "existing word/card → review/rate → reload; same scheduling",
+      "requiredStates": [
+        "loading",
+        "empty",
+        "error",
+        "ready",
+        "keyboard/focus",
+        "saved/resume-or-not-applicable"
+      ],
+      "visualChecks": [
+        "320",
+        "390",
+        "430",
+        "768",
+        "desktop",
+        "palettes",
+        "dark/system",
+        "reduced-motion"
+      ],
+      "evidencePolicy": "Attach route+state-specific evidence to owner task; no independent status here. For dynamic routes choose real catalogue values."
+    },
+    {
+      "route": "/listening/daily-dictation",
+      "source": "src/app/listening/daily-dictation/page.tsx",
+      "ownerTask": "W4-READ",
+      "dynamic": false,
+      "journey": "hub/deep link → loaded article/player → practice → history resume; news redirect retained",
+      "requiredStates": [
+        "loading",
+        "empty",
+        "error",
+        "ready",
+        "keyboard/focus",
+        "saved/resume-or-not-applicable"
+      ],
+      "visualChecks": [
+        "320",
+        "390",
+        "430",
+        "768",
+        "desktop",
+        "palettes",
+        "dark/system",
+        "reduced-motion"
+      ],
+      "evidencePolicy": "Attach route+state-specific evidence to owner task; no independent status here. For dynamic routes choose real catalogue values."
+    },
+    {
+      "route": "/listening",
+      "source": "src/app/listening/page.tsx",
+      "ownerTask": "W4-READ",
+      "dynamic": false,
+      "journey": "hub/deep link → loaded article/player → practice → history resume; news redirect retained",
+      "requiredStates": [
+        "loading",
+        "empty",
+        "error",
+        "ready",
+        "keyboard/focus",
+        "saved/resume-or-not-applicable"
+      ],
+      "visualChecks": [
+        "320",
+        "390",
+        "430",
+        "768",
+        "desktop",
+        "palettes",
+        "dark/system",
+        "reduced-motion"
+      ],
+      "evidencePolicy": "Attach route+state-specific evidence to owner task; no independent status here. For dynamic routes choose real catalogue values."
+    },
+    {
+      "route": "/news",
+      "source": "src/app/news/page.tsx",
+      "ownerTask": "W4-READ",
+      "dynamic": false,
+      "journey": "hub/deep link → loaded article/player → practice → history resume; news redirect retained",
+      "requiredStates": [
+        "loading",
+        "empty",
+        "error",
+        "ready",
+        "keyboard/focus",
+        "saved/resume-or-not-applicable"
+      ],
+      "visualChecks": [
+        "320",
+        "390",
+        "430",
+        "768",
+        "desktop",
+        "palettes",
+        "dark/system",
+        "reduced-motion"
+      ],
+      "evidencePolicy": "Attach route+state-specific evidence to owner task; no independent status here. For dynamic routes choose real catalogue values."
+    },
+    {
+      "route": "/",
+      "source": "src/app/page.tsx",
+      "ownerTask": "W4-WORDS",
+      "dynamic": false,
+      "journey": "query → definition → save → practice; pending/error/timeout",
+      "requiredStates": [
+        "loading",
+        "empty",
+        "error",
+        "ready",
+        "keyboard/focus",
+        "saved/resume-or-not-applicable"
+      ],
+      "visualChecks": [
+        "320",
+        "390",
+        "430",
+        "768",
+        "desktop",
+        "palettes",
+        "dark/system",
+        "reduced-motion"
+      ],
+      "evidencePolicy": "Attach route+state-specific evidence to owner task; no independent status here. For dynamic routes choose real catalogue values."
+    },
+    {
+      "route": "/practice",
+      "source": "src/app/practice/page.tsx",
+      "ownerTask": "W4-READ",
+      "dynamic": false,
+      "journey": "hub/deep link → loaded article/player → practice → history resume; news redirect retained",
+      "requiredStates": [
+        "loading",
+        "empty",
+        "error",
+        "ready",
+        "keyboard/focus",
+        "saved/resume-or-not-applicable"
+      ],
+      "visualChecks": [
+        "320",
+        "390",
+        "430",
+        "768",
+        "desktop",
+        "palettes",
+        "dark/system",
+        "reduced-motion"
+      ],
+      "evidencePolicy": "Attach route+state-specific evidence to owner task; no independent status here. For dynamic routes choose real catalogue values."
+    },
+    {
+      "route": "/reading",
+      "source": "src/app/reading/page.tsx",
+      "ownerTask": "W4-READ",
+      "dynamic": false,
+      "journey": "hub/deep link → loaded article/player → practice → history resume; news redirect retained",
+      "requiredStates": [
+        "loading",
+        "empty",
+        "error",
+        "ready",
+        "keyboard/focus",
+        "saved/resume-or-not-applicable"
+      ],
+      "visualChecks": [
+        "320",
+        "390",
+        "430",
+        "768",
+        "desktop",
+        "palettes",
+        "dark/system",
+        "reduced-motion"
+      ],
+      "evidencePolicy": "Attach route+state-specific evidence to owner task; no independent status here. For dynamic routes choose real catalogue values."
+    },
+    {
+      "route": "/reading/practice-reading",
+      "source": "src/app/reading/practice-reading/page.tsx",
+      "ownerTask": "W4-READ",
+      "dynamic": false,
+      "journey": "hub/deep link → loaded article/player → practice → history resume; news redirect retained",
+      "requiredStates": [
+        "loading",
+        "empty",
+        "error",
+        "ready",
+        "keyboard/focus",
+        "saved/resume-or-not-applicable"
+      ],
+      "visualChecks": [
+        "320",
+        "390",
+        "430",
+        "768",
+        "desktop",
+        "palettes",
+        "dark/system",
+        "reduced-motion"
+      ],
+      "evidencePolicy": "Attach route+state-specific evidence to owner task; no independent status here. For dynamic routes choose real catalogue values."
+    },
+    {
+      "route": "/reading/today-news",
+      "source": "src/app/reading/today-news/page.tsx",
+      "ownerTask": "W4-READ",
+      "dynamic": false,
+      "journey": "hub/deep link → loaded article/player → practice → history resume; news redirect retained",
+      "requiredStates": [
+        "loading",
+        "empty",
+        "error",
+        "ready",
+        "keyboard/focus",
+        "saved/resume-or-not-applicable"
+      ],
+      "visualChecks": [
+        "320",
+        "390",
+        "430",
+        "768",
+        "desktop",
+        "palettes",
+        "dark/system",
+        "reduced-motion"
+      ],
+      "evidencePolicy": "Attach route+state-specific evidence to owner task; no independent status here. For dynamic routes choose real catalogue values."
+    },
+    {
+      "route": "/settings",
+      "source": "src/app/settings/page.tsx",
+      "ownerTask": "W4-SETTINGS",
+      "dynamic": false,
+      "journey": "theme/provider/voice/preferences → reload; safe backup/restore",
+      "requiredStates": [
+        "loading",
+        "empty",
+        "error",
+        "ready",
+        "keyboard/focus",
+        "saved/resume-or-not-applicable"
+      ],
+      "visualChecks": [
+        "320",
+        "390",
+        "430",
+        "768",
+        "desktop",
+        "palettes",
+        "dark/system",
+        "reduced-motion"
+      ],
+      "evidencePolicy": "Attach route+state-specific evidence to owner task; no independent status here. For dynamic routes choose real catalogue values."
+    },
+    {
+      "route": "/skills/assessment/listening",
+      "source": "src/app/skills/assessment/listening/page.tsx",
+      "ownerTask": "W3-ASSESS",
+      "dynamic": false,
+      "journey": "device check → versioned diagnostic → draft/reload; coverage/denied device",
+      "requiredStates": [
+        "loading",
+        "empty",
+        "error",
+        "ready",
+        "keyboard/focus",
+        "saved/resume-or-not-applicable"
+      ],
+      "visualChecks": [
+        "320",
+        "390",
+        "430",
+        "768",
+        "desktop",
+        "palettes",
+        "dark/system",
+        "reduced-motion"
+      ],
+      "evidencePolicy": "Attach route+state-specific evidence to owner task; no independent status here. For dynamic routes choose real catalogue values."
+    },
+    {
+      "route": "/skills/assessment",
+      "source": "src/app/skills/assessment/page.tsx",
+      "ownerTask": "W3-ASSESS",
+      "dynamic": false,
+      "journey": "device check → versioned diagnostic → draft/reload; coverage/denied device",
+      "requiredStates": [
+        "loading",
+        "empty",
+        "error",
+        "ready",
+        "keyboard/focus",
+        "saved/resume-or-not-applicable"
+      ],
+      "visualChecks": [
+        "320",
+        "390",
+        "430",
+        "768",
+        "desktop",
+        "palettes",
+        "dark/system",
+        "reduced-motion"
+      ],
+      "evidencePolicy": "Attach route+state-specific evidence to owner task; no independent status here. For dynamic routes choose real catalogue values."
+    },
+    {
+      "route": "/skills/assessment/results",
+      "source": "src/app/skills/assessment/results/page.tsx",
+      "ownerTask": "W3-SPEAK",
+      "dynamic": false,
+      "journey": "draft → speaking/typed → valid rubric/null acoustics → append profile/results",
+      "requiredStates": [
+        "loading",
+        "empty",
+        "error",
+        "ready",
+        "keyboard/focus",
+        "saved/resume-or-not-applicable"
+      ],
+      "visualChecks": [
+        "320",
+        "390",
+        "430",
+        "768",
+        "desktop",
+        "palettes",
+        "dark/system",
+        "reduced-motion"
+      ],
+      "evidencePolicy": "Attach route+state-specific evidence to owner task; no independent status here. For dynamic routes choose real catalogue values."
+    },
+    {
+      "route": "/skills/assessment/speaking",
+      "source": "src/app/skills/assessment/speaking/page.tsx",
+      "ownerTask": "W3-SPEAK",
+      "dynamic": false,
+      "journey": "draft → speaking/typed → valid rubric/null acoustics → append profile/results",
+      "requiredStates": [
+        "loading",
+        "empty",
+        "error",
+        "ready",
+        "keyboard/focus",
+        "saved/resume-or-not-applicable"
+      ],
+      "visualChecks": [
+        "320",
+        "390",
+        "430",
+        "768",
+        "desktop",
+        "palettes",
+        "dark/system",
+        "reduced-motion"
+      ],
+      "evidencePolicy": "Attach route+state-specific evidence to owner task; no independent status here. For dynamic routes choose real catalogue values."
+    },
+    {
+      "route": "/skills",
+      "source": "src/app/skills/page.tsx",
+      "ownerTask": "W2-FLOW",
+      "dynamic": false,
+      "journey": "profile → correct spec → generate/reuse → answer → commit → next → reload",
+      "requiredStates": [
+        "loading",
+        "empty",
+        "error",
+        "ready",
+        "keyboard/focus",
+        "saved/resume-or-not-applicable"
+      ],
+      "visualChecks": [
+        "320",
+        "390",
+        "430",
+        "768",
+        "desktop",
+        "palettes",
+        "dark/system",
+        "reduced-motion"
+      ],
+      "evidencePolicy": "Attach route+state-specific evidence to owner task; no independent status here. For dynamic routes choose real catalogue values."
+    },
+    {
+      "route": "/skills/progress",
+      "source": "src/app/skills/progress/page.tsx",
+      "ownerTask": "W5-PROGRESS",
+      "dynamic": false,
+      "journey": "fresh empty and committed events → accurate stats/retest/adaptation",
+      "requiredStates": [
+        "loading",
+        "empty",
+        "error",
+        "ready",
+        "keyboard/focus",
+        "saved/resume-or-not-applicable"
+      ],
+      "visualChecks": [
+        "320",
+        "390",
+        "430",
+        "768",
+        "desktop",
+        "palettes",
+        "dark/system",
+        "reduced-motion"
+      ],
+      "evidencePolicy": "Attach route+state-specific evidence to owner task; no independent status here. For dynamic routes choose real catalogue values."
+    },
+    {
+      "route": "/skills/roadmap",
+      "source": "src/app/skills/roadmap/page.tsx",
+      "ownerTask": "W2-FLOW",
+      "dynamic": false,
+      "journey": "profile → correct spec → generate/reuse → answer → commit → next → reload",
+      "requiredStates": [
+        "loading",
+        "empty",
+        "error",
+        "ready",
+        "keyboard/focus",
+        "saved/resume-or-not-applicable"
+      ],
+      "visualChecks": [
+        "320",
+        "390",
+        "430",
+        "768",
+        "desktop",
+        "palettes",
+        "dark/system",
+        "reduced-motion"
+      ],
+      "evidencePolicy": "Attach route+state-specific evidence to owner task; no independent status here. For dynamic routes choose real catalogue values."
+    },
+    {
+      "route": "/skills/training",
+      "source": "src/app/skills/training/page.tsx",
+      "ownerTask": "W2-FLOW",
+      "dynamic": false,
+      "journey": "profile → correct spec → generate/reuse → answer → commit → next → reload",
+      "requiredStates": [
+        "loading",
+        "empty",
+        "error",
+        "ready",
+        "keyboard/focus",
+        "saved/resume-or-not-applicable"
+      ],
+      "visualChecks": [
+        "320",
+        "390",
+        "430",
+        "768",
+        "desktop",
+        "palettes",
+        "dark/system",
+        "reduced-motion"
+      ],
+      "evidencePolicy": "Attach route+state-specific evidence to owner task; no independent status here. For dynamic routes choose real catalogue values."
+    },
+    {
+      "route": "/speaking/ipa-pronounciation/[category]/[sound]",
+      "source": "src/app/speaking/ipa-pronounciation/[category]/[sound]/page.tsx",
+      "ownerTask": "W4-SPEAK",
+      "dynamic": true,
+      "journey": "real catalogue/mode → speak/type/listen → history/score; denied mic/keyboard",
+      "requiredStates": [
+        "loading",
+        "empty",
+        "error",
+        "ready",
+        "keyboard/focus",
+        "saved/resume-or-not-applicable"
+      ],
+      "visualChecks": [
+        "320",
+        "390",
+        "430",
+        "768",
+        "desktop",
+        "palettes",
+        "dark/system",
+        "reduced-motion"
+      ],
+      "evidencePolicy": "Attach route+state-specific evidence to owner task; no independent status here. For dynamic routes choose real catalogue values."
+    },
+    {
+      "route": "/speaking/ipa-pronounciation/[category]",
+      "source": "src/app/speaking/ipa-pronounciation/[category]/page.tsx",
+      "ownerTask": "W4-SPEAK",
+      "dynamic": true,
+      "journey": "real catalogue/mode → speak/type/listen → history/score; denied mic/keyboard",
+      "requiredStates": [
+        "loading",
+        "empty",
+        "error",
+        "ready",
+        "keyboard/focus",
+        "saved/resume-or-not-applicable"
+      ],
+      "visualChecks": [
+        "320",
+        "390",
+        "430",
+        "768",
+        "desktop",
+        "palettes",
+        "dark/system",
+        "reduced-motion"
+      ],
+      "evidencePolicy": "Attach route+state-specific evidence to owner task; no independent status here. For dynamic routes choose real catalogue values."
+    },
+    {
+      "route": "/speaking/ipa-pronounciation",
+      "source": "src/app/speaking/ipa-pronounciation/page.tsx",
+      "ownerTask": "W4-SPEAK",
+      "dynamic": false,
+      "journey": "real catalogue/mode → speak/type/listen → history/score; denied mic/keyboard",
+      "requiredStates": [
+        "loading",
+        "empty",
+        "error",
+        "ready",
+        "keyboard/focus",
+        "saved/resume-or-not-applicable"
+      ],
+      "visualChecks": [
+        "320",
+        "390",
+        "430",
+        "768",
+        "desktop",
+        "palettes",
+        "dark/system",
+        "reduced-motion"
+      ],
+      "evidencePolicy": "Attach route+state-specific evidence to owner task; no independent status here. For dynamic routes choose real catalogue values."
+    },
+    {
+      "route": "/speaking",
+      "source": "src/app/speaking/page.tsx",
+      "ownerTask": "W4-SPEAK",
+      "dynamic": false,
+      "journey": "real catalogue/mode → speak/type/listen → history/score; denied mic/keyboard",
+      "requiredStates": [
+        "loading",
+        "empty",
+        "error",
+        "ready",
+        "keyboard/focus",
+        "saved/resume-or-not-applicable"
+      ],
+      "visualChecks": [
+        "320",
+        "390",
+        "430",
+        "768",
+        "desktop",
+        "palettes",
+        "dark/system",
+        "reduced-motion"
+      ],
+      "evidencePolicy": "Attach route+state-specific evidence to owner task; no independent status here. For dynamic routes choose real catalogue values."
+    },
+    {
+      "route": "/speaking/roleplay",
+      "source": "src/app/speaking/roleplay/page.tsx",
+      "ownerTask": "W4-SPEAK",
+      "dynamic": false,
+      "journey": "real catalogue/mode → speak/type/listen → history/score; denied mic/keyboard",
+      "requiredStates": [
+        "loading",
+        "empty",
+        "error",
+        "ready",
+        "keyboard/focus",
+        "saved/resume-or-not-applicable"
+      ],
+      "visualChecks": [
+        "320",
+        "390",
+        "430",
+        "768",
+        "desktop",
+        "palettes",
+        "dark/system",
+        "reduced-motion"
+      ],
+      "evidencePolicy": "Attach route+state-specific evidence to owner task; no independent status here. For dynamic routes choose real catalogue values."
+    },
+    {
+      "route": "/vocabulary/flashcards",
+      "source": "src/app/vocabulary/flashcards/page.tsx",
+      "ownerTask": "W4-WORDS",
+      "dynamic": false,
+      "journey": "existing word/card → review/rate → reload; same scheduling",
+      "requiredStates": [
+        "loading",
+        "empty",
+        "error",
+        "ready",
+        "keyboard/focus",
+        "saved/resume-or-not-applicable"
+      ],
+      "visualChecks": [
+        "320",
+        "390",
+        "430",
+        "768",
+        "desktop",
+        "palettes",
+        "dark/system",
+        "reduced-motion"
+      ],
+      "evidencePolicy": "Attach route+state-specific evidence to owner task; no independent status here. For dynamic routes choose real catalogue values."
+    },
+    {
+      "route": "/vocabulary/my-words",
+      "source": "src/app/vocabulary/my-words/page.tsx",
+      "ownerTask": "W4-WORDS",
+      "dynamic": false,
+      "journey": "existing word/card → review/rate → reload; same scheduling",
+      "requiredStates": [
+        "loading",
+        "empty",
+        "error",
+        "ready",
+        "keyboard/focus",
+        "saved/resume-or-not-applicable"
+      ],
+      "visualChecks": [
+        "320",
+        "390",
+        "430",
+        "768",
+        "desktop",
+        "palettes",
+        "dark/system",
+        "reduced-motion"
+      ],
+      "evidencePolicy": "Attach route+state-specific evidence to owner task; no independent status here. For dynamic routes choose real catalogue values."
+    },
+    {
+      "route": "/vocabulary",
+      "source": "src/app/vocabulary/page.tsx",
+      "ownerTask": "W4-WORDS",
+      "dynamic": false,
+      "journey": "existing word/card → review/rate → reload; same scheduling",
+      "requiredStates": [
+        "loading",
+        "empty",
+        "error",
+        "ready",
+        "keyboard/focus",
+        "saved/resume-or-not-applicable"
+      ],
+      "visualChecks": [
+        "320",
+        "390",
+        "430",
+        "768",
+        "desktop",
+        "palettes",
+        "dark/system",
+        "reduced-motion"
+      ],
+      "evidencePolicy": "Attach route+state-specific evidence to owner task; no independent status here. For dynamic routes choose real catalogue values."
+    }
+  ]
+}

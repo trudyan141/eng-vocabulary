@@ -6,16 +6,16 @@ export interface WordSuggestion {
   score: number;
 }
 
-let debounceTimer: NodeJS.Timeout | null = null;
 
-export async function getWordSuggestions(prefix: string): Promise<WordSuggestion[]> {
+
+export async function getWordSuggestions(prefix: string, signal?: AbortSignal): Promise<WordSuggestion[]> {
   // Minimum 2 characters
   if (prefix.length < 2) {
     return [];
   }
 
   try {
-    const response = await fetch(`${DATAMUSE_API}?s=${encodeURIComponent(prefix)}&max=8`);
+    const response = await fetch(`${DATAMUSE_API}?s=${encodeURIComponent(prefix)}&max=8`, { signal });
     
     if (!response.ok) {
       console.error('Datamuse API error:', response.status);
@@ -25,28 +25,20 @@ export async function getWordSuggestions(prefix: string): Promise<WordSuggestion
     const data: WordSuggestion[] = await response.json();
     return data;
   } catch (error) {
-    console.error('Failed to get word suggestions:', error);
+    if (!signal?.aborted) console.error('Failed to get word suggestions:', error);
     return [];
   }
 }
 
 // Debounced version for input handling
 export function getWordSuggestionsDebounced(
-  prefix: string, 
-  callback: (suggestions: WordSuggestion[]) => void,
-  delay: number = 200
-): void {
-  if (debounceTimer) {
-    clearTimeout(debounceTimer);
-  }
-  
-  if (prefix.length < 2) {
-    callback([]);
-    return;
-  }
-  
-  debounceTimer = setTimeout(async () => {
-    const suggestions = await getWordSuggestions(prefix);
-    callback(suggestions);
+  prefix: string, callback: (suggestions: WordSuggestion[]) => void, delay = 200
+): () => void {
+  const controller = new AbortController();
+  if (prefix.length < 2) { callback([]); return () => controller.abort(); }
+  const timer = setTimeout(async () => {
+    const suggestions = await getWordSuggestions(prefix, controller.signal);
+    if (!controller.signal.aborted) callback(suggestions);
   }, delay);
+  return () => { clearTimeout(timer); controller.abort(); };
 }

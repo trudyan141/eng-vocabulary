@@ -1,4 +1,22 @@
+# 5.2.0 — Local rebuild (2026-10-15)
+
+- Shared agent instructions, scoped docs, task checkpoints and pinned project skills.
+- New responsive learning workspace, Light/Dark/System themes and book/checkmark branding.
+- Practice hub and preserved legacy News redirect.
+- Safer credential-free backups, legacy Reading recovery and flashcard reference merging.
+- Shared settings, deduplicated translations and improved audio/microphone/timer cleanup.
+- Removed unused heavy dependencies; added regression tests, browser tests, CI and repeatable mobile measurements.
+
 # Changelog
+
+## Local Pami v3 rebuild · 2026-10-15
+
+- Chibi School Club shell across all existing routes, Pami kitten poses/avatar/icons, three light palettes plus Night, optional sound and reduced motion.
+- Durable assessment with versioned72-item bank, honest independent results, on-demand roadmap exercises and nine working lesson types.
+- Additive learning stores, checkpoint/replay safety, backup v2 with recording preservation and shared validated provider gateway.
+- Real event-derived progress, explicit revision proposals preserving opened lessons, and searchable paginated vocabulary.
+- Local implementation; physical-device, live-provider and user acceptance are tracked separately. No remote publication.
+
 
 All notable changes to this project will be documented in this file.
 

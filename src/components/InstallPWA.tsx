@@ -17,14 +17,12 @@ export default function InstallPWA() {
   const [showIOSInstructions, setShowIOSInstructions] = useState(false);
 
   useEffect(() => {
-    // Check if already installed
-    if (typeof window !== 'undefined' && window.matchMedia('(display-mode: standalone)').matches) {
-      setIsInstalled(true);
-    }
-
-    // Check if iOS
-    const isIOSDevice = typeof navigator !== 'undefined' && /iPad|iPhone|iPod/.test(navigator.userAgent);
-    setIsIOS(isIOSDevice);
+    const detect = () => {
+      setIsInstalled(window.matchMedia('(display-mode: standalone)').matches);
+      setIsIOS(/iPad|iPhone|iPod/.test(navigator.userAgent));
+    };
+    // Browser-only capabilities are discovered after hydration.
+    const frame = requestAnimationFrame(detect);
 
     // Listen for install prompt (Android/Desktop)
     const handleBeforeInstallPrompt = (e: Event) => {
@@ -45,6 +43,7 @@ export default function InstallPWA() {
     window.addEventListener('appinstalled', handleAppInstalled);
 
     return () => {
+      cancelAnimationFrame(frame);
       window.removeEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
       window.removeEventListener('appinstalled', handleAppInstalled);
     };
@@ -69,7 +68,7 @@ export default function InstallPWA() {
 
   if (isInstalled) {
     return (
-      <div className="flex items-center gap-2 text-green-400 text-sm">
+      <div className="flex items-center gap-2 text-success text-sm">
         <Smartphone size={16} />
         <span>App installed!</span>
       </div>
@@ -87,7 +86,7 @@ export default function InstallPWA() {
           Install App
         </Button>
         {!isInstallable && !isIOS && (
-          <span className="text-xs text-gray-500">
+          <span className="text-xs text-muted">
             (Open in browser to install)
           </span>
         )}
@@ -95,16 +94,16 @@ export default function InstallPWA() {
 
       {/* iOS Instructions Modal */}
       {showIOSInstructions && isIOS && (
-        <div className="bg-gray-800/50 border border-gray-700 rounded-xl p-4 space-y-3">
-          <p className="text-sm font-medium text-white">Install on iOS:</p>
-          <ol className="text-sm text-gray-400 space-y-2 list-decimal list-inside">
-            <li>Tap the <strong className="text-white">Share</strong> button (box with arrow)</li>
-            <li>Scroll down and tap <strong className="text-white">&quot;Add to Home Screen&quot;</strong></li>
-            <li>Tap <strong className="text-white">&quot;Add&quot;</strong> to confirm</li>
+        <div className="bg-panel/50 border border-line rounded-xl p-4 space-y-3">
+          <p className="text-sm font-medium text-ink">Install on iOS:</p>
+          <ol className="text-sm text-muted space-y-2 list-decimal list-inside">
+            <li>Tap the <strong className="text-ink">Share</strong> button (box with arrow)</li>
+            <li>Scroll down and tap <strong className="text-ink">&quot;Add to Home Screen&quot;</strong></li>
+            <li>Tap <strong className="text-ink">&quot;Add&quot;</strong> to confirm</li>
           </ol>
           <button
             onClick={() => setShowIOSInstructions(false)}
-            className="text-xs text-violet-400 hover:underline"
+            className="text-xs text-accent hover:underline"
           >
             Close
           </button>

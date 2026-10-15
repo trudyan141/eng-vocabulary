@@ -1,0 +1,8 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';
+import {base,EXERCISE_TYPES,type Exercise} from '../src/lib/learning/types';
+import {assertContent,assertExercise} from '../src/lib/learning/schema';
+import {curatedContent} from '../src/lib/learning/curated';
+export const exercise=(type:Exercise['type']='connected_speech'):Exercise=>({...base('test-'+type),roadmapId:null,revisionId:null,dayId:null,profileRevisionId:'profile',type,difficulty:'B1',minutes:15,title:'Practice',topic:'school',target:'connected',wordIds:[],words:['curious'],specVersion:1});
+test('all nine content contracts have valid authored usable items',()=>{for(const t of EXERCISE_TYPES){const e=exercise(t);assertExercise(e);assertContent(curatedContent(e),e)}});
+test('reject empty, mismatched, duplicate, invalid choice and malformed sprint',()=>{for(const type of EXERCISE_TYPES){const e=exercise(type),c=curatedContent(e);assert.throws(()=>assertContent({...c,items:[]},e));assert.throws(()=>assertContent({...c,exerciseId:'other'},e));assert.throws(()=>assertContent({...c,items:[c.items[0],c.items[0]]},e));assert.throws(()=>assertContent({...c,items:[{...c.items[0],kind:'unknown'}]},e))}const e=exercise('speed_listener'),c=curatedContent(e);assert.throws(()=>assertContent({...c,items:[{...c.items[0],correctIndex:99}]},e));const s=exercise('speaking_sprint_432');assert.throws(()=>assertContent({...curatedContent(s),items:curatedContent(s).items.slice(1)},s))});
+test('scope and meaningful strings are validated before a provider/store call',()=>{assert.throws(()=>assertExercise({...exercise(),roadmapId:'roadmap'}));assert.throws(()=>assertExercise({...exercise(),topic:' '}));assert.throws(()=>assertExercise({...exercise(),type:'not_real'}))});

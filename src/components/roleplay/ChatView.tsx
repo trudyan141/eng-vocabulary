@@ -1,6 +1,5 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
 import { MessageCircle, Menu, Plus, Volume2, VolumeX, Loader2, ArrowLeft } from 'lucide-react';
 import { RoleplaySession, RoleplayMessage, RoleplayAssessment } from '@/types/roleplay';
 import MessageBubble from './MessageBubble';
@@ -67,7 +66,6 @@ export default function ChatView({
   inputRef,
   silenceCountdown,
 }: ChatViewProps) {
-  const router = useRouter();
   const isWaitingForUser = messages.length > 0 &&
     messages[messages.length - 1].role === 'ai' &&
     !isLoading;
@@ -75,28 +73,28 @@ export default function ChatView({
   return (
     <div className="flex-1 flex flex-col h-full min-h-0 overflow-hidden">
       {/* Header */}
-      <div className="sticky top-0 z-40 bg-gray-950/95 backdrop-blur-sm border-b border-gray-800/50">
+      <div className="sticky top-0 z-40 bg-background/95 backdrop-blur-sm border-b border-line/50">
         <div className="px-4 py-3 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <button
               onClick={onNewSession}
-              className="p-1 text-gray-400 hover:text-white transition-colors"
+              className="p-1 text-muted hover:text-ink transition-colors"
               title="Back to Speaking"
             >
               <ArrowLeft size={20} />
             </button>
             <button
               onClick={onOpenSidebar}
-              className="p-1 text-gray-400 hover:text-white lg:hidden"
+              className="p-1 text-muted hover:text-ink lg:hidden"
             >
               <Menu size={20} />
             </button>
-            <MessageCircle className="text-violet-400 hidden sm:block" size={20} />
-            <span className="font-medium text-white truncate max-w-[120px] sm:max-w-none">
+            <MessageCircle className="text-accent hidden sm:block" size={20} />
+            <span className="font-medium text-ink truncate max-w-[120px] sm:max-w-none">
               {session.scenario?.title || session.opinionQuestion?.topic || 'Speaking Practice'}
             </span>
             {session.speakingType !== 'custom_qa' && (
-              <span className="px-2 py-0.5 bg-violet-500/20 text-violet-400 rounded text-xs font-medium">
+              <span className="px-2 py-0.5 bg-blue-500/20 text-accent rounded text-xs font-medium">
                 {session.mode} {session.targetLevel}
               </span>
             )}
@@ -106,8 +104,8 @@ export default function ChatView({
               onClick={onToggleAutoSpeak}
               className={`p-2 rounded-lg transition-colors ${
                 autoSpeak 
-                  ? 'bg-green-500/20 text-green-400' 
-                  : 'bg-gray-800 text-gray-400'
+                  ? 'bg-green-500/20 text-success'
+                  : 'bg-panel text-muted'
               }`}
               title={autoSpeak ? 'Auto-speak ON' : 'Auto-speak OFF'}
             >
@@ -115,7 +113,7 @@ export default function ChatView({
             </button>
             <button
               onClick={onNewSession}
-              className="flex items-center gap-2 px-3 py-2 bg-gray-800 hover:bg-gray-700 text-gray-300 hover:text-white rounded-lg transition-colors text-sm"
+              className="flex items-center gap-2 px-3 py-2 bg-panel hover:bg-hover text-secondary hover:text-ink rounded-lg transition-colors text-sm"
             >
               <Plus size={16} />
               <span className="hidden sm:inline">New</span>
@@ -163,7 +161,7 @@ export default function ChatView({
 
           {isLoading && (
             <div className="flex justify-start">
-              <div className="bg-gray-800 text-gray-400 px-4 py-3 rounded-2xl rounded-bl-md flex items-center gap-2">
+              <div className="bg-panel text-muted px-4 py-3 rounded-2xl rounded-bl-md flex items-center gap-2">
                 <Loader2 className="animate-spin" size={16} />
                 Thinking...
               </div>
@@ -175,7 +173,7 @@ export default function ChatView({
       </div>
 
       {/* Bottom Panel */}
-      <div className="fixed bottom-16 md:bottom-0 left-0 right-0 lg:left-72 bg-gray-950/95 backdrop-blur-sm border-t border-gray-800/50">
+      <div className="fixed bottom-16 md:bottom-0 left-0 right-0 lg:left-72 bg-background/95 backdrop-blur-sm border-t border-line/50">
         <div className="max-w-4xl mx-auto px-4 py-3">
           <ChatInput
             inputText={inputText}

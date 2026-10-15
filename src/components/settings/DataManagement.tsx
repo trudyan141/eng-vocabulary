@@ -69,12 +69,12 @@ export default function DataManagement() {
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          <Database size={20} className="text-violet-400" />
+          <Database size={20} className="text-accent" />
           Data Management
         </CardTitle>
       </CardHeader>
       <CardContent>
-        <p className="text-sm text-gray-400 mb-4">
+        <p className="text-sm text-muted mb-4">
           Backup your learning progress and settings to transfer between devices.
           Importing will merge with your current data without losing existing progress.
         </p>

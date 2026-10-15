@@ -34,16 +34,17 @@ export default function Sidebar({
       )}
       
       {/* Sidebar */}
-      <aside className={`fixed top-0 left-0 h-full w-72 bg-gray-900 border-r border-gray-800 z-50 transform transition-transform duration-300 ${
-        isOpen ? 'translate-x-0' : '-translate-x-full'
+      <aside className={`fixed top-0 left-0 h-full w-72 bg-surface border-r border-line z-50 transform transition-transform duration-300 ${
+        isOpen ? 'translate-x-0 visible' : '-translate-x-full invisible lg:visible'
       } lg:translate-x-0 lg:relative lg:z-auto flex-shrink-0`}>
         <div className="flex flex-col h-full">
           {/* Header */}
-          <div className="p-4 border-b border-gray-800 flex items-center justify-between">
-            <h2 className="font-semibold text-white">History</h2>
+          <div className="p-4 border-b border-line flex items-center justify-between">
+            <h2 className="font-semibold text-ink">History</h2>
             <button
               onClick={onClose}
-              className="p-1 text-gray-400 hover:text-white lg:hidden"
+              aria-label="Close history"
+              className="p-1 text-muted hover:text-ink lg:hidden"
             >
               <X size={20} />
             </button>
@@ -53,7 +54,7 @@ export default function Sidebar({
           <div className="p-3">
             <button
               onClick={onNewSession}
-              className="w-full flex items-center gap-2 px-4 py-3 bg-violet-600 hover:bg-violet-500 text-white rounded-xl transition-colors"
+              className="w-full flex items-center gap-2 px-4 py-3 bg-blue-600 hover:bg-blue-500 text-on-accent rounded-xl transition-colors"
             >
               <Plus size={18} />
               New Speaking
@@ -63,7 +64,7 @@ export default function Sidebar({
           {/* History List */}
           <div className="flex-1 overflow-y-auto p-3 space-y-2">
             {history.length === 0 ? (
-              <p className="text-sm text-gray-500 text-center py-4">
+              <p className="text-sm text-muted text-center py-4">
                 No conversations yet
               </p>
             ) : (
@@ -80,8 +81,8 @@ export default function Sidebar({
                   }}
                   className={`w-full text-left p-3 rounded-lg transition-colors group cursor-pointer ${
                     currentSessionId === item.id
-                      ? 'bg-violet-500/20 border border-violet-500/50'
-                      : 'bg-gray-800/50 hover:bg-gray-800 border border-transparent'
+                      ? 'bg-blue-500/20 border border-blue-500/50'
+                      : 'bg-panel/50 hover:bg-panel border border-transparent'
                   }`}
                 >
                   <div className="flex items-start justify-between gap-2">
@@ -90,7 +91,7 @@ export default function Sidebar({
                         <span className="text-sm" title={item.speakingType === 'opinions' ? 'Opinions' : item.speakingType === 'custom_qa' ? 'Custom Q&A' : 'Role Play'}>
                           {item.speakingType === 'opinions' ? '💬' : item.speakingType === 'custom_qa' ? '📝' : '🎭'}
                         </span>
-                        <p className="text-sm font-medium text-white truncate flex-1">
+                        <p className="text-sm font-medium text-ink truncate flex-1">
                           {item.title}
                         </p>
                         {item.score !== undefined && (
@@ -101,11 +102,11 @@ export default function Sidebar({
                       </div>
                       <div className="flex items-center gap-2 mt-1 ml-6">
                         {item.speakingType !== 'custom_qa' && (
-                          <span className="text-xs px-1.5 py-0.5 bg-gray-700 text-gray-300 rounded">
+                          <span className="text-xs px-1.5 py-0.5 bg-hover text-secondary rounded">
                             {item.mode} {item.level}
                           </span>
                         )}
-                        <span className="text-xs text-gray-500 flex items-center gap-1">
+                        <span className="text-xs text-muted flex items-center gap-1">
                           <Clock size={10} />
                           {formatTimeAgo(item.createdAt)}
                         </span>
@@ -113,7 +114,7 @@ export default function Sidebar({
                     </div>
                     <button
                       onClick={(e) => onDeleteHistory(item.id, e)}
-                      className="p-1 text-gray-500 hover:text-red-400 opacity-100 lg:opacity-0 lg:group-hover:opacity-100 transition-opacity"
+                      className="p-1 text-muted hover:text-danger opacity-100 lg:opacity-0 lg:group-hover:opacity-100 transition-opacity"
                     >
                       <Trash2 size={14} />
                     </button>

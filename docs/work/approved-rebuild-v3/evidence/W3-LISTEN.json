@@ -1,0 +1,27 @@
+{
+  "taskId": "W3-LISTEN",
+  "result": "pass",
+  "checks": [
+    "RUNNERS",
+    "AUDIO"
+  ],
+  "inputs": {
+    "files": {
+      "docs/features/training.md": "42c9e4f568d3fbc796f304628727958156acea668089512fc0c334a422956faf",
+      "docs/features/listening.md": "c522a0c62df2941a79e53e93a67c8fc8b0e77cb24e97d275035f3c70485df462",
+      "src/app/skills/training/page.tsx": "d692e464657206ce1f1e3d54336c384d9f62c68cd7d40f340815bb88a4bc62b3",
+      "src/components/listening/dictation/NewSessionView.tsx": "b00ac644fe4ee5c83cc281ab0614172e29008e476a2b10b6a85a1a252879c578",
+      "src/components/listening/dictation/DictationInput.tsx": "abd9048ac0015c33a01932d09fafba29541ae3c11dd2e07acac0041ae28def92",
+      "src/components/listening/dictation/HistorySidebar.tsx": "6ee5af05dce72f510038b87b7ea3cd693c30a142943e7cb74b554c0c022bc722",
+      "src/components/listening/dictation/DictationPlayer.tsx": "71003bb932035e32ed1c1ea6283ddef9103ab248ffc29a007ef4ca383fc7d8b8",
+      "package.json": "b502205d5c11bc9fa84f0a69206163fef164f0a7dc4f71efe587b1036456db92",
+      "package-lock.json": "76904d4991911d8b9f489c022a1bc618b5aa13940cab08049b3dec86b154996d"
+    },
+    "head": "426c8883d4ba268edd0e3ffea558a90195f3f074",
+    "runtime": "Node24.19/npm11.6"
+  },
+  "summary": "Production mobile Playwright matrix passes content\u2192blank rejection\u2192actual response\u2192grade\u2192persist/reload\u2192completion/replay/restart for speed_listener, dictation_pro, vocab_in_context; segment-based TTS script source explicit. All9 matrix11 tests pass in15.4s. Provider generation/schema cancellation unit cases separately passed.",
+  "limits": [
+    "Local implementation/fixtures, live provider/physical devices/HTTPS PWA remain separately unverified unless specified."
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "taskId": "W3-REGISTRY",
+  "result": "pass",
+  "checks": [
+    "RUNNERS",
+    "FLOW",
+    "AUDIO"
+  ],
+  "inputs": {
+    "files": {
+      "docs/features/training.md": "42c9e4f568d3fbc796f304628727958156acea668089512fc0c334a422956faf",
+      "src/types/skills.ts": "64e5d93885c9f7621567dd035f3344ed4bf475fcb288d5d351df63afe47e8e16",
+      "src/app/skills/training/page.tsx": "d692e464657206ce1f1e3d54336c384d9f62c68cd7d40f340815bb88a4bc62b3",
+      "tests/e2e/app.spec.ts": "6866b1cac03534093d77c9daa1f772c74faf7f76c2931bc77adffe1da21bdde8",
+      "tests/e2e/learning.spec.ts": "f41dd6bb0aea0e1adc82653846cea50ddad18092139f2aee437bf0d9edd7e73b",
+      "package.json": "b502205d5c11bc9fa84f0a69206163fef164f0a7dc4f71efe587b1036456db92",
+      "package-lock.json": "76904d4991911d8b9f489c022a1bc618b5aa13940cab08049b3dec86b154996d"
+    },
+    "head": "426c8883d4ba268edd0e3ffea558a90195f3f074",
+    "runtime": "Node24.19/npm11.6"
+  },
+  "summary": "All9 types passed production mobile content/answer/grade/save/resume/replay/restart. Unknown type recovery passes. Shared runtime validator verifies schema/renderer/identity, provider tests and generation race/failed save tests pass. Browser full scope journey production assessment\u2192roadmap completed; summary screenshot retained. Final broader desktop/multi-theme checks assigned W5.",
+  "limits": [
+    "Local implementation/fixtures, live provider/physical devices/HTTPS PWA remain separately unverified unless specified."
+  ]
+}

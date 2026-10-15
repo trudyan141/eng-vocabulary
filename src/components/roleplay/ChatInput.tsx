@@ -55,7 +55,7 @@ export default function ChatInput({
   return (
     <div className="space-y-3">
       {error && (
-        <div className="flex items-center gap-2 p-2 bg-red-500/10 border border-red-500/30 rounded-lg text-red-400 text-xs">
+        <div className="flex items-center gap-2 p-2 bg-red-500/10 border border-red-500/30 rounded-lg text-danger text-xs">
           <AlertCircle size={14} />
           {error}
         </div>
@@ -66,9 +66,9 @@ export default function ChatInput({
         <div className="space-y-2">
           <button
             onClick={() => setShowSuggestions(!showSuggestions)}
-            className="flex items-center gap-2 text-xs text-gray-400 hover:text-violet-400 transition-colors"
+            className="flex items-center gap-2 text-xs text-muted hover:text-accent transition-colors"
           >
-            <Lightbulb size={14} className={showSuggestions ? 'text-yellow-400' : ''} />
+            <Lightbulb size={14} className={showSuggestions ? 'text-warning' : ''} />
             <span>{showSuggestions ? 'Hide hints' : 'Need a hint?'}</span>
             {showSuggestions ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
           </button>
@@ -77,12 +77,12 @@ export default function ChatInput({
           {showSuggestions && (
             <div className="space-y-2 animate-in fade-in slide-in-from-top-2 duration-200">
               <div className="flex items-center justify-between">
-                <p className="text-xs text-gray-500">💡 Suggested replies:</p>
+                <p className="text-xs text-muted">💡 Suggested replies:</p>
                 {onRegenerateSuggestions && (
                   <button
                     onClick={onRegenerateSuggestions}
                     disabled={isRegenerating}
-                    className="flex items-center gap-1 text-xs text-gray-400 hover:text-violet-400 transition-colors disabled:opacity-50"
+                    className="flex items-center gap-1 text-xs text-muted hover:text-accent transition-colors disabled:opacity-50"
                   >
                     <RefreshCw size={12} className={isRegenerating ? 'animate-spin' : ''} />
                     More
@@ -94,7 +94,7 @@ export default function ChatInput({
                   <button
                     key={idx}
                     onClick={() => onSuggestionClick?.(suggestion)}
-                    className="px-3 py-1.5 bg-gray-800/50 hover:bg-violet-500/20 border border-gray-700 hover:border-violet-500/50 rounded-full text-sm text-gray-300 hover:text-white transition-all text-left"
+                    className="px-3 py-1.5 bg-panel/50 hover:bg-blue-500/20 border border-line hover:border-blue-500/50 rounded-full text-sm text-secondary hover:text-ink transition-all text-left"
                   >
                     {suggestion.length > 60 ? suggestion.slice(0, 60) + '...' : suggestion}
                   </button>
@@ -112,10 +112,10 @@ export default function ChatInput({
             disabled={!speechSupported}
             className={`px-3 py-3 rounded-xl transition-colors ${
               isListening 
-                ? 'bg-red-500 text-white animate-pulse' 
+                ? 'bg-red-500 text-on-accent animate-pulse'
                 : speechSupported
-                  ? 'bg-gray-800 text-gray-400 hover:text-white hover:bg-gray-700'
-                  : 'bg-gray-800 text-gray-600 cursor-not-allowed'
+                  ? 'bg-panel text-muted hover:text-ink hover:bg-hover'
+                  : 'bg-panel text-subtle cursor-not-allowed'
             }`}
             title={isListening ? 'Listening...' : 'Click to speak'}
           >
@@ -124,7 +124,7 @@ export default function ChatInput({
           
           {/* Countdown indicator */}
           {silenceCountdown !== null && silenceCountdown !== undefined && silenceCountdown > 0 && (
-            <span className="absolute -top-2 -right-2 px-1.5 py-0.5 bg-orange-500 text-white text-xs font-bold rounded-full animate-pulse min-w-[20px] text-center">
+            <span className="absolute -top-2 -right-2 px-1.5 py-0.5 bg-orange-500 text-on-accent text-xs font-bold rounded-full animate-pulse min-w-[20px] text-center">
               {silenceCountdown}
             </span>
           )}
@@ -133,6 +133,7 @@ export default function ChatInput({
         <div className="flex-1 relative">
           <textarea
             ref={inputRef}
+            aria-label="Your speaking response"
             value={inputText}
             onChange={(e) => onInputChange(e.target.value)}
             onKeyDown={(e) => {
@@ -149,18 +150,19 @@ export default function ChatInput({
                   : placeholder
             }
             rows={1}
-            className={`w-full px-4 py-3 bg-gray-800/50 border rounded-xl text-white placeholder-gray-500 focus:border-violet-500 focus:ring-1 focus:ring-violet-500 transition-colors resize-none min-h-[48px] max-h-[180px] ${
+            className={`w-full px-4 py-3 bg-panel/50 border rounded-xl text-ink placeholder-subtle focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-colors resize-none min-h-[48px] max-h-[180px] ${
               silenceCountdown !== null && silenceCountdown !== undefined && silenceCountdown > 0 
                 ? 'border-orange-500/50' 
-                : 'border-gray-700'
+                : 'border-line'
             }`}
           />
         </div>
         
         <button
           onClick={onSend}
+          aria-label="Send response"
           disabled={!inputText.trim() || isLoading}
-          className="px-4 py-3 bg-violet-600 hover:bg-violet-500 disabled:bg-gray-700 text-white rounded-xl transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex-shrink-0"
+          className="px-4 py-3 bg-blue-600 hover:bg-blue-500 disabled:bg-hover text-on-accent rounded-xl transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex-shrink-0"
         >
           {isLoading ? (
             <Loader2 className="animate-spin" size={20} />

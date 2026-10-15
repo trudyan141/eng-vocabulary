@@ -1,5 +1,6 @@
 'use client';
 
+import {kawaiiSound} from './manga/KawaiiSound';
 import { useState } from 'react';
 import { SavedWord, ReviewRating, TTSSettings } from '@/types';
 import SpeakerIcon from './ui/SpeakerIcon';
@@ -45,21 +46,20 @@ export default function Flashcard({
   };
 
   const handleFlip = () => {
-    setFlipped(!flipped);
+    setFlipped(!flipped);void kawaiiSound.play('select');
   };
 
   const handleReview = (e: React.MouseEvent, rating: ReviewRating) => {
     e.stopPropagation();
     setFlipped(false);
-    // Short delay for flip animation, then trigger review
-    setTimeout(() => onReview(rating), 300);
+    onReview(rating);
   };
 
   const ratingConfig = {
-    0: { bg: 'bg-red-600 hover:bg-red-500', label: 'Again', emoji: '😵' },
-    1: { bg: 'bg-orange-600 hover:bg-orange-500', label: 'Hard', emoji: '😓' },
-    2: { bg: 'bg-emerald-600 hover:bg-emerald-500', label: 'Good', emoji: '😊' },
-    3: { bg: 'bg-blue-600 hover:bg-blue-500', label: 'Easy', emoji: '🎯' },
+    0: { bg: 'bg-pink text-danger border-danger/30', label: 'Again', emoji: '😵' },
+    1: { bg: 'bg-peach text-warning border-warning/30', label: 'Hard', emoji: '😓' },
+    2: { bg: 'bg-mint text-success border-success/30', label: 'Good', emoji: '😊' },
+    3: { bg: 'bg-panel text-accent border-accent/30', label: 'Easy', emoji: '🎯' },
   };
 
   const ratings: ReviewRating[] = [0, 1, 2, 3];
@@ -76,7 +76,7 @@ export default function Flashcard({
       {/* Small difficulty indicator */}
       <div className="flex items-center justify-center gap-2">
         <div className={`w-2 h-2 rounded-full ${getDifficultyColor()}`} />
-        <span className="text-xs text-gray-500">
+        <span className="text-xs text-muted">
           {difficulty >= 70 ? 'Hard word' : difficulty >= 40 ? 'Learning' : 'Easy word'}
         </span>
       </div>
@@ -98,25 +98,26 @@ export default function Flashcard({
           {/* Front Face */}
           <div 
             className="absolute inset-0 w-full h-full"
+            inert={flipped}
             style={{ 
               backfaceVisibility: 'hidden',
               WebkitBackfaceVisibility: 'hidden',
             }}
           >
-            <div className="h-full bg-gradient-to-br from-gray-800/80 to-gray-900/80 backdrop-blur-sm border border-gray-700/50 rounded-2xl p-6 flex flex-col items-center justify-center shadow-xl">
-              <p className="text-gray-400 text-sm mb-4">👆 Tap to reveal</p>
-              <h2 className="text-5xl font-bold text-white mb-8">{word.word}</h2>
+            <div className="h-full bg-peach border-2 border-[var(--hero-line)] rounded-[24px] p-6 flex flex-col items-center justify-center shadow-xl">
+              <p className="text-muted text-sm mb-4">👆 Tap to reveal</p>
+              <h2 className="text-4xl sm:text-5xl break-words font-bold text-ink mb-8">{word.word}</h2>
               
               {/* IPA */}
               <div className="flex gap-4 mb-6 text-sm">
                 {word.ukIpa && (
-                  <span className="text-gray-400">
-                    <span className="text-blue-400">UK</span> {word.ukIpa}
+                  <span className="text-muted">
+                    <span className="text-accent">UK</span> {word.ukIpa}
                   </span>
                 )}
                 {word.usIpa && (
-                  <span className="text-gray-400">
-                    <span className="text-red-400">US</span> {word.usIpa}
+                  <span className="text-muted">
+                    <span className="text-danger">US</span> {word.usIpa}
                   </span>
                 )}
               </div>
@@ -124,7 +125,7 @@ export default function Flashcard({
               {/* Audio Buttons */}
               <div className="flex gap-4">
                 <div className="flex flex-col items-center gap-1">
-                  <span className="text-xs text-blue-400">🇬🇧 UK</span>
+                  <span className="text-xs text-accent">🇬🇧 UK</span>
                   <SpeakerIcon
                     onClick={(e) => handlePlayUK(e)}
                     isPlaying={isPlaying('uk')}
@@ -134,7 +135,7 @@ export default function Flashcard({
                   />
                 </div>
                 <div className="flex flex-col items-center gap-1">
-                  <span className="text-xs text-red-400">🇺🇸 US</span>
+                  <span className="text-xs text-danger">🇺🇸 US</span>
                   <SpeakerIcon
                     onClick={(e) => handlePlayUS(e)}
                     isPlaying={isPlaying('us')}
@@ -148,15 +149,15 @@ export default function Flashcard({
               {/* Vietnamese Pronunciation */}
               {word.vietnamesePronunciation ? (
                 <div className="mt-4 text-center">
-                  <span className="text-violet-400 text-sm">🇻🇳 </span>
-                  <span className="text-violet-200 font-medium">
+                  <span className="text-accent text-sm">🇻🇳 </span>
+                  <span className="text-accent font-medium">
                     &quot;{word.vietnamesePronunciation}&quot;
                   </span>
-                  <p className="text-xs text-gray-500 mt-1">*Approximate only</p>
+                  <p className="text-xs text-muted mt-1">*Approximate only</p>
                 </div>
               ) : (
                 <div className="mt-4 text-center">
-                  <span className="text-gray-500 text-xs">🇻🇳 No Vietnamese pronunciation</span>
+                  <span className="text-muted text-xs">🇻🇳 No Vietnamese pronunciation</span>
                 </div>
               )}
             </div>
@@ -165,26 +166,27 @@ export default function Flashcard({
           {/* Back Face */}
           <div 
             className="absolute inset-0 w-full h-full"
+            inert={!flipped}
             style={{ 
               backfaceVisibility: 'hidden',
               WebkitBackfaceVisibility: 'hidden',
               transform: 'rotateY(180deg)',
             }}
           >
-            <div className="h-full bg-gradient-to-br from-violet-900/30 to-gray-900/80 backdrop-blur-sm border border-violet-500/30 rounded-2xl p-5 shadow-xl overflow-auto">
+            <div className="h-full bg-surface border-2 border-line-strong rounded-[24px] p-5 shadow-xl overflow-auto">
               <div className="flex items-center justify-between mb-4">
-                <h3 className="text-2xl font-bold text-white">{word.word}</h3>
-                <span className="text-xs text-violet-400">👆 Tap to flip back</span>
+                <h3 className="text-2xl font-bold text-ink">{word.word}</h3>
+                <span className="text-xs text-accent">👆 Tap to flip back</span>
               </div>
               
               {/* Meanings */}
               <div className="space-y-3 mb-4">
                 {word.meanings.slice(0, 2).map((meaning, idx) => (
-                  <div key={idx} className="bg-gray-800/50 rounded-lg p-3">
-                    <span className="text-violet-400 text-xs font-medium uppercase">
+                  <div key={idx} className="bg-panel/50 rounded-lg p-3">
+                    <span className="text-accent text-xs font-medium uppercase">
                       {meaning.partOfSpeech}
                     </span>
-                    <p className="text-gray-200 text-sm mt-1">
+                    <p className="text-ink text-sm mt-1">
                       {meaning.definitions[0]?.definition}
                     </p>
                   </div>
@@ -193,13 +195,13 @@ export default function Flashcard({
 
               {/* Examples */}
               {word.examples.length > 0 && (
-                <div className="border-t border-gray-700 pt-3">
-                  <p className="text-xs text-gray-400 mb-2 font-medium">📝 Examples:</p>
+                <div className="border-t border-line pt-3">
+                  <p className="text-xs text-muted mb-2 font-medium">📝 Examples:</p>
                   <div className="space-y-2">
                     {word.examples.slice(0, 3).map((example) => (
                       <div 
                         key={example.id}
-                        className="flex items-start gap-2 bg-gray-800/30 rounded-lg p-2"
+                        className="flex items-start gap-2 bg-panel/30 rounded-lg p-2"
                         onClick={(e) => e.stopPropagation()}
                       >
                         <SpeakerIcon
@@ -209,9 +211,9 @@ export default function Flashcard({
                           size="sm"
                         />
                         <div>
-                          <p className="text-gray-200 text-xs">&quot;{example.text}&quot;</p>
+                          <p className="text-ink text-xs">&quot;{example.text}&quot;</p>
                           {example.vietnameseTranslation && (
-                            <p className="text-gray-400 text-xs italic">
+                            <p className="text-muted text-xs italic">
                               → {example.vietnameseTranslation}
                             </p>
                           )}
@@ -226,13 +228,14 @@ export default function Flashcard({
         </div>
       </div>
 
+      <button type="button" className="club-button secondary w-full" aria-pressed={flipped} onClick={handleFlip}>{flipped?'Xem mặt từ vựng':'Lật thẻ · xem nghĩa'}</button>
       {/* Review Buttons - Always visible */}
       <div className="grid grid-cols-4 gap-2">
         {ratings.map((rating) => (
           <button
             key={rating}
             onClick={(e) => handleReview(e, rating)}
-            className={`${ratingConfig[rating].bg} text-white py-3 px-2 rounded-xl transition-all flex flex-col items-center shadow-lg hover:scale-105 active:scale-95`}
+            className={`${ratingConfig[rating].bg} border-2 py-3 px-2 rounded-xl transition-all flex flex-col items-center shadow-lg hover:scale-105 active:scale-95`}
           >
             <span className="text-xl mb-1">{ratingConfig[rating].emoji}</span>
             <span className="font-medium text-sm">{ratingConfig[rating].label}</span>

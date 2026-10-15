@@ -1,0 +1,912 @@
+{
+  "label": "audit-2026-10-15",
+  "base": "http://127.0.0.1:3115",
+  "runs": 3,
+  "samples": [
+    {
+      "route": "/",
+      "run": 1,
+      "lcp": 1824.1517,
+      "cls": 0,
+      "tbt": 87.43115000000034,
+      "fcp": 924.1516999999999,
+      "transfer": 644516,
+      "performance": 0.99,
+      "accessibility": 0.96,
+      "conditions": {
+        "lighthouse": "13.5.0",
+        "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/155.0.0.0 Safari/537.36",
+        "formFactor": "mobile",
+        "screen": {
+          "mobile": true,
+          "width": 412,
+          "height": 823,
+          "deviceScaleFactor": 1.75,
+          "disabled": false
+        },
+        "throttling": {
+          "rttMs": 150,
+          "throughputKbps": 1638.4,
+          "requestLatencyMs": 562.5,
+          "downloadThroughputKbps": 1474.5600000000002,
+          "uploadThroughputKbps": 675,
+          "cpuSlowdownMultiplier": 4
+        },
+        "throttlingMethod": "simulate"
+      }
+    },
+    {
+      "route": "/",
+      "run": 2,
+      "lcp": 3777.3534250000002,
+      "cls": 0,
+      "tbt": 86.5,
+      "fcp": 1530.56895,
+      "transfer": 644508,
+      "performance": 0.88,
+      "accessibility": 0.96,
+      "conditions": {
+        "lighthouse": "13.5.0",
+        "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/155.0.0.0 Safari/537.36",
+        "formFactor": "mobile",
+        "screen": {
+          "mobile": true,
+          "width": 412,
+          "height": 823,
+          "deviceScaleFactor": 1.75,
+          "disabled": false
+        },
+        "throttling": {
+          "rttMs": 150,
+          "throughputKbps": 1638.4,
+          "requestLatencyMs": 562.5,
+          "downloadThroughputKbps": 1474.5600000000002,
+          "uploadThroughputKbps": 675,
+          "cpuSlowdownMultiplier": 4
+        },
+        "throttlingMethod": "simulate"
+      }
+    },
+    {
+      "route": "/",
+      "run": 3,
+      "lcp": 3744.8398999999995,
+      "cls": 0,
+      "tbt": 63.5,
+      "fcp": 1517.2266,
+      "transfer": 644523,
+      "performance": 0.89,
+      "accessibility": 0.96,
+      "conditions": {
+        "lighthouse": "13.5.0",
+        "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/155.0.0.0 Safari/537.36",
+        "formFactor": "mobile",
+        "screen": {
+          "mobile": true,
+          "width": 412,
+          "height": 823,
+          "deviceScaleFactor": 1.75,
+          "disabled": false
+        },
+        "throttling": {
+          "rttMs": 150,
+          "throughputKbps": 1638.4,
+          "requestLatencyMs": 562.5,
+          "downloadThroughputKbps": 1474.5600000000002,
+          "uploadThroughputKbps": 675,
+          "cpuSlowdownMultiplier": 4
+        },
+        "throttlingMethod": "simulate"
+      }
+    },
+    {
+      "route": "/skills",
+      "run": 1,
+      "lcp": 6692.480775,
+      "cls": 0,
+      "tbt": 82,
+      "fcp": 1067.32905,
+      "transfer": 655662,
+      "performance": 0.76,
+      "accessibility": 0.96,
+      "conditions": {
+        "lighthouse": "13.5.0",
+        "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/155.0.0.0 Safari/537.36",
+        "formFactor": "mobile",
+        "screen": {
+          "mobile": true,
+          "width": 412,
+          "height": 823,
+          "deviceScaleFactor": 1.75,
+          "disabled": false
+        },
+        "throttling": {
+          "rttMs": 150,
+          "throughputKbps": 1638.4,
+          "requestLatencyMs": 562.5,
+          "downloadThroughputKbps": 1474.5600000000002,
+          "uploadThroughputKbps": 675,
+          "cpuSlowdownMultiplier": 4
+        },
+        "throttlingMethod": "simulate"
+      }
+    },
+    {
+      "route": "/skills",
+      "run": 2,
+      "lcp": 3472.7055999999993,
+      "cls": 0,
+      "tbt": 64.49999999999955,
+      "fcp": 1067.0292,
+      "transfer": 655654,
+      "performance": 0.91,
+      "accessibility": 0.96,
+      "conditions": {
+        "lighthouse": "13.5.0",
+        "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/155.0.0.0 Safari/537.36",
+        "formFactor": "mobile",
+        "screen": {
+          "mobile": true,
+          "width": 412,
+          "height": 823,
+          "deviceScaleFactor": 1.75,
+          "disabled": false
+        },
+        "throttling": {
+          "rttMs": 150,
+          "throughputKbps": 1638.4,
+          "requestLatencyMs": 562.5,
+          "downloadThroughputKbps": 1474.5600000000002,
+          "uploadThroughputKbps": 675,
+          "cpuSlowdownMultiplier": 4
+        },
+        "throttlingMethod": "simulate"
+      }
+    },
+    {
+      "route": "/skills",
+      "run": 3,
+      "lcp": 3353.327525,
+      "cls": 0,
+      "tbt": 69.5,
+      "fcp": 1070.21835,
+      "transfer": 655652,
+      "performance": 0.92,
+      "accessibility": 0.96,
+      "conditions": {
+        "lighthouse": "13.5.0",
+        "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/155.0.0.0 Safari/537.36",
+        "formFactor": "mobile",
+        "screen": {
+          "mobile": true,
+          "width": 412,
+          "height": 823,
+          "deviceScaleFactor": 1.75,
+          "disabled": false
+        },
+        "throttling": {
+          "rttMs": 150,
+          "throughputKbps": 1638.4,
+          "requestLatencyMs": 562.5,
+          "downloadThroughputKbps": 1474.5600000000002,
+          "uploadThroughputKbps": 675,
+          "cpuSlowdownMultiplier": 4
+        },
+        "throttlingMethod": "simulate"
+      }
+    },
+    {
+      "route": "/skills/roadmap",
+      "run": 1,
+      "lcp": 3365.2087,
+      "cls": 0,
+      "tbt": 69.5,
+      "fcp": 1062.8058,
+      "transfer": 602601,
+      "performance": 0.92,
+      "accessibility": 0.96,
+      "conditions": {
+        "lighthouse": "13.5.0",
+        "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/155.0.0.0 Safari/537.36",
+        "formFactor": "mobile",
+        "screen": {
+          "mobile": true,
+          "width": 412,
+          "height": 823,
+          "deviceScaleFactor": 1.75,
+          "disabled": false
+        },
+        "throttling": {
+          "rttMs": 150,
+          "throughputKbps": 1638.4,
+          "requestLatencyMs": 562.5,
+          "downloadThroughputKbps": 1474.5600000000002,
+          "uploadThroughputKbps": 675,
+          "cpuSlowdownMultiplier": 4
+        },
+        "throttlingMethod": "simulate"
+      }
+    },
+    {
+      "route": "/skills/roadmap",
+      "run": 2,
+      "lcp": 3387.684475,
+      "cls": 0,
+      "tbt": 77.5,
+      "fcp": 1075.78965,
+      "transfer": 602599,
+      "performance": 0.91,
+      "accessibility": 0.96,
+      "conditions": {
+        "lighthouse": "13.5.0",
+        "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/155.0.0.0 Safari/537.36",
+        "formFactor": "mobile",
+        "screen": {
+          "mobile": true,
+          "width": 412,
+          "height": 823,
+          "deviceScaleFactor": 1.75,
+          "disabled": false
+        },
+        "throttling": {
+          "rttMs": 150,
+          "throughputKbps": 1638.4,
+          "requestLatencyMs": 562.5,
+          "downloadThroughputKbps": 1474.5600000000002,
+          "uploadThroughputKbps": 675,
+          "cpuSlowdownMultiplier": 4
+        },
+        "throttlingMethod": "simulate"
+      }
+    },
+    {
+      "route": "/skills/roadmap",
+      "run": 3,
+      "lcp": 3374.9365499999994,
+      "cls": 0,
+      "tbt": 71,
+      "fcp": 1067.9577,
+      "transfer": 603086,
+      "performance": 0.91,
+      "accessibility": 0.96,
+      "conditions": {
+        "lighthouse": "13.5.0",
+        "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/155.0.0.0 Safari/537.36",
+        "formFactor": "mobile",
+        "screen": {
+          "mobile": true,
+          "width": 412,
+          "height": 823,
+          "deviceScaleFactor": 1.75,
+          "disabled": false
+        },
+        "throttling": {
+          "rttMs": 150,
+          "throughputKbps": 1638.4,
+          "requestLatencyMs": 562.5,
+          "downloadThroughputKbps": 1474.5600000000002,
+          "uploadThroughputKbps": 675,
+          "cpuSlowdownMultiplier": 4
+        },
+        "throttlingMethod": "simulate"
+      }
+    },
+    {
+      "route": "/skills/training",
+      "run": 1,
+      "lcp": 3623.7822000000006,
+      "cls": 0.07872466703773204,
+      "tbt": 70.00000000000045,
+      "fcp": 1061.8911,
+      "transfer": 615862,
+      "performance": 0.88,
+      "accessibility": 0.96,
+      "conditions": {
+        "lighthouse": "13.5.0",
+        "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/155.0.0.0 Safari/537.36",
+        "formFactor": "mobile",
+        "screen": {
+          "mobile": true,
+          "width": 412,
+          "height": 823,
+          "deviceScaleFactor": 1.75,
+          "disabled": false
+        },
+        "throttling": {
+          "rttMs": 150,
+          "throughputKbps": 1638.4,
+          "requestLatencyMs": 562.5,
+          "downloadThroughputKbps": 1474.5600000000002,
+          "uploadThroughputKbps": 675,
+          "cpuSlowdownMultiplier": 4
+        },
+        "throttlingMethod": "simulate"
+      }
+    },
+    {
+      "route": "/skills/training",
+      "run": 2,
+      "lcp": 3664.7810999999997,
+      "cls": 0.07872466703773204,
+      "tbt": 103,
+      "fcp": 920.5936999999999,
+      "transfer": 615853,
+      "performance": 0.88,
+      "accessibility": 0.96,
+      "conditions": {
+        "lighthouse": "13.5.0",
+        "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/155.0.0.0 Safari/537.36",
+        "formFactor": "mobile",
+        "screen": {
+          "mobile": true,
+          "width": 412,
+          "height": 823,
+          "deviceScaleFactor": 1.75,
+          "disabled": false
+        },
+        "throttling": {
+          "rttMs": 150,
+          "throughputKbps": 1638.4,
+          "requestLatencyMs": 562.5,
+          "downloadThroughputKbps": 1474.5600000000002,
+          "uploadThroughputKbps": 675,
+          "cpuSlowdownMultiplier": 4
+        },
+        "throttlingMethod": "simulate"
+      }
+    },
+    {
+      "route": "/skills/training",
+      "run": 3,
+      "lcp": 3676.4633000000003,
+      "cls": 0.07872466703773204,
+      "tbt": 84,
+      "fcp": 1086.48165,
+      "transfer": 615862,
+      "performance": 0.88,
+      "accessibility": 0.96,
+      "conditions": {
+        "lighthouse": "13.5.0",
+        "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/155.0.0.0 Safari/537.36",
+        "formFactor": "mobile",
+        "screen": {
+          "mobile": true,
+          "width": 412,
+          "height": 823,
+          "deviceScaleFactor": 1.75,
+          "disabled": false
+        },
+        "throttling": {
+          "rttMs": 150,
+          "throughputKbps": 1638.4,
+          "requestLatencyMs": 562.5,
+          "downloadThroughputKbps": 1474.5600000000002,
+          "uploadThroughputKbps": 675,
+          "cpuSlowdownMultiplier": 4
+        },
+        "throttlingMethod": "simulate"
+      }
+    },
+    {
+      "route": "/skills/progress",
+      "run": 1,
+      "lcp": 3504.634025,
+      "cls": 0,
+      "tbt": 65,
+      "fcp": 1073.08935,
+      "transfer": 607776,
+      "performance": 0.91,
+      "accessibility": 0.96,
+      "conditions": {
+        "lighthouse": "13.5.0",
+        "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/155.0.0.0 Safari/537.36",
+        "formFactor": "mobile",
+        "screen": {
+          "mobile": true,
+          "width": 412,
+          "height": 823,
+          "deviceScaleFactor": 1.75,
+          "disabled": false
+        },
+        "throttling": {
+          "rttMs": 150,
+          "throughputKbps": 1638.4,
+          "requestLatencyMs": 562.5,
+          "downloadThroughputKbps": 1474.5600000000002,
+          "uploadThroughputKbps": 675,
+          "cpuSlowdownMultiplier": 4
+        },
+        "throttlingMethod": "simulate"
+      }
+    },
+    {
+      "route": "/skills/progress",
+      "run": 2,
+      "lcp": 3380.672349999999,
+      "cls": 0,
+      "tbt": 88.00000000000045,
+      "fcp": 1065.1149,
+      "transfer": 607770,
+      "performance": 0.91,
+      "accessibility": 0.96,
+      "conditions": {
+        "lighthouse": "13.5.0",
+        "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/155.0.0.0 Safari/537.36",
+        "formFactor": "mobile",
+        "screen": {
+          "mobile": true,
+          "width": 412,
+          "height": 823,
+          "deviceScaleFactor": 1.75,
+          "disabled": false
+        },
+        "throttling": {
+          "rttMs": 150,
+          "throughputKbps": 1638.4,
+          "requestLatencyMs": 562.5,
+          "downloadThroughputKbps": 1474.5600000000002,
+          "uploadThroughputKbps": 675,
+          "cpuSlowdownMultiplier": 4
+        },
+        "throttlingMethod": "simulate"
+      }
+    },
+    {
+      "route": "/skills/progress",
+      "run": 3,
+      "lcp": 3326.34,
+      "cls": 0,
+      "tbt": 57.5,
+      "fcp": 1065.804,
+      "transfer": 607774,
+      "performance": 0.92,
+      "accessibility": 0.96,
+      "conditions": {
+        "lighthouse": "13.5.0",
+        "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/155.0.0.0 Safari/537.36",
+        "formFactor": "mobile",
+        "screen": {
+          "mobile": true,
+          "width": 412,
+          "height": 823,
+          "deviceScaleFactor": 1.75,
+          "disabled": false
+        },
+        "throttling": {
+          "rttMs": 150,
+          "throughputKbps": 1638.4,
+          "requestLatencyMs": 562.5,
+          "downloadThroughputKbps": 1474.5600000000002,
+          "uploadThroughputKbps": 675,
+          "cpuSlowdownMultiplier": 4
+        },
+        "throttlingMethod": "simulate"
+      }
+    },
+    {
+      "route": "/reading/practice-reading",
+      "run": 1,
+      "lcp": 3262.9827999999998,
+      "cls": 0,
+      "tbt": 109,
+      "fcp": 908.5616,
+      "transfer": 574588,
+      "performance": 0.92,
+      "accessibility": 0.96,
+      "conditions": {
+        "lighthouse": "13.5.0",
+        "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/155.0.0.0 Safari/537.36",
+        "formFactor": "mobile",
+        "screen": {
+          "mobile": true,
+          "width": 412,
+          "height": 823,
+          "deviceScaleFactor": 1.75,
+          "disabled": false
+        },
+        "throttling": {
+          "rttMs": 150,
+          "throughputKbps": 1638.4,
+          "requestLatencyMs": 562.5,
+          "downloadThroughputKbps": 1474.5600000000002,
+          "uploadThroughputKbps": 675,
+          "cpuSlowdownMultiplier": 4
+        },
+        "throttlingMethod": "simulate"
+      }
+    },
+    {
+      "route": "/reading/practice-reading",
+      "run": 2,
+      "lcp": 3263.4707,
+      "cls": 0,
+      "tbt": 95,
+      "fcp": 908.8404,
+      "transfer": 574594,
+      "performance": 0.92,
+      "accessibility": 0.96,
+      "conditions": {
+        "lighthouse": "13.5.0",
+        "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/155.0.0.0 Safari/537.36",
+        "formFactor": "mobile",
+        "screen": {
+          "mobile": true,
+          "width": 412,
+          "height": 823,
+          "deviceScaleFactor": 1.75,
+          "disabled": false
+        },
+        "throttling": {
+          "rttMs": 150,
+          "throughputKbps": 1638.4,
+          "requestLatencyMs": 562.5,
+          "downloadThroughputKbps": 1474.5600000000002,
+          "uploadThroughputKbps": 675,
+          "cpuSlowdownMultiplier": 4
+        },
+        "throttlingMethod": "simulate"
+      }
+    },
+    {
+      "route": "/reading/practice-reading",
+      "run": 3,
+      "lcp": 3198.8416749999997,
+      "cls": 0,
+      "tbt": 99,
+      "fcp": 911.3380999999999,
+      "transfer": 574594,
+      "performance": 0.92,
+      "accessibility": 0.96,
+      "conditions": {
+        "lighthouse": "13.5.0",
+        "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/155.0.0.0 Safari/537.36",
+        "formFactor": "mobile",
+        "screen": {
+          "mobile": true,
+          "width": 412,
+          "height": 823,
+          "deviceScaleFactor": 1.75,
+          "disabled": false
+        },
+        "throttling": {
+          "rttMs": 150,
+          "throughputKbps": 1638.4,
+          "requestLatencyMs": 562.5,
+          "downloadThroughputKbps": 1474.5600000000002,
+          "uploadThroughputKbps": 675,
+          "cpuSlowdownMultiplier": 4
+        },
+        "throttlingMethod": "simulate"
+      }
+    },
+    {
+      "route": "/settings",
+      "run": 1,
+      "lcp": 3166.11495,
+      "cls": 0,
+      "tbt": 87.5,
+      "fcp": 930.3514,
+      "transfer": 533176,
+      "performance": 0.93,
+      "accessibility": 0.96,
+      "conditions": {
+        "lighthouse": "13.5.0",
+        "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/155.0.0.0 Safari/537.36",
+        "formFactor": "mobile",
+        "screen": {
+          "mobile": true,
+          "width": 412,
+          "height": 823,
+          "deviceScaleFactor": 1.75,
+          "disabled": false
+        },
+        "throttling": {
+          "rttMs": 150,
+          "throughputKbps": 1638.4,
+          "requestLatencyMs": 562.5,
+          "downloadThroughputKbps": 1474.5600000000002,
+          "uploadThroughputKbps": 675,
+          "cpuSlowdownMultiplier": 4
+        },
+        "throttlingMethod": "simulate"
+      }
+    },
+    {
+      "route": "/settings",
+      "run": 2,
+      "lcp": 3113.9041249999996,
+      "cls": 0,
+      "tbt": 72,
+      "fcp": 909.6595,
+      "transfer": 533150,
+      "performance": 0.93,
+      "accessibility": 0.96,
+      "conditions": {
+        "lighthouse": "13.5.0",
+        "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/155.0.0.0 Safari/537.36",
+        "formFactor": "mobile",
+        "screen": {
+          "mobile": true,
+          "width": 412,
+          "height": 823,
+          "deviceScaleFactor": 1.75,
+          "disabled": false
+        },
+        "throttling": {
+          "rttMs": 150,
+          "throughputKbps": 1638.4,
+          "requestLatencyMs": 562.5,
+          "downloadThroughputKbps": 1474.5600000000002,
+          "uploadThroughputKbps": 675,
+          "cpuSlowdownMultiplier": 4
+        },
+        "throttlingMethod": "simulate"
+      }
+    },
+    {
+      "route": "/settings",
+      "run": 3,
+      "lcp": 3105.7532249999995,
+      "cls": 0,
+      "tbt": 62,
+      "fcp": 910.1447000000001,
+      "transfer": 533185,
+      "performance": 0.94,
+      "accessibility": 0.96,
+      "conditions": {
+        "lighthouse": "13.5.0",
+        "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/155.0.0.0 Safari/537.36",
+        "formFactor": "mobile",
+        "screen": {
+          "mobile": true,
+          "width": 412,
+          "height": 823,
+          "deviceScaleFactor": 1.75,
+          "disabled": false
+        },
+        "throttling": {
+          "rttMs": 150,
+          "throughputKbps": 1638.4,
+          "requestLatencyMs": 562.5,
+          "downloadThroughputKbps": 1474.5600000000002,
+          "uploadThroughputKbps": 675,
+          "cpuSlowdownMultiplier": 4
+        },
+        "throttlingMethod": "simulate"
+      }
+    }
+  ],
+  "summary": [
+    {
+      "route": "/",
+      "lcp": {
+        "median": 3744.8398999999995,
+        "min": 1824.1517,
+        "max": 3777.3534250000002
+      },
+      "cls": {
+        "median": 0,
+        "min": 0,
+        "max": 0
+      },
+      "tbt": {
+        "median": 86.5,
+        "min": 63.5,
+        "max": 87.43115000000034
+      },
+      "transfer": {
+        "median": 644516,
+        "min": 644508,
+        "max": 644523
+      },
+      "performance": {
+        "median": 0.89,
+        "min": 0.88,
+        "max": 0.99
+      },
+      "accessibility": {
+        "median": 0.96,
+        "min": 0.96,
+        "max": 0.96
+      }
+    },
+    {
+      "route": "/skills",
+      "lcp": {
+        "median": 3472.7055999999993,
+        "min": 3353.327525,
+        "max": 6692.480775
+      },
+      "cls": {
+        "median": 0,
+        "min": 0,
+        "max": 0
+      },
+      "tbt": {
+        "median": 69.5,
+        "min": 64.49999999999955,
+        "max": 82
+      },
+      "transfer": {
+        "median": 655654,
+        "min": 655652,
+        "max": 655662
+      },
+      "performance": {
+        "median": 0.91,
+        "min": 0.76,
+        "max": 0.92
+      },
+      "accessibility": {
+        "median": 0.96,
+        "min": 0.96,
+        "max": 0.96
+      }
+    },
+    {
+      "route": "/skills/roadmap",
+      "lcp": {
+        "median": 3374.9365499999994,
+        "min": 3365.2087,
+        "max": 3387.684475
+      },
+      "cls": {
+        "median": 0,
+        "min": 0,
+        "max": 0
+      },
+      "tbt": {
+        "median": 71,
+        "min": 69.5,
+        "max": 77.5
+      },
+      "transfer": {
+        "median": 602601,
+        "min": 602599,
+        "max": 603086
+      },
+      "performance": {
+        "median": 0.91,
+        "min": 0.91,
+        "max": 0.92
+      },
+      "accessibility": {
+        "median": 0.96,
+        "min": 0.96,
+        "max": 0.96
+      }
+    },
+    {
+      "route": "/skills/training",
+      "lcp": {
+        "median": 3664.7810999999997,
+        "min": 3623.7822000000006,
+        "max": 3676.4633000000003
+      },
+      "cls": {
+        "median": 0.07872466703773204,
+        "min": 0.07872466703773204,
+        "max": 0.07872466703773204
+      },
+      "tbt": {
+        "median": 84,
+        "min": 70.00000000000045,
+        "max": 103
+      },
+      "transfer": {
+        "median": 615862,
+        "min": 615853,
+        "max": 615862
+      },
+      "performance": {
+        "median": 0.88,
+        "min": 0.88,
+        "max": 0.88
+      },
+      "accessibility": {
+        "median": 0.96,
+        "min": 0.96,
+        "max": 0.96
+      }
+    },
+    {
+      "route": "/skills/progress",
+      "lcp": {
+        "median": 3380.672349999999,
+        "min": 3326.34,
+        "max": 3504.634025
+      },
+      "cls": {
+        "median": 0,
+        "min": 0,
+        "max": 0
+      },
+      "tbt": {
+        "median": 65,
+        "min": 57.5,
+        "max": 88.00000000000045
+      },
+      "transfer": {
+        "median": 607774,
+        "min": 607770,
+        "max": 607776
+      },
+      "performance": {
+        "median": 0.91,
+        "min": 0.91,
+        "max": 0.92
+      },
+      "accessibility": {
+        "median": 0.96,
+        "min": 0.96,
+        "max": 0.96
+      }
+    },
+    {
+      "route": "/reading/practice-reading",
+      "lcp": {
+        "median": 3262.9827999999998,
+        "min": 3198.8416749999997,
+        "max": 3263.4707
+      },
+      "cls": {
+        "median": 0,
+        "min": 0,
+        "max": 0
+      },
+      "tbt": {
+        "median": 99,
+        "min": 95,
+        "max": 109
+      },
+      "transfer": {
+        "median": 574594,
+        "min": 574588,
+        "max": 574594
+      },
+      "performance": {
+        "median": 0.92,
+        "min": 0.92,
+        "max": 0.92
+      },
+      "accessibility": {
+        "median": 0.96,
+        "min": 0.96,
+        "max": 0.96
+      }
+    },
+    {
+      "route": "/settings",
+      "lcp": {
+        "median": 3113.9041249999996,
+        "min": 3105.7532249999995,
+        "max": 3166.11495
+      },
+      "cls": {
+        "median": 0,
+        "min": 0,
+        "max": 0
+      },
+      "tbt": {
+        "median": 72,
+        "min": 62,
+        "max": 87.5
+      },
+      "transfer": {
+        "median": 533176,
+        "min": 533150,
+        "max": 533185
+      },
+      "performance": {
+        "median": 0.93,
+        "min": 0.93,
+        "max": 0.94
+      },
+      "accessibility": {
+        "median": 0.96,
+        "min": 0.96,
+        "max": 0.96
+      }
+    }
+  ]
+}

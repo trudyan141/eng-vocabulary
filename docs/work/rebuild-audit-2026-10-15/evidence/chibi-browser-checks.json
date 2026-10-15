@@ -1,0 +1,200 @@
+{
+  "desktop": [
+    {
+      "client": 1425,
+      "font": "Nunito, \"Arial Rounded MT Bold\", Arial, sans-serif",
+      "h1": "Chào bạn, cùng học tiếp nhé!",
+      "page": "today",
+      "scroll": 1425,
+      "width": 1440
+    },
+    {
+      "client": 1425,
+      "font": "Nunito, \"Arial Rounded MT Bold\", Arial, sans-serif",
+      "h1": "Từng buổi, tiến gần mục tiêu.",
+      "page": "roadmap",
+      "scroll": 1425,
+      "width": 1440
+    },
+    {
+      "client": 1425,
+      "font": "Nunito, \"Arial Rounded MT Bold\", Arial, sans-serif",
+      "h1": "Bạn muốn luyện gì hôm nay?",
+      "page": "practice",
+      "scroll": 1425,
+      "width": 1440
+    },
+    {
+      "client": 1425,
+      "font": "Nunito, \"Arial Rounded MT Bold\", Arial, sans-serif",
+      "h1": "Những từ đang thành của bạn.",
+      "page": "words",
+      "scroll": 1425,
+      "width": 1440
+    },
+    {
+      "client": 1425,
+      "font": "Nunito, \"Arial Rounded MT Bold\", Arial, sans-serif",
+      "h1": "Thấy rõ điều mình đã làm.",
+      "page": "progress",
+      "scroll": 1425,
+      "width": 1440
+    },
+    {
+      "client": 1425,
+      "font": "Nunito, \"Arial Rounded MT Bold\", Arial, sans-serif",
+      "h1": "Một từ mới, một cách để dùng.",
+      "page": "dictionary",
+      "scroll": 1425,
+      "width": 1440
+    },
+    {
+      "client": 1425,
+      "font": "Nunito, \"Arial Rounded MT Bold\", Arial, sans-serif",
+      "h1": "Đọc điều bạn quan tâm.",
+      "page": "reading",
+      "scroll": 1425,
+      "width": 1440
+    },
+    {
+      "client": 1425,
+      "font": "Nunito, \"Arial Rounded MT Bold\", Arial, sans-serif",
+      "h1": "Có điều muốn nói?",
+      "page": "speaking",
+      "scroll": 1425,
+      "width": 1440
+    },
+    {
+      "client": 1425,
+      "font": "Nunito, \"Arial Rounded MT Bold\", Arial, sans-serif",
+      "h1": "Thiết lập cho cách bạn học.",
+      "page": "settings",
+      "scroll": 1425,
+      "width": 1440
+    },
+    {
+      "client": 1425,
+      "page": "assessment",
+      "scroll": 1425,
+      "width": 1440
+    },
+    {
+      "client": 1425,
+      "page": "session",
+      "scroll": 1425,
+      "width": 1440
+    }
+  ],
+  "mobile": [
+    {
+      "client": 305,
+      "ctaBottom": 520.875,
+      "page": "today",
+      "scroll": 305,
+      "theme": "sunshine",
+      "width": 320
+    },
+    {
+      "client": 305,
+      "ctaBottom": 520.875,
+      "page": "today",
+      "scroll": 305,
+      "theme": "sakura",
+      "width": 320
+    },
+    {
+      "client": 305,
+      "ctaBottom": 520.875,
+      "page": "today",
+      "scroll": 305,
+      "theme": "mint",
+      "width": 320
+    },
+    {
+      "client": 305,
+      "ctaBottom": 520.875,
+      "page": "today",
+      "scroll": 305,
+      "theme": "night",
+      "width": 320
+    },
+    {
+      "client": 375,
+      "ctaBottom": 539.46875,
+      "page": "today",
+      "scroll": 375,
+      "theme": "sunshine",
+      "width": 390
+    },
+    {
+      "client": 375,
+      "ctaBottom": 539.46875,
+      "page": "today",
+      "scroll": 375,
+      "theme": "sakura",
+      "width": 390
+    },
+    {
+      "client": 375,
+      "ctaBottom": 539.46875,
+      "page": "today",
+      "scroll": 375,
+      "theme": "mint",
+      "width": 390
+    },
+    {
+      "client": 375,
+      "ctaBottom": 539.46875,
+      "page": "today",
+      "scroll": 375,
+      "theme": "night",
+      "width": 390
+    },
+    {
+      "client": 415,
+      "ctaBottom": 539.46875,
+      "page": "today",
+      "scroll": 415,
+      "theme": "sunshine",
+      "width": 430
+    },
+    {
+      "client": 415,
+      "ctaBottom": 539.46875,
+      "page": "today",
+      "scroll": 415,
+      "theme": "sakura",
+      "width": 430
+    },
+    {
+      "client": 415,
+      "ctaBottom": 539.46875,
+      "page": "today",
+      "scroll": 415,
+      "theme": "mint",
+      "width": 430
+    },
+    {
+      "client": 415,
+      "ctaBottom": 539.46875,
+      "page": "today",
+      "scroll": 415,
+      "theme": "night",
+      "width": 430
+    }
+  ],
+  "interaction": [
+    {
+      "emptyRejected": true
+    },
+    {
+      "feedbackVisible": true
+    },
+    {
+      "nextReady": true
+    },
+    {
+      "settingsTheme": "mint"
+    }
+  ]
+}

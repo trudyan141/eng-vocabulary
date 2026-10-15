@@ -1,5 +1,6 @@
 'use client';
 
+import PageHeader from '@/components/PageHeader';
 import { useFlashcards } from '@/hooks/useFlashcards';
 import { useSettings } from '@/hooks/useSettings';
 import { useWords } from '@/hooks/useWords';
@@ -27,8 +28,8 @@ export default function FlashcardsPage() {
   if (loading || wordsLoading) {
     return (
       <div className="space-y-6">
-        <h1 className="text-3xl font-bold text-white">Flashcards</h1>
-        <div className="h-80 bg-gray-800/50 rounded-2xl shimmer" />
+        <PageHeader title="Flashcards" description="Một chiếc thẻ, một lần nhớ lại. Tự chọn mức nhớ sau mỗi từ."/>
+        <div className="h-80 bg-panel/50 rounded-2xl shimmer" />
       </div>
     );
   }
@@ -36,13 +37,13 @@ export default function FlashcardsPage() {
   if (words.length === 0 || totalCards === 0) {
     return (
       <div className="space-y-6">
-        <h1 className="text-3xl font-bold text-white">Flashcards</h1>
+        <PageHeader title="Flashcards" description="Một chiếc thẻ, một lần nhớ lại. Tự chọn mức nhớ sau mỗi từ."/>
         <Card className="text-center py-12">
-          <div className="inline-flex items-center justify-center w-16 h-16 bg-violet-500/10 rounded-full mb-4">
-            <BookOpen className="text-violet-400" size={28} />
+          <div className="inline-flex items-center justify-center w-16 h-16 bg-blue-500/10 rounded-full mb-4">
+            <BookOpen className="text-accent" size={28} />
           </div>
-          <h2 className="text-xl font-semibold text-white mb-2">No words to review</h2>
-          <p className="text-gray-400 mb-4">
+          <h2 className="text-xl font-semibold text-ink mb-2">No words to review</h2>
+          <p className="text-muted mb-4">
             Add words to your collection first to start reviewing flashcards
           </p>
           <Button onClick={() => window.location.href = '/'}>
@@ -56,9 +57,9 @@ export default function FlashcardsPage() {
   if (!currentWord) {
     return (
       <div className="space-y-6">
-        <h1 className="text-3xl font-bold text-white">Flashcards</h1>
+        <PageHeader title="Flashcards" description="Một chiếc thẻ, một lần nhớ lại. Tự chọn mức nhớ sau mỗi từ."/>
         <Card className="text-center py-12">
-          <p className="text-gray-400 mb-4">Loading cards...</p>
+          <p className="text-muted mb-4">Loading cards...</p>
           <Button onClick={refresh} icon={<RefreshCw size={18} />}>
             Refresh
           </Button>
@@ -71,9 +72,9 @@ export default function FlashcardsPage() {
     <div className="space-y-6">
       {/* Header - minimal */}
       <div className="flex items-center justify-between">
-        <h1 className="text-3xl font-bold text-white">Flashcards</h1>
+        <PageHeader title="Flashcards" description="Một chiếc thẻ, một lần nhớ lại. Tự chọn mức nhớ sau mỗi từ."/>
         {reviewCount > 0 && (
-          <span className="text-xs text-gray-500">
+          <span className="text-xs text-muted">
             {reviewCount} reviewed
           </span>
         )}

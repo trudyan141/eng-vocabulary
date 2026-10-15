@@ -12,8 +12,7 @@ function getSynth(): SpeechSynthesis | null {
 }
 
 let currentUtterance: SpeechSynthesisUtterance | null = null;
-let currentText: string = '';
-let currentConfig: VoiceConfig | undefined = undefined;
+let cancelPending: (() => void) | null = null;
 
 // Detect if we're on mobile
 function isMobile(): boolean {
@@ -166,7 +165,7 @@ export async function getVoices(): Promise<Voice[]> {
   });
 }
 
-export function speak(text: string, config?: VoiceConfig): Promise<void> {
+export function speak(text: string, config?: VoiceConfig, onStart?: () => void, strictVoice = false): Promise<void> {
   const synthesis = getSynth();
   if (!synthesis) {
     return Promise.reject(new Error('Speech synthesis not available'));
@@ -189,8 +188,8 @@ export function speak(text: string, config?: VoiceConfig): Promise<void> {
   return new Promise((resolve, reject) => {
     const utterance = new SpeechSynthesisUtterance(processedText);
     currentUtterance = utterance;
-    currentText = text; // Store for restart
-    currentConfig = config; // Store config
+    const cancel = () => reject(new DOMException('Speech cancelled', 'AbortError'));
+    cancelPending = cancel;
     
     const voiceId = config?.voiceId;
     if (voiceId) {
@@ -205,6 +204,7 @@ export function speak(text: string, config?: VoiceConfig): Promise<void> {
         utterance.voice = voice;
         utterance.lang = voice.lang;
       } else {
+        if(strictVoice){currentUtterance=null;cancelPending=null;reject(new Error('Selected voice is unavailable'));return;}
         // Fallback logic
         if (voiceId.toLowerCase() === 'karen') {
            // If Karen (en-AU) is requested but missing, try to find any en-AU voice
@@ -283,18 +283,20 @@ export function speak(text: string, config?: VoiceConfig): Promise<void> {
 
     // Optimized settings for natural speech
     // Slower rate for newspaper reading, closer to natural human pace
-    utterance.rate = config?.speed || 0.88;  // Slower for clarity and natural rhythm
+    utterance.rate = config?.speed ?? 1;  // Slower for clarity and natural rhythm
     utterance.pitch = config?.pitch || 1.0;  // Keep neutral pitch
     utterance.volume = config?.volume !== undefined ? config.volume : 1; // Support volume control
 
+    utterance.onstart = () => { if (currentUtterance === utterance) onStart?.(); };
     utterance.onend = () => {
       if (currentUtterance === utterance) currentUtterance = null;
+      if (cancelPending === cancel) cancelPending = null;
       resolve();
     };
     utterance.onerror = (event) => {
       if (currentUtterance === utterance) currentUtterance = null;
       if (event.error === 'canceled' || event.error === 'interrupted') {
-        resolve(); 
+        reject(new DOMException('Speech cancelled', 'AbortError'));
       } else {
         reject(new Error(`Speech synthesis error: ${event.error}`));
       }
@@ -305,6 +307,8 @@ export function speak(text: string, config?: VoiceConfig): Promise<void> {
 }
 
 export function cancel(): void {
+  cancelPending?.();
+  cancelPending = null;
   const synthesis = getSynth();
   if (synthesis) {
     synthesis.cancel();
@@ -312,69 +316,8 @@ export function cancel(): void {
   currentUtterance = null;
 }
 
-// Real-time volume control - restarts speech with new volume
+// Do not restart an utterance to change volume: that breaks the caller's playback promise.
+// Engines that apply volume only at start pick up the value on the next utterance.
 export function setVolume(volume: number): void {
-  console.log('[Browser TTS] setVolume called:', volume, 'currentUtterance:', !!currentUtterance);
-  
-  const synthesis = getSynth();
-  if (!synthesis || !currentUtterance) {
-    console.warn('[Browser TTS] No current utterance or synthesis');
-    return;
-  }
-  
-  // Browser TTS doesn't support changing volume mid-speech
-  // We need to restart the current utterance with new volume
-  if (currentText && currentConfig) {
-    console.log('[Browser TTS] Restarting speech with new volume:', volume);
-    
-    // Cancel current speech
-    synthesis.cancel();
-    
-    // Restart with new volume
-    const newConfig = { ...currentConfig, volume };
-    const newUtterance = new SpeechSynthesisUtterance(currentText);
-    currentUtterance = newUtterance;
-    
-    // Apply all config
-    const voiceId = newConfig?.voiceId;
-    if (voiceId) {
-      const voices = synthesis.getVoices();
-      const voice = voices.find(v => v.name === voiceId || v.name.toLowerCase() === voiceId.toLowerCase());
-      if (voice) {
-        newUtterance.voice = voice;
-        newUtterance.lang = voice.lang;
-      } else {
-        newUtterance.lang = 'en-US';
-      }
-    } else {
-      // Auto-select best voice
-      const voices = synthesis.getVoices();
-      const englishVoices = voices.filter(v => v.lang.startsWith('en'));
-      const neuralVoices = englishVoices.filter(isNeuralVoice);
-      
-      if (neuralVoices.length > 0) {
-        neuralVoices.sort((a, b) => getVoiceQuality(b) - getVoiceQuality(a));
-        newUtterance.voice = neuralVoices[0];
-        newUtterance.lang = neuralVoices[0].lang;
-      } else {
-        const usVoice = englishVoices.find(v => v.lang.startsWith('en-US')) || 
-                       englishVoices.find(v => v.lang.startsWith('en'));
-        if (usVoice) {
-          newUtterance.voice = usVoice;
-          newUtterance.lang = usVoice.lang;
-        } else {
-          newUtterance.lang = 'en-US';
-        }
-      }
-    }
-    
-    newUtterance.rate = newConfig?.speed || 0.95;
-    newUtterance.pitch = newConfig?.pitch || 1.05;
-    newUtterance.volume = volume;
-    
-    currentConfig = newConfig; // Update stored config
-    
-    console.log('[Browser TTS] Restarted with volume:', newUtterance.volume);
-    synthesis.speak(newUtterance);
-  }
+  if (currentUtterance) currentUtterance.volume = Math.max(0, Math.min(1, volume));
 }

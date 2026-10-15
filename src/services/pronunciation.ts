@@ -1,3 +1,5 @@
+import {getSettings} from './storage';
+import {isTextGenerationModel} from '@/constants/skills-models';
 // Vietnamese pronunciation service using Google Generative AI
 import { GoogleGenerativeAI } from '@google/generative-ai';
 
@@ -14,7 +16,9 @@ export async function getVietnamesePronunciation(
   ipa?: string,
   apiKey?: string
 ): Promise<PronunciationResult | null> {
-  const cacheKey = word.toLowerCase();
+  const {geminiSkillsModel}=await getSettings();
+  if(!geminiSkillsModel||!isTextGenerationModel(geminiSkillsModel))throw new Error('Chọn model Gemini trong Cài đặt.');
+  const cacheKey = `${geminiSkillsModel}:${word.toLowerCase()}:${ipa||''}`;
   
   // Check session cache first
   if (sessionCache.has(cacheKey)) {
@@ -28,14 +32,8 @@ export async function getVietnamesePronunciation(
   }
 
   try {
-    // Log API key for debugging (only first/last 4 chars for security)
-    const keyPreview = apiKey.length > 8 
-      ? `${apiKey.slice(0, 4)}...${apiKey.slice(-4)}` 
-      : 'too short';
-    console.log('Using Gemini API key:', keyPreview);
-    
     const genAI = new GoogleGenerativeAI(apiKey);
-    const model = genAI.getGenerativeModel({ model: 'gemini-2.5-flash' });
+    const model = genAI.getGenerativeModel({ model: geminiSkillsModel });
 
     const prompt = ipa 
       ? `Hãy viết cách phát âm tiếng Việt cho từ tiếng Anh "${word}" (IPA: ${ipa}).
@@ -62,7 +60,7 @@ Trả về CHÍNH XÁC theo format JSON sau (không thêm gì khác):
     // Parse JSON from response
     const jsonMatch = textResponse.match(/\{[^}]+\}/);
     if (!jsonMatch) {
-      console.error('Failed to parse pronunciation JSON:', textResponse);
+      console.error('Failed to parse pronunciation JSON');
       return null;
     }
 
@@ -74,7 +72,7 @@ Trả về CHÍNH XÁC theo format JSON sau (không thêm gì khác):
     return pronunciationResult;
   } catch (error: unknown) {
     const errorMessage = error instanceof Error ? error.message : String(error);
-    console.error('Failed to get Vietnamese pronunciation:', errorMessage);
+    console.error('Pronunciation provider failed');
     
     // Check for rate limit error (429)
     if (errorMessage.includes('429') || errorMessage.includes('Too Many Requests') || errorMessage.includes('RESOURCE_EXHAUSTED')) {

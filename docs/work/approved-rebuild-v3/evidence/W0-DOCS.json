@@ -1,0 +1,126 @@
+{
+  "id": "W0-DOCS-handoff-2026-10-15",
+  "taskId": "W0-DOCS",
+  "kind": "documentation-and-workflow-tests",
+  "checks": [
+    "DOCS"
+  ],
+  "result": "pass",
+  "date": "2026-10-15",
+  "inputs": {
+    "head": "426c8883d4ba268edd0e3ffea558a90195f3f074",
+    "runtime": "v24.19.0",
+    "files": {
+      "AGENTS.md": "753384bc72ab94d6832278c063c3f9c630b0c5979ec4686106030641f91ff375",
+      "AGENT_GUIDE.md": "afeed2e86ae3afc69a4657db38548d608c9f4b20a0106c852ac3a9ac4dd22844",
+      "docs/README.md": "76524b01089629584b108fcac3cba03d344462fd59f3bd77071fda07e72c4c32",
+      "docs/agents.md": "34362b453773c7026fb79ab1f8e3ac317fcb5aae4a0f8dad21122a8d85dc8fa9",
+      "docs/ai/SOURCE-MAP.md": "bb67ca6a9186f9269424c77b8623266a42db681ee134286be7997d88f40d9a54",
+      "docs/ai/START.md": "bb8eaf8923af3186039f4bc886d60c674e457f8681159b9615bc0b38e55e65f5",
+      "docs/ai/VALIDATION.md": "1bccf0a7564d25cf260145e80d825e6a52f3f2d46f82377a39817d3535a5bdf6",
+      "docs/ai/workflow.mjs": "7c03c9f1ac07cf10d968c1aec7f928c2baff503799f5dfcbeb5929428bea2f9b",
+      "docs/ai/workflow.test.mjs": "2442da996ba806363ba77c71e78a899c7fee9c52a3591004a267796c2d0e1581",
+      "docs/data-and-storage.md": "9a84e8ebe5f89ee18db5fb40e86ba7b4002a40214e4d2b64ff41978db0d258bc",
+      "docs/design/system.md": "5d520011b875ba4dc2817adf24757d27453648fb92a8ecfb086bd685dd578993",
+      "docs/development.md": "94b22bfb1bc449c4215e68c96a2451d19ed63099b4e43a132aa9a114bfe0ac7b",
+      "docs/features/assessment.md": "708ad66365aa02dd0c051d94d7945935fc3cfca51ccd77285862ec10f51713a1",
+      "docs/features/progress.md": "e0265d3cdfb21694b196c140bc2ad0cf26604963f75109c467f476cb194fba25",
+      "docs/features/roadmap.md": "06aa17453c35167fd4e280256cbd2709ba314208549902fb75584e48787047cc",
+      "docs/features/skills-data.md": "cf130df0237917b71c2136720b2c0f5de2d46062bc9d67eeb13f65d3fe49fecf",
+      "docs/features/training.md": "42c9e4f568d3fbc796f304628727958156acea668089512fc0c334a422956faf",
+      "docs/work/approved-rebuild-v3/packets/W0.md": "f76458351de9867f28d3eac457c934e2037c8b0e05644c3305374f115e5bce2d",
+      "docs/work/approved-rebuild-v3/packets/W1.md": "51ede8dc3e58861aada1fe32636ad1eb83d3a9b1fc4a3b840e894fd06ab1a3ac",
+      "docs/work/approved-rebuild-v3/packets/W2.md": "484f32b5db7643661145c3f4acd77c05b5297891e0f4051d214d4f6b5c1c9975",
+      "docs/work/approved-rebuild-v3/packets/W3.md": "067d954c516887adc7b1e11aa1ab4574ca7acc8ed284b27d964ed8bc81a04313",
+      "docs/work/approved-rebuild-v3/packets/W4.md": "c98d9cb22e99979c3be99fb0c486b7a23651608ef570ae586b10916d3c5cd765",
+      "docs/work/approved-rebuild-v3/packets/W5.md": "8008a6d13be3f2f50e96ed87e13534e16176dcc3fa155326e31016f5fe2ba840",
+      "docs/work/approved-rebuild-v3/route-coverage.json": "0a8bce46fd6de46a0bbf235ba302c8a38b66d0f4910823694095568859080fb2",
+      "docs/work/approved-rebuild-v3/task_plan.md": "58492db330bdb945030edd3ed301dcf50f1cb790db95159851924772fef00022",
+      "docs/work/approved-rebuild-v3/verification.md": "421e246effc19b1380190947f33dd0a7558203a4f172683127929ebb84357266"
+    },
+    "taskContractSha256": "0c8e99a51d294ad70d9e98824cd7d421ecf227e36cdc0da2b48bb555cff7e09a",
+    "fixture": "actual route/page inventory, synthetic graph mutations; no learner data"
+  },
+  "acceptance": [
+    "DOCS",
+    "AGENT-01 disk-routing dry run only"
+  ],
+  "results": {
+    "commands": [
+      {
+        "command": "npm run check:docs",
+        "exitCode": 0,
+        "summary": "> eng-vocabulary@5.2.0 check:docs\n> node scripts/check-docs.mjs\n\nValidated 61 active docs and shared skill metadata. Root instructions: 2219 characters (not an exact token count).",
+        "warnings": "npm warn Unknown user config \"python\". This will stop working in the next major version of npm."
+      },
+      {
+        "command": "node --test docs/ai/workflow.test.mjs",
+        "exitCode": 0,
+        "summary": "✔ dependency chain chooses current task, then next ready, never blocked (0.468708ms)\n✔ cycles and unknown IDs cannot silently produce a false ready task (0.233833ms)\n✔ completion cannot precede prerequisites and single writer is checked (0.096833ms)\n✔ scoped context extracts only selected packet, including last section (0.140459ms)\n✔ done without passing evidence cannot be accepted (10.994ms)\n✔ removing one route exposes a missing coverage owner instead of silently passing (8.219958ms)\nℹ tests 6\nℹ suites 0\nℹ pass 6\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 73.31375",
+        "warnings": ""
+      },
+      {
+        "command": "node --check docs/ai/workflow.mjs",
+        "exitCode": 0,
+        "summary": "",
+        "warnings": ""
+      },
+      {
+        "command": "node docs/ai/workflow.mjs check",
+        "exitCode": 0,
+        "summary": "{\n  \"errors\": [],\n  \"tasks\": 23,\n  \"routes\": 26,\n  \"bootstrapBytes\": 6365\n}",
+        "warnings": ""
+      },
+      {
+        "command": "node docs/ai/workflow.mjs check",
+        "exitCode": 0,
+        "summary": "{\n  \"errors\": [],\n  \"tasks\": 23,\n  \"routes\": 26,\n  \"bootstrapBytes\": 6365\n}"
+      },
+      {
+        "command": "node docs/ai/workflow.mjs next",
+        "exitCode": 0,
+        "summary": "W0-TOOLCHAIN · Resolve npm metadata and record actual code baseline\nStatus: pending\nRead-only selection; claim in tasks.json before implementation.\nNext: node docs/ai/workflow.mjs context W0-TOOLCHAIN"
+      }
+    ],
+    "taskCount": 23,
+    "routeCount": 26,
+    "bootstrapBytes": 6365,
+    "sampleReadBudgets": {
+      "W0-TOOLCHAIN": {
+        "selectedContextBytes": 1445,
+        "bootstrapPlusContextBytes": 7810
+      },
+      "W1-GENERATION": {
+        "selectedContextBytes": 1131,
+        "bootstrapPlusContextBytes": 7496
+      },
+      "W2-FLOW": {
+        "selectedContextBytes": 1475,
+        "bootstrapPlusContextBytes": 7840
+      },
+      "W3-SPEAK": {
+        "selectedContextBytes": 1251,
+        "bootstrapPlusContextBytes": 7616
+      },
+      "W5-ACCEPT": {
+        "selectedContextBytes": 1950,
+        "bootstrapPlusContextBytes": 8315
+      }
+    },
+    "scope": {
+      "existingAppFilesChecked": 187,
+      "changed": [],
+      "new": []
+    }
+  },
+  "artifacts": [
+    "docs/work/approved-rebuild-v3/verification.md",
+    "docs/work/approved-rebuild-v3/route-coverage.json"
+  ],
+  "limits": [
+    "Bytes are not measured tokens; feature/code reads additional.",
+    "No independent fresh Codex/Antigravity client execution.",
+    "No app implementation, provider/mic/device/PWA/performance acceptance in this docs turn.",
+    "Pre-existing dirty work preserved; long logs local only."
+  ]
+}

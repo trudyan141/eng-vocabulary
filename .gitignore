@@ -40,3 +40,11 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 .agent/
+
+# Local reports and retired agent installation
+.local/
+playwright-report/
+test-results/
+
+# Isolated v3 production verification; preserve the existing dev server.
+/.next-v3/

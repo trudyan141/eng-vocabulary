@@ -1,0 +1,23 @@
+{
+  "taskId": "W0-TOOLCHAIN",
+  "result": "pass",
+  "checks": [
+    "TOOLCHAIN"
+  ],
+  "inputs": {
+    "files": {
+      "docs/development.md": "94b22bfb1bc449c4215e68c96a2451d19ed63099b4e43a132aa9a114bfe0ac7b",
+      "package.json": "b502205d5c11bc9fa84f0a69206163fef164f0a7dc4f71efe587b1036456db92",
+      "package-lock.json": "76904d4991911d8b9f489c022a1bc618b5aa13940cab08049b3dec86b154996d",
+      ".nvmrc": "68ca3fba3b7e864770cb61aeb306d4bd4354b68ab4dd38450860c5d823e42a53",
+      ".github/workflows/quality.yml": "a862e8db39ad729ae49c2dfab48b10018488a49b210c8dd6d4f9cf5a8f75da92",
+      "tests/e2e/app.spec.ts": "6866b1cac03534093d77c9daa1f772c74faf7f76c2931bc77adffe1da21bdde8"
+    },
+    "head": "426c8883d4ba268edd0e3ffea558a90195f3f074",
+    "runtime": "Node24.19/npm11.6"
+  },
+  "summary": "npm11.6 metadata aligned, lockfile untouched; npm run check passes docs/graph/six workflow tests/types/14 data/audio tests/lint. CI inherits workflow guard through check:docs. Known desktop navigation assertion will be replaced by semantic v3 navigation assertions in W2 browser tests.",
+  "limits": [
+    "Local implementation/fixtures, live provider/physical devices/HTTPS PWA remain separately unverified unless specified."
+  ]
+}

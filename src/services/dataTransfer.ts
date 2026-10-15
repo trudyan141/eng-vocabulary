@@ -18,13 +18,18 @@ import { IPAScore } from '@/hooks/useIPAScores';
 import { ReadingHistoryItem, GeneratedStory } from '@/types/reading';
 import { DictationHistoryItem, DictationSession } from '@/types/dictation';
 
-// Constants for reading feature
-const READING_STORAGE_KEY = 'reading_history';
-const STORY_PREFIX = 'reading_story_';
+import { getReadingBackup, loadReadingHistory, loadReadingStory, READING_STORAGE_KEY } from './readingStorage';
+import { assertBackup, mergeBackupSettings, withoutCredentials } from '@/lib/backup';
+import {exportSkills} from '@/lib/learning/repository';
+import {encodeLearning,decodeLearning,mergeSkills} from '@/lib/learning/backup';
+import {assertSkillsBackup} from '@/lib/learning/schema';
+import type {SkillsBackup} from '@/lib/learning/types';
+const STORY_PREFIX = 'story_';
 
 interface ExportData {
   version: number;
   timestamp: number;
+  skills?: SkillsBackup;
   settings: AppSettings;
   roleplay: {
     history: HistoryItem[];
@@ -102,25 +107,7 @@ export async function exportData(): Promise<string> {
       } catch(e) { console.error('Failed to export word pronunciation scores', e); }
   }
 
-  // Reading History & Stories
-  let readingData: { history: ReadingHistoryItem[], stories: GeneratedStory[] } = { history: [], stories: [] };
-  if (typeof window !== 'undefined') {
-    try {
-      const historyJson = localStorage.getItem(READING_STORAGE_KEY);
-      const history = historyJson ? JSON.parse(historyJson) : [];
-      
-      const stories: GeneratedStory[] = [];
-      for (let i = 0; i < localStorage.length; i++) {
-        const key = localStorage.key(i);
-        if (key && key.startsWith(STORY_PREFIX)) {
-          const val = localStorage.getItem(key);
-          if (val) stories.push(JSON.parse(val));
-        }
-      }
-      
-      readingData = { history, stories };
-    } catch (e) { console.error('Failed to export reading data', e); }
-  }
+  const readingData = typeof window !== 'undefined' ? getReadingBackup() : { history: [], stories: [] };
 
   // Dictation History & Sessions
   let dictationData: { history: DictationHistoryItem[], sessions: Record<string, DictationSession> } = { history: [], sessions: {} };
@@ -153,23 +140,12 @@ export async function exportData(): Promise<string> {
     } catch (e) { console.error('Failed to export dictation data', e); }
   }
 
-  // Sanitize settings to remove API keys before export
-  const safeSettings = { ...settings };
-  
-  // Remove sensitive keys
-  delete safeSettings.geminiApiKey;
-  if (safeSettings.tts) {
-    // Create a new tts object to avoid mutating the original deep reference if any
-    safeSettings.tts = { ...safeSettings.tts };
-    delete safeSettings.tts.elevenLabsApiKey;
-    delete safeSettings.tts.murfApiKey;
-    // @ts-expect-error - Handle potential legacy keys or keys not in current interface
-    delete safeSettings.tts.voiceRssApiKey;
-  }
+  const safeSettings = withoutCredentials(settings);
 
   const data: ExportData = {
-    version: 1,
+    version: 2,
     timestamp: Date.now(),
+    skills: await exportSkills(),
     settings: safeSettings,
     roleplay: {
       history,
@@ -185,43 +161,55 @@ export async function exportData(): Promise<string> {
     dictation: dictationData,
   };
 
-  return JSON.stringify(data, null, 2);
+  return JSON.stringify(await encodeLearning(withoutCredentials(data)), null, 2);
 }
 
 export async function importData(jsonContent: string): Promise<{ success: boolean; message: string }> {
   try {
-    const data: ExportData = JSON.parse(jsonContent);
+    if(jsonContent.length>50*1024*1024)throw new Error('Backup exceeds 50 MB limit.');
+    const parsed: unknown = JSON.parse(jsonContent);
+    assertBackup(parsed);
+    const data = parsed as ExportData;
+    const skills=data.skills===undefined?undefined:decodeLearning(data.skills);
+    if(skills)assertSkillsBackup(skills);
 
     if (!data.version || !data.roleplay || !data.vocabulary) {
       throw new Error('Invalid data format');
     }
 
-    // 1. Import Settings (Optional: Merge or Overwrite? Let's overwrite as it's config)
-    // Preserving ID is handled by saveSettings
+    if(skills)await mergeSkills(skills as SkillsBackup);
+
+    // Merge non-secret preferences; retain local provider credentials.
     if (data.settings) {
-      await saveSettings(data.settings);
+      await saveSettings(mergeBackupSettings(await getSettings(), data.settings));
     }
 
     // 2. Import Vocabulary (Merge)
     // Fetch all existing words first to check for duplicates by TEXT, not just ID
     const existingWords = await getAllWords();
-    const existingWordSet = new Set(existingWords.map(w => w.word.toLowerCase()));
-    
+    const existingByText = new Map(existingWords.map(word => [word.word.toLowerCase(), word.id]));
+    const existingIds = new Set(existingWords.map(word => word.id));
+    const importedIds = new Map<string, string>();
     let newWords = 0;
     for (const word of data.vocabulary.words) {
-      // Check if word text already exists (case-insensitive)
-      if (existingWordSet.has(word.word.toLowerCase())) {
-        continue; // Skip duplicate
+      const existingId = existingByText.get(word.word.toLowerCase());
+      if (existingId) {
+        importedIds.set(word.id, existingId);
+        continue;
       }
-      
-      await saveWord(word);
-      existingWordSet.add(word.word.toLowerCase()); // Add to set to prevent duplicates within the import file itself
+      const id = existingIds.has(word.id) ? `word-${crypto.randomUUID()}` : word.id;
+      await saveWord({ ...word, id });
+      importedIds.set(word.id, id);
+      existingByText.set(word.word.toLowerCase(), id);
+      existingIds.add(id);
       newWords++;
     }
-
-    if (data.vocabulary.flashcards) {
-      for (const fc of data.vocabulary.flashcards) {
-        await saveFlashcard(fc);
+    const existingCards = new Set((await getAllFlashcards()).map(card => card.wordId));
+    for (const card of data.vocabulary.flashcards || []) {
+      const wordId = importedIds.get(card.wordId);
+      if (wordId && !existingCards.has(wordId)) {
+        await saveFlashcard({ ...card, wordId });
+        existingCards.add(wordId);
       }
     }
 
@@ -232,7 +220,7 @@ export async function importData(jsonContent: string): Promise<{ success: boolea
     
     let newHistoryItems = 0;
     importedHistory.forEach(importedItem => {
-      const exists = currentHistory.some(h => h.id === importedItem.id);
+      const exists = mergedHistory.some(h => h.id === importedItem.id);
       if (!exists) {
         mergedHistory.push(importedItem);
         newHistoryItems++;
@@ -304,8 +292,7 @@ export async function importData(jsonContent: string): Promise<{ success: boolea
     if (data.reading) {
       try {
         // Import History
-        const currentReadingHistoryStr = localStorage.getItem(READING_STORAGE_KEY);
-        const currentReadingHistory: ReadingHistoryItem[] = currentReadingHistoryStr ? JSON.parse(currentReadingHistoryStr) : [];
+        const currentReadingHistory = loadReadingHistory();
         const importedReadingHistory = data.reading.history || [];
         
         // Merge history: Keep existing, add new ones if ID not present. 
@@ -337,7 +324,7 @@ export async function importData(jsonContent: string): Promise<{ success: boolea
         const importedStories = data.reading.stories || [];
         importedStories.forEach(story => {
           const key = `${STORY_PREFIX}${story.id}`;
-          if (!localStorage.getItem(key)) {
+          if (!loadReadingStory(story.id)) {
             localStorage.setItem(key, JSON.stringify(story));
             newStories++;
           }

@@ -1,0 +1,58 @@
+[
+  {
+    "pair": "ink-white",
+    "foreground": "#44365D",
+    "background": "#FFFFFF",
+    "ratio": 10.87,
+    "normalTextPass": true
+  },
+  {
+    "pair": "muted-paper",
+    "foreground": "#756882",
+    "background": "#FFFDF4",
+    "ratio": 5.08,
+    "normalTextPass": true
+  },
+  {
+    "pair": "accent-white",
+    "foreground": "#7550B4",
+    "background": "#FFFFFF",
+    "ratio": 5.89,
+    "normalTextPass": true
+  },
+  {
+    "pair": "sunshine-cta",
+    "foreground": "#593B12",
+    "background": "#FFC764",
+    "ratio": 6.61,
+    "normalTextPass": true
+  },
+  {
+    "pair": "sakura-cta",
+    "foreground": "#702A4C",
+    "background": "#FFBBD0",
+    "ratio": 6.25,
+    "normalTextPass": true
+  },
+  {
+    "pair": "mint-cta",
+    "foreground": "#245F50",
+    "background": "#9CE3C9",
+    "ratio": 5.04,
+    "normalTextPass": true
+  },
+  {
+    "pair": "night-body",
+    "foreground": "#FFF6FF",
+    "background": "#29243E",
+    "ratio": 14.04,
+    "normalTextPass": true
+  },
+  {
+    "pair": "night-muted",
+    "foreground": "#D3C7DD",
+    "background": "#342E4D",
+    "ratio": 7.9,
+    "normalTextPass": true
+  }
+]

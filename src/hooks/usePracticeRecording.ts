@@ -1,0 +1,20 @@
+'use client';
+import {useState,useRef,useCallback,useEffect} from 'react';import type {SpeechRecognition} from '@/components/roleplay/utils';
+/** Audio stays local; browser speech recognition may use the browser vendor's service. */
+export function usePracticeRecording(onTranscript:(text:string)=>void){
+ const [recording,setRecording]=useState(false),[audio,setAudio]=useState<Blob|null>(null),[duration,setDuration]=useState(0),[error,setError]=useState('');
+ const recorder=useRef<MediaRecorder|null>(null),recognition=useRef<SpeechRecognition|null>(null),stream=useRef<MediaStream|null>(null),chunks=useRef<Blob[]>([]),started=useRef(0),epoch=useRef(0),alive=useRef(true),deadline=useRef<ReturnType<typeof setTimeout>|null>(null),callback=useRef(onTranscript);
+ useEffect(()=>{callback.current=onTranscript},[onTranscript]);
+ const stop=useCallback(()=>{const wasActive=recorder.current?.state!=='inactive'&&!!recorder.current;epoch.current++;if(deadline.current)clearTimeout(deadline.current);if(recorder.current&&recorder.current.state!=='inactive')recorder.current.stop();stream.current?.getTracks().forEach(t=>t.stop());stream.current=null;recognition.current?.stop();recognition.current=null;if(alive.current){setRecording(false);if(wasActive&&started.current){setDuration(Math.min(600000,Math.max(0,performance.now()-started.current)));started.current=0} }},[]);
+ useEffect(()=>{alive.current=true;const hidden=()=>{if(document.hidden)stop()};const key=(e:KeyboardEvent)=>{if(e.key==='Escape')stop()};window.addEventListener('learning-stop-audio',stop);document.addEventListener('visibilitychange',hidden);document.addEventListener('keydown',key);return()=>{alive.current=false;stop();window.removeEventListener('learning-stop-audio',stop);document.removeEventListener('visibilitychange',hidden);document.removeEventListener('keydown',key)}},[stop]);
+ const start=useCallback(async()=>{
+  const token=++epoch.current;setError('');setAudio(null);setDuration(0);
+  try{if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)throw new Error('Thiết bị chưa hỗ trợ ghi âm. Bạn vẫn có thể luyện bằng cách gõ.');const media=await navigator.mediaDevices.getUserMedia({audio:true});if(token!==epoch.current||!alive.current){media.getTracks().forEach(t=>t.stop());return}stream.current=media;chunks.current=[];const rec=new MediaRecorder(media);recorder.current=rec;
+   rec.ondataavailable=e=>{if(e.data.size)chunks.current.push(e.data)};rec.onstop=()=>{if(alive.current&&recorder.current===rec){setAudio(new Blob(chunks.current,{type:rec.mimeType||'audio/webm'}));setRecording(false)}media.getTracks().forEach(t=>t.stop())};rec.onerror=()=>{if(alive.current)setError('Không ghi âm được. Chuyển sang gõ hoặc thử lại.');stop()};rec.start(500);started.current=performance.now();setRecording(true);
+   const API=window.SpeechRecognition||window.webkitSpeechRecognition;if(API){const recognitionInstance=new API();recognitionInstance.lang='en-US';recognitionInstance.continuous=true;recognitionInstance.interimResults=true;recognitionInstance.onresult=e=>{if(!alive.current||recognition.current!==recognitionInstance)return;callback.current(Array.from({length:e.results.length},(_,i)=>e.results[i][0].transcript).join(' '))};recognitionInstance.onerror=()=>{if(alive.current)setError('Ghi âm vẫn được giữ; nhận dạng chữ chưa sẵn sàng. Bạn có thể tự gõ transcript.')};recognition.current=recognitionInstance;try{recognitionInstance.start()}catch{setError('Bạn có thể nghe lại bản ghi và tự gõ transcript.')}}else setError('Bạn có thể nghe lại bản ghi và tự gõ transcript.');
+   deadline.current=setTimeout(stop,600000);
+  }catch(e){stream.current?.getTracks().forEach(t=>t.stop());stream.current=null;if(alive.current){setRecording(false);setError(e instanceof Error&&e.name==='NotAllowedError'?'Bạn chưa cho phép micro. Bạn vẫn có thể luyện bằng cách gõ.':e instanceof Error?e.message:'Không mở được micro.')}}
+ },[stop]);
+ const clear=useCallback(()=>{stop();recorder.current=null;chunks.current=[];started.current=0;setAudio(null);setDuration(0);setError('')},[stop]);
+ return{recording,audio,duration,error,start,stop,clear};
+}

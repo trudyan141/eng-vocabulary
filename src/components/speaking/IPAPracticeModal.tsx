@@ -6,42 +6,8 @@ import { IpaSound } from '@/data/ipa-data';
 import { speakSentence, stopCurrentAudio } from '@/services/tts';
 import { useSettings } from '@/hooks/useSettings';
 
-// Define Speech Recognition types locally
-interface SpeechRecognitionEvent extends Event {
-  results: SpeechRecognitionResultList;
-  resultIndex: number;
-}
-
-interface SpeechRecognitionResultList {
-  length: number;
-  item(index: number): SpeechRecognitionResult;
-  [index: number]: SpeechRecognitionResult;
-}
-
-interface SpeechRecognitionResult {
-  isFinal: boolean;
-  length: number;
-  item(index: number): SpeechRecognitionAlternative;
-  [index: number]: SpeechRecognitionAlternative;
-}
-
-interface SpeechRecognitionAlternative {
-  transcript: string;
-  confidence: number;
-}
-
-interface SpeechRecognition extends EventTarget {
-  continuous: boolean;
-  interimResults: boolean;
-  lang: string;
-  start(): void;
-  stop(): void;
-  abort(): void;
-  onstart: (event: Event) => void;
-  onresult: (event: SpeechRecognitionEvent) => void;
-  onerror: (event: Event) => void;
-  onend: (event: Event) => void;
-}
+import type { SpeechRecognition, SpeechRecognitionEvent } from '@/components/roleplay/utils';
+import { useDialogFocus } from '@/hooks/useDialogFocus';
 
 interface IPAPracticeModalProps {
   sound: IpaSound;
@@ -60,6 +26,8 @@ export default function IPAPracticeModal({
   onSaveScore
 }: IPAPracticeModalProps) {
   const { settings } = useSettings();
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useDialogFocus(dialogRef, onClose, isOpen);
   const [isListening, setIsListening] = useState(false);
   const [transcript, setTranscript] = useState('');
   const [analyzedWord, setAnalyzedWord] = useState('');
@@ -309,7 +277,7 @@ export default function IPAPracticeModal({
 
   // Initialize Speech Recognition on mount/update
   useEffect(() => {
-    const SpeechRecognitionAPI = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+    const SpeechRecognitionAPI = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SpeechRecognitionAPI) return;
 
     const recognition = new SpeechRecognitionAPI();
@@ -410,7 +378,7 @@ export default function IPAPracticeModal({
     };
 
     recognition.onerror = (event: Event) => {
-      const error = (event as any).error;
+      const error = (event as Event & { error?: string }).error;
       console.log('[Speech] Error:', error);
       clearSilenceTimeout();
 
@@ -504,18 +472,19 @@ export default function IPAPracticeModal({
   if (!isOpen) return null;
 
   return (
-    <div 
+    <div ref={dialogRef} role="dialog" aria-modal="true" aria-label="Pronunciation practice"
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 transition-opacity animate-in fade-in"
       onClick={onClose}
     >
       <div 
-        className="relative w-full max-w-sm rounded-3xl bg-gray-900 border border-gray-800 p-8 shadow-2xl overflow-hidden"
+        className="relative w-full max-w-sm rounded-3xl bg-surface border border-line p-8 shadow-2xl overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Close Button */}
         <button
           onClick={onClose}
-          className="absolute top-4 right-4 p-2 text-gray-400 hover:text-white transition-colors"
+            aria-label="Close pronunciation practice"
+          className="absolute top-4 right-4 p-2 text-muted hover:text-ink transition-colors"
         >
           <X size={20} />
         </button>
@@ -525,30 +494,30 @@ export default function IPAPracticeModal({
           
           {/* Header: Word & Transcription */}
           <div className="mt-4">
-            <h2 className={`text-4xl font-bold mb-2 ${feedback === 'success' ? 'text-green-500' : 'text-white'}`}>
+            <h2 className={`text-4xl font-bold mb-2 ${feedback === 'success' ? 'text-green-500' : 'text-ink'}`}>
               {practiceWord}
             </h2>
-            <p className="text-xl text-gray-400 italic">{transcription}</p>
+            <p className="text-xl text-muted italic">{transcription}</p>
           </div>
 
           {/* Listen Button */}
           <button
             onClick={handleListen}
-            className="flex items-center gap-2 px-6 py-3 rounded-xl bg-red-500 hover:bg-red-600 text-white font-medium transition-transform active:scale-95 shadow-lg shadow-red-500/20"
+            className="flex items-center gap-2 px-6 py-3 rounded-xl bg-red-500 hover:bg-red-600 text-on-accent font-medium transition-transform active:scale-95 shadow-lg shadow-red-500/20"
           >
             <Volume2 size={24} />
             <span>Listen</span>
           </button>
 
-          <div className="w-full border-t border-gray-800" />
+          <div className="w-full border-t border-line" />
 
           {/* Practice Section */}
           <div className="space-y-4 w-full">
-            <p className="text-gray-300 font-medium">Your turn to practice</p>
+            <p className="text-secondary font-medium">Your turn to practice</p>
             
             {/* Device Recommendation */}
-            <div className="flex items-center justify-center gap-2 text-xs text-gray-400 bg-gray-800/40 py-2 px-3 rounded-lg border border-gray-700/50 mb-2">
-                <Info size={14} className="text-blue-400 shrink-0" />
+            <div className="flex items-center justify-center gap-2 text-xs text-muted bg-panel/40 py-2 px-3 rounded-lg border border-line/50 mb-2">
+                <Info size={14} className="text-accent shrink-0" />
                 <span>Use headphones or mobile for better accuracy</span>
             </div>
 
@@ -568,9 +537,9 @@ export default function IPAPracticeModal({
                 `}
                 >
                 {isListening ? (
-                    <Square size={32} fill="currentColor" className="text-white" />
+                    <Square size={32} fill="currentColor" className="text-ink" />
                 ) : (
-                    <Mic size={32} className="text-white" />
+                    <Mic size={32} className="text-ink" />
                 )}
                 </button>
             </div>
@@ -578,23 +547,23 @@ export default function IPAPracticeModal({
             {/* Feedback Message / Live Transcript */}
             <div className="min-h-[24px] text-sm px-4">
                  {isListening ? (
-                    <span className="text-gray-300 animate-pulse">
+                    <span className="text-secondary animate-pulse">
                         {transcript || "Listening..."}
                     </span>
                  ) : feedback === 'error' ? (
-                     <span className="text-red-400 font-medium">{transcript}</span>
+                     <span className="text-danger font-medium">{transcript}</span>
                  ) : (
-                    <span className="text-gray-500 h-5 block"></span>
+                    <span className="text-muted h-5 block"></span>
                  )}
             </div>
             
             {/* Result Card */}
             {score !== null && !isListening && (
-                <div className="w-full bg-gray-800/50 rounded-2xl p-4 animate-in slide-in-from-bottom-2">
+                <div className="w-full bg-panel/50 rounded-2xl p-4 animate-in slide-in-from-bottom-2">
                     {/* We heard with speaker icon */}
                     <div className="flex items-center justify-center gap-2 mb-2">
-                        <p className="text-gray-400 text-sm">
-                            We heard: <span className="text-white font-medium">&quot;{analyzedWord}&quot;</span>
+                        <p className="text-muted text-sm">
+                            We heard: <span className="text-ink font-medium">&quot;{analyzedWord}&quot;</span>
                         </p>
                         {recordedAudio && (
                             <button
@@ -602,8 +571,8 @@ export default function IPAPracticeModal({
                                 className={`
                                     p-1.5 rounded-lg transition-all duration-200
                                     ${isPlayingRecording 
-                                        ? 'bg-green-500/20 text-green-400' 
-                                        : 'bg-gray-700/50 text-gray-400 hover:bg-gray-700 hover:text-white'
+                                        ? 'bg-green-500/20 text-success'
+                                        : 'bg-hover/50 text-muted hover:bg-hover hover:text-ink'
                                     }
                                 `}
                                 title={isPlayingRecording ? 'Playing...' : 'Listen to your recording'}
@@ -613,7 +582,7 @@ export default function IPAPracticeModal({
                         )}
                     </div>
                     
-                    <div className={`w-24 h-24 mx-auto rounded-full flex flex-col items-center justify-center mb-2 ${getScoreBg(score)} text-white shadow-lg`}>
+                    <div className={`w-24 h-24 mx-auto rounded-full flex flex-col items-center justify-center mb-2 ${getScoreBg(score)} text-ink shadow-lg`}>
                         <span className="text-3xl font-bold">{score}%</span>
                     </div>
                     
@@ -621,7 +590,7 @@ export default function IPAPracticeModal({
                         {score >= 80 ? 'Excellent!' : score >= 50 ? 'Good try!' : 'Try again'}
                     </p>
                     
-                    <p className="text-gray-300 text-sm mt-2 px-2">
+                    <p className="text-secondary text-sm mt-2 px-2">
                         {feedbackMessage}
                     </p>
                 </div>

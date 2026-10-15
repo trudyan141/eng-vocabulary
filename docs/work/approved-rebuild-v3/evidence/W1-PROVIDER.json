@@ -1,0 +1,28 @@
+{
+  "taskId": "W1-PROVIDER",
+  "result": "pass",
+  "checks": [
+    "PROVIDER"
+  ],
+  "inputs": {
+    "files": {
+      "docs/features/roadmap.md": "06aa17453c35167fd4e280256cbd2709ba314208549902fb75584e48787047cc",
+      "src/hooks/useSettings.ts": "e33ac6ed55b5988b6b349af125b30b4ef1b1c381f679181caa35febf47900213",
+      "src/components/SettingsProvider.tsx": "eb1b4a35407e643d45ee4136769d494ce1f6a5be3927970de595785135009603",
+      "src/lib/http.ts": "a26be7857a96ba5275564206d68305a8aff2b1c3955d0de13df4be25dff08211",
+      "src/constants/ai.ts": "2f233698757652dc7b93ec4a6af59eda0c94468c812cc56fd2849ffab4967d9d",
+      "src/app/api/skills/roadmap/route.ts": "58cdf93b4a557fae7e2763ab38ca44a12d239d5de40488259a96f57799bdd0d0",
+      "src/app/api/skills/assess/route.ts": "820de277193bc87022b42b8cd3c3bd017d28e43668dcebd14134bf216e50869e",
+      "src/app/api/skills/exercise/route.ts": "07ef5e2d8aefe0f3a8bb5c5d769d348f9f543ec2d51b60794be33ea71d7bb179",
+      "src/app/api/skills/generate/route.ts": "d27c5acd342e188e7005baf401934c0338ebf5daa65cb7cf9bfe2ed47f618322",
+      "package.json": "b502205d5c11bc9fa84f0a69206163fef164f0a7dc4f71efe587b1036456db92",
+      "package-lock.json": "76904d4991911d8b9f489c022a1bc618b5aa13940cab08049b3dec86b154996d"
+    },
+    "head": "426c8883d4ba268edd0e3ffea558a90195f3f074",
+    "runtime": "Node24.19/npm11.6"
+  },
+  "summary": "REST Gemini structured JSON schema/header and bounded deadline, max one transient retry; key/quota/cancel/error classification; explicit curated source. Five provider tests pass including no empty80/90 and null acoustic measures. Typecheck passes. Official GenerateContent/structured-output docs checked15Oct2026; model gemini-3.8-flash configurable by GEMINI_SKILLS_MODEL. Live key not used.",
+  "limits": [
+    "Local implementation/fixtures, live provider/physical devices/HTTPS PWA remain separately unverified unless specified."
+  ]
+}

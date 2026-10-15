@@ -49,6 +49,9 @@ export interface SpeechRecognition extends EventTarget {
   onend: (() => void) | null;
   onstart: (() => void) | null;
   onspeechend: (() => void) | null;
+  onaudiostart: (() => void) | null;
+  onsoundstart: (() => void) | null;
+  onnomatch: (() => void) | null;
   start(): void;
   stop(): void;
   abort(): void;

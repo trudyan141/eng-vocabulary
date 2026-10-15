@@ -1,0 +1,24 @@
+{
+  "taskId": "W1-BACKUP",
+  "result": "pass",
+  "checks": [
+    "DATA"
+  ],
+  "inputs": {
+    "files": {
+      "docs/features/skills-data.md": "cf130df0237917b71c2136720b2c0f5de2d46062bc9d67eeb13f65d3fe49fecf",
+      "docs/data-and-storage.md": "9a84e8ebe5f89ee18db5fb40e86ba7b4002a40214e4d2b64ff41978db0d258bc",
+      "src/services/dataTransfer.ts": "9740f5419f59d9c3f5a40479fb363f4ea3e78bcf0cba547e067775fe6eea271f",
+      "src/lib/backup.ts": "3c8ec000f3635264c122af1cacf4c521c5b7be696b447bd2b88d7f1c710fbcc8",
+      "src/services/readingStorage.ts": "2144aa331969b60660de6b2e0d8d263237373e4c6a937d7bd6604bf7cf49d783",
+      "package.json": "b502205d5c11bc9fa84f0a69206163fef164f0a7dc4f71efe587b1036456db92",
+      "package-lock.json": "76904d4991911d8b9f489c022a1bc618b5aa13940cab08049b3dec86b154996d"
+    },
+    "head": "426c8883d4ba268edd0e3ffea558a90195f3f074",
+    "runtime": "Node24.19/npm11.6"
+  },
+  "summary": "Backup v2 now carries all Skills records and bounded audio evidence; v1 accepted. Thirteen targeted legacy/data/Skills backup tests pass incl repeated import, immutable collision graph remap, dangling reference prevalidation, recursive secret stripping and Blob roundtrip/limits. Typecheck passes.",
+  "limits": [
+    "Local implementation/fixtures, live provider/physical devices/HTTPS PWA remain separately unverified unless specified."
+  ]
+}

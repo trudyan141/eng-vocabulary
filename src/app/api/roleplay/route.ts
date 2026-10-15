@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { GoogleGenerativeAI } from '@google/generative-ai';
+
 import {
   RoleplayAPIRequest,
   GenerateScenarioResponse,
@@ -12,7 +12,8 @@ import {
   OpinionQuestion,
 } from '@/types/roleplay';
 
-import { GEMINI_MODELS } from '@/constants/ai';
+import {generateJSON,requestModel} from '@/lib/learning/provider.server';
+import {LearningError} from '@/lib/learning/errors';
 
 // =============================================================================
 // CONFIGURATION
@@ -103,82 +104,8 @@ function getTwoStepsLevel(mode: RoleplayMode, current: CEFRLevel | number): stri
   }
 }
 
-async function callGemini(
-  apiKey: string,
-  userPrompt: string,
-  retryOnInvalidJson = true
-): Promise<string> {
-  const genAI = new GoogleGenerativeAI(apiKey);
-  
-  let lastError;
-  let successfulResult;
-
-  for (const modelName of GEMINI_MODELS) {
-    try {
-      console.log(`[Roleplay] Attempting generation with model: ${modelName}`);
-      const model = genAI.getGenerativeModel({ 
-        model: modelName,
-        systemInstruction: SYSTEM_PROMPT,
-        generationConfig: {
-          responseMimeType: "application/json",
-        },
-      });
-
-      const result = await model.generateContent(userPrompt);
-      let response = result.response.text().trim();
-
-      // Clean up markdown code blocks if present (though responseMimeType should handle it)
-      response = response.replace(/^```json\s*/i, '').replace(/\s*```$/i, '');
-      response = response.replace(/^```\s*/i, '').replace(/\s*```$/i, '');
-
-      // Validate JSON
-      try {
-        JSON.parse(response);
-        successfulResult = response;
-        break; // Success
-      } catch {
-        if (retryOnInvalidJson) {
-          // Retry with explicit instruction using the SAME model first
-          console.warn(`[Roleplay] Invalid JSON from ${modelName}, retrying once...`);
-          const retryPrompt = `${userPrompt}\n\nIMPORTANT: Your previous response was not valid JSON. Return ONLY valid JSON, no other text.`;
-          const retryResult = await model.generateContent(retryPrompt);
-          let retryResponse = retryResult.response.text().trim();
-          retryResponse = retryResponse.replace(/^```json\s*/i, '').replace(/\s*```$/i, '');
-          retryResponse = retryResponse.replace(/^```\s*/i, '').replace(/\s*```$/i, '');
-          
-          // Validate again
-          JSON.parse(retryResponse);
-          successfulResult = retryResponse;
-          break; // Success on retry
-        }
-        throw new Error('Invalid JSON response from AI');
-      }
-
-    } catch (error: any) {
-      console.warn(`[Roleplay] Model ${modelName} failed:`, error.message);
-      lastError = error;
-
-      // Check if we should try the next model
-      const isRetryable = 
-        error.message?.includes('503') || 
-        error.message?.includes('429') || 
-        error.message?.includes('500') ||
-        error.message?.includes('overloaded');
-
-      if (!isRetryable) {
-         // If it's not a server error (e.g., prompt blocked), don't retry with other models
-         throw error;
-      }
-      // Otherwise loop to next model
-    }
-  }
-
-  if (!successfulResult) {
-    console.error('[Roleplay] All models failed. Last error:', lastError);
-    throw lastError || new Error('All models failed to generate valid JSON');
-  }
-
-  return successfulResult;
+async function callGemini(apiKey:string,modelName:string,signal:AbortSignal,userPrompt:string):Promise<string>{
+ return JSON.stringify(await generateJSON(userPrompt,apiKey,signal,{type:'object'},45000,modelName,SYSTEM_PROMPT));
 }
 
 // =============================================================================
@@ -197,26 +124,27 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    const modelName=requestModel(request);const signal=request.signal;
     const body: RoleplayAPIRequest = await request.json();
 
     switch (body.action) {
       case 'generateScenario':
-        return await handleGenerateScenario(apiKey, body);
+        return await handleGenerateScenario(apiKey, body, modelName, signal);
       case 'continueRoleplayAndAssess':
-        return await handleContinueRoleplay(apiKey, body);
+        return await handleContinueRoleplay(apiKey, body, modelName, signal);
       case 'regenerateSuggestions':
-        return await handleRegenerateSuggestions(apiKey, body);
+        return await handleRegenerateSuggestions(apiKey, body, modelName, signal);
       case 'generateOpinionQuestion':
-        return await handleGenerateOpinionQuestion(apiKey, body);
+        return await handleGenerateOpinionQuestion(apiKey, body, modelName, signal);
       case 'continueOpinion':
-        return await handleContinueOpinion(apiKey, body);
+        return await handleContinueOpinion(apiKey, body, modelName, signal);
       case 'continueCustomQA':
-        return await handleContinueCustomQA(apiKey, body);
+        return await handleContinueCustomQA(apiKey, body, modelName, signal);
       default:
         return NextResponse.json({ error: 'Invalid action' }, { status: 400 });
     }
   } catch (error) {
-    console.error('Roleplay API error:', error);
+    if(error instanceof LearningError)return NextResponse.json({error:error.message},{status:error.status});
     const message = error instanceof Error ? error.message : 'Unknown error';
     
     // Check for specific error types
@@ -251,7 +179,7 @@ async function handleGenerateScenario(
     aiRole?: string;
     objectiveCount?: number;
     customObjectives?: string[];
-  }
+  }, modelName:string, signal:AbortSignal
 ): Promise<NextResponse<GenerateScenarioResponse | { error: string }>> {
   const topic = sanitizeUserInput(body.topic, 300);
   const userRole = body.userRole ? sanitizeUserInput(body.userRole, 100) : '';
@@ -259,7 +187,7 @@ async function handleGenerateScenario(
   const levelDesc = getLevelDescription(body.mode, body.targetLevel);
   
   // Prepare objectives instruction
-  console.log('[API] objectiveCount received:', body.objectiveCount, 'customObjectives:', body.customObjectives);
+
   const objectiveCount = body.objectiveCount || 3;
   const hasCustomObjectives = body.customObjectives && body.customObjectives.length > 0;
   
@@ -319,7 +247,7 @@ OUTPUT JSON SCHEMA (follow exactly):
   "suggestions": ["string (3-6 possible user replies appropriate for target level)"]
 }`;
 
-  const response = await callGemini(apiKey, prompt);
+  const response = await callGemini(apiKey, modelName, signal, prompt);
   const data: GenerateScenarioResponse = JSON.parse(response);
   
   return NextResponse.json(data);
@@ -332,7 +260,7 @@ async function handleGenerateOpinionQuestion(
     mode: RoleplayMode;
     targetLevel: CEFRLevel | IELTSBand;
     topic: string;
-  }
+  }, modelName:string, signal:AbortSignal
 ): Promise<NextResponse> {
   const topic = sanitizeUserInput(body.topic, 200);
   const levelDesc = getLevelDescription(body.mode, body.targetLevel);
@@ -367,7 +295,7 @@ OUTPUT JSON SCHEMA:
   "suggestions": ["string (3-4 possible answer starters appropriate for the level)"]
 }`;
 
-  const response = await callGemini(apiKey, prompt);
+  const response = await callGemini(apiKey, modelName, signal, prompt);
   const data = JSON.parse(response);
   
   return NextResponse.json(data);
@@ -383,7 +311,7 @@ async function handleContinueOpinion(
     conversationHistory: { role: 'user' | 'ai'; content: string }[];
     lastUserMessage: string;
     speechScore?: number;
-  }
+  }, modelName:string, signal:AbortSignal
 ): Promise<NextResponse> {
   const lastUserMsgClean = sanitizeUserInput(body.lastUserMessage);
   const context = `TOPIC: ${body.opinionQuestion.topic}\nQUESTION: ${body.opinionQuestion.question}`;
@@ -443,7 +371,7 @@ OUTPUT JSON SCHEMA:
   }
 }`;
 
-  const response = await callGemini(apiKey, prompt);
+  const response = await callGemini(apiKey, modelName, signal, prompt);
   const data = JSON.parse(response);
   return NextResponse.json(data);
 }
@@ -459,7 +387,7 @@ async function handleContinueCustomQA(
     conversationHistory: { role: 'user' | 'ai'; content: string }[];
     lastUserMessage: string;
     speechScore?: number;
-  }
+  }, modelName:string, signal:AbortSignal
 ): Promise<NextResponse> {
   const lastUserMsgClean = sanitizeUserInput(body.lastUserMessage);
   const levelDesc = getLevelDescription(body.mode, body.targetLevel);
@@ -514,7 +442,7 @@ OUTPUT JSON SCHEMA:
   }
 }`;
 
-  const response = await callGemini(apiKey, prompt);
+  const response = await callGemini(apiKey, modelName, signal, prompt);
   const data = JSON.parse(response);
   return NextResponse.json(data);
 }
@@ -529,7 +457,7 @@ async function handleContinueRoleplay(
     lastUserMessage: string;
     completedObjectiveIds?: string[];
     speechScore?: number;
-  }
+  }, modelName:string, signal:AbortSignal
 ): Promise<NextResponse<ContinueRoleplayResponse | { error: string }>> {
   const lastUserMessage = sanitizeUserInput(body.lastUserMessage, 500);
   const levelDesc = getLevelDescription(body.mode, body.targetLevel);
@@ -663,7 +591,7 @@ OUTPUT JSON SCHEMA:
   }
 }`;
 
-  const response = await callGemini(apiKey, prompt);
+  const response = await callGemini(apiKey, modelName, signal, prompt);
   const data: ContinueRoleplayResponse = JSON.parse(response);
 
   return NextResponse.json(data);
@@ -677,7 +605,7 @@ async function handleRegenerateSuggestions(
     scenario: RoleplayScenario;
     conversationHistory: { role: 'user' | 'ai'; content: string }[];
     lastAiMessage: string;
-  }
+  }, modelName:string, signal:AbortSignal
 ): Promise<NextResponse<RegenerateSuggestionsResponse | { error: string }>> {
   const levelDesc = getLevelDescription(body.mode, body.targetLevel);
   
@@ -711,7 +639,7 @@ OUTPUT JSON SCHEMA:
   "suggestions": ["string (3-6 varied suggestions)"]
 }`;
 
-  const response = await callGemini(apiKey, prompt);
+  const response = await callGemini(apiKey, modelName, signal, prompt);
   const data: RegenerateSuggestionsResponse = JSON.parse(response);
   
   return NextResponse.json(data);

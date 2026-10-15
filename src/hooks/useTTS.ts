@@ -1,24 +1,33 @@
 'use client';
 
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useRef, useEffect } from 'react';
 import { TTSSettings } from '@/types';
-import { speakSentence, playAudioFromUrl, stopCurrentAudio } from '@/services/tts';
+import {kawaiiSound} from '@/components/manga/KawaiiSound';
+import { speakSentence, playAudioFromUrl, stopCurrentAudio, isAudioCancellation } from '@/services/tts';
 
 export function useTTS() {
+  const epoch = useRef(0);
+  const activeId = useRef<string | null>(null);
+  useEffect(() => () => { epoch.current++; stopCurrentAudio(); }, []);
   const [playing, setPlaying] = useState<string | null>(null);
   const [loading, setLoading] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
   const speak = useCallback(async (
     text: string,
     settings: TTSSettings,
     id?: string
   ): Promise<void> => {
+    kawaiiSound.stop();document.documentElement.dataset.audioBusy='true';
+    const request = ++epoch.current;
     const trackingId = id || text;
     
     // If already playing this audio, stop it
-    if (playing === trackingId) {
+    if (activeId.current === trackingId) {
       stopCurrentAudio();
+      activeId.current = null;
       setPlaying(null);
+      setLoading(null);document.documentElement.dataset.audioBusy='false';
       return;
     }
 
@@ -26,29 +35,35 @@ export function useTTS() {
     stopCurrentAudio();
     setPlaying(null);
 
+    activeId.current = trackingId;
+    setError(null);
     setLoading(trackingId);
     
     try {
-      setPlaying(trackingId);
-      await speakSentence(text, settings);
+      await speakSentence(text, settings, undefined, () => {
+        if (request === epoch.current) { setLoading(null); setPlaying(trackingId); }
+      }, false);
     } catch (error) {
-      console.error('TTS error:', error);
+      if (!isAudioCancellation(error) && request === epoch.current) setError('Chưa phát được giọng đọc. Kiểm tra giọng đã chọn trong Cài đặt rồi thử lại.');
     } finally {
-      setPlaying(null);
-      setLoading(null);
+      if (request === epoch.current) { activeId.current=null; setPlaying(null); setLoading(null); document.documentElement.dataset.audioBusy='false'; }
     }
-  }, [playing]);
+  }, []);
 
   const playUrl = useCallback(async (
     url: string,
     id?: string
   ): Promise<void> => {
+    kawaiiSound.stop();document.documentElement.dataset.audioBusy='true';
+    const request = ++epoch.current;
     const trackingId = id || url;
 
     // If already playing this audio, stop it
-    if (playing === trackingId) {
+    if (activeId.current === trackingId) {
       stopCurrentAudio();
+      activeId.current = null;
       setPlaying(null);
+      setLoading(null);document.documentElement.dataset.audioBusy='false';
       return;
     }
 
@@ -56,28 +71,34 @@ export function useTTS() {
     stopCurrentAudio();
     setPlaying(null);
 
+    activeId.current = trackingId;
+    setError(null);
     setLoading(trackingId);
     
     try {
-      setPlaying(trackingId);
-      await playAudioFromUrl(url);
+      await playAudioFromUrl(url, () => {
+        if (request === epoch.current) { setLoading(null); setPlaying(trackingId); }
+      });
     } catch (error) {
-      console.error('Audio playback error:', error);
+      if (!isAudioCancellation(error) && request === epoch.current) setError('Chưa phát được âm thanh. Hãy thử lại.');
     } finally {
-      setPlaying(null);
-      setLoading(null);
+      if (request === epoch.current) { activeId.current=null; setPlaying(null); setLoading(null); document.documentElement.dataset.audioBusy='false'; }
     }
-  }, [playing]);
+  }, []);
 
   const stop = useCallback(() => {
-    stopCurrentAudio();
+    epoch.current++;
+    activeId.current=null;
+    stopCurrentAudio();document.documentElement.dataset.audioBusy='false';
     setPlaying(null);
     setLoading(null);
   }, []);
 
+  useEffect(()=>{window.addEventListener('learning-stop-audio',stop);return()=>{window.removeEventListener('learning-stop-audio',stop);document.documentElement.dataset.audioBusy='false'}},[stop]);
   return {
     playing,
     loading,
+    error,
     speak,
     playUrl,
     stop,

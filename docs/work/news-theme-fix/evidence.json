@@ -1,0 +1,85 @@
+{
+  "taskId": "news-theme-fix",
+  "date": "2026-10-15",
+  "head": "426c8883d4ba268edd0e3ffea558a90195f3f074",
+  "branch": "codex/local-app-rebuild",
+  "inputs": {
+    "files": {
+      "src/lib/news-extraction.ts": "a6ee4e799abe7d584d877461d4d5d077a5d8cad7307eca97ac110511e476aced",
+      "src/app/api/news/route.ts": "2a072e7b839a90356aa0eb2a1e410674d341830502897f7c258d1b68fb16951e",
+      "src/app/reading/today-news/page.tsx": "e242280b16af33308c7902eaa9438182cfddb0e9114854f4ca35192ce65adcfa",
+      "src/components/ui/SpeakerIcon.tsx": "e91c8ae4e2d00d94449b9c409709b1fef0c5c2433a72b0ebe3d16bc0b76362a1",
+      "src/components/reading/article/ArticleThumbnail.tsx": "ae1a18b34eff48d234b1b334a1b357791a47c817b8a39a37380b65b75f2725f5",
+      "src/components/reading/article/ArticleImage.tsx": "a10a1d03de4fb8311553470f63f608e5930c6ef684e587e12cc8154d27649f0e",
+      "src/components/skills/DiagnosticUI.tsx": "84ab139b6a48fa43ea955cd73a51b61f9daa0ef99b8dc5ae92d7bc4c157d3556",
+      "src/app/vocabulary/my-words/page.tsx": "7266d6d321e8d39c15d546ebcf824eb5932b213c67c5232dc85872a0bddf6dc5",
+      "src/app/globals.css": "520be8e9c737cdc467b3a948fcbf2708e2aa77330458439ab66a9f547e7c85ee",
+      "src/app/layout.tsx": "a713d6f0814772ba56a9aeafafd078bed3c983a792e1c509f6f9452e697b0a2c",
+      "src/data/newsData.ts": "371286d10b41b5b3324849a5d14f870153d8835791d15e66e3edd8d33434ad57",
+      "src/components/reading/ArticleReader.tsx": "5a51cdaa29d8634becf5aedea995b221235651243e0193d608a9a16b3ae02383",
+      "src/components/ui/Card.tsx": "d8643bae3e9975d2bf04bcbb57484ab91b4fcbafcc0398f1ced60f66506a3d63",
+      "src/hooks/useDialogFocus.ts": "4198405ca1cae3ba00d81c0986a6000dc3b0165a0c093480658f9fe58bc2e6e0",
+      "src/hooks/useWords.ts": "a985a835c06ac9cc2566e8da0736f6ccac0abd8f5e726508757d2901f4416823",
+      "src/hooks/useSettings.ts": "e33ac6ed55b5988b6b349af125b30b4ef1b1c381f679181caa35febf47900213",
+      "src/components/SettingsProvider.tsx": "0fc5d22e3925e3fbe9fa5bfa0d6ca05ac4355619cb10922311229f95c38a9dd5",
+      "tests/news-extraction.test.ts": "6dc1f2fc399f112a2e5de60a2eaa5295d04a22fab980f243bd51335b55adbde4",
+      "tests/e2e/news-theme.spec.ts": "c91bb7cd29e6833cf79b5a73edec53d36080636d44e90392b08abb049e0ba963",
+      "playwright.config.ts": "7000274b5ed449a7f83c8c3a00a72ca6d2df376df101d4b05451b2a507c3998f",
+      "next.config.ts": "074b1e5b337880c548b36a98f93a2207800681c04c93da4434294d0cec499c45",
+      "package.json": "b502205d5c11bc9fa84f0a69206163fef164f0a7dc4f71efe587b1036456db92",
+      "package-lock.json": "76904d4991911d8b9f489c022a1bc618b5aa13940cab08049b3dec86b154996d",
+      "tsconfig.json": "2ec12791b77c229a4e3258f627d489134227d5627145e72746c1e7bf787b57fd"
+    },
+    "allSourceAndTests": "9b69dc8e798ba9acede42112804f69fbb034a4a41cec6c5b08f522d65b7fd1fb",
+    "runtime": "Node 24.14.1 / npm 11.11.0 / installed Chrome via Playwright",
+    "build": "TVtVNfsgPqszEdMAsQgR1",
+    "mode": "Next 16.1.1 Turbopack production"
+  },
+  "checks": [
+    {
+      "command": "npm run check",
+      "result": "pass",
+      "detail": "docs + workflow + typecheck + 60 unit tests + lint; followed by final affected lint/build and updated parser tests"
+    },
+    {
+      "command": "npx tsx --test tests/news-extraction.test.ts",
+      "result": "pass",
+      "detail": "8 final parser/enrichment tests"
+    },
+    {
+      "command": "npm run build",
+      "result": "pass",
+      "detail": "final build includes no-referrer fix; TypeScript included"
+    },
+    {
+      "command": "E2E_BASE_URL=http://127.0.0.1:3123 npx playwright test tests/e2e/news-theme.spec.ts --project desktop",
+      "result": "pass",
+      "detail": "6 tests; widths320/390/430/768/1280; Sunshine/Sakura/Mint/Night; mocked feed, isolated synthetic word, loading/error/empty/disabled, modal keyboard focus and Escape, audio target size/gap, diagnostic CTA gap and overflow"
+    },
+    {
+      "command": "node .local/news-theme-fix/live-api.cjs",
+      "result": "pass",
+      "detail": "Real public endpoint DTiNews15 cards/11 images/8 descriptions in rate-limited run; Guardian14/14/14; NPR15/15/15. Later live browser add-source validates images rendered with no-referrer; see live-browser-result.json; final DTiNews live add-source browser run:15 cards/15 images/15 descriptions/15 naturalWidth>0 images after screenshot."
+    },
+    {
+      "command": "git diff --check",
+      "result": "pre-existing failure",
+      "detail": "GeminiSettings.tsx:24 unrelated trailing whitespace preserved"
+    }
+  ],
+  "artifacts": [
+    ".local/news-theme-fix/input-manifest.json",
+    ".local/news-theme-fix/live-browser-result.json",
+    ".local/news-theme-fix/live-dtinews-desktop.png",
+    ".local/news-theme-fix/news-390-sunshine.png",
+    ".local/news-theme-fix/words-320-night.png",
+    ".local/news-theme-fix/assessment-1280-sakura.png",
+    "playwright-report/index.html"
+  ],
+  "limits": [
+    "Desktop Chrome viewport emulation, not physical devices or PWA acceptance",
+    "Public metadata depends on publisher availability/HTTP429; JS-only and paywalled content not covered",
+    "No live microphone/audio-provider work; visual-only shared audio control change",
+    "Extensive pre-existing dirty checkout preserved; no publish/push/deploy"
+  ]
+}

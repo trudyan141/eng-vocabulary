@@ -9,7 +9,7 @@ const providers: { id: TTSProvider; name: string; description: string; requiresK
   { 
     id: 'edge', 
     name: 'Edge Neural', 
-    description: '🎯 Best quality! Microsoft neural voices (Ava, Emma, Brian), free & unlimited',
+    description: 'Natural English voices through the online speech service',
     requiresKey: false 
   },
   // Puter AI - Hidden (has $0.25 credit limit)
@@ -43,7 +43,7 @@ const providers: { id: TTSProvider; name: string; description: string; requiresK
   { 
     id: 'browser', 
     name: 'Browser', 
-    description: 'Built-in browser speech synthesis (always available)',
+    description: 'Use voices available on your device',
     requiresKey: false 
   },
 ];
@@ -98,7 +98,7 @@ export default function VoiceProviderSettings({
     refreshVoices();
   };
 
-  const currentProvider = providers.find(p => p.id === settings.tts.provider);
+
 
   return (
     <Card>
@@ -112,8 +112,8 @@ export default function VoiceProviderSettings({
               key={provider.id}
               className={`flex items-start gap-4 p-4 rounded-xl cursor-pointer transition-colors ${
                 settings.tts.provider === provider.id
-                  ? 'bg-violet-500/10 border border-violet-500/50'
-                  : 'bg-gray-800/30 border border-transparent hover:bg-gray-800/50'
+                  ? 'bg-blue-500/10 border border-blue-500/50'
+                  : 'bg-panel/30 border border-transparent hover:bg-panel/50'
               }`}
             >
               <input
@@ -122,11 +122,11 @@ export default function VoiceProviderSettings({
                 value={provider.id}
                 checked={settings.tts.provider === provider.id}
                 onChange={() => handleProviderChange(provider.id)}
-                className="mt-1 w-4 h-4 text-violet-600 bg-gray-800 border-gray-600 focus:ring-violet-500"
+                className="mt-1 w-4 h-4 text-blue-600 bg-panel border-line-strong focus:ring-blue-500"
               />
               <div className="flex-1">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <span className="font-medium text-white">{provider.name}</span>
+                  <span className="font-medium text-ink">{provider.name}</span>
                   {provider.requiresKey && (
                     provider.keyUrl ? (
                       <a
@@ -134,31 +134,43 @@ export default function VoiceProviderSettings({
                         target="_blank"
                         rel="noopener noreferrer"
                         onClick={(e) => e.stopPropagation()}
-                        className="text-xs px-2 py-0.5 bg-amber-500/20 text-amber-400 rounded-full hover:bg-amber-500/30 transition-colors inline-flex items-center gap-1"
+                        className="text-xs px-2 py-0.5 bg-amber-500/20 text-warning rounded-full hover:bg-amber-500/30 transition-colors inline-flex items-center gap-1"
                       >
                         Get API Key <ExternalLink size={10} />
                       </a>
                     ) : (
-                      <span className="text-xs px-2 py-0.5 bg-amber-500/20 text-amber-400 rounded-full">
+                      <span className="text-xs px-2 py-0.5 bg-amber-500/20 text-warning rounded-full">
                         API Key Required
                       </span>
                     )
                   )}
                   {settings.tts.provider === provider.id && (
-                    <Check size={16} className="text-violet-400" />
+                    <Check size={16} className="text-accent" />
                   )}
                 </div>
-                <p className="text-sm text-gray-400 mt-1">{provider.description}</p>
+                <p className="text-sm text-muted mt-1">{provider.description}</p>
               </div>
             </label>
           ))}
         </div>
 
-        {/* Browser recommendation/warning */}
+        {settings.tts.provider==='elevenlabs'?<label className="club-form-row mt-4">Model ElevenLabs<input value={settings.tts.elevenLabsModel||''} onChange={e=>void updateTTSSettings({elevenLabsModel:e.target.value}).catch(()=>toast.error('Chưa lưu được model TTS.'))} placeholder="Nhập model ID được tài khoản hỗ trợ"/></label>:null}
+        {settings.tts.provider==='puter'?<div className="space-y-3 mt-4"><label className="club-form-row">Model Puter OpenAI<input value={settings.tts.puterModel||''} onChange={e=>void updateTTSSettings({puterModel:e.target.value}).catch(()=>toast.error('Chưa lưu được model TTS.'))}/></label><label className="club-form-row">Engine Puter Polly<select value={settings.tts.puterEngine||''} onChange={e=>void updateTTSSettings({puterEngine:e.target.value as AppSettings['tts']['puterEngine']}).catch(()=>toast.error('Chưa lưu được engine TTS.'))}><option value="" disabled>Chọn engine</option><option value="standard">Standard</option><option value="neural">Neural</option><option value="generative">Generative</option></select></label><p className="club-small">Chọn model cho giọng OpenAI hoặc engine cho giọng Polly; chưa chọn sẽ không tự dùng model khác.</p></div>:null}
+
+        {['elevenlabs', 'murf'].includes(settings.tts.provider) && <div className="mt-5 space-y-3">
+          <label className="block text-sm font-medium text-secondary" htmlFor="provider-key">Provider API key</label>
+          <input id="provider-key" type={showApiKeys ? 'text' : 'password'} autoComplete="off"
+            value={settings.tts.provider === 'elevenlabs' ? elevenLabsKey : murfKey}
+            onChange={event => settings.tts.provider === 'elevenlabs' ? setElevenLabsKey(event.target.value) : setMurfKey(event.target.value)}
+            className="w-full rounded-xl border border-line bg-panel p-3 text-ink" />
+          <div className="flex gap-3"><Button variant="secondary" onClick={handleSaveVoiceApiKey}>Save key</Button>
+            <Button variant="ghost" onClick={() => setShowApiKeys(value => !value)}>{showApiKeys ? 'Hide key' : 'Show key'}</Button></div>
+        </div>}
+
 
 
         {/* Test Voice Button - Only show if signed in (for Puter) or using other provider */}
-        <div className="mt-4 pt-4 border-t border-gray-700">
+        <div className="mt-4 pt-4 border-t border-line">
           {(settings.tts.provider !== 'puter' || isSignedInPuter) && (
             <Button
                 onClick={onTestVoice}
@@ -187,15 +199,15 @@ export default function VoiceProviderSettings({
                      }
                   }}
                   size="sm"
-                  className="mx-auto block bg-violet-500/10 border-violet-500/20 hover:bg-violet-500/20 text-violet-300"
+                  className="mx-auto block bg-blue-500/10 border-blue-500/20 hover:bg-blue-500/20 text-accent"
                 >
                   Sign in with Puter (for OpenAI Voices)
                 </Button>
-                <p className="text-[10px] text-gray-500 mt-2">
-                  Note: If popup shows <b>"Create Account"</b>, click <b>"Log In"</b> at the bottom.
+                <p className="text-[10px] text-muted mt-2">
+                  Note: If popup shows <b>&quot;Create Account&quot;</b>, click <b>&quot;Log In&quot;</b> at the bottom.
                 </p>
-                <p className="text-[10px] text-gray-500 mt-1">
-                   <a href="https://docs.puter.com/security/" target="_blank" rel="noopener noreferrer" className="text-violet-400 hover:underline">
+                <p className="text-[10px] text-muted mt-1">
+                   <a href="https://docs.puter.com/security/" target="_blank" rel="noopener noreferrer" className="text-accent hover:underline">
                      Learn about Puter Security & Privacy
                    </a>
                 </p>

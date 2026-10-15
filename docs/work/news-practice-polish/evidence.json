@@ -1,0 +1,81 @@
+{
+  "taskId": "news-practice-polish",
+  "date": "2026-10-15",
+  "branch": "codex/local-app-rebuild",
+  "head": "426c8883d4ba268edd0e3ffea558a90195f3f074",
+  "inputs": {
+    "files": {
+      "src/lib/news-extraction.ts": "ed177e62cf5d5215ade4b71afde72ebc01c089b7c598ced74145ba63f2a202f9",
+      "src/app/api/news/route.ts": "2a072e7b839a90356aa0eb2a1e410674d341830502897f7c258d1b68fb16951e",
+      "src/app/reading/today-news/page.tsx": "38c91020623f0f826ae6234b2d8b00e14bf15a60be08c5a519e4aa8e59222cd8",
+      "src/components/reading/article/ArticleThumbnail.tsx": "c43b91a56b280f1ff8068fd8927ac5a1260a87113e5ab7c895c597ce3e11beb8",
+      "public/brand/news-placeholder.svg": "30c539cb8911ed3abce775a309be8ff76d4d1540a20239bebac35e43b11a72e5",
+      "src/components/skills/PracticeLevels.tsx": "ec98541e84b3f0ad899b4d8069d2f8a058bce4ddde9c494b1a54a8eefae8c8ed",
+      "src/app/practice/page.tsx": "da3c054705d0b00f49937f0e8bf4441ea9ec046fb8f150a335e023905a9393c6",
+      "src/app/globals.css": "bf6cba50675f61c713877d12d2cf82b4decd6506baa8087855d379603f86e4e0",
+      "src/components/manga/ChibiMascot.tsx": "d0683b3b80a2b16d57f768f9e06ff9ccc84ce99f83707fa6d1dd872c60fb0473",
+      "src/components/manga/FloatingPami.tsx": "d288ac85ca15c3b1a552216010c2f9b58b7939dce631252fc284be308931a904",
+      "src/lib/learning/curriculum.ts": "17b1ac1f647bc1bdf88c5552e09da6f45634d55ae75274e59d6dd0208c5b731a",
+      "src/lib/learning/types.ts": "c5ab5064c67d2f04b879ce44643ea750118a6fe287655233048c811731048432",
+      "src/components/SettingsProvider.tsx": "0fc5d22e3925e3fbe9fa5bfa0d6ca05ac4355619cb10922311229f95c38a9dd5",
+      "src/hooks/useSettings.ts": "e33ac6ed55b5988b6b349af125b30b4ef1b1c381f679181caa35febf47900213",
+      "tests/news-extraction.test.ts": "046d97bd2dd20fdd47f74e2129ef0df24075c1efff9f3170ba1bc61b58cd4483",
+      "tests/e2e/news-practice-polish.spec.ts": "54ed0185c45f7f2a9cd94f61c9ab5a291d84aff3b8d2c0486bc6b03be8a175ff",
+      "tests/e2e/news-theme.spec.ts": "c91bb7cd29e6833cf79b5a73edec53d36080636d44e90392b08abb049e0ba963",
+      "package.json": "b502205d5c11bc9fa84f0a69206163fef164f0a7dc4f71efe587b1036456db92",
+      "package-lock.json": "76904d4991911d8b9f489c022a1bc618b5aa13940cab08049b3dec86b154996d",
+      "next.config.ts": "074b1e5b337880c548b36a98f93a2207800681c04c93da4434294d0cec499c45",
+      "tsconfig.json": "2ec12791b77c229a4e3258f627d489134227d5627145e72746c1e7bf787b57fd",
+      "playwright.config.ts": "7000274b5ed449a7f83c8c3a00a72ca6d2df376df101d4b05451b2a507c3998f"
+    },
+    "fullManifest": ".local/news-practice-polish/input-manifest.json",
+    "runtime": "Node24.14.1/npm11.11.0/installed Chrome via Playwright",
+    "build": "LcvEbEvbDOyWRjHKljvNF",
+    "mode": "Next16.1.1 Turbopack production isolated distDir"
+  },
+  "checks": [
+    {
+      "command": "npm run check",
+      "result": "pass",
+      "detail": "docs/typecheck/70unit tests/lint"
+    },
+    {
+      "command": "NEXT_DIST_DIR=.local/news-practice-polish/build npm run build",
+      "result": "pass",
+      "detail": "final code rebuilt; only auto-added isolated generated type paths removed afterwards"
+    },
+    {
+      "command": "E2E_BASE_URL=http://127.0.0.1:3126 npx playwright test tests/e2e/news-practice-polish.spec.ts tests/e2e/news-theme.spec.ts --project desktop",
+      "result": "pass",
+      "detail": "12tests including prior news,word and diagnostic families;5widths\u00d74themes; final header-only adjustment then6affected tests passed on final build"
+    },
+    {
+      "command": "npx tsx .local/news-practice-polish/live.ts",
+      "result": "pass",
+      "detail": "live VNN15articles/15unique images/15summaries. DTiNews15cards with partial metadata due availability"
+    },
+    {
+      "command": "node .local/news-practice-polish/live-browser.cjs",
+      "result": "pass",
+      "detail": "actual add-source,VietNamNet15images/15unique/15decoded,15descriptions"
+    },
+    {
+      "command": "npm run check:docs; git diff --check",
+      "result": "pass"
+    }
+  ],
+  "artifacts": [
+    ".local/news-practice-polish/live-browser-result.json",
+    ".local/news-practice-polish/live-vietnamnet.png",
+    ".local/news-practice-polish/practice-preview.png",
+    ".local/news-practice-polish/practice-390-night.png",
+    ".local/news-practice-polish/practice-1280-sakura.png",
+    ".local/news-practice-polish/default-news-desktop.png"
+  ],
+  "limits": [
+    "Desktop Chrome viewport emulation, not physical mobile/PWA proof",
+    "External metadata/thumbnail availability depends on publisher; local default used on absent/failed images",
+    "No user learner-data reset or credentials read; synthetic browser profiles only",
+    "No dependency/lock change by this task; all prior dirty changes preserved; local only"
+  ]
+}

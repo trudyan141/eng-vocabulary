@@ -30,36 +30,37 @@ export default function SupadataSettings({
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          <Video size={20} className="text-emerald-400" />
+          <Video size={20} className="text-success" />
           YouTube Transcript (Supadata)
         </CardTitle>
         <button
           onClick={() => setShowApiKey(!showApiKey)}
-          className="text-xs text-gray-500 hover:text-gray-400"
+          className="text-xs text-muted hover:text-muted"
         >
           {showApiKey ? 'Hide' : 'Show'}
         </button>
       </CardHeader>
       <CardContent>
-        <p className="text-sm text-gray-400 mb-4">
-          Required for Daily Dictation feature. Free plan: 100 requests/month.
+        <p className="text-sm text-muted mb-4">
+          Optional transcript provider for Daily Dictation when automatic captions are unavailable.
         </p>
         <div className="space-y-3">
           <Input
+            label="Supadata API key"
             type={showApiKey ? 'text' : 'password'}
             value={supadataKey}
             onChange={(e) => setSupadataKey(e.target.value)}
             placeholder="Enter your Supadata API key"
           />
           <div className="flex items-center gap-2 p-3 bg-emerald-500/10 border border-emerald-500/30 rounded-lg">
-            <ExternalLink size={16} className="text-emerald-400 flex-shrink-0" />
+            <ExternalLink size={16} className="text-success flex-shrink-0" />
             <p className="text-sm">
-              Get your free key at{' '}
+              Manage your key at{' '}
               <a 
                 href="https://dash.supadata.ai" 
                 target="_blank" 
                 rel="noopener noreferrer"
-                className="text-emerald-400 hover:text-emerald-300 underline font-medium"
+                className="text-success hover:text-success underline font-medium"
               >
                 Supadata Dashboard →
               </a>

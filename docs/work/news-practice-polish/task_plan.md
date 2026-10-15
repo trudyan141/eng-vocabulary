@@ -1,0 +1,3 @@
+# News association and Practice polish · 2026-10-15
+User request: VietNamNet titles must use their own image; absent/broken image uses one default illustration. Put9practice types/level choice first, Practice your way after; redesign cards with palette-consistent Chibi/Pami illustrations.
+Preserve dirty local branch426c888 and learner data. No delegation/publish. Reproduce live HTML, bound media/summary lookup to matching article URL, reject ambiguous containers and global metadata; synthetic multi-card tests and live VietNamNet+DTiNews. Reuse existing optimized Pami atlas for illustrated cards and fallback (no new generated art needed). Verify Node24 check/build, isolated browser5widths×4themes, level links/order/image failure.

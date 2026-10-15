@@ -1,71 +1,13 @@
-'use client';
+import PageHeader from '@/components/PageHeader';
+import FeatureLink from '@/components/FeatureLink';
+import { AudioLines, MessagesSquare } from 'lucide-react';
 
-import { useRouter } from 'next/navigation';
-import Card, { CardTitle, CardContent } from '@/components/ui/Card';
-import { BookOpen, MessagesSquare, ChevronRight, Mic } from 'lucide-react';
-
-export default function SpeakingPage() {
-  const router = useRouter();
-
-  const features = [
-    {
-      title: 'IPA Pronunciation',
-      description: 'Master the International Phonetic Alphabet to improve your pronunciation',
-      icon: <BookOpen className="w-8 h-8 text-pink-500" />,
-      color: 'bg-pink-500/10 text-pink-500',
-      href: '/speaking/ipa-pronounciation',
-      count: '44 items'
-    },
-    {
-      title: 'Roleplay Practice',
-      description: 'Practice real-world conversations with AI scenarios',
-      icon: <MessagesSquare className="w-8 h-8 text-violet-500" />,
-      color: 'bg-violet-500/10 text-violet-500',
-      href: '/speaking/roleplay',
-      count: 'Unlimited'
-    }
-  ];
-
-  return (
-    <div className="min-h-screen bg-gray-950 p-4 md:p-8">
-      <div className="max-w-2xl mx-auto space-y-8">
-        <header className="flex items-center space-x-4 mb-8">
-          <div className="p-3 bg-gray-800 rounded-xl">
-             <Mic className="w-6 h-6 text-white" />
-          </div>
-          <h1 className="text-2xl font-bold text-white">Speaking Practice</h1>
-        </header>
-
-        <div className="grid gap-4">
-          {features.map((feature) => (
-            <Card
-              key={feature.title}
-              className="group relative overflow-hidden border-l-4 border-l-transparent hover:border-l-current"
-              style={{ borderLeftColor: feature.color.includes('pink') ? '#ec4899' : '#8b5cf6' }}
-              onClick={() => router.push(feature.href)}
-              hoverable
-            >
-              <div className="flex items-center justify-between">
-                <div className="flex items-center space-x-4">
-                  <div className={`p-4 rounded-xl ${feature.color}`}>
-                    {feature.icon}
-                  </div>
-                  <div>
-                    <CardTitle className="mb-1 text-lg">{feature.title}</CardTitle>
-                    <CardContent className="text-sm text-gray-400 mb-2">
-                       {feature.description}
-                    </CardContent>
-                    <span className="inline-block px-2 py-1 bg-gray-800 rounded text-xs text-gray-400 font-medium">
-                      {feature.count}
-                    </span>
-                  </div>
-                </div>
-                <ChevronRight className="w-5 h-5 text-gray-600 group-hover:text-white transition-colors" />
-              </div>
-            </Card>
-          ))}
-        </div>
-      </div>
+export default function Page() {
+  return <div className="page-enter">
+    <PageHeader title="Speaking" description="Find your words. Build the confidence to use them." />
+    <div className="grid gap-5 md:grid-cols-2">
+      <FeatureLink href="/speaking/roleplay" title="Your speaking coach" description="Practice a real-life scenario, share your opinion, or bring your own interview questions." icon={MessagesSquare} label="CEFR & IELTS · Three practice modes" tone="blue" />
+      <FeatureLink href="/speaking/ipa-pronounciation" title="Pronunciation studio" description="Explore English sounds, hear examples, and try saying them yourself." icon={AudioLines} label="44 sounds · Listen & repeat" tone="teal" />
     </div>
-  );
+  </div>;
 }

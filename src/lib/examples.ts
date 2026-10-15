@@ -13,7 +13,7 @@ export interface ExampleWithTranslation {
 export function processExamples(
   dictionaryExamples: string[]
 ): ExampleWithTranslation[] {
-  return dictionaryExamples.map((text, index) => ({
+  return dictionaryExamples.map((text) => ({
     text,
     category: 'dictionary' as ExampleCategory,
   }));

@@ -88,7 +88,7 @@ export default function ExercisePage() {
   if (loading) {
     return (
       <div className="flex items-center justify-center min-h-[50vh]">
-        <Loader2 className="animate-spin text-violet-400" size={32} />
+        <Loader2 className="animate-spin text-accent" size={32} />
       </div>
     );
   }
@@ -96,7 +96,7 @@ export default function ExercisePage() {
   if (!word) {
     return (
       <div className="text-center py-12">
-        <p className="text-gray-400">Word not found</p>
+        <p className="text-muted">Word not found</p>
         <Button onClick={() => router.back()} className="mt-4">
           Go Back
         </Button>
@@ -110,23 +110,23 @@ export default function ExercisePage() {
       <div className="flex items-center gap-4">
         <button
           onClick={() => router.back()}
-          className="p-2 hover:bg-gray-800 rounded-lg transition-colors"
+          className="p-2 hover:bg-panel rounded-lg transition-colors"
         >
-          <ArrowLeft size={24} className="text-gray-400" />
+          <ArrowLeft size={24} className="text-muted" />
         </button>
         <div>
-          <h1 className="text-2xl font-bold text-white">Practice: {word.word}</h1>
-          <p className="text-gray-400 text-sm">Write sentences using this word</p>
+          <h1 className="text-2xl font-bold text-ink">Practice: {word.word}</h1>
+          <p className="text-muted text-sm">Write sentences using this word</p>
         </div>
       </div>
 
       {/* Word Info */}
-      <Card className="bg-violet-900/20 border-violet-500/30">
+      <Card className="bg-accent-soft border-blue-500/30">
         <div className="flex items-center gap-4">
-          <PenLine className="text-violet-400" size={24} />
+          <PenLine className="text-accent" size={24} />
           <div>
-            <span className="text-violet-400 font-medium text-lg">{word.word}</span>
-            <p className="text-gray-300 text-sm">
+            <span className="text-accent font-medium text-lg">{word.word}</span>
+            <p className="text-secondary text-sm">
               {word.meanings[0]?.definitions[0]?.definition}
             </p>
           </div>
@@ -139,8 +139,8 @@ export default function ExercisePage() {
           <CardTitle>📝 Write 5 Sentences</CardTitle>
         </CardHeader>
         <CardContent>
-          <p className="text-gray-400 text-sm mb-4">
-            Write sentences using the word "<span className="text-violet-400 font-medium">{word.word}</span>". 
+          <p className="text-muted text-sm mb-4">
+            Write sentences using the word &quot;<span className="text-accent font-medium">{word.word}</span>&quot;.
             Click Check to verify grammar and word usage.
           </p>
           
@@ -176,23 +176,23 @@ export default function ExercisePage() {
                   }`}>
                     <div className="flex items-start gap-2">
                       {sentence.result.isCorrect && sentence.result.containsWord ? (
-                        <Check className="text-emerald-400 mt-0.5" size={16} />
+                        <Check className="text-success mt-0.5" size={16} />
                       ) : (
-                        <X className="text-red-400 mt-0.5" size={16} />
+                        <X className="text-danger mt-0.5" size={16} />
                       )}
                       <div className="flex-1">
                         {!sentence.result.containsWord && (
-                          <p className="text-amber-400">
-                            ⚠️ Your sentence doesn't use the word "{word.word}"
+                          <p className="text-warning">
+                            ⚠️ Your sentence doesn&apos;t use the word &quot;{word.word}&quot;
                           </p>
                         )}
                         {sentence.result.errors.length > 0 ? (
                           <div className="space-y-1">
                             {sentence.result.errors.map((error, idx) => (
-                              <p key={idx} className="text-red-300">
+                              <p key={idx} className="text-danger">
                                 • {error.message}
                                 {error.replacements.length > 0 && (
-                                  <span className="text-emerald-400 ml-1">
+                                  <span className="text-success ml-1">
                                     → Try: {error.replacements.join(', ')}
                                   </span>
                                 )}
@@ -200,7 +200,7 @@ export default function ExercisePage() {
                             ))}
                           </div>
                         ) : sentence.result.containsWord ? (
-                          <p className="text-emerald-400">✓ Perfect! Grammar is correct.</p>
+                          <p className="text-success">✓ Perfect! Grammar is correct.</p>
                         ) : null}
                       </div>
                     </div>
@@ -218,9 +218,9 @@ export default function ExercisePage() {
           <CardTitle>📄 Write a Paragraph</CardTitle>
         </CardHeader>
         <CardContent>
-          <p className="text-gray-400 text-sm mb-4">
+          <p className="text-muted text-sm mb-4">
             Write a short paragraph (3-5 sentences) using the word 
-            "<span className="text-violet-400 font-medium">{word.word}</span>".
+            &quot;<span className="text-accent font-medium">{word.word}</span>&quot;.
           </p>
           
           <textarea
@@ -230,7 +230,7 @@ export default function ExercisePage() {
               setParagraphResult(null);
             }}
             placeholder={`Write a paragraph using "${word.word}"...`}
-            className="w-full h-32 bg-gray-800/50 border border-gray-700 rounded-xl px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-transparent resize-none"
+            className="w-full h-32 bg-panel/50 border border-line rounded-xl px-4 py-3 text-ink placeholder-subtle focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none"
           />
           
           <div className="mt-3">
@@ -252,42 +252,42 @@ export default function ExercisePage() {
             }`}>
               <div className="flex items-start gap-2">
                 {paragraphResult.isCorrect && paragraphResult.containsWord ? (
-                  <Check className="text-emerald-400 mt-0.5" size={20} />
+                  <Check className="text-success mt-0.5" size={20} />
                 ) : (
-                  <AlertCircle className="text-red-400 mt-0.5" size={20} />
+                  <AlertCircle className="text-danger mt-0.5" size={20} />
                 )}
                 <div className="flex-1">
                   {!paragraphResult.containsWord && (
-                    <p className="text-amber-400 mb-2">
-                      ⚠️ Your paragraph doesn't use the word "{word.word}"
+                    <p className="text-warning mb-2">
+                      ⚠️ Your paragraph doesn&apos;t use the word &quot;{word.word}&quot;
                     </p>
                   )}
                   {paragraphResult.errors.length > 0 ? (
                     <div className="space-y-2">
-                      <p className="text-red-400 font-medium">
+                      <p className="text-danger font-medium">
                         Found {paragraphResult.errors.length} issue(s):
                       </p>
                       {paragraphResult.errors.map((error, idx) => (
                         <div key={idx} className="text-sm">
-                          <p className="text-red-300">• {error.message}</p>
+                          <p className="text-danger">• {error.message}</p>
                           {error.replacements.length > 0 && (
-                            <p className="text-emerald-400 ml-4">
+                            <p className="text-success ml-4">
                               Suggestion: {error.replacements.join(', ')}
                             </p>
                           )}
                         </div>
                       ))}
                       {paragraphResult.correctedText && (
-                        <div className="mt-3 pt-3 border-t border-gray-700">
-                          <p className="text-gray-400 text-sm mb-1">Suggested correction:</p>
-                          <p className="text-emerald-300 text-sm italic">
-                            "{paragraphResult.correctedText}"
+                        <div className="mt-3 pt-3 border-t border-line">
+                          <p className="text-muted text-sm mb-1">Suggested correction:</p>
+                          <p className="text-success text-sm italic">
+                            &quot;{paragraphResult.correctedText}&quot;
                           </p>
                         </div>
                       )}
                     </div>
                   ) : paragraphResult.containsWord ? (
-                    <p className="text-emerald-400">
+                    <p className="text-success">
                       ✓ Excellent! Your paragraph is grammatically correct and uses the word properly.
                     </p>
                   ) : null}

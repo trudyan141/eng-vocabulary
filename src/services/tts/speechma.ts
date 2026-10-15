@@ -39,7 +39,7 @@ export async function synthesize(
     if (response.ok) {
       return response.blob();
     }
-  } catch (error) {
+  } catch {
     console.warn('Speechma API not available, falling back to alternative');
   }
 

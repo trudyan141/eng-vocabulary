@@ -1,0 +1,615 @@
+{
+  "taskId": "W5-PERF",
+  "result": "pass",
+  "checks": [
+    "PERF",
+    "AUDIO"
+  ],
+  "inputs": {
+    "head": "426c8883d4ba268edd0e3ffea558a90195f3f074",
+    "branch": "codex/local-app-rebuild",
+    "buildId": "Nsr5RYBAfs4cyTaCo5WqZ",
+    "bundler": "webpack",
+    "runtime": "Node24.19.0/npm11.6.0",
+    "preview": "http://127.0.0.1:3102/skills",
+    "fixtures": "original-bank-v1; curated-v1; isolated synthetic storage/AI/device fixtures",
+    "files": {
+      "src/types/roleplay.ts": "c0afd489c17d5eb4fcd2039efb2f049fc991393f255b01e3eaf5b4e09b7576d6",
+      "src/types/reading.ts": "3496614c62d9ff64372e86a8b4dfa78f7ab4cc6694de025e6f6ba69fc2d6ef27",
+      "src/types/index.ts": "69b93047dd8ca0c42e4861dfa8b71e057e499d15a01aeeebac3d7e62035933c6",
+      "src/types/skills.ts": "64e5d93885c9f7621567dd035f3344ed4bf475fcb288d5d351df63afe47e8e16",
+      "src/types/dictation.ts": "eb5a5770f392e40ccc57607fabd83ac8c89bee007abdbb8e823c292b3c64bd14",
+      "src/app/layout.tsx": "a713d6f0814772ba56a9aeafafd078bed3c983a792e1c509f6f9452e697b0a2c",
+      "src/app/page.tsx": "33ee5f38bc8b8ab57746c4ff6298dc9a07746d0b089d0b8fb65b04d624f5579e",
+      "src/app/globals.css": "004b53c9fe506ebb886ca4fad9568072e70781abc353ad77cf3550d74b231ed2",
+      "src/constants/settings.ts": "8e880a2101f4a0bab0b4bd5a6e7211bc6e60308cbd3ad5e712d844cdb3ebbe1a",
+      "src/constants/ai.ts": "2f233698757652dc7b93ec4a6af59eda0c94468c812cc56fd2849ffab4967d9d",
+      "src/components/SiteFooter.tsx": "6a54266475c27765d1aee9c2274652946187f0239f115e67872b074b72f24ff2",
+      "src/components/InstallPWA.tsx": "52141fb7bb59b119f8fdf26d1b53eea5bee6b22a942922cc4e202f8f835fc968",
+      "src/components/Flashcard.tsx": "93469dc760a3fef4406998463076897a378218688fb8f1f7682235a5a33afa71",
+      "src/components/PageHeader.tsx": "e613b99a0b1a61232a3aecb6092337f519fd1b5f11cb93986ad6efc8b00f027d",
+      "src/components/SettingsProvider.tsx": "0fc5d22e3925e3fbe9fa5bfa0d6ca05ac4355619cb10922311229f95c38a9dd5",
+      "src/components/WebVitalsReporter.tsx": "22982396757f50715c49e5de178c16094c6cc11df61f0fc80cbbf34020bcce31",
+      "src/components/ExampleSentence.tsx": "120fa18b6531f9717e2b7d94d6e58524ae29f6aa8dcbfb63626c7f78916112e7",
+      "src/components/FeatureLink.tsx": "2876aa987ad0deaf172dfa58288c60ece4c495ab57c3c0b124810e345377547e",
+      "src/components/WordResult.tsx": "b223979ad16ecb4092ce3326771a69d7e19acad0860daeb2e7f3730e68d5f4a6",
+      "src/components/Navigation.tsx": "e5248b03567d8d32b810b6d01bc29507df29f346ff296467102bf4b3eeb55afd",
+      "src/hooks/useWords.ts": "a985a835c06ac9cc2566e8da0736f6ccac0abd8f5e726508757d2901f4416823",
+      "src/hooks/usePracticeRecording.ts": "4816e26b50c57094db45f4fbde9410cd0e5e13c9c0e04abe55bdee9dbbc59b88",
+      "src/hooks/useCancellableTimer.ts": "9e3a408c1b5a45e8298b7d79bd88f9961408067076f43688649621539858992e",
+      "src/hooks/useFlashcards.ts": "becf00521866e58744f33dfab1f2b3aad995dc24070913896d742dbb9a64cbde",
+      "src/hooks/useTTS.ts": "d5f4885dde74d3099c059b575f6705e3c354ad7bcc7a6fcc1f60568570d1f4b7",
+      "src/hooks/useParagraphTranslation.ts": "a51fc81e59a4a611ffb6be69f64800b39a2a0d9f47ef3fa9a79b6cefd02a78e4",
+      "src/hooks/useIPAScores.ts": "7dc76917142dde1f1414852acab91aeeef098b9c2936714a4b86b7e950fe56d5",
+      "src/hooks/useSpeechInput.ts": "f5e5e177c256d4154ed23fb70492c096d09652c10525f61b280792e853a4a3e5",
+      "src/hooks/useDialogFocus.ts": "4198405ca1cae3ba00d81c0986a6000dc3b0165a0c093480658f9fe58bc2e6e0",
+      "src/hooks/useSettings.ts": "e33ac6ed55b5988b6b349af125b30b4ef1b1c381f679181caa35febf47900213",
+      "src/hooks/useLearningQuery.ts": "47b10886faf5e48e6db178ec2554f1265fb837418179c2a810e63fd43cf908c3",
+      "src/lib/http.ts": "a26be7857a96ba5275564206d68305a8aff2b1c3955d0de13df4be25dff08211",
+      "src/lib/examples.ts": "44c37302ea7cd21a6af5eb5179da4075ef3cb44840174bcb1d8c92b1d2aa64fd",
+      "src/lib/spaced-repetition.ts": "bdd9b89f4d811dd6125d9c42abd74e0fa27912ffc50160889fb9353bb89fc02f",
+      "src/lib/async-cache.ts": "9acafad2910b39b7ec67b2dd2d9de85ebb4fa14b5339c2314cfc4bed745b1d9c",
+      "src/lib/backup.ts": "b00a4d78c32faa599ccbc4f38fa8c19710d948f5bd95f03863334fec33faf4e1",
+      "src/data/ipa-data.ts": "10b35fbaf781019a82ccb6a2e2348c7ccf989b73798dd2a72d3d140f65342dd5",
+      "src/data/newsData.ts": "371286d10b41b5b3324849a5d14f870153d8835791d15e66e3edd8d33434ad57",
+      "src/data/basic-vocabulary.ts": "e195c18994b701b3b32141176f5fa06072a1431736f927697dfa974704003300",
+      "src/services/autocomplete.ts": "9f65c9fbab0fb66053e79cca1f388d43e20a66f01298aea6280611f61980a082",
+      "src/services/dictionary.ts": "e0d399142fa73fde0b4b9f8e01bae713d1ac5430b019d33cca7c68472a2459b6",
+      "src/services/dataTransfer.ts": "9740f5419f59d9c3f5a40479fb363f4ea3e78bcf0cba547e067775fe6eea271f",
+      "src/services/readingStorage.ts": "2144aa331969b60660de6b2e0d8d263237373e4c6a937d7bd6604bf7cf49d783",
+      "src/services/storage.ts": "d145030b041ab2fae8e3b097e9f0ce3848ec7dd81977c2aceb50bed797f8722a",
+      "src/services/translation.ts": "1cd8cff2c8ccbd16296afa05edbf030146152855115fb05930fc90d412d38a86",
+      "src/services/grammar.ts": "68b9243ad39f180c5e4e4ffb6e54f33d551ac08954e34397138f43b1f81f833d",
+      "src/services/wordPronunciation.ts": "74d2fbc2babec2ff309c149ce118a616c3681de0f3d6b3e9cfa34082fd56eb7f",
+      "src/services/pronunciation.ts": "8d63d0901dd686510f918fc1aae4c64e7da2f068092e1032ce57ab10d71dd988",
+      "src/services/skillAssessment.ts": "c72ee931fa961027719fec8214f4dfa02bcc85df796552bd794f3d263024d3a1",
+      "src/services/tts/elevenlabs.ts": "ca7f9d0b91d059a977a3e7341ad816a583b2574d3a5e558012667e7b4770c2c0",
+      "src/services/tts/speechma.ts": "e381ec2dc26b78e8d75fae59af557183e840d2291d61ab7fd679f135240cbc93",
+      "src/services/tts/murf.ts": "a7ceb57bedff8ab6a40a7c93cd3bea2b578bdb023798dca2dacb989d0f6c92ff",
+      "src/services/tts/browser.ts": "1c2f5238b2701b0b32e77a482e72b6e6d09f4118ccde4a7ca426459795074716",
+      "src/services/tts/puter.ts": "4af24425bf104d1ef30f0c1b29fe85ad9441d45b260b10b8a05cfa5b8293cf94",
+      "src/services/tts/index.ts": "bfc70fd56f2d0a4ee658814c525aa300728e033143482468fb3ce93cffa23d24",
+      "src/services/tts/edge.ts": "e565318bc4d7109c1e7a810d7eec21772e05e7dc78b2f09afc44cfd550b7a1ff",
+      "src/lib/learning/schema.ts": "02583f81ff89cce855e7fd0f7d7a90dfa591d4970969e762d820df62c968766a",
+      "src/lib/learning/snapshot.ts": "c4bc28c7c52d73e83b6ee5e36e80061c5da87ecf9da8a414f18471c39862d1fd",
+      "src/lib/learning/grade.ts": "dde8dd3f2f16b40c3be75b91c12c275c2db7358b05bdeb268223c9550daba708",
+      "src/lib/learning/repository.ts": "6b0c5663833857e694bec05b6874c2c399b39d4a3c93755c8b7ba89dfb2b2c96",
+      "src/lib/learning/content-schema.ts": "6834cc9522cfdd1d280616eb26c24b85cc518958b7a33c289721cdfbf9595240",
+      "src/lib/learning/progress.ts": "59c75ae2fb4d8d1f1d1c52834a9d7ce2a9c2b73076fc6670372d640f926bed9c",
+      "src/lib/learning/errors.ts": "142eb77642bd754dcebeb73c48c68f4b80c8ccdcefda97335a8571cdc1bba330",
+      "src/lib/learning/diagnostic.ts": "89d0e13adff9601b0de9484b8559f31bf453448a1b3f856ec9a500075d668c02",
+      "src/lib/learning/curated.ts": "306d39fcd64a6c75930e042e328a374e8cf385f4681cf0d77943b08c1c900948",
+      "src/lib/learning/types.ts": "bf259b14fedfc2f0d8c859503deabeb75dd2e389af3de1152e9a5ae2a1bef64f",
+      "src/lib/learning/active-time.ts": "bc1ff406ec6645a44c275d0b70063421ed8f5822bd01b04757d0d769597046b2",
+      "src/lib/learning/client.ts": "d7df5e6e26bac31a0b40fad9d290d1dc5f4a87e9c835328f80f524132c334aa7",
+      "src/lib/learning/generation.ts": "3aecdfb01b86d35cc83f8e76af0f256bf3b6a385e8343de5db96edf6d46011bb",
+      "src/lib/learning/provider.server.ts": "25f35d4561aff2ec813086329537e827549127bedeea5d130cb777829db469fe",
+      "src/lib/learning/curriculum.ts": "a7c4411addf0e743911732362c2664d957b873f5656196595c4f13f14e63d72e",
+      "src/lib/learning/backup.ts": "56859189a0637ec2178924359d9bc275e78175b92f337e6cacb58c2fcf8fc4d9",
+      "src/components/reading/ArticleReader.tsx": "5a51cdaa29d8634becf5aedea995b221235651243e0193d608a9a16b3ae02383",
+      "src/components/ui/SpeakerIcon.tsx": "486313db000355f122803e04b5fb2e98f9c2a62258b5e9e5bf25bb613adef515",
+      "src/components/ui/CircularProgress.tsx": "2d9c180f7619d10cb7b0b07a4b388a4ea81dfcd38b8a4d262d43e15a7e2da15c",
+      "src/components/ui/Card.tsx": "d8643bae3e9975d2bf04bcbb57484ab91b4fcbafcc0398f1ced60f66506a3d63",
+      "src/components/ui/Button.tsx": "299e541204dcbd36d819e21b2492e70b32a2af299174d0e6a25ba4f7db4ae5f2",
+      "src/components/ui/Input.tsx": "1b1d67c4514bcc7845d20a753301a5af006af24ed580655f0a01ab81d2039bcf",
+      "src/components/settings/AppInstallation.tsx": "e065e3e420e98ae3efa42210c709e29ce89d0c91ec502c2656e8d6894cd1c993",
+      "src/components/settings/SupadataSettings.tsx": "adfd3216f8d5dc2342e3f77c7af906381bce27d8e59b377ef4fd23576f65cfcb",
+      "src/components/settings/VoiceProviderSettings.tsx": "33e86312e9175651120fe8a62d7a064e77c0c5a5a6636755456ed61397f1f10e",
+      "src/components/settings/DataManagement.tsx": "c3fb46ac825fc2c0be9acbe397b3537f4e61ff3a135a2142d17e2204adc6793d",
+      "src/components/settings/StorageSettings.tsx": "bfb95a0bf1affc9430917c978a14bf7514b5170b3fbcfe7909a022fc66c516c4",
+      "src/components/settings/SpeakingModeSettings.tsx": "362eb4e8c2ff4ab5794c034b06da5ef7cc3bdb028ea059abbe50c2db4c3ae553",
+      "src/components/settings/ChangelogModal.tsx": "f1a2f48c758eef51e376a7325405432f3fdc63687ace2cb3225cc3edbcad321a",
+      "src/components/settings/AboutSettings.tsx": "18da515271a97349f515fd208e7cb679a0d222acd6f8b06907dc64b27fa461ef",
+      "src/components/settings/AppearanceSettings.tsx": "b9f7130ffdc456fbca3ce79dfc1b24b113393cb80202906847756a5787ac0072",
+      "src/components/settings/AvailableVoices.tsx": "e58c64c26b80c32b72bd51d43aa1102f18740ed84ae6713f171557ce1c548620",
+      "src/components/settings/GeminiSettings.tsx": "cf9a9a45a1018140fb0d222061fdd222ef525957e06b8a868e027f5415134b37",
+      "src/components/manga/SparkleCursor.tsx": "0706fc68065ac778c3325bfc63deb6d0193c6ddeb6b5c3fee249173728f3d43f",
+      "src/components/manga/MouseSparkles.tsx": "3279c735519eff99e4790ce3120687b42729cea04390138026179c2863891baa",
+      "src/components/manga/KawaiiSound.ts": "b9da666fbd7bcd0154f4ca0ee922f00c460b3c3b721f8f4658fdcf7e1903d180",
+      "src/components/manga/ChibiMascot.tsx": "d0683b3b80a2b16d57f768f9e06ff9ccc84ce99f83707fa6d1dd872c60fb0473",
+      "src/components/skills/ExerciseRunner.tsx": "d4b70cd23017ba5678efd89f2d4e684911644e523e9ecdd3959aa6e55881ac78",
+      "src/components/skills/AudioPlayer.tsx": "abc6d781537d4da5f21160f8d7cab735d203ea4b487302dc94e7fb03e362049c",
+      "src/components/skills/SkillRadarChart.tsx": "d4730c1e7dbdf3ee1996f142f211a65364f6952534e7c025d34b999e2db3bbfe",
+      "src/components/skills/LearningUI.tsx": "65959c1ce3b69210e5d7b24a36c92d0cab981d9ece1df4f7bb5475bbb2d3f9f0",
+      "src/components/skills/DiagnosticUI.tsx": "057c8efa4a26bbd6ec19f5ea11fb33166f36f7c5f38bc4c870c0eef5d6eab0bd",
+      "src/components/speaking/IPAPracticeModal.tsx": "2893cfbdabe63335e7085493beb7324d1d43d67ef61322a389a9dbfa8755071d",
+      "src/components/roleplay/WelcomeScreen.tsx": "083288d779e28b22647aaea115b3901ae5329561fc67ce65c737a3a0dd224474",
+      "src/components/roleplay/utils.ts": "de9cc3dbfe041db99279db9c572db93f5b25a24e3a07f2c3e01c8ae7fff44fd6",
+      "src/components/roleplay/ChatView.tsx": "a0ae3e12b387a4704e5cba6edcc29a4c8f41e2f22d36dff261e96c3122ffb6be",
+      "src/components/roleplay/MessageBubble.tsx": "f7d2f566b7ffaf315fee75bc07e24457477de2ed52d46de6b5e0c633dd5fd79b",
+      "src/components/roleplay/ObjectivesPanel.tsx": "d6cded66b904335554990669c6f49e7295332e9b0746c6f671ef565761a97e5d",
+      "src/components/roleplay/Sidebar.tsx": "664636cf26961baf1a808926827d2f370f6b69dd63487ffd5ef9c08966486d6f",
+      "src/components/roleplay/index.ts": "263424c4914dda1f8d6829c70b655c6360ff264e1fa9640ff743a75835b4ebea",
+      "src/components/roleplay/ChatInput.tsx": "35f7f685ac1ed3b33f6550d8ae4670a73277eb1bc7be00528d8dcc64f4d3b1f2",
+      "src/components/listening/dictation/NewSessionView.tsx": "b00ac644fe4ee5c83cc281ab0614172e29008e476a2b10b6a85a1a252879c578",
+      "src/components/listening/dictation/DictationInput.tsx": "abd9048ac0015c33a01932d09fafba29541ae3c11dd2e07acac0041ae28def92",
+      "src/components/listening/dictation/HistorySidebar.tsx": "6ee5af05dce72f510038b87b7ea3cd693c30a142943e7cb74b554c0c022bc722",
+      "src/components/listening/dictation/DictationPlayer.tsx": "71003bb932035e32ed1c1ea6283ddef9103ab248ffc29a007ef4ca383fc7d8b8",
+      "src/components/reading/article/ArticleThumbnail.tsx": "52c35a95ffc34a0aaf037d302bf3c2ecca6433ca57ba46e8bbde3a02c7ee916e",
+      "src/components/reading/article/WordItem.tsx": "8cbd99d67a62ce6c94732401799762f389cd9b5ead2f2db6abe523a5b04e12dc",
+      "src/components/reading/article/WordTooltip.tsx": "06c4c47a8a1219bdde6940590001ac7dd6606460521daacf3175bf9a8046ac18",
+      "src/components/reading/article/ArticleHeader.tsx": "19f7c6176cce0687fe7a531e41db9645dcdc3065317fed588cafc7092357147d",
+      "src/components/reading/article/ReaderControls.tsx": "9133550951ec239114f4085adc2a5bd8fb4f26684fd0c0e6ba584a97e13c07cb",
+      "src/components/reading/article/ArticleParagraph.tsx": "9caced34bba9a6359ccec0d3f2f30aace5a344ff9535c6c129076baca51b712c",
+      "src/components/reading/article/VocabularyList.tsx": "a2c1f938a6d82ae71742c3017eaa41de0ebd899bb72a8c4c76e0dedc55feb1b9",
+      "src/components/reading/article/ArticleImage.tsx": "5bf9c676388f702a474b0e1f69997d5c682c190d1300a6ddc33bfcd1f7b662b2",
+      "src/app/reading/layout.tsx": "c5b60cde92ea0b92f42fc01258a4932a2764dfc34f92718a0c0b1ed95eefe92a",
+      "src/app/reading/page.tsx": "e889404401f86a0b00cd44d13a69319b642eb2a55e33980dcc6fad8fff836a4d",
+      "src/app/settings/page.tsx": "39404fee8e95ad484dfc649fb92147856a1ecd3c7540ffbe23d45000e0eab392",
+      "src/app/listening/layout.tsx": "f96d8d6bdb20ce5aba3def218c4c370e6c7df74e5296067a94c7d703d61b5a28",
+      "src/app/listening/page.tsx": "f25dd4560e8d75e1bf7c704665656b85b4e37fd699b96d79ac7f2d04916ab768",
+      "src/app/news/page.tsx": "6efdb018fa1a4a1b91b18f89f8186b4bc8068847f8bc0ed531d37752b2ccd689",
+      "src/app/skills/page.tsx": "9da5a1e1279103375ed98b5a4ef488f89aae707924aff19972481665d77d6d06",
+      "src/app/practice/page.tsx": "356b0757db938e9223487274625a316e92c903cfe06c92d9e8d6cc3d3b765898",
+      "src/app/speaking/layout.tsx": "bd829b3f9bde4866266d5646b9f8bb546ea5ebf29c60b46c3d406c2f52d1277f",
+      "src/app/speaking/page.tsx": "19092832715da1617a1833e5d461bb00803ec95f4fdb3e9bfce39fafd0e4675c",
+      "src/app/vocabulary/layout.tsx": "4b4cdc3be6d54f9d005ecb465a714f38f4327d22d591d7f6d940df7068c126e3",
+      "src/app/vocabulary/page.tsx": "ebf151192633164dda265ffe846ba262e05ec9ccfd2c4ee1793e5ad3dda3be7f",
+      "src/app/vocabulary/my-words/page.tsx": "5088b5b503fbf5945134f41ad58f1b0a8fe0d06fdf5f5d4f61008f513c271088",
+      "src/app/vocabulary/flashcards/page.tsx": "6106395175e308059b3ea15dce903eb94d7fa9438377f680d00245f03d476168",
+      "src/app/speaking/ipa-pronounciation/page.tsx": "07042130738dd1e008b824373b37bc102d600b6169414c57877f467a351a7eae",
+      "src/app/speaking/roleplay/page.tsx": "87abb527a15e6eed5347c619e9c5f283064b6541a2714e4542ae18d965868422",
+      "src/app/speaking/ipa-pronounciation/[category]/page.tsx": "1eb85fbb0d8ce554d8a0a2c061905671ac64116a12ded3e89c55b9cf9573c0f9",
+      "src/app/speaking/ipa-pronounciation/[category]/[sound]/page.tsx": "2ad3fb7979562a2dafa44c76345b20f7ea6c9966bac5d9e7c55f0a181cff3095",
+      "src/app/skills/progress/page.tsx": "8bdc2179abaef7a46124f7c290e9c6fe29d3abfb0ff2046fcf19711c45240d1d",
+      "src/app/skills/roadmap/page.tsx": "a332ebbf33c76d2ed1780598b4c0650c22fb3f40fe28799d1da31a2fae82cb46",
+      "src/app/skills/training/page.tsx": "d692e464657206ce1f1e3d54336c384d9f62c68cd7d40f340815bb88a4bc62b3",
+      "src/app/skills/assessment/page.tsx": "b3fd4bca466009bf2f3e560e723a3da7f8c7e8ce2fb8b8d735095eafaef6bdc8",
+      "src/app/skills/assessment/listening/page.tsx": "970b4d77eda22cac50b1c877e1ad7772d1d0261412efa1af284a818b59740f97",
+      "src/app/skills/assessment/results/page.tsx": "60ae2b2690c216f0736f76436349cbfc2de13c4896a2737baf982aa400f427a5",
+      "src/app/skills/assessment/speaking/page.tsx": "f79825ceaf829e6705140500ae8af539382bd6ba25c5329c80524cc368b633f5",
+      "src/app/api/translate/route.ts": "b3682766edd16418279f8146ccc8768ee7e7ca5bb535c2b8ae9e3bc9e50d66b3",
+      "src/app/api/news/route.ts": "51260a49ee6c444d1720cb3f09d0075b607536143a1d84f842fd4a3fa394f2c2",
+      "src/app/api/dictionary/route.ts": "a479f9f60754b3b1caf334baaab35cc06733efafa0333f18a11f6f8b0f2890bf",
+      "src/app/api/roleplay/route.ts": "53387af02ba75767d9ea56c8c558365199f7bbd72cff1c568db4644c89e34a80",
+      "src/app/api/skills/roadmap/route.ts": "fb561f5eedcd19abfb3c36e90a6440ab86ed32ff7fabd7c9505e9ed779de9dc6",
+      "src/app/api/skills/assess/route.ts": "820de277193bc87022b42b8cd3c3bd017d28e43668dcebd14134bf216e50869e",
+      "src/app/api/skills/exercise/route.ts": "b479bfbe4c07cc6010cad98a42277df46ce3a6610779a7564640bc4c410d310b",
+      "src/app/api/skills/generate/route.ts": "d27c5acd342e188e7005baf401934c0338ebf5daa65cb7cf9bfe2ed47f618322",
+      "src/app/api/tts/edge/route.ts": "23f9bfcf9579400e6f7969164874e00b2d4ac650046ddd30cff69cb12b0a3b07",
+      "src/app/api/news/meta/route.ts": "9cf084eb35116601cf0567d434dc9f91e86f98ebf646d0d40d16b5394d51f0ce",
+      "src/app/api/news/article/route.ts": "017aec3f07b11dd0d7f639077b5fe13f639277673bbdbeafdd6ad5f36090283a",
+      "src/app/api/youtube/transcript/route.ts": "8c5899af1c6cc9c188998cfdb051e4ec383a23021c4cde071afe7aefd155d613",
+      "src/app/api/reading/generate/route.ts": "f3aa07765d7f165d995c45f9684fe96968792fa0e0bfc83bf36dad3a10182550",
+      "src/app/exercise/[wordId]/page.tsx": "1874e2e9bd44e6247dbccfa4c07567a8dfdd5cc00a3052b3aa667f04477ce048",
+      "src/app/listening/daily-dictation/layout.tsx": "89df8e9d6ad720531902baeea5622f5124cba8c4780813da680d819708b96621",
+      "src/app/listening/daily-dictation/page.tsx": "1375017d518f5820881c7f68ccb6896a8ecf9fc4979d659e29cfa27ea8c6ae38",
+      "src/app/reading/practice-reading/page.tsx": "33486563e57edace7029dad3ff1d0ec0e3b0b77472a0f2ed6be0f9c21ca7f65d",
+      "src/app/reading/today-news/page.tsx": "d202ebdda83a40d6487f06ea2b11d56dc90ff6b65f22e0ee4d125784eeff6ee8",
+      "tests/audio-lifecycle.test.ts": "65dd7c883f21364b9544e11019d5d5d200e922840a8e2376817824e5da3e8841",
+      "tests/learning-storage.test.ts": "b8dc50d76e9ca6958c571cb372d4cdb24dc1940aa65c769d1ad1ec38373ee6f3",
+      "tests/learning-provider.test.ts": "eeb98484b354c13f03444de40aa477361bc585c5a50aa05105d7c476b2bdf9f3",
+      "tests/learning-backup.test.ts": "57e0040ab31b614bc2025b0a0bff79f8b1b2e0f66da1ea4c457fdb901a7051c0",
+      "tests/learning-progress.test.ts": "a450295420ec7a77230ac1cbaf93a60c8d041e6808546d543d76b2c7fd01ea68",
+      "tests/learning-grade.test.ts": "45f9781691e06004fb2da9d157b7a438c16a84ef4fd016fa018e41ac7b0e5a36",
+      "tests/learning-diagnostic.test.ts": "d2a3a6c28193fd11cf34dc15f51266321deebe1b62cf079b9e996eac58bb0ac6",
+      "tests/learning-schema.test.ts": "cd610eb9e80757ebf3469aa0d61c4278b5834d2394cb1dea2c420a2606b48eb6",
+      "tests/data-contracts.test.ts": "cd01bb6d31ead7cbaf391e9d4aab006354c19dfdecd4ccd2877119a9da6e736d",
+      "tests/learning-curriculum.test.ts": "dcef7f7081cd4f2d81e39a995a992359586a2718643018f1899089d1c5ba7b02",
+      "tests/learning-generation.test.ts": "cf51be81d173e77929d7a57f8b0fb4b90e769756805faf7e20f73604e3e5b02c",
+      "tests/e2e/long-session.spec.ts": "6406b05fcb731d04f1b0e1601b38ffdd695ce3b5dc02c9d390dfc8e507c0fb4f",
+      "tests/e2e/app.spec.ts": "6cf20080daeda6e26dc7de9999cea5a2fc981016a83c42fd0150400c76d1fdc4",
+      "tests/e2e/learning.spec.ts": "f41dd6bb0aea0e1adc82653846cea50ddad18092139f2aee437bf0d9edd7e73b",
+      "tests/e2e/routes.spec.ts": "8725ee26f1476ed44be6a92ce03c9d47dbef431b975d59f3fed187675d924449",
+      "tests/e2e/stress.spec.ts": "406be15f4bf5710ad8232507d7e7cf6a44b1d3332f31e0bc82f4ddd5ee4842a6",
+      "tests/e2e/audio.spec.ts": "4eee687e8ec42eea4b21dd5231682c2a7c1b9b5b949efdb185afbbee388600ab",
+      "tests/e2e/diagnostic.spec.ts": "98c0290acb806f7d4b5a353e81339061a61c64148845a212034fe291e654ef19",
+      "tests/e2e/backup.spec.ts": "6011764af8aac294ea93fd04eeee1969a2c18ec4cf7b2f7aa0bfd5aa6ae8f9ba",
+      "tests/e2e/big-data.spec.ts": "ef41e06775c84542204fde6138c7c88a940b511c1fe33a34da0d0459d3616d1c",
+      "scripts/brand-assets.mjs": "2ab33f195ac6f89ccb567a61164c6831341ebcc90b21c8d820d8ab6f66cc76f0",
+      "scripts/check-performance.mjs": "12e24831b65d36508d708de6d699e1fc0b1086fc4a6aa1bd4abf930d00fd407c",
+      "scripts/performance.mjs": "cb18b51d1bfe0998366f9c3b83f4868014f7998c0c66e008226e6111cf8f31b6",
+      "scripts/check-docs.mjs": "3ca450abf83620a1a60dc79fd7ae8b05ebb84a96b0eddee18996b151507d86d7",
+      "package.json": "b502205d5c11bc9fa84f0a69206163fef164f0a7dc4f71efe587b1036456db92",
+      "package-lock.json": "76904d4991911d8b9f489c022a1bc618b5aa13940cab08049b3dec86b154996d",
+      "next.config.ts": "074b1e5b337880c548b36a98f93a2207800681c04c93da4434294d0cec499c45",
+      "tsconfig.json": "2ec12791b77c229a4e3258f627d489134227d5627145e72746c1e7bf787b57fd",
+      ".github/workflows/quality.yml": "a8f3be349440309c297d1932365efc2a655f7539543bf3ebc55989baab0b14e3",
+      "AGENTS.md": "753384bc72ab94d6832278c063c3f9c630b0c5979ec4686106030641f91ff375",
+      "docs/ai/START.md": "bb8eaf8923af3186039f4bc886d60c674e457f8681159b9615bc0b38e55e65f5",
+      "docs/ai/SOURCE-MAP.md": "7d4105cdf891252b50a16d64751ac19c511e584b3b4f5857c0c816c871e81adb",
+      "public/manifest.json": "05cb97e102a2eb04968f9ace2bfb3054fbced3fc541953ba396eb6e0df8265fa",
+      "public/sw.js": "b347e98c76c462d3efaeacf933005c30b160a0f130eb885f62c8c04354c79085",
+      "public/brand/pami-avatar.webp": "d5c79dc4c7b753fce31c8d9be5df1abbd86333c31be68c3d19e6e8ad6f5c8de3",
+      "public/brand/pami-atlas.webp": "33aa881d85ae4ee4c3b2367ed092e83c876d91b79e72e34ebf6998219a3b2eda",
+      "public/brand/pami-atlas-small.webp": "4d33b168124e8c3df49d1f68b314339e027a44d745cc64463924d595941c32f3",
+      "public/brand/pami-expressions.webp": "70a78a2a02e278c7ee255ef437d28f81a3df67d84312a858fa97eaedd45921dc",
+      "public/fonts/Nunito-OFL.txt": "580df76c95a1ec5ab878ceb25bb3d85c6a076804e9c970c8c6972aea775fdf65",
+      "public/fonts/nunito-vietnamese.woff2": "d107f72673f443b440185eea74262d7aecbe8fb70150e397334e2ab202c5d301",
+      "public/fonts/nunito-latin.woff2": "20fc9b6fc618e7c3c68d3ac750a2a5dfbceb8521675458d2cea580b5693e4798"
+    }
+  },
+  "conditions": {
+    "lighthouse": "13.5.0",
+    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/155.0.0.0 Safari/537.36",
+    "formFactor": "mobile",
+    "screen": {
+      "mobile": true,
+      "width": 412,
+      "height": 823,
+      "deviceScaleFactor": 1.75,
+      "disabled": false
+    },
+    "throttling": {
+      "rttMs": 150,
+      "throughputKbps": 1638.4,
+      "requestLatencyMs": 562.5,
+      "downloadThroughputKbps": 1474.5600000000002,
+      "uploadThroughputKbps": 675,
+      "cpuSlowdownMultiplier": 4
+    },
+    "throttlingMethod": "simulate"
+  },
+  "before": [
+    {
+      "route": "/skills",
+      "lcp": {
+        "median": 5698.4006,
+        "min": 4515.678499999998,
+        "max": 6774.4754
+      },
+      "cls": {
+        "median": 0.07115998096936645,
+        "min": 0.07115998096936645,
+        "max": 0.07115998096936645
+      },
+      "tbt": {
+        "median": 68.99999999999955,
+        "min": 52.499999999999545,
+        "max": 102.99999999999955
+      },
+      "transfer": {
+        "median": 728435,
+        "min": 728418,
+        "max": 728435
+      },
+      "performance": {
+        "median": 0.77,
+        "min": 0.75,
+        "max": 0.83
+      },
+      "accessibility": {
+        "median": 1,
+        "min": 1,
+        "max": 1
+      }
+    },
+    {
+      "route": "/skills/training?type=connected_speech",
+      "lcp": {
+        "median": 4215.531399999999,
+        "min": 4069.276,
+        "max": 4216.225999999999
+      },
+      "cls": {
+        "median": 0,
+        "min": 0,
+        "max": 0
+      },
+      "tbt": {
+        "median": 54,
+        "min": 41.5,
+        "max": 62.499999999999545
+      },
+      "transfer": {
+        "median": 704993,
+        "min": 704993,
+        "max": 705002
+      },
+      "performance": {
+        "median": 0.86,
+        "min": 0.86,
+        "max": 0.87
+      },
+      "accessibility": {
+        "median": 0.96,
+        "min": 0.96,
+        "max": 0.96
+      }
+    },
+    {
+      "route": "/skills/progress",
+      "lcp": {
+        "median": 3922.3157500000007,
+        "min": 3915.388749999999,
+        "max": 4064.879249999999
+      },
+      "cls": {
+        "median": 0.1105710814094775,
+        "min": 0.1105710814094775,
+        "max": 0.1105710814094775
+      },
+      "tbt": {
+        "median": 53.999999999999545,
+        "min": 44.499999999999545,
+        "max": 56
+      },
+      "transfer": {
+        "median": 694277,
+        "min": 694275,
+        "max": 694284
+      },
+      "performance": {
+        "median": 0.84,
+        "min": 0.84,
+        "max": 0.85
+      },
+      "accessibility": {
+        "median": 1,
+        "min": 1,
+        "max": 1
+      }
+    },
+    {
+      "route": "/settings",
+      "lcp": {
+        "median": 3540.49025,
+        "min": 3537.9787499999998,
+        "max": 3548.0665
+      },
+      "cls": {
+        "median": 0.0002669069107608531,
+        "min": 0.0002669069107608531,
+        "max": 0.0002669069107608531
+      },
+      "tbt": {
+        "median": 41.5,
+        "min": 40.499999999999545,
+        "max": 45
+      },
+      "transfer": {
+        "median": 699486,
+        "min": 699477,
+        "max": 699493
+      },
+      "performance": {
+        "median": 0.91,
+        "min": 0.9,
+        "max": 0.91
+      },
+      "accessibility": {
+        "median": 0.96,
+        "min": 0.96,
+        "max": 0.96
+      }
+    }
+  ],
+  "final": [
+    {
+      "route": "/skills",
+      "lcp": {
+        "median": 2938.5111000000006,
+        "min": 2937.3341,
+        "max": 2940.2585
+      },
+      "cls": {
+        "median": 0.002107883439988945,
+        "min": 0.002107883439988945,
+        "max": 0.002107883439988945
+      },
+      "tbt": {
+        "median": 68,
+        "min": 54,
+        "max": 79.5
+      },
+      "transfer": {
+        "median": 563839,
+        "min": 563830,
+        "max": 563844
+      },
+      "js": {
+        "median": 182213,
+        "min": 182213,
+        "max": 182213
+      },
+      "fonts": {
+        "median": 55198,
+        "min": 55198,
+        "max": 55198
+      },
+      "images": {
+        "median": 48518,
+        "min": 48518,
+        "max": 48518
+      },
+      "performance": {
+        "median": 0.95,
+        "min": 0.94,
+        "max": 0.95
+      },
+      "accessibility": {
+        "median": 1,
+        "min": 1,
+        "max": 1
+      }
+    },
+    {
+      "route": "/skills/training?type=connected_speech",
+      "lcp": {
+        "median": 3406.45,
+        "min": 3400.8032499999995,
+        "max": 3407.05425
+      },
+      "cls": {
+        "median": 0,
+        "min": 0,
+        "max": 0
+      },
+      "tbt": {
+        "median": 71,
+        "min": 53,
+        "max": 72
+      },
+      "transfer": {
+        "median": 578060,
+        "min": 578051,
+        "max": 578060
+      },
+      "js": {
+        "median": 202372,
+        "min": 202372,
+        "max": 202372
+      },
+      "fonts": {
+        "median": 55198,
+        "min": 55198,
+        "max": 55198
+      },
+      "images": {
+        "median": 43137,
+        "min": 43137,
+        "max": 43137
+      },
+      "performance": {
+        "median": 0.91,
+        "min": 0.91,
+        "max": 0.92
+      },
+      "accessibility": {
+        "median": 1,
+        "min": 1,
+        "max": 1
+      }
+    },
+    {
+      "route": "/skills/progress",
+      "lcp": {
+        "median": 3249.6740000000004,
+        "min": 3248.6692500000004,
+        "max": 3252.57775
+      },
+      "cls": {
+        "median": 0,
+        "min": 0,
+        "max": 0
+      },
+      "tbt": {
+        "median": 57.5,
+        "min": 53.5,
+        "max": 63
+      },
+      "transfer": {
+        "median": 564594,
+        "min": 564594,
+        "max": 564601
+      },
+      "js": {
+        "median": 183144,
+        "min": 183144,
+        "max": 183144
+      },
+      "fonts": {
+        "median": 55198,
+        "min": 55198,
+        "max": 55198
+      },
+      "images": {
+        "median": 48518,
+        "min": 48518,
+        "max": 48518
+      },
+      "performance": {
+        "median": 0.93,
+        "min": 0.93,
+        "max": 0.93
+      },
+      "accessibility": {
+        "median": 1,
+        "min": 1,
+        "max": 1
+      }
+    },
+    {
+      "route": "/settings",
+      "lcp": {
+        "median": 2976.182625,
+        "min": 2946.8855000000003,
+        "max": 3011.3532
+      },
+      "cls": {
+        "median": 0,
+        "min": 0,
+        "max": 0
+      },
+      "tbt": {
+        "median": 51.5,
+        "min": 50.5,
+        "max": 52.5
+      },
+      "transfer": {
+        "median": 588956,
+        "min": 588954,
+        "max": 588956
+      },
+      "js": {
+        "median": 202465,
+        "min": 202465,
+        "max": 202465
+      },
+      "fonts": {
+        "median": 55198,
+        "min": 55198,
+        "max": 55198
+      },
+      "images": {
+        "median": 48518,
+        "min": 48518,
+        "max": 48518
+      },
+      "performance": {
+        "median": 0.95,
+        "min": 0.95,
+        "max": 0.95
+      },
+      "accessibility": {
+        "median": 1,
+        "min": 1,
+        "max": 1
+      }
+    }
+  ],
+  "exceptions": [
+    {
+      "id": "E-LCP-01",
+      "budgetMs": 2500,
+      "result": "not-met",
+      "reason": "Client/IndexedDB-dependent LCP element and retained analytics/network/CPU cold-load cost; no private profile SSR/fake content or score-only analytics removal. Accepted local handoff exception, no physical-device/field claim."
+    }
+  ],
+  "additionalFixtures": {
+    "collection500": {
+      "before": {
+        "cards": 500,
+        "nodes": 15724,
+        "loadMs": 609
+      },
+      "after": {
+        "cards": 40,
+        "nodes": 1472,
+        "loadMs": 93
+      }
+    },
+    "collection5000": {
+      "before": {
+        "cards": 5000,
+        "nodes": 155224,
+        "loadMs": 3554
+      },
+      "after": {
+        "cards": 40,
+        "nodes": 1472,
+        "loadMs": 109
+      }
+    },
+    "sessions": 100,
+    "readerParagraphs": 100,
+    "progressNavigationMs": 121,
+    "longSessionMinutes": 10
+  },
+  "limits": [
+    "Lighthouse cold lab, not field INP/physical mobile",
+    "Before Today had concurrent test noise; preserve median/range rather than causal guarantees",
+    "Large-data navigation samples are unthrottled single samples",
+    "Long soak executed with app restart; clean pass after a prior test-artifact harness failure"
+  ]
+}

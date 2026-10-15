@@ -1,7 +1,10 @@
 import { openDB, DBSchema, IDBPDatabase } from 'idb';
+import { STORES, type StoreMap, type SkillStore } from '@/lib/learning/types';
+export type LearningSchema = { [K in SkillStore]: { key: string; value: StoreMap[K]; indexes: { 'by-created': number } } };
+import { DEFAULT_SETTINGS } from '@/constants/settings';
 import { SavedWord, FlashcardState, AppSettings, AudioCacheEntry, TTSProvider } from '@/types';
 
-interface VocabularyDB extends DBSchema {
+export interface VocabularyDB extends DBSchema, LearningSchema {
   words: {
     key: string;
     value: SavedWord;
@@ -24,42 +27,29 @@ interface VocabularyDB extends DBSchema {
 }
 
 const DB_NAME = 'vocabulary-app';
-const DB_VERSION = 1;
+const DB_VERSION = 2;
 
 let dbInstance: IDBPDatabase<VocabularyDB> | null = null;
-
+let opening: Promise<IDBPDatabase<VocabularyDB>> | null = null;
+export function closeDB() { dbInstance?.close(); dbInstance=null; opening=null; }
 export async function getDB(): Promise<IDBPDatabase<VocabularyDB>> {
-  if (dbInstance) return dbInstance;
-
-  dbInstance = await openDB<VocabularyDB>(DB_NAME, DB_VERSION, {
-    upgrade(db) {
-      // Words store
-      if (!db.objectStoreNames.contains('words')) {
-        const wordStore = db.createObjectStore('words', { keyPath: 'id' });
-        wordStore.createIndex('by-word', 'word');
-        wordStore.createIndex('by-date', 'createdAt');
-      }
-
-      // Flashcards store
-      if (!db.objectStoreNames.contains('flashcards')) {
-        const flashcardStore = db.createObjectStore('flashcards', { keyPath: 'wordId' });
-        flashcardStore.createIndex('by-due', 'dueDate');
-      }
-
-      // Audio cache store
-      if (!db.objectStoreNames.contains('audioCache')) {
-        const audioCacheStore = db.createObjectStore('audioCache', { keyPath: 'id' });
-        audioCacheStore.createIndex('by-date', 'createdAt');
-      }
-
-      // Settings store
-      if (!db.objectStoreNames.contains('settings')) {
-        db.createObjectStore('settings', { keyPath: 'id' });
-      }
-    },
-  });
-
-  return dbInstance;
+ if (dbInstance) return dbInstance;
+ if (opening) return opening;
+ let abandoned=false;
+ let timer: ReturnType<typeof setTimeout>;
+ const request=openDB<VocabularyDB>(DB_NAME, DB_VERSION, {
+  upgrade(db) {
+   if(!db.objectStoreNames.contains('words')){const s=db.createObjectStore('words',{keyPath:'id'});s.createIndex('by-word','word');s.createIndex('by-date','createdAt')}
+   if(!db.objectStoreNames.contains('flashcards')){const s=db.createObjectStore('flashcards',{keyPath:'wordId'});s.createIndex('by-due','dueDate')}
+   if(!db.objectStoreNames.contains('audioCache')){const s=db.createObjectStore('audioCache',{keyPath:'id'});s.createIndex('by-date','createdAt')}
+   if(!db.objectStoreNames.contains('settings'))db.createObjectStore('settings',{keyPath:'id'});
+   for(const name of STORES)if(!db.objectStoreNames.contains(name)){const s=db.createObjectStore(name,{keyPath:'id'});s.createIndex('by-created','createdAt')}
+  },
+  blocked(){if(typeof window!=='undefined'&&window.dispatchEvent)window.dispatchEvent(new Event('learning-storage-blocked'))},
+  blocking(){closeDB()}, terminated(){dbInstance=null;opening=null;}
+ }).then(db=>{if(abandoned){db.close();throw new Error('Database upgrade was delayed; close another tab and retry.')}return db});
+ opening=Promise.race([request,new Promise<never>((_,reject)=>{timer=setTimeout(()=>{abandoned=true;reject(new Error('Storage is blocked. Close older tabs and retry; your data has not been deleted.'))},8000)})]).then(db=>{clearTimeout(timer);dbInstance=db;opening=null;return db},error=>{clearTimeout(timer);opening=null;throw error});
+ return opening;
 }
 
 // Word operations
@@ -114,20 +104,20 @@ export async function getAllFlashcards(): Promise<FlashcardState[]> {
 }
 
 // Audio cache operations
-export function generateAudioCacheKey(text: string, provider: TTSProvider, voiceId?: string): string {
-  return `${provider}:${voiceId || 'default'}:${text}`.toLowerCase();
+export function generateAudioCacheKey(text: string, provider: TTSProvider, voiceId?: string, speed = 1, pitch = 1): string {
+  return JSON.stringify([provider, voiceId || 'default', speed, pitch, text]);
 }
 
-export async function getCachedAudio(text: string, provider: TTSProvider, voiceId?: string): Promise<Blob | undefined> {
+export async function getCachedAudio(text: string, provider: TTSProvider, voiceId?: string, speed = 1, pitch = 1): Promise<Blob | undefined> {
   const db = await getDB();
-  const key = generateAudioCacheKey(text, provider, voiceId);
+  const key = generateAudioCacheKey(text, provider, voiceId, speed, pitch);
   const entry = await db.get('audioCache', key);
   return entry?.audioBlob;
 }
 
-export async function cacheAudio(text: string, provider: TTSProvider, audioBlob: Blob, voiceId?: string): Promise<void> {
+export async function cacheAudio(text: string, provider: TTSProvider, audioBlob: Blob, voiceId?: string, speed = 1, pitch = 1): Promise<void> {
   const db = await getDB();
-  const key = generateAudioCacheKey(text, provider, voiceId);
+  const key = generateAudioCacheKey(text, provider, voiceId, speed, pitch);
   await db.put('audioCache', {
     id: key,
     text,
@@ -139,21 +129,11 @@ export async function cacheAudio(text: string, provider: TTSProvider, audioBlob:
 }
 
 // Settings operations
-const DEFAULT_SETTINGS: AppSettings = {
-  tts: {
-    provider: 'browser',
-  },
-  roleplay: {
-    autoSubmit: false,
-    silenceDuration: 2000,
-  },
-  theme: 'system',
-};
-
 export async function getSettings(): Promise<AppSettings> {
   const db = await getDB();
   const settings = await db.get('settings', 'app-settings');
-  return settings || DEFAULT_SETTINGS;
+  const palettes: Record<string, 'sunshine'|'sakura'|'mint'> = {manga:'sunshine',orchid:'sakura',ocean:'mint',graphite:'sunshine',sunshine:'sunshine',sakura:'sakura',mint:'mint'};
+  return settings ? { ...DEFAULT_SETTINGS, ...settings, palette:palettes[settings.palette||'sunshine']||'sunshine', tts: { ...DEFAULT_SETTINGS.tts, ...settings.tts }, roleplay: { ...DEFAULT_SETTINGS.roleplay, ...settings.roleplay } } : DEFAULT_SETTINGS;
 }
 
 export async function saveSettings(settings: AppSettings): Promise<void> {

@@ -1,0 +1,95 @@
+{
+  "checked": "2026-10-15",
+  "repositories": [
+    {
+      "full_name": "nextlevelbuilder/ui-ux-pro-max-skill",
+      "html_url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill",
+      "description": "An AI skill that provides design intelligence for building professional UI/UX across multiple platforms.",
+      "stargazers_count": 135910,
+      "pushed_at": "2026-10-15T02:04:34Z",
+      "archived": false,
+      "default_branch": "main",
+      "license": {
+        "key": "mit",
+        "name": "MIT License",
+        "spdx_id": "MIT",
+        "url": "https://api.github.com/licenses/mit",
+        "node_id": "MDc6TGljZW5zZTEz"
+      }
+    },
+    {
+      "full_name": "anthropics/skills",
+      "html_url": "https://github.com/anthropics/skills",
+      "description": "Public repository for Agent Skills",
+      "stargazers_count": 181205,
+      "pushed_at": "2026-10-09T18:45:52Z",
+      "archived": false,
+      "default_branch": "main",
+      "license": null
+    },
+    {
+      "full_name": "saadeghi/daisyui",
+      "html_url": "https://github.com/saadeghi/daisyui",
+      "description": "\ud83c\udf3c \ud83c\udf3c \ud83c\udf3c \ud83c\udf3c \ud83c\udf3c \u2003The most popular, free and open-source Tailwind CSS component library",
+      "stargazers_count": 42594,
+      "pushed_at": "2026-10-13T11:45:53Z",
+      "archived": false,
+      "default_branch": "master",
+      "license": {
+        "key": "mit",
+        "name": "MIT License",
+        "spdx_id": "MIT",
+        "url": "https://api.github.com/licenses/mit",
+        "node_id": "MDc6TGljZW5zZTEz"
+      }
+    },
+    {
+      "full_name": "ekmas/neobrutalism-components",
+      "html_url": "https://github.com/ekmas/neobrutalism-components",
+      "description": "A collection of neobrutalism-styled Tailwind components.",
+      "stargazers_count": 5603,
+      "pushed_at": "2026-09-19T12:25:49Z",
+      "archived": false,
+      "default_branch": "main",
+      "license": {
+        "key": "mit",
+        "name": "MIT License",
+        "spdx_id": "MIT",
+        "url": "https://api.github.com/licenses/mit",
+        "node_id": "MDc6TGljZW5zZTEz"
+      }
+    },
+    {
+      "full_name": "microsoft/fluentui-emoji",
+      "html_url": "https://github.com/microsoft/fluentui-emoji",
+      "description": "A collection of familiar, friendly, and modern emoji from Microsoft",
+      "stargazers_count": 10161,
+      "pushed_at": "2026-08-24T23:53:34Z",
+      "archived": false,
+      "default_branch": "main",
+      "license": {
+        "key": "mit",
+        "name": "MIT License",
+        "spdx_id": "MIT",
+        "url": "https://api.github.com/licenses/mit",
+        "node_id": "MDc6TGljZW5zZTEz"
+      }
+    },
+    {
+      "full_name": "elizabetdev/react-kawaii",
+      "html_url": "https://github.com/elizabetdev/react-kawaii",
+      "description": "Cute SVG React Components",
+      "stargazers_count": 2957,
+      "pushed_at": "2025-09-28T16:17:16Z",
+      "archived": false,
+      "default_branch": "main",
+      "license": {
+        "key": "mit",
+        "name": "MIT License",
+        "spdx_id": "MIT",
+        "url": "https://api.github.com/licenses/mit",
+        "node_id": "MDc6TGljZW5zZTEz"
+      }
+    }
+  ]
+}

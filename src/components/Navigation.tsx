@@ -1,54 +1,14 @@
 'use client';
-
-import Link from 'next/link';
-import { usePathname } from 'next/navigation';
-import { BookOpen, MessageCircle, Settings, Library, Search, Headphones } from 'lucide-react';
-
-const navItems = [
-  { href: '/vocabulary', label: 'Vocabulary', icon: Library },
-  { href: '/reading', label: 'Reading', icon: BookOpen },
-  { href: '/listening', label: 'Listening', icon: Headphones },
-  { href: '/speaking', label: 'Speaking', icon: MessageCircle },
-  { href: '/', label: 'Search', icon: Search },
-  { href: '/settings', label: 'Settings', icon: Settings },
-];
-
-export default function Navigation() {
-  const pathname = usePathname();
-
-  return (
-    <nav className="fixed bottom-0 left-0 right-0 bg-gray-900/95 backdrop-blur-sm border-t border-gray-800 md:top-0 md:bottom-auto md:border-t-0 md:border-b z-50">
-      <div className="max-w-4xl mx-auto px-2 md:px-4">
-        <div className="flex items-center justify-between md:justify-start md:gap-6 h-16">
-          {/* Logo - only on desktop */}
-          <Link href="/" className="hidden md:flex items-center gap-2 mr-6 hover:opacity-80 transition-opacity">
-            <img 
-              src="/logo.png" 
-              alt="CoachMyEnglish" 
-              className="w-8 h-8 rounded-full object-cover"
-            />
-            <span className="font-semibold text-white">CoachMyEnglish</span>
-          </Link>
-
-          {navItems.map(({ href, label, icon: Icon }) => {
-            const isActive = pathname === href || (href !== '/' && pathname?.startsWith(href));
-            return (
-              <Link
-                key={href}
-                href={href}
-                className={`flex flex-col md:flex-row items-center gap-0.5 md:gap-2 px-2 md:px-3 py-2 rounded-lg transition-all duration-200 ${
-                  isActive
-                    ? 'text-violet-400 bg-violet-500/10'
-                    : 'text-gray-400 hover:text-gray-200 hover:bg-gray-800/50'
-                } ${label === 'Search' ? 'md:hidden' : ''}`}
-              >
-                <Icon size={18} className={`md:w-5 md:h-5 ${isActive ? 'text-violet-400' : ''}`} />
-                <span className="text-[10px] md:text-sm font-medium">{label}</span>
-              </Link>
-            );
-          })}
-        </div>
-      </div>
-    </nav>
-  );
+import Link from 'next/link';import Image from 'next/image';import {usePathname} from 'next/navigation';import {useEffect,useRef,useState} from 'react';import {CalendarCheck,Map,Headphones,BookOpen,Trophy,Search,Newspaper,Mic,Settings,MoreHorizontal,ClipboardCheck,Volume2,VolumeX} from 'lucide-react';import {useSettings} from '@/hooks/useSettings';import {kawaiiSound} from './manga/KawaiiSound';
+const primary=[{href:'/skills',label:'Hôm nay',icon:CalendarCheck},{href:'/skills/roadmap',label:'Lộ trình',icon:Map},{href:'/practice',label:'Luyện tập',icon:Headphones},{href:'/vocabulary/my-words',label:'Sổ từ vựng',icon:BookOpen},{href:'/skills/progress',label:'Tiến bộ',icon:Trophy}];
+const secondary=[{href:'/',label:'Tra từ',icon:Search},{href:'/reading',label:'Đọc & nghe',icon:Newspaper},{href:'/speaking',label:'Hội thoại & IPA',icon:Mic},{href:'/skills/assessment',label:'Kiểm tra trình độ',icon:ClipboardCheck},{href:'/settings',label:'Cài đặt',icon:Settings}];
+export default function Navigation(){const path=usePathname(),{settings,updateSettings,loading}=useSettings();const [open,setOpen]=useState(false),[hello,setHello]=useState(false);const more=useRef<HTMLButtonElement>(null),menu=useRef<HTMLDivElement>(null);const timer=useRef<ReturnType<typeof setTimeout>|null>(null);const focused=path==='/skills/training';
+ useEffect(()=>{kawaiiSound.stop();window.dispatchEvent(new Event('learning-stop-audio'));document.documentElement.dataset.focusedLesson=String(focused)},[path,focused]);
+ useEffect(()=>{if(!open)return;const key=(e:KeyboardEvent)=>{if(e.key==='Escape'){setOpen(false);more.current?.focus()}};const outside=(e:PointerEvent)=>{if(!menu.current?.contains(e.target as Node)&&!more.current?.contains(e.target as Node))setOpen(false)};document.addEventListener('keydown',key);document.addEventListener('pointerdown',outside);return()=>{document.removeEventListener('keydown',key);document.removeEventListener('pointerdown',outside)}},[open]);
+ useEffect(()=>()=>{if(timer.current)clearTimeout(timer.current)},[]);
+ const active=(href:string)=>href==='/'?path==='/':href==='/skills'?path==='/skills':href==='/vocabulary/my-words'?path.startsWith('/vocabulary')||path.startsWith('/exercise'):path.startsWith(href);
+ const navLink=(item:typeof primary[number])=><Link prefetch={false} key={item.href} href={item.href} className={`club-nav-link ${active(item.href)?'selected':''}`} aria-current={active(item.href)?'page':undefined} onClick={()=>setOpen(false)}><span className="club-nav-icon"><item.icon size={21}/></span><span>{item.label}</span></Link>;
+ const greet=()=>{setHello(true);if(timer.current)clearTimeout(timer.current);timer.current=setTimeout(()=>setHello(false),2800)};
+ return <><a className="skip-link" href="#main-content">Bỏ qua điều hướng</a><aside className="club-sidebar"><Link className="club-brand" prefetch={false} href="/skills"><Image src="/brand/pami-avatar.webp" alt="" width={44} height={44}/><span>Coach<b>MyEnglish</b><small>Câu lạc bộ của Pami</small></span></Link><nav aria-label="Main navigation">{primary.map(navLink)}<p className="club-nav-caption">Khám phá thêm</p>{secondary.map(navLink)}</nav><div className="club-side-note"><strong>Mỗi ngày, giỏi thêm một chút.</strong><p>Bài đã tạo được lưu trên thiết bị để bạn học tiếp.</p></div></aside>{!focused?<header className="club-topbar"><span>{[...primary,...secondary].find(i=>active(i.href))?.label||'Không gian học'}</span><div className="club-top-actions"><button type="button" disabled={loading} className="club-icon-button" aria-label={settings.soundEffects?'Tắt âm hiệu ứng':'Bật âm hiệu ứng'} aria-pressed={settings.soundEffects===true} onClick={()=>void updateSettings({soundEffects:!settings.soundEffects}).catch(()=>{})}>{settings.soundEffects?<Volume2 size={19}/>:<VolumeX size={19}/>}</button><Link prefetch={false} href="/" className="club-search"><Search size={16}/> Tra từ</Link><div className="club-avatar-wrap"><button type="button" className={`club-avatar ${hello?'hello':''}`} aria-label="Chào Pami" onPointerEnter={greet} onFocus={greet} onClick={()=>{greet();kawaiiSound.playPop()}}><Image src="/brand/pami-avatar.webp" alt="" width={36} height={36}/></button>{hello?<p role="status" className="club-avatar-bubble">High-five! Mình thích học cùng bạn lắm!</p>:null}</div></div></header>:null}
+ {!focused?<><nav className="club-dock" aria-label="Mobile navigation">{primary.slice(0,4).map(navLink)}<button type="button" ref={more} className={`club-nav-link ${open?'selected':''}`} aria-label="Thêm" aria-expanded={open} aria-controls="club-more" onClick={()=>setOpen(v=>!v)}><span className="club-nav-icon"><MoreHorizontal size={22}/></span><span>Thêm</span></button></nav>{open?<div id="club-more" className="club-more" ref={menu} role="navigation" aria-label="Công cụ khác">{[primary[4],...secondary].map(navLink)}</div>:null}</>:null}</>;
 }

@@ -7,12 +7,12 @@ export default function AppInstallation() {
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          <Smartphone size={20} className="text-violet-400" />
+          <Smartphone size={20} className="text-accent" />
           App Installation
         </CardTitle>
       </CardHeader>
       <CardContent>
-        <p className="text-sm text-gray-400 mb-4">
+        <p className="text-sm text-muted mb-4">
           Install CoachMyEnglish on your home screen for a better experience and quick access.
         </p>
         <InstallPWA />

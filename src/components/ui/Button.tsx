@@ -12,36 +12,10 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 const variantClasses = {
-  primary: `
-    bg-gradient-to-r from-violet-600 to-fuchsia-600
-    hover:from-violet-500 hover:to-fuchsia-500
-    text-white
-    shadow-lg shadow-violet-500/25
-    hover:shadow-xl hover:shadow-violet-500/30
-    hover:scale-[1.02] active:scale-[0.98]
-  `,
-  secondary: `
-    bg-gray-800/80 backdrop-blur-sm
-    hover:bg-gray-700/80
-    text-gray-200
-    border border-gray-700/50
-    hover:border-violet-500/30
-    hover:scale-[1.02] active:scale-[0.98]
-  `,
-  ghost: `
-    bg-transparent
-    hover:bg-gray-800/50
-    text-gray-300
-    hover:text-white
-    hover:scale-[1.02] active:scale-[0.98]
-  `,
-  danger: `
-    bg-gradient-to-r from-red-600 to-rose-600
-    hover:from-red-500 hover:to-rose-500
-    text-white
-    shadow-lg shadow-red-500/25
-    hover:scale-[1.02] active:scale-[0.98]
-  `,
+  primary: 'bg-blue-700 hover:bg-blue-800 text-on-accent border-2 border-[var(--cta-base)] border-b-4 shadow-sm active:translate-y-px',
+  secondary: 'bg-surface hover:bg-panel text-accent border-2 border-line-strong border-b-4',
+  ghost: 'bg-transparent hover:bg-panel text-secondary',
+  danger: 'bg-surface hover:bg-panel text-danger border-2 border-danger/40 border-b-4',
 };
 
 const sizeClasses = {
@@ -65,10 +39,10 @@ export default function Button({
       disabled={disabled || loading}
       className={`
         inline-flex items-center justify-center gap-2
-        font-medium
-        rounded-xl
-        transition-all duration-300
-        focus:outline-none focus:ring-2 focus:ring-violet-500 focus:ring-offset-2 focus:ring-offset-gray-900
+        font-extrabold min-h-12
+        rounded-2xl
+        transition-colors duration-150
+        focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-4
         disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100
         ${variantClasses[variant]}
         ${sizeClasses[size]}

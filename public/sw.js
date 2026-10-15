@@ -1,12 +1,14 @@
 // Version - update this when deploying new code
-const CACHE_VERSION = 'v4.0.0';
+const CACHE_VERSION = 'pami-v3-20261015';
 const CACHE_NAME = `coachmyenglish-${CACHE_VERSION}`;
 
 // Only cache truly static assets (not HTML pages)
 const ASSETS_TO_CACHE = [
   '/manifest.json',
   '/icon-192.png',
-  '/favicon.png'
+  '/favicon.svg',
+  '/brand-mark.svg',
+  '/offline.html'
 ];
 
 // Install - cache static assets
@@ -39,12 +41,16 @@ self.addEventListener('activate', (event) => {
 // Fetch - Network first, fallback to cache for static assets only
 self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
+  if (event.request.method !== 'GET' || url.origin !== self.location.origin) return;
   
   // For HTML pages and API routes - always use network (no caching)
   if (event.request.mode === 'navigate' || 
       url.pathname.startsWith('/api/') ||
       event.request.headers.get('accept')?.includes('text/html')) {
-    event.respondWith(fetch(event.request));
+    if (event.request.mode === 'navigate') {
+      event.respondWith(fetch(event.request).catch(() => caches.match('/offline.html')));
+    }
+    // API responses (including user-generated content) never enter shared caches.
     return;
   }
   

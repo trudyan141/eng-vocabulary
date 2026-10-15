@@ -1,0 +1,14 @@
+{
+  "files": 145,
+  "sourceChanged": [],
+  "scope": "Static prototype and proposal documents only",
+  "audioLifecycleTests": {
+    "passed": 5,
+    "failed": 0,
+    "command": "node --test docs/work/rebuild-audit-2026-10-15/evidence/audio-lifecycle.test.cjs"
+  },
+  "assets": {
+    "pami-kitten-expressions.webp": 152734,
+    "pami-kitten-avatar.webp": 11842
+  }
+}

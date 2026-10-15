@@ -77,12 +77,17 @@ export type TTSProvider = "elevenlabs" | "murf" | "speechma" | "browser" | "pute
 export interface TTSSettings {
   provider: TTSProvider;
   elevenLabsApiKey?: string;
+  elevenLabsModel?: string;
+  puterModel?: string;
+  puterEngine?: 'standard' | 'neural' | 'generative';
   murfApiKey?: string;
   selectedVoice?: string;
   speed?: number;
 }
 
 export interface VoiceConfig {
+  model?: string;
+  engine?: 'standard' | 'neural' | 'generative';
   voiceId?: string;
   speed?: number;
   pitch?: number;
@@ -113,10 +118,15 @@ export interface RoleplaySettings {
 }
 
 export interface AppSettings {
+  palette?: "sunshine" | "sakura" | "mint" | "orchid" | "ocean" | "graphite" | "manga";
+  soundEffects?: boolean;
+  mascotEnabled?: boolean;
+  reducedMotion?: boolean;
   tts: TTSSettings;
   roleplay: RoleplaySettings;
   theme: "light" | "dark" | "system";
   geminiApiKey?: string;
+  geminiSkillsModel?: string;
   supadataApiKey?: string; // For YouTube transcript via Supadata.ai
 }
 

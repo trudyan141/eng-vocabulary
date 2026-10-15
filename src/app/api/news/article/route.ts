@@ -236,9 +236,9 @@ async function fetchArticle(url: string): Promise<string> {
     const html = await res.text();
     console.log(`[FETCH] ✓ Success: ${html.length} bytes`);
     return html;
-  } catch (error: any) {
+  } catch (error) {
     clearTimeout(timeout);
-    if (error.name === 'AbortError') {
+    if (error instanceof Error && error.name === 'AbortError') {
       throw new Error('Request timed out (site took too long to respond)');
     }
     throw error;

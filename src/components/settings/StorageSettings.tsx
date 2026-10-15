@@ -71,8 +71,8 @@ export default function StorageSettings() {
       </CardHeader>
       <CardContent className="space-y-6">
         <div>
-          <h3 className="text-white font-medium mb-2">Data Management</h3>
-          <p className="text-sm text-gray-400 mb-4">
+          <h3 className="text-ink font-medium mb-2">Data Management</h3>
+          <p className="text-sm text-muted mb-4">
             Export your vocabulary, roleplay history, dictation progress, and reading stories to backup or transfer to another device.
           </p>
           <div className="flex gap-3">
@@ -100,9 +100,9 @@ export default function StorageSettings() {
           </div>
         </div>
 
-        <div className="pt-4 border-t border-gray-800">
-           <h3 className="text-white font-medium mb-2">Cache</h3>
-          <p className="text-sm text-gray-400 mb-4">
+        <div className="pt-4 border-t border-line">
+           <h3 className="text-ink font-medium mb-2">Cache</h3>
+          <p className="text-sm text-muted mb-4">
             Audio files are cached locally for faster playback. Clear the cache if you&apos;re running low on storage.
           </p>
           <Button

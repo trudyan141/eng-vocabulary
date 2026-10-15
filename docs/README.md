@@ -1,0 +1,26 @@
+# Project documentation
+
+Read only the row relevant to the task. Code defines current implementation; docs explain contracts and decisions.
+
+| Question | Read |
+|---|---|
+| Setup, local preview, verification | [development.md](development.md) |
+| Boundaries and entry points | [architecture.md](architecture.md) |
+| Browser data, credentials, backup | [data-and-storage.md](data-and-storage.md) |
+| Dictionary, collection, flashcards | [features/vocabulary.md](features/vocabulary.md) |
+| News and generated reading | [features/reading.md](features/reading.md) |
+| YouTube dictation | [features/listening.md](features/listening.md) |
+| Roleplay, opinions, custom Q&A, IPA | [features/speaking.md](features/speaking.md) |
+| Settings and integrations | [features/settings.md](features/settings.md) |
+| Theme, components, motion | [design/system.md](design/system.md) |
+| Visual references and choices | [design/references.md](design/references.md) |
+| Measurements and budgets | [performance/README.md](performance/README.md) |
+| Skill provenance and activation | [agents.md](agents.md) |
+| Approved v3 rebuild / Codex start | [ai/START.md](ai/START.md) |
+| Current task / dependencies / evidence | [work/approved-rebuild-v3/progress.md](work/approved-rebuild-v3/progress.md), [single ledger](work/approved-rebuild-v3/tasks.json) |
+| Scoped validation / code entry points | [ai/VALIDATION.md](ai/VALIDATION.md), [ai/SOURCE-MAP.md](ai/SOURCE-MAP.md) |
+| Skills migration / assessment / roadmap / runner / progress | [Skills data](features/skills-data.md), [assessment](features/assessment.md), [roadmap](features/roadmap.md), [training](features/training.md), [progress](features/progress.md) |
+
+V3 was approved on15/10/2026; legacy completion notes are historical, not proof of v3 application acceptance.
+
+Completed work belongs in `archive/`. Historical documents are not startup context. Update the relevant contract when behavior changes; do not repeat implementation details across documents.

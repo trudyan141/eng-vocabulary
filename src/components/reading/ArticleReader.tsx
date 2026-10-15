@@ -1,6 +1,9 @@
 'use client';
 
-import { useState, useEffect, useRef, useCallback, useMemo, memo } from 'react';
+import { useState, useEffect, useRef, useCallback, useMemo }  from 'react';
+import Image from 'next/image';
+import { useParagraphTranslation } from '@/hooks/useParagraphTranslation';
+import WordItem from './article/WordItem';
 import { Loader2, PlayCircle, PauseCircle } from 'lucide-react';
 import { getSettings, getWordByText } from '@/services/storage';
 import { speakSentence, stopCurrentAudio, setTTSVolume, playURL, pauseCurrentAudio, resumeCurrentAudio, createSpeakerVoiceMap, speakConversationLine } from '@/services/tts';
@@ -22,8 +25,8 @@ import ArticleHeader from './article/ArticleHeader';
 
 // Speaker color palette for unique speaker identification (defined outside component for stable reference)
 const SPEAKER_COLORS = [
-  'text-pink-400', 'text-cyan-400', 'text-yellow-400', 'text-green-400',
-  'text-orange-400', 'text-purple-400', 'text-teal-400', 'text-rose-400'
+  'text-accent', 'text-teal', 'text-warning', 'text-success',
+  'text-warning', 'text-accent', 'text-teal', 'text-danger'
 ];
 
 interface ArticleReaderProps {
@@ -64,7 +67,6 @@ export default function ArticleReader({
   vocabulary = [],
   onProgressUpdate,
   mode = 'story',
-  voicePair,
   conversationLines,
   imageLoadDelay = 1000,
   fallbackImageUrl,
@@ -72,7 +74,7 @@ export default function ArticleReader({
   onRetry,
   cefrLevel = 'B1',
 }: ArticleReaderProps) {
-    console.log('ArticleReader', { title, content, source, author, pubDate, imageUrl, link, onBack, isLoading, highlightedWords, vocabulary, onProgressUpdate, mode, voicePair, conversationLines });
+
   // Text-to-speech state
   const [isSpeaking, setIsSpeaking] = useState(false);
   const [isPaused, setIsPaused] = useState(false);
@@ -197,8 +199,8 @@ export default function ArticleReader({
   
   // Auto-translate state
   const [autoTranslate, setAutoTranslate] = useState(false);
-  const [currentTranslation, setCurrentTranslation] = useState<string | null>(null);
-  const [translationLoading, setTranslationLoading] = useState(false);
+  const { translation: currentTranslation, loading: translationLoading } = useParagraphTranslation(paragraphsRef.current[currentParagraph], autoTranslate && isSpeaking);
+  const playbackRun = useRef(0);
   
   // Volume control state
   const [volume, setVolume] = useState(1); // 0-1
@@ -254,29 +256,6 @@ export default function ArticleReader({
     localStorage.setItem('tts_muted', isMuted.toString());
   }, [isMuted]);
   
-  // Fetch translation when autoTranslate is enabled mid-speech
-  useEffect(() => {
-    if (autoTranslate && isSpeaking && paragraphsRef.current[currentParagraph]) {
-      const text = paragraphsRef.current[currentParagraph];
-      setTranslationLoading(true);
-      setCurrentTranslation(null);
-      
-      fetch('/api/translate', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ text, from: 'en', to: 'vi' }),
-      })
-        .then(res => res.ok ? res.json() : null)
-        .then(data => {
-          if (data) setCurrentTranslation(data.translated);
-        })
-        .catch(() => {})
-        .finally(() => setTranslationLoading(false));
-    } else if (!autoTranslate) {
-      setCurrentTranslation(null);
-    }
-  }, [autoTranslate, isSpeaking, currentParagraph]);
-
   // Auto-scroll to active paragraph
   useEffect(() => {
     if (currentDisplayIndex >= 0 && paragraphRefs.current[currentDisplayIndex]) {
@@ -302,7 +281,9 @@ export default function ArticleReader({
 
   // Cleanup: stop speech when component unmounts
   useEffect(() => {
+    const invalidate = () => { playbackRun.current++; };
     return () => {
+      invalidate();
       isSpeakingRef.current = false;
       stopCurrentAudio();
       window.speechSynthesis.cancel();
@@ -356,6 +337,7 @@ export default function ArticleReader({
 
   // Speak a specific paragraph or from start
   const startSpeaking = async (fromParagraph = 0) => {
+    const run = ++playbackRun.current;
     isSpeakingRef.current = false;
     stopCurrentAudio();
     window.speechSynthesis.cancel();
@@ -368,6 +350,7 @@ export default function ArticleReader({
     
     await new Promise(r => setTimeout(r, 50));
     
+    if (run !== playbackRun.current) return;
     let settings: AppSettings['tts'] | null;
     try {
       const appSettings = await getSettings();
@@ -418,38 +401,17 @@ export default function ArticleReader({
     });
     ttsIndexMapRef.current = reverseMap;
     
+    if (run !== playbackRun.current) return;
     isSpeakingRef.current = true;
     setIsSpeaking(true);
     setIsPaused(false);
-    setCurrentTranslation(null);
     
     for (let idx = fromParagraph; idx < paragraphs.length; idx++) {
-      if (!isSpeakingRef.current) break;
+      if (!isSpeakingRef.current || run !== playbackRun.current) break;
       
       setCurrentParagraph(idx);
       setCurrentDisplayIndex(displayIndexMap[idx]); // Set display index for highlighting
       const text = paragraphs[idx];
-      
-      if (autoTranslate && text.length > 0) {
-        setTranslationLoading(true);
-        setCurrentTranslation(null);
-        try {
-          const res = await fetch('/api/translate', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ text, from: 'en', to: 'vi' }),
-          });
-          if (res.ok) {
-            const data = await res.json();
-            setCurrentTranslation(data.translated);
-          }
-        } catch { /* ignore */ } finally {
-          setTranslationLoading(false);
-        }
-      } else {
-        setCurrentTranslation(null);
-        setTranslationLoading(false);
-      }
       
       try {
         const currentVolume = isMuted ? 0 : volume;
@@ -473,7 +435,7 @@ export default function ArticleReader({
       }
     }
     
-    if (isSpeakingRef.current) {
+    if (isSpeakingRef.current && run === playbackRun.current) {
       // Mark as completed - keep progress at 100% by not resetting currentParagraph
       isSpeakingRef.current = false;
       setIsSpeaking(false);
@@ -521,13 +483,13 @@ export default function ArticleReader({
   };
 
   const stopSpeaking = () => {
+    playbackRun.current++;
     isSpeakingRef.current = false;
     stopCurrentAudio();
     window.speechSynthesis.cancel();
     setIsSpeaking(false);
     setIsPaused(false);
     setCurrentParagraph(0);
-    setCurrentTranslation(null);
   };
   
   // Handle text selection for word lookup
@@ -736,22 +698,22 @@ export default function ArticleReader({
 
       {/* Content */}
       <div className="max-w-3xl mx-auto px-4 pt-6 space-y-6">
-        <article className="bg-gray-900/60 backdrop-blur-sm border border-gray-800/50 rounded-2xl overflow-hidden pb-8">
+        <article className="bg-surface/60 backdrop-blur-sm border border-line/50 rounded-2xl overflow-hidden pb-8">
           {isLoading && (
             <div className="flex flex-col items-center justify-center py-20 gap-4">
-              <Loader2 className="w-10 h-10 text-violet-400 animate-spin" />
-              <p className="text-gray-400">Loading...</p>
+              <Loader2 className="w-10 h-10 text-accent animate-spin" />
+              <p className="text-muted">Loading...</p>
             </div>
           )}
           {error && (
             <div className="flex flex-col items-center justify-center py-20 gap-4">
-              <div className="p-4 bg-red-500/20 border border-red-500/30 rounded-xl text-red-400 text-center max-w-md">
+              <div className="p-4 bg-red-500/20 border border-red-500/30 rounded-xl text-danger text-center max-w-md">
                 <p className="mb-2 font-medium">Failed to load article content</p>
                 <p className="text-sm opacity-80 mb-4">{error}</p>
                 {onRetry && (
                   <button
                     onClick={onRetry}
-                    className="px-4 py-2 bg-red-500/20 hover:bg-red-500/30 text-red-300 rounded-lg transition-colors text-sm font-medium"
+                    className="px-4 py-2 bg-red-500/20 hover:bg-red-500/30 text-danger rounded-lg transition-colors text-sm font-medium"
                   >
                     Try Again
                   </button>
@@ -787,23 +749,23 @@ export default function ArticleReader({
               
               <div className="p-6 pt-0 space-y-4">
                 {/* Body Paragraphs / Conversation Lines */}
-                <div className="space-y-4" onMouseUp={handleTextSelection} onTouchEnd={handleTextSelection}>
+                <div className="space-y-4 reader-content" onMouseUp={handleTextSelection} onTouchEnd={handleTextSelection}>
                   {mode === 'conversation' && conversationLines ? (
                     // Conversation mode: render each line with styled speaker name
                     conversationLines.map((line, idx) => {
                       const paragraphIndex = idx + 1; // 0 is title
                       const isCurrentParagraph = isSpeaking && currentDisplayIndex === paragraphIndex;
                       const words = line.text.split(/(\*\*[^*]+\*\*)/g);
-                      const nameColor = speakerColorMap.get(line.speaker) || 'text-gray-400';
+                      const nameColor = speakerColorMap.get(line.speaker) || 'text-muted';
                       let wordGlobalIndex = 0; // For unique IDs within the paragraph
 
                       return (
                         <div key={idx} ref={el => { paragraphRefs.current[paragraphIndex] = el; }} className="flex items-start gap-2 group">
-                           <button onClick={() => handleParagraphClick(paragraphIndex)} className="flex-shrink-0 mt-1.5 text-gray-500 hover:text-violet-400">
+                           <button onClick={() => handleParagraphClick(paragraphIndex)} className="flex-shrink-0 mt-1.5 text-muted hover:text-accent">
                              {isCurrentParagraph && !isPaused ? <PauseCircle size={18} /> : <PlayCircle size={18} />}
                            </button>
                           <div className="flex-1 min-w-0">
-                            <p className={`text-gray-300 text-base md:text-lg leading-relaxed break-words select-none ${isCurrentParagraph ? 'bg-violet-900/30 -mx-2 px-2 py-1 rounded text-white' : ''}`}>
+                            <p className={`text-secondary text-base md:text-lg leading-relaxed break-words select-none ${isCurrentParagraph ? 'bg-accent-soft -mx-2 px-2 py-1 rounded text-ink' : ''}`}>
                               {/* Styled speaker name */}
                               <span className={`${nameColor} font-semibold text-sm mr-2`}>{line.speaker}:</span>
                               {words.map((part, i) => {
@@ -812,7 +774,7 @@ export default function ArticleReader({
                                 const subWords = textContent.split(/(\s+)/);
                                 
                                 return (
-                                  <span key={i} className={isBold ? "text-amber-400 font-bold" : ""}>
+                                  <span key={i} className={isBold ? "text-warning font-bold" : ""}>
                                     {subWords.map((word, wIdx) => {
                                       if (word.match(/^\s+$/)) return <span key={wIdx}>{word}</span>;
                                       
@@ -849,7 +811,7 @@ export default function ArticleReader({
                               })}
                             </p>
                             {isCurrentParagraph && autoTranslate && (
-                              <div className="text-blue-300 text-base italic mt-2 -mx-2 px-2 py-2 bg-blue-900/20 rounded border-l-2 border-blue-500">
+                              <div className="text-accent text-base italic mt-2 -mx-2 px-2 py-2 bg-accent-soft rounded border-l-2 border-blue-500">
                                 {translationLoading ? <span className="flex items-center gap-2"><Loader2 size={14} className="animate-spin"/> Translating...</span> : (currentTranslation && <span>🇻🇳 {currentTranslation}</span>)}
                               </div>
                             )}
@@ -866,10 +828,10 @@ export default function ArticleReader({
                       if (paragraph.startsWith('## ')) {
                          return (
                           <div key={idx} ref={el => { paragraphRefs.current[paragraphIndex] = el; }} className="flex items-start gap-2 group mt-6 mb-2">
-                                <button onClick={() => handleParagraphClick(paragraphIndex)} className="flex-shrink-0 mt-1.5 text-violet-400 hover:text-violet-300">
+                                <button onClick={() => handleParagraphClick(paragraphIndex)} className="flex-shrink-0 mt-1.5 text-accent hover:text-accent">
                                   {isCurrentParagraph && !isPaused ? <PauseCircle size={20} /> : <PlayCircle size={20} />}
                                 </button>
-                            <h2 className={`flex-1 min-w-0 text-xl md:text-2xl font-bold text-violet-300 break-words ${isCurrentParagraph ? 'bg-violet-900/30 -mx-2 px-2 rounded' : ''}`}>
+                            <h2 className={`flex-1 min-w-0 text-xl md:text-2xl font-bold text-accent break-words ${isCurrentParagraph ? 'bg-accent-soft -mx-2 px-2 rounded' : ''}`}>
                               {paragraph.replace('## ', '')}
                             </h2>
                           </div>
@@ -878,10 +840,10 @@ export default function ArticleReader({
                       if (paragraph.startsWith('### ')) {
                         return (
                           <div key={idx} ref={el => { paragraphRefs.current[paragraphIndex] = el; }} className="flex items-start gap-2 group mt-4 mb-2">
-                                <button onClick={() => handleParagraphClick(paragraphIndex)} className="flex-shrink-0 mt-1 text-violet-400 hover:text-violet-300">
+                                <button onClick={() => handleParagraphClick(paragraphIndex)} className="flex-shrink-0 mt-1 text-accent hover:text-accent">
                                   {isCurrentParagraph && !isPaused ? <PauseCircle size={18} /> : <PlayCircle size={18} />}
                                 </button>
-                            <h3 className={`flex-1 min-w-0 text-lg md:text-xl font-semibold text-violet-200 break-words ${isCurrentParagraph ? 'bg-violet-900/30 -mx-2 px-2 rounded' : ''}`}>
+                            <h3 className={`flex-1 min-w-0 text-lg md:text-xl font-semibold text-accent break-words ${isCurrentParagraph ? 'bg-accent-soft -mx-2 px-2 rounded' : ''}`}>
                               {paragraph.replace('### ', '')}
                             </h3>
                           </div>
@@ -890,10 +852,10 @@ export default function ArticleReader({
                       if (paragraph.startsWith('#### ')) {
                          return (
                           <div key={idx} ref={el => { paragraphRefs.current[paragraphIndex] = el; }} className="flex items-start gap-2 group mt-3 mb-1">
-                            <button onClick={() => handleParagraphClick(paragraphIndex)} className="flex-shrink-0 mt-0.5 text-violet-400 hover:text-violet-300">
+                            <button onClick={() => handleParagraphClick(paragraphIndex)} className="flex-shrink-0 mt-0.5 text-accent hover:text-accent">
                               {isCurrentParagraph && !isPaused ? <PauseCircle size={16} /> : <PlayCircle size={16} />}
                             </button>
-                            <h4 className={`flex-1 min-w-0 text-base md:text-lg font-semibold text-gray-200 break-words ${isCurrentParagraph ? 'bg-violet-900/30 -mx-2 px-2 rounded' : ''}`}>
+                            <h4 className={`flex-1 min-w-0 text-base md:text-lg font-semibold text-ink break-words ${isCurrentParagraph ? 'bg-accent-soft -mx-2 px-2 rounded' : ''}`}>
                               {paragraph.replace('#### ', '')}
                             </h4>
                           </div>
@@ -905,7 +867,7 @@ export default function ArticleReader({
                         const imageUrl = paragraph.slice(8, -2); // ...
                         return (
                           <div key={idx} className="my-4">
-                            <img 
+                            <Image unoptimized width={960} height={540} sizes="(max-width: 768px) 100vw, 768px"
                               src={imageUrl} 
                               alt="Article image"
                               className="w-full rounded-lg object-cover max-h-[500px]"
@@ -922,7 +884,7 @@ export default function ArticleReader({
                       if (paragraph.startsWith('*') && paragraph.endsWith('*') && !paragraph.startsWith('**')) {
                         const captionText = paragraph.slice(1, -1);
                         return (
-                          <p key={idx} className="text-sm text-gray-400 italic text-center -mt-2 mb-4">
+                          <p key={idx} className="text-sm text-muted italic text-center -mt-2 mb-4">
                             {captionText}
                           </p>
                         );
@@ -934,17 +896,17 @@ export default function ArticleReader({
 
                       return (
                         <div key={idx} ref={el => { paragraphRefs.current[paragraphIndex] = el; }} className="flex items-start gap-2 group">
-                          <button onClick={() => handleParagraphClick(paragraphIndex)} className="flex-shrink-0 mt-1.5 text-gray-500 hover:text-violet-400">
+                          <button onClick={() => handleParagraphClick(paragraphIndex)} className="flex-shrink-0 mt-1.5 text-muted hover:text-accent">
                             {isCurrentParagraph && !isPaused ? <PauseCircle size={18} /> : <PlayCircle size={18} />}
                           </button>
                           <div className="flex-1 min-w-0">
-                            <p className={`text-gray-300 text-base md:text-lg leading-relaxed break-words select-none ${isCurrentParagraph ? 'bg-violet-900/30 -mx-2 px-2 py-1 rounded text-white' : ''}`}>
+                            <p className={`text-secondary text-base md:text-lg leading-relaxed break-words select-none ${isCurrentParagraph ? 'bg-accent-soft -mx-2 px-2 py-1 rounded text-ink' : ''}`}>
                               {parts.map((part, i) => {
                                 const isBold = part.startsWith('**') && part.endsWith('**');
                                 const textContent = isBold ? part.slice(2, -2) : part;
                                 const words = textContent.split(/(\s+)/);
                                 return (
-                                  <span key={i} className={isBold ? "text-white font-semibold" : ""}>
+                                  <span key={i} className={isBold ? "text-ink font-semibold" : ""}>
                                     {words.map((word, wIdx) => {
                                       if (word.match(/^\s+$/)) return <span key={wIdx}>{word}</span>;
                                       
@@ -981,7 +943,7 @@ export default function ArticleReader({
                               })}
                             </p>
                             {isCurrentParagraph && autoTranslate && (
-                              <div className="text-blue-300 text-base italic mt-2 -mx-2 px-2 py-2 bg-blue-900/20 rounded border-l-2 border-blue-500">
+                              <div className="text-accent text-base italic mt-2 -mx-2 px-2 py-2 bg-accent-soft rounded border-l-2 border-blue-500">
                                 {translationLoading ? <span className="flex items-center gap-2"><Loader2 size={14} className="animate-spin"/> Translating...</span> : (currentTranslation && <span>🇻🇳 {currentTranslation}</span>)}
                               </div>
                             )}
@@ -997,7 +959,7 @@ export default function ArticleReader({
                    <div className="flex justify-center pt-8 pb-4">
                       <button 
                         onClick={checkAnswers}
-                        className="px-8 py-3 bg-violet-600 hover:bg-violet-500 text-white font-semibold rounded-xl shadow-lg shadow-violet-500/20 transition-all transform hover:scale-105"
+                        className="px-8 py-3 bg-blue-600 hover:bg-blue-500 text-on-accent font-semibold rounded-xl shadow-lg shadow-blue-500/20 transition-all transform hover:scale-105"
                       >
                          Check Answers
                       </button>
@@ -1005,11 +967,11 @@ export default function ArticleReader({
                 )}
                 {exerciseMode && showResults && (
                    <div className="flex justify-center pt-8 pb-4">
-                     <div className="bg-gray-800 text-white px-6 py-3 rounded-xl border border-gray-700">
+                     <div className="bg-panel text-ink px-6 py-3 rounded-xl border border-line">
                         <p className="text-center font-medium">Check the colors for your results!</p>
                         <button 
                              onClick={toggleExerciseMode}
-                             className="mt-2 text-violet-400 hover:text-violet-300 text-sm underline"
+                             className="mt-2 text-accent hover:text-accent text-sm underline"
                         >
                             Exit Exercise Mode
                         </button>
@@ -1053,88 +1015,3 @@ export default function ArticleReader({
     </div>
   );
 }
-
-interface WordItemProps {
-  word: string;
-  itemKey: string;
-  isBold: boolean;
-  isHighlighted: boolean;
-  isHidden: boolean;
-  userValue: string;
-  showResults: boolean;
-  exerciseMode: boolean;
-  onInputChange: (key: string, value: string) => void;
-  onWordClick: (word: string, e: React.MouseEvent) => void;
-}
-
-const WordItem = memo(({
-  word,
-  itemKey,
-  isBold,
-  isHighlighted,
-  isHidden,
-  userValue,
-  showResults,
-  exerciseMode,
-  onInputChange,
-  onWordClick
-}: WordItemProps) => {
-  const cleanWord = word.replace(/[.,!?;:()"']/g, '');
-  
-  // Actually, splitting by \s+ keeps punctuation attached. e.g "hello,"
-  // Let's extract prefix/suffix punctuation
-  const match = word.match(/^([^\w]*)([\w'-]+)([^\w]*)$/);
-  
-  if (isHidden && match) {
-    const [, prefix, coreWord, suffix] = match;
-    
-    let statusClass = 'border-gray-500 text-gray-300';
-    if (showResults) {
-      if (userValue.toLowerCase().trim() === coreWord.toLowerCase()) {
-         statusClass = 'border-green-500 text-green-400 bg-green-500/10 font-medium';
-      } else {
-         statusClass = 'border-red-500 text-red-400 bg-red-500/10';
-      }
-    }
-
-    return (
-      <span className="inline-flex items-baseline mx-0.5">
-        {prefix}
-        <span className="relative inline-block">
-           <input 
-             type="text"
-             value={userValue}
-             onChange={(e) => onInputChange(itemKey, e.target.value)}
-             className={`bg-transparent border-b-2 outline-none text-center px-1 py-0 min-w-[30px] transition-colors ${statusClass}`}
-             style={{ width: `${Math.max(coreWord.length, 3) * 10}px` }}
-             autoComplete="off"
-             autoCorrect="off"
-             spellCheck="false"
-           />
-           {showResults && userValue.toLowerCase().trim() !== coreWord.toLowerCase() && (
-             <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-1 px-2 py-1 bg-gray-800 border border-gray-700 text-green-400 text-xs rounded shadow-lg whitespace-nowrap z-10 pointer-events-none">
-               {coreWord}
-             </div>
-           )}
-        </span>
-        {suffix}
-      </span>
-    );
-  }
-
-  return (
-    <span 
-      className={`cursor-pointer hover:bg-violet-500/20 hover:text-violet-300 active:bg-violet-500/40 rounded px-0.5 -mx-0.5 transition-colors ${
-        isHighlighted ? 'text-amber-400 font-bold' : (isBold ? 'text-white font-semibold' : '')
-      }`}
-      onClick={(e) => {
-        if (exerciseMode) return; 
-        onWordClick(cleanWord, e);
-      }}
-    >
-      {word}
-    </span>
-  );
-});
-
-WordItem.displayName = 'WordItem';

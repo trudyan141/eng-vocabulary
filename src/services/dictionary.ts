@@ -1,6 +1,6 @@
-import { DictionaryEntry, Phonetic } from '@/types';
+import { DictionaryEntry } from '@/types';
 
-const DICTIONARY_API_BASE = 'https://api.dictionaryapi.dev/api/v2/entries/en';
+import { fetchJSON } from '@/lib/http';
 
 export interface DictionaryResult {
   success: boolean;
@@ -8,24 +8,23 @@ export interface DictionaryResult {
   error?: string;
 }
 
-export async function lookupWord(word: string): Promise<DictionaryResult> {
+export async function lookupWord(word: string, signal?: AbortSignal): Promise<DictionaryResult> {
   try {
-    const response = await fetch(`${DICTIONARY_API_BASE}/${encodeURIComponent(word.toLowerCase().trim())}`);
+    const { response, data } = await fetchJSON<DictionaryEntry[] & { error?: string }>(`/api/dictionary?word=${encodeURIComponent(word.toLowerCase().trim())}`, { signal }, 9_000);
     
     if (!response.ok) {
       if (response.status === 404) {
         return {
           success: false,
-          error: `Word "${word}" not found in dictionary.`
+          error: data.error || `Word "${word}" not found in dictionary.`
         };
       }
       return {
         success: false,
-        error: `Dictionary lookup failed: ${response.status}`
+        error: data.error || 'The dictionary is unavailable. Please try again.'
       };
     }
 
-    const data: DictionaryEntry[] = await response.json();
     
     if (!data || data.length === 0) {
       return {
@@ -60,7 +59,7 @@ export async function lookupWord(word: string): Promise<DictionaryResult> {
   } catch (error) {
     return {
       success: false,
-      error: `Failed to lookup word: ${error instanceof Error ? error.message : 'Unknown error'}`
+      error: error instanceof Error && error.name === 'TimeoutError' ? 'The dictionary did not respond in time. Please try again.' : 'Could not connect to the dictionary. Check your connection and try again.'
     };
   }
 }

@@ -33,6 +33,7 @@ export async function synthesize(
   apiKey: string,
   config?: VoiceConfig
 ): Promise<Blob> {
+  if(!config?.model?.trim())throw new Error('Chọn model ElevenLabs trong Cài đặt.');
   const voiceId = config?.voiceId || 'EXAVITQu4vr4xnSDxMaL'; // Default: Sarah
   
   const response = await fetch(
@@ -45,7 +46,7 @@ export async function synthesize(
       },
       body: JSON.stringify({
         text,
-        model_id: 'eleven_monolingual_v1',
+        model_id: config.model,
         voice_settings: {
           stability: 0.5,
           similarity_boost: 0.75,

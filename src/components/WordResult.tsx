@@ -69,17 +69,17 @@ export default function WordResult({
       <Card>
         <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
           <div className="space-y-3">
-            <h1 className="text-3xl md:text-4xl font-bold text-white">
+            <h2 className="word-type text-4xl md:text-5xl text-ink">
               {entry.word}
-            </h1>
+            </h2>
             
             {/* IPA Pronunciation Section */}
             <div className="flex flex-wrap gap-3">
               {/* UK Pronunciation */}
-              <div className="flex items-center gap-2 bg-blue-900/20 px-3 py-2 rounded-lg">
-                <span className="text-blue-400 font-medium text-sm">🇬🇧 UK</span>
+              <div className="flex items-center gap-2 bg-accent-soft px-3 py-2 rounded-lg">
+                <span className="text-accent font-medium text-sm">🇬🇧 UK</span>
                 {ukIpa && (
-                  <span className="text-gray-300 text-sm font-mono">{ukIpa}</span>
+                  <span className="text-secondary text-sm font-mono">{ukIpa}</span>
                 )}
                 <SpeakerIcon
                   onClick={handlePlayUK}
@@ -92,9 +92,9 @@ export default function WordResult({
 
               {/* US Pronunciation */}
               <div className="flex items-center gap-2 bg-red-900/20 px-3 py-2 rounded-lg">
-                <span className="text-red-400 font-medium text-sm">🇺🇸 US</span>
+                <span className="text-danger font-medium text-sm">🇺🇸 US</span>
                 {usIpa && (
-                  <span className="text-gray-300 text-sm font-mono">{usIpa}</span>
+                  <span className="text-secondary text-sm font-mono">{usIpa}</span>
                 )}
                 <SpeakerIcon
                   onClick={handlePlayUS}
@@ -108,30 +108,30 @@ export default function WordResult({
 
             {/* Vietnamese Pronunciation */}
             {pronunciationLoading ? (
-              <div className="bg-violet-900/20 border border-violet-500/30 rounded-xl p-3 animate-pulse">
+              <div className="bg-accent-soft border border-blue-500/30 rounded-xl p-3 animate-pulse">
                 <div className="flex items-center gap-2">
-                  <div className="w-4 h-4 border-2 border-violet-400 border-t-transparent rounded-full animate-spin"></div>
-                  <span className="text-violet-400 font-medium text-sm">🇻🇳 Finding pronunciation...</span>
+                  <div className="w-4 h-4 border-2 border-blue-400 border-t-transparent rounded-full animate-spin"></div>
+                  <span className="text-accent font-medium text-sm">🇻🇳 Finding pronunciation...</span>
                 </div>
               </div>
             ) : vietnamesePronunciation ? (
-              <div className="bg-gradient-to-r from-violet-900/30 to-fuchsia-900/30 border border-violet-500/30 rounded-xl p-3">
+              <div className="bg-gradient-to-r from-blue-900/30 to-teal-900/30 border border-blue-500/30 rounded-xl p-3">
                 <div className="flex items-center gap-2 mb-1">
-                  <span className="text-violet-400 font-medium text-sm">🇻🇳 Vietnamese Pronunciation</span>
+                  <span className="text-accent font-medium text-sm">🇻🇳 Vietnamese Pronunciation</span>
                 </div>
-                <p className="text-lg text-violet-200 font-medium">
+                <p className="text-lg text-accent font-medium">
                   &quot;{vietnamesePronunciation}&quot;
                 </p>
                 {stressNote && (
-                  <p className="text-sm text-gray-400 mt-1">
+                  <p className="text-sm text-muted mt-1">
                     ({stressNote})
                   </p>
                 )}
-                <p className="text-xs text-gray-500 mt-2">*Approximate only</p>
+                <p className="text-xs text-muted mt-2">*Approximate only</p>
               </div>
             ) : (
-              <div className="bg-gray-800/30 border border-gray-700/30 rounded-xl p-3">
-                <p className="text-xs text-gray-500">
+              <div className="bg-panel/30 border border-line/30 rounded-xl p-3">
+                <p className="text-xs text-muted">
                   💡 Add Gemini API key in Settings for Vietnamese pronunciation
                 </p>
               </div>
@@ -156,7 +156,7 @@ export default function WordResult({
         <Card key={index}>
           <CardHeader>
             <CardTitle>
-              <span className="capitalize text-violet-400">{meaning.partOfSpeech}</span>
+              <span className="capitalize text-accent">{meaning.partOfSpeech}</span>
             </CardTitle>
           </CardHeader>
           <CardContent>
@@ -165,17 +165,17 @@ export default function WordResult({
                 const translation = definitionTranslations.get(def.definition);
                 return (
                   <li key={defIndex} className="flex gap-3">
-                    <span className="text-violet-400 font-medium">{defIndex + 1}.</span>
+                    <span className="text-accent font-medium">{defIndex + 1}.</span>
                     <div className="flex-1">
-                      <p className="text-gray-200">{def.definition}</p>
+                      <p className="text-ink">{def.definition}</p>
                       {translation && (
-                        <p className="text-emerald-400 text-sm mt-1">
+                        <p className="text-success text-sm mt-1">
                           → {translation}
                         </p>
                       )}
                       {def.example && (
-                        <p className="text-gray-400 text-sm mt-2 italic">
-                          Example: "{def.example}"
+                        <p className="text-muted text-sm mt-2 italic">
+                          Example: &quot;{def.example}&quot;
                         </p>
                       )}
                     </div>
@@ -185,9 +185,9 @@ export default function WordResult({
             </ol>
             
             {meaning.synonyms.length > 0 && (
-              <div className="mt-4 pt-4 border-t border-gray-700">
-                <span className="text-sm text-gray-400">Synonyms: </span>
-                <span className="text-sm text-gray-300">
+              <div className="mt-4 pt-4 border-t border-line">
+                <span className="text-sm text-muted">Synonyms: </span>
+                <span className="text-sm text-secondary">
                   {meaning.synonyms.slice(0, 5).join(', ')}
                 </span>
               </div>
@@ -201,7 +201,7 @@ export default function WordResult({
         <Card>
           <CardHeader>
             <CardTitle>Examples from Dictionary</CardTitle>
-            <span className="text-sm text-gray-400">{examples.length} examples</span>
+            <span className="text-sm text-muted">{examples.length} examples</span>
           </CardHeader>
           <CardContent>
             <div className="space-y-2">
@@ -223,7 +223,7 @@ export default function WordResult({
       {examples.length === 0 && (
         <Card>
           <CardContent className="text-center py-6">
-            <p className="text-gray-400">No example sentences available from the dictionary.</p>
+            <p className="text-muted">No example sentences available from the dictionary.</p>
           </CardContent>
         </Card>
       )}

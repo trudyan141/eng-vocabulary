@@ -1,0 +1,38 @@
+{
+  "taskId": "W4-SETTINGS",
+  "result": "pass",
+  "checks": [
+    "UI",
+    "AUDIO",
+    "DATA"
+  ],
+  "inputs": {
+    "files": {
+      "docs/design/system.md": "5d520011b875ba4dc2817adf24757d27453648fb92a8ecfb086bd685dd578993",
+      "docs/features/settings.md": "3b253e8280bfbb521c9d75b07056b4d38a797e41f9f56736c844a4aa129d2670",
+      "src/app/settings/page.tsx": "39404fee8e95ad484dfc649fb92147856a1ecd3c7540ffbe23d45000e0eab392",
+      "src/components/settings/AppInstallation.tsx": "e065e3e420e98ae3efa42210c709e29ce89d0c91ec502c2656e8d6894cd1c993",
+      "src/components/settings/SupadataSettings.tsx": "adfd3216f8d5dc2342e3f77c7af906381bce27d8e59b377ef4fd23576f65cfcb",
+      "src/components/settings/VoiceProviderSettings.tsx": "33e86312e9175651120fe8a62d7a064e77c0c5a5a6636755456ed61397f1f10e",
+      "src/components/settings/DataManagement.tsx": "c3fb46ac825fc2c0be9acbe397b3537f4e61ff3a135a2142d17e2204adc6793d",
+      "src/components/settings/StorageSettings.tsx": "bfb95a0bf1affc9430917c978a14bf7514b5170b3fbcfe7909a022fc66c516c4",
+      "src/components/settings/SpeakingModeSettings.tsx": "362eb4e8c2ff4ab5794c034b06da5ef7cc3bdb028ea059abbe50c2db4c3ae553",
+      "src/components/settings/ChangelogModal.tsx": "f1a2f48c758eef51e376a7325405432f3fdc63687ace2cb3225cc3edbcad321a",
+      "src/components/settings/AboutSettings.tsx": "18da515271a97349f515fd208e7cb679a0d222acd6f8b06907dc64b27fa461ef",
+      "src/components/settings/AppearanceSettings.tsx": "b9f7130ffdc456fbca3ce79dfc1b24b113393cb80202906847756a5787ac0072",
+      "src/components/settings/AvailableVoices.tsx": "e58c64c26b80c32b72bd51d43aa1102f18740ed84ae6713f171557ce1c548620",
+      "src/components/settings/GeminiSettings.tsx": "cf9a9a45a1018140fb0d222061fdd222ef525957e06b8a868e027f5415134b37",
+      "src/components/InstallPWA.tsx": "52141fb7bb59b119f8fdf26d1b53eea5bee6b22a942922cc4e202f8f835fc968",
+      "public/manifest.json": "05cb97e102a2eb04968f9ace2bfb3054fbced3fc541953ba396eb6e0df8265fa",
+      "public/sw.js": "b347e98c76c462d3efaeacf933005c30b160a0f130eb885f62c8c04354c79085",
+      "package.json": "b502205d5c11bc9fa84f0a69206163fef164f0a7dc4f71efe587b1036456db92",
+      "package-lock.json": "76904d4991911d8b9f489c022a1bc618b5aa13940cab08049b3dec86b154996d"
+    },
+    "head": "426c8883d4ba268edd0e3ffea558a90195f3f074",
+    "runtime": "Node24.19/npm11.6"
+  },
+  "summary": "Sunshine/Sakura/Mint and Night/system preferences, Pami gallery, sound/motion state shared/persisted. Production appearance reload tests mobile+desktop pass; Settings exportv2\u2192clean browser import\u2192completed Skills lesson/reload passes, configured sentinel absent in export. Generated PNG16/32/192/512/apple180/maskable512 plus ICO/SVG from approved kitten. Local fonts52KB; atlas small42KB. HTTPS SW/device installation explicitly manual.",
+  "limits": [
+    "Local implementation/fixtures, live provider/physical devices/HTTPS PWA remain separately unverified unless specified."
+  ]
+}

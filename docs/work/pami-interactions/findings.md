@@ -1,0 +1,2 @@
+# Findings
+FeatureLink uses hard-coded lilac/mint fills and no illustration, unlike current Practice surface cards. FloatingPami click calls only react(hover) and no sound; keyboard uses love. Existing SoundSynthesizer generates sine cues but requires saved soundEffects opt-in. Reuse that one owner with synthesized kitten chirps; explicit Pami sound toggle preserves global mute. Bubble currently always above mascot and can clip at viewport top; clamp both placement and text.

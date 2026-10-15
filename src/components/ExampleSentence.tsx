@@ -17,7 +17,7 @@ export default function ExampleSentenceCard({
   isLoading,
 }: ExampleSentenceCardProps) {
   return (
-    <div className="flex items-start gap-3 p-3 bg-gray-800/30 rounded-xl hover:bg-gray-800/50 transition-colors group">
+    <div className="flex items-start gap-3 p-3 bg-panel/30 rounded-xl hover:bg-panel/50 transition-colors group">
       <SpeakerIcon
         onClick={onPlay}
         isPlaying={isPlaying}
@@ -25,11 +25,11 @@ export default function ExampleSentenceCard({
         size="sm"
       />
       <div className="flex-1 min-w-0">
-        <p className="text-gray-200 text-sm leading-relaxed">
-          "{example.text}"
+        <p className="text-ink text-sm leading-relaxed">
+          &quot;{example.text}&quot;
         </p>
         {example.vietnameseTranslation && (
-          <p className="text-gray-400 text-xs mt-1 italic">
+          <p className="text-muted text-xs mt-1 italic">
             → {example.vietnameseTranslation}
           </p>
         )}

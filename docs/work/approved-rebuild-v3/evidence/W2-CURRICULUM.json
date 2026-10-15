@@ -1,0 +1,24 @@
+{
+  "taskId": "W2-CURRICULUM",
+  "result": "pass",
+  "checks": [
+    "DATA",
+    "GENERATION"
+  ],
+  "inputs": {
+    "files": {
+      "docs/features/roadmap.md": "06aa17453c35167fd4e280256cbd2709ba314208549902fb75584e48787047cc",
+      "src/services/skillAssessment.ts": "c72ee931fa961027719fec8214f4dfa02bcc85df796552bd794f3d263024d3a1",
+      "src/app/skills/roadmap/page.tsx": "c46a6246ee843cce7cc546d417239f323057ebc9ac46070fa369a6a5c669ab22",
+      "src/app/skills/page.tsx": "52d5ecb4a3f589f25c85b54bdc3eac08d9556edfe505c7181643b2e254c6c484",
+      "package.json": "b502205d5c11bc9fa84f0a69206163fef164f0a7dc4f71efe587b1036456db92",
+      "package-lock.json": "76904d4991911d8b9f489c022a1bc618b5aa13940cab08049b3dec86b154996d"
+    },
+    "head": "426c8883d4ba268edd0e3ffea558a90195f3f074",
+    "runtime": "Node24.19/npm11.6"
+  },
+  "summary": "56 days/224 stable exercise IDs and frozen word sets implemented; two curriculum tests pass proving four blocks/60min each, all nine valid type contents, independent skills and target retention. Legacy type adapter supplied. Typecheck passes; metadata API no longer returns fake four-week fallback.",
+  "limits": [
+    "Local implementation/fixtures, live provider/physical devices/HTTPS PWA remain separately unverified unless specified."
+  ]
+}

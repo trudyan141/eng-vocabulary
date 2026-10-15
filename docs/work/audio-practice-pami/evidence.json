@@ -1,0 +1,91 @@
+{
+  "taskId": "audio-practice-pami",
+  "date": "2026-10-15",
+  "head": "426c8883d4ba268edd0e3ffea558a90195f3f074",
+  "branch": "codex/local-app-rebuild",
+  "inputs": {
+    "files": {
+      "src/hooks/useTTS.ts": "308777c6abde8bc99da2f7d3a7d2eb4b9a4657ce33b80ac46be2144ea4e903d5",
+      "src/services/tts/index.ts": "777074bc3aac06105073057462de3584c92e779e640da41c82b93963b21d6c31",
+      "src/services/tts/browser.ts": "cf9fb59ef99a99a0b8d06eb0d66350f1e89f3f05c1bf31c1cc431d891c3df7e2",
+      "src/services/tts/edge.ts": "eeb2c50f34ec98e5de0e70afdfd0d53597088d287a9218d67bd208b45e9eac73",
+      "src/components/skills/AudioPlayer.tsx": "a291fa6674d682bbc6327f2a1176227170c0c5646e64533e5c2d5d1a852c610b",
+      "src/components/manga/FloatingPami.tsx": "d288ac85ca15c3b1a552216010c2f9b58b7939dce631252fc284be308931a904",
+      "src/components/manga/ChibiMascot.tsx": "d0683b3b80a2b16d57f768f9e06ff9ccc84ce99f83707fa6d1dd872c60fb0473",
+      "src/components/skills/PracticeLevels.tsx": "fa1ef838f012fe37d689b2f3d13b030b627029dd8e56853db377ec84e81ddd2b",
+      "src/components/skills/ExerciseRunner.tsx": "dd47e23d4c7fe41105914e4b50eb657e6680922ad181ecdf9f9f957b2cffd54a",
+      "src/components/skills/DiagnosticUI.tsx": "401094af93422c988dff593a440b74a8c6f2aba0e57f23d0023b577e3dc6ddf2",
+      "src/components/settings/GeminiSettings.tsx": "67e419d0770bd57cc49ead27d58ba55fd189b51a1f489d80f179e656f7c7cb76",
+      "src/components/skills/LearningUI.tsx": "dbd4092bb49d3df1838a9e6721379f1d0f3e95c590ba41483587079088f06046",
+      "src/components/PageHeader.tsx": "b98c59b171d2a2af779ec16504c1315e3f2b5b278e8cf823fdb524780b66b24d",
+      "src/app/practice/page.tsx": "e8a7c20b387fd45859e56f5e6932836717f43d3e1b96355ca8a99bb75f84dc77",
+      "src/app/layout.tsx": "3ce2d5049eabff607ca4fcee086fd8ea3037fcb2c056c296bb94e1cbf97db961",
+      "src/app/globals.css": "7966cca7f76a7782d1ec536a7c87d7e31b68bc944dd3949bb7537515f91fe838",
+      "src/lib/learning/curriculum.ts": "17b1ac1f647bc1bdf88c5552e09da6f45634d55ae75274e59d6dd0208c5b731a",
+      "src/lib/learning/curated.ts": "fdcda8dab47f3abb7fd3715190421ed0f1e1f865c9e7a9803fb2dec362e9283b",
+      "src/lib/learning/provider.server.ts": "7f0f8f0e6466f5a48dd640c7ea6e1f4e7060733071c862617d9b768322f368c4",
+      "src/lib/learning/client.ts": "cdd0e1d7455a4e651b12c42915070d6aff3c69b4d3cebcc1c66bed4658f1e1a2",
+      "src/lib/learning/generation.ts": "377ef837d94a8dd53329ffd27f40c43783e516ed2351ecfa8a5edb3dfbab519b",
+      "src/lib/learning/types.ts": "c5ab5064c67d2f04b879ce44643ea750118a6fe287655233048c811731048432",
+      "src/types/index.ts": "413cb8aaf1dd8ddd3b05b5c721caf5bdbc6ecf5d6fa97c71b0a15f3a7d6b3f14",
+      "src/app/api/skills/connection/route.ts": "02c69d389ff6b68552f8831524e95a90d6c0dfedff6539b79fef573ed58f0596",
+      "src/app/api/skills/generate/route.ts": "9f1e0225d37659ef38ad2a9b224517c19ee4f28ff21c997d4ff64033c54556c2",
+      "src/app/api/skills/exercise/route.ts": "0feba524e342e6a776dd46db530f3c4fd62335e08b9da2e08395deec8f2a1c54",
+      "tests/e2e/audio-practice-pami.spec.ts": "145848f896f8ec780eda77145aee0eae96c140ab3d9ed672194bd5fa1a0243cd",
+      "tests/audio-lifecycle.test.ts": "cfae286156e0af3d50d72a0d089215a8da1675aa32fb1ef17e139d3b38491023",
+      "tests/learning-provider.test.ts": "037b5010623375150b584c29c33c9313104218f27bd87c2309651deb30430be5",
+      "tests/practice-levels.test.ts": "7b9046052422399d9cdc46072f6e35bd605f5f0279863b44391fe4649caf6372",
+      "package-lock.json": "76904d4991911d8b9f489c022a1bc618b5aa13940cab08049b3dec86b154996d",
+      "package.json": "b502205d5c11bc9fa84f0a69206163fef164f0a7dc4f71efe587b1036456db92",
+      "next.config.ts": "074b1e5b337880c548b36a98f93a2207800681c04c93da4434294d0cec499c45",
+      "tsconfig.json": "2ec12791b77c229a4e3258f627d489134227d5627145e72746c1e7bf787b57fd"
+    },
+    "manifest": ".local/audio-practice-pami/input-manifest.json",
+    "runtime": "Node24.14.1/npm11.11.0, installed Chrome/Playwright",
+    "build": "a4FaJ0gNalxqWShZ6l3Ts",
+    "mode": "Next16.1.1 Turbopack production, isolated distDir"
+  },
+  "checks": [
+    {
+      "command": "npm run check",
+      "result": "pass",
+      "detail": "docs/typecheck/68 unit tests/lint; final layout-only adjustment subsequently production build+scoped lint+browser verified"
+    },
+    {
+      "command": "NEXT_DIST_DIR=.local/audio-practice-pami/build npm run build",
+      "result": "pass"
+    },
+    {
+      "command": "E2E_BASE_URL=http://127.0.0.1:3125 npx playwright test tests/e2e/audio-practice-pami.spec.ts tests/e2e/audio.spec.ts tests/e2e/learning.spec.ts tests/e2e/diagnostic.spec.ts",
+      "result": "pass",
+      "detail": "39passed/1 intentional skip; all9runners save/reload/restart, assessment/retest, audio/mic cancellation"
+    },
+    {
+      "command": "E2E_BASE_URL=http://127.0.0.1:3125 npx playwright test tests/e2e/audio-practice-pami.spec.ts",
+      "result": "pass",
+      "detail": "final layout11passed/1intentional skip; viewport matrix320/390/430/768/1280 \u00d7 Sunshine/Sakura/Mint/Night; additional final matrix run explicitly awaits saved theme and asserts title collision-free"
+    },
+    {
+      "command": "Live Chrome UI via cua_repl, localhost:3001/settings#gemini-settings and /skills/assessment",
+      "result": "pass",
+      "detail": "Existing redacted key listed accessible model, same key+gemini-3.8-flash synthetic JSON test succeeded after compatible request-format fix; Edge en-US-EmmaNeural playback preparing\u2192playing,1.25restart\u2192playing,Escape\u2192stopped. No credential values accessed or learner content sent."
+    },
+    {
+      "command": "git diff --check",
+      "result": "pass"
+    }
+  ],
+  "artifacts": [
+    ".local/audio-practice-pami/player-390-night.png",
+    ".local/audio-practice-pami/practice-1280-sunshine.png",
+    ".local/audio-practice-pami/audio-stopped.png",
+    ".local/audio-practice-pami/floating-pami.png"
+  ],
+  "limits": [
+    "Viewport emulation, not physical device/microphone/PWA certification",
+    "Live Gemini check is synthetic connection/schema only, not full live generated lesson/rubric acceptance",
+    "Curated CEFR labels are authored targets, not calibrated tests; old saved content preserved with warning",
+    "User follow-up authorizes floating/occasional Pami; existing atlas expresses mood, no newly generated blink asset",
+    "No push/deploy/merge; pre-existing dirty work preserved"
+  ]
+}

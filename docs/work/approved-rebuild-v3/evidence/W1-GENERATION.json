@@ -1,0 +1,25 @@
+{
+  "taskId": "W1-GENERATION",
+  "result": "pass",
+  "checks": [
+    "GENERATION",
+    "DATA"
+  ],
+  "inputs": {
+    "files": {
+      "docs/features/roadmap.md": "06aa17453c35167fd4e280256cbd2709ba314208549902fb75584e48787047cc",
+      "docs/features/skills-data.md": "cf130df0237917b71c2136720b2c0f5de2d46062bc9d67eeb13f65d3fe49fecf",
+      "src/services/skillAssessment.ts": "c72ee931fa961027719fec8214f4dfa02bcc85df796552bd794f3d263024d3a1",
+      "src/app/api/skills/roadmap/route.ts": "58cdf93b4a557fae7e2763ab38ca44a12d239d5de40488259a96f57799bdd0d0",
+      "src/app/skills/roadmap/page.tsx": "c46a6246ee843cce7cc546d417239f323057ebc9ac46070fa369a6a5c669ab22",
+      "package.json": "b502205d5c11bc9fa84f0a69206163fef164f0a7dc4f71efe587b1036456db92",
+      "package-lock.json": "76904d4991911d8b9f489c022a1bc618b5aa13940cab08049b3dec86b154996d"
+    },
+    "head": "426c8883d4ba268edd0e3ffea558a90195f3f074",
+    "runtime": "Node24.19/npm11.6"
+  },
+  "summary": "Four lease/generation integration tests pass: same-tab dedupe, IDB fallback/two owners, expired takeover/late response rejection, cancellation and invalid-content recovery. Canonical content+ready saved atomically, 15s heartbeat/60s lease, Web Locks optional. Typecheck passes; browser multi-tab journey remains covered by W2 acceptance.",
+  "limits": [
+    "Local implementation/fixtures, live provider/physical devices/HTTPS PWA remain separately unverified unless specified."
+  ]
+}

@@ -1,3 +1,4 @@
+import { fetchJSON } from '@/lib/http';
 // Translation service - using free MyMemory API
 const MYMEMORY_API = 'https://api.mymemory.translated.net/get';
 
@@ -6,10 +7,10 @@ export interface TranslationResult {
   translation: string;
 }
 
-export async function translateToVietnamese(text: string): Promise<string> {
+export async function translateToVietnamese(text: string, signal?: AbortSignal): Promise<string> {
   try {
-    const response = await fetch(
-      `${MYMEMORY_API}?q=${encodeURIComponent(text)}&langpair=en|vi`
+    const { response, data } = await fetchJSON<{ responseStatus: number; responseData?: { translatedText?: string } }>(
+      `${MYMEMORY_API}?q=${encodeURIComponent(text)}&langpair=en|vi`, { signal }, 5_000
     );
     
     if (!response.ok) {
@@ -17,7 +18,6 @@ export async function translateToVietnamese(text: string): Promise<string> {
       return '';
     }
 
-    const data = await response.json();
     
     if (data.responseStatus === 200 && data.responseData?.translatedText) {
       return data.responseData.translatedText;

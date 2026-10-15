@@ -1,0 +1,3 @@
+'use client';
+import {useState,useEffect,useCallback} from 'react';
+export function useLearningQuery<T>(loader:()=>Promise<T>){const [data,setData]=useState<T|null>(null),[error,setError]=useState<string|null>(null),[loading,setLoading]=useState(true),[revision,setRevision]=useState(0);useEffect(()=>{let active=true;void loader().then(value=>{if(active){setData(value);setError(null)}}).catch(e=>{if(active)setError(e instanceof Error?e.message:'Không đọc được dữ liệu.')}).finally(()=>{if(active)setLoading(false)});return()=>{active=false}},[loader,revision]);const reload=useCallback(()=>{setLoading(true);setRevision(n=>n+1)},[]);return{data,error,loading,reload}}

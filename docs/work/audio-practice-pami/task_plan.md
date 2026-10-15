@@ -1,0 +1,4 @@
+# Audio, practice level, AI diagnostics and floating Pami · 2026-10-15
+Current user authorization: fix audio/wave synchronization and rate restart/default1.0 with selected settings voice; diagnose saved-key failure and supply password input; explain and expose practice levels; draggable floating Pami with occasional expressions/encouragement.
+Preserve dirty branch codex/local-app-rebuild HEAD426c888 and all learner data/URLs. No delegation or remote publishing. User request supersedes older design prohibition on occasional idle expressions/floating placement, while keeping reduced motion, hide, silent encouragement and unobstructed controls.
+Plan: actual playback-start events → hook/player; safe provider error categorization and key/model check UI; listening vs speaking level selection and honest levelled curated bank; one global draggable companion with keyboard/reset/hide and bounded foreground timers; fixture tests + production browser.

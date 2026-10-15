@@ -50,12 +50,13 @@ export default function ReaderControls({
   const [showVolumeSlider, setShowVolumeSlider] = useState(false);
 
   return (
-    <div className="sticky top-0 z-30 bg-gray-950/95 backdrop-blur-sm border-b border-gray-800/50">
+    <div className="sticky top-0 z-30 bg-background/95 backdrop-blur-sm border-b border-line/50">
       <div className="max-w-3xl mx-auto py-3 px-4 flex items-center justify-between gap-2">
         {onBack && (
           <button
             onClick={onBack}
-            className="flex items-center gap-2 px-4 py-2 bg-violet-600 hover:bg-violet-500 text-white rounded-lg transition-colors"
+            aria-label="Back to reading"
+            className="flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-500 text-on-accent rounded-lg transition-colors"
           >
             <ArrowLeft size={18} />
             <span className="font-medium hidden sm:inline">Back</span>
@@ -68,7 +69,7 @@ export default function ReaderControls({
             {!isSpeaking ? (
               <button
                 onClick={onStartSpeaking}
-                className="flex items-center gap-2 px-3 py-2 bg-green-600 hover:bg-green-500 text-white rounded-lg transition-colors"
+                className="flex items-center gap-2 px-3 py-2 bg-green-600 hover:bg-green-500 text-on-accent rounded-lg transition-colors"
                 title="Read article aloud"
               >
                 <Volume2 size={18} />
@@ -79,7 +80,7 @@ export default function ReaderControls({
                 {isPaused ? (
                   <button
                     onClick={onResumeSpeaking}
-                    className="flex items-center gap-2 px-3 py-2 bg-green-600 hover:bg-green-500 text-white rounded-lg transition-colors"
+                    className="flex items-center gap-2 px-3 py-2 bg-green-600 hover:bg-green-500 text-on-accent rounded-lg transition-colors"
                     title="Resume"
                   >
                     <Play size={18} />
@@ -87,7 +88,7 @@ export default function ReaderControls({
                 ) : (
                   <button
                     onClick={onPauseSpeaking}
-                    className="flex items-center gap-2 px-3 py-2 bg-yellow-600 hover:bg-yellow-500 text-white rounded-lg transition-colors"
+                    className="flex items-center gap-2 px-3 py-2 bg-yellow-600 hover:bg-yellow-500 text-ink rounded-lg transition-colors"
                     title="Pause"
                   >
                     <Pause size={18} />
@@ -95,19 +96,19 @@ export default function ReaderControls({
                 )}
                 <button
                   onClick={onSkipParagraph}
-                  className="flex items-center gap-2 px-3 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-lg transition-colors"
+                  className="flex items-center gap-2 px-3 py-2 bg-blue-600 hover:bg-blue-500 text-on-accent rounded-lg transition-colors"
                   title="Skip to next paragraph"
                 >
                   <SkipForward size={18} />
                 </button>
                 <button
                   onClick={onStopSpeaking}
-                  className="flex items-center gap-2 px-3 py-2 bg-red-600 hover:bg-red-500 text-white rounded-lg transition-colors"
+                  className="flex items-center gap-2 px-3 py-2 bg-red-600 hover:bg-red-500 text-on-accent rounded-lg transition-colors"
                   title="Stop"
                 >
                   <Square size={18} fill="currentColor" />
                 </button>
-                <span className="text-xs text-gray-400 hidden sm:inline ml-1">
+                <span className="text-xs text-muted hidden sm:inline ml-1">
                   {currentDisplayIndex + 1}/{totalParagraphs || '?'}
                 </span>
               </>
@@ -117,23 +118,25 @@ export default function ReaderControls({
             {(isSpeaking || isPaused) && (
               <div className="relative flex items-center gap-1">
                 <button
+                  aria-label="Audio volume controls"
+                  aria-expanded={showVolumeSlider}
                   onClick={() => setShowVolumeSlider(!showVolumeSlider)}
-                  className="flex items-center gap-1 px-2.5 py-2 bg-gray-700 hover:bg-gray-600 text-white rounded-lg transition-colors"
+                  className="flex items-center gap-1 px-2.5 py-2 bg-hover hover:bg-gray-600 text-ink rounded-lg transition-colors"
                 >
-                  {isMuted || volume === 0 ? <VolumeX size={16} className="text-red-400"/> : <Volume2 size={16} />}
+                  {isMuted || volume === 0 ? <VolumeX size={16} className="text-danger"/> : <Volume2 size={16} />}
                   <span className="text-xs hidden sm:inline">{Math.round((isMuted ? 0 : volume) * 100)}%</span>
                 </button>
                 
                 {showVolumeSlider && (
                   <div 
-                    className="absolute left-0 top-full mt-1 z-10 bg-gray-800 border border-gray-700 rounded-lg p-3 shadow-xl flex flex-col items-center gap-2"
+                    className="absolute left-0 top-full mt-1 z-10 bg-panel border border-line rounded-lg p-3 shadow-xl flex flex-col items-center gap-2"
                     onClick={(e) => e.stopPropagation()}
                   >
-                    <button onClick={onToggleMute} className="p-2 hover:bg-gray-700 rounded-lg">
-                      {isMuted ? <VolumeX size={20} className="text-red-400" /> : <Volume2 size={20} className="text-violet-400" />}
+                    <button aria-label={isMuted ? "Unmute audio" : "Mute audio"} onClick={onToggleMute} className="p-2 hover:bg-hover rounded-lg">
+                      {isMuted ? <VolumeX size={20} className="text-danger" /> : <Volume2 size={20} className="text-accent" />}
                     </button>
                     <input
-                      type="range" min="0" max="100"
+                      aria-label="Audio volume" type="range" min="0" max="100"
                       value={Math.round(volume * 100)}
                       onChange={(e) => {
                         const newVolume = parseInt(e.target.value) / 100;
@@ -150,10 +153,12 @@ export default function ReaderControls({
         )}
         
         {/* Auto-translate toggle */}
-        <div className="flex items-center gap-1 bg-gray-800/50 px-2 py-1.5 rounded-lg">
-          <Languages size={14} className="text-gray-400" />
-          <span className="text-xs text-gray-400 hidden sm:inline">VI</span>
+        <div className="flex items-center gap-1 bg-panel/50 px-2 py-1.5 rounded-lg">
+          <Languages size={14} className="text-muted" />
+          <span className="text-xs text-muted hidden sm:inline">VI</span>
           <button
+            aria-label="Translate paragraphs automatically"
+            aria-pressed={autoTranslate}
             onClick={onToggleAutoTranslate}
             className={`relative w-10 h-5 rounded-full transition-colors ${autoTranslate ? 'bg-blue-600' : 'bg-gray-600'}`}
           >
@@ -162,7 +167,7 @@ export default function ReaderControls({
         </div>
         
         {link && (
-          <a href={link} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 px-4 py-2 bg-gray-800 hover:bg-gray-700 text-gray-300 hover:text-white rounded-lg transition-colors">
+          <a aria-label="Open original article" href={link} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 px-4 py-2 bg-panel hover:bg-hover text-secondary hover:text-ink rounded-lg transition-colors">
             <ExternalLink size={16} />
             <span className="text-sm hidden sm:inline">Original</span>
           </a>
@@ -170,11 +175,12 @@ export default function ReaderControls({
         
         {/* Exercise Mode Toggle */}
         <button
+          aria-pressed={exerciseMode}
           onClick={onToggleExerciseMode}
           className={`flex items-center gap-2 px-3 py-2 rounded-lg transition-colors ${
             exerciseMode 
-              ? 'bg-violet-600 text-white' 
-              : 'bg-gray-800 hover:bg-gray-700 text-gray-400 hover:text-white'
+              ? 'bg-blue-600 text-on-accent'
+              : 'bg-panel hover:bg-hover text-muted hover:text-ink'
           }`}
           title="Toggle Exercise Mode"
         >
