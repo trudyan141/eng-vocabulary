@@ -9,8 +9,8 @@ async function openAdventure(page: import('@playwright/test').Page) {
   });
   await page.route('**/api/translate', route => route.fulfill({ status: 503, body: 'Synthetic optional translation failure' }));
   await page.goto('/reading/practice-reading');
-  if (await page.getByTitle('History', { exact: true }).isVisible()) await page.getByTitle('History', { exact: true }).click();
-  await page.getByRole('button', { name: /Synthetic dictionary recovery/ }).click();
+  if (await page.getByRole('button', { name: 'Lịch sử Reading', exact: true }).isVisible()) await page.getByRole('button', { name: 'Lịch sử Reading', exact: true }).click();
+  await page.getByRole('button', { name: /Mở bài Synthetic dictionary recovery/ }).click();
   await page.getByRole('button', { name: 'adventure', exact: true }).click();
   await page.getByRole('button', { name: 'Study', exact: true }).click();
   return page.getByRole('dialog', { name: 'Study adventure', exact: true });

@@ -1,0 +1,74 @@
+{
+  "task": "reading-question-grounding",
+  "result": "pass_local",
+  "branch": "feat/reading-dictation-ui",
+  "head": "8b87ff86bf22d9ed55b200f8d275ba17dabc28bc",
+  "cause": "API delegated UTF16 character counting to model; exact unique quotes with missing/wrong offsets rejected422. Reproduced with synthetic upstream fixture before fix. Original user response body was not inspected or logged.",
+  "fix": "Provider quote+block only; derive exact unique anchors server-side, preserve already-exact offsets, fail closed on absent/wrong-block/ambiguous quotes; explicit CEFR kind composition. No fuzzy matching or schema weakening.",
+  "runtime": {
+    "node": "24.14.1",
+    "npm": "11.11.0",
+    "next": "16.1.1",
+    "buildMode": "webpack production",
+    "buildId": "7ZJGO8Vw714QpVsQfeOj8",
+    "browser": "Chrome155 / Playwright1.64.1"
+  },
+  "checks": [
+    {
+      "command": "npx tsx --test tests/reading-api.test.ts (new regression before fix)",
+      "result": "expected fail422 vs200",
+      "artifact": ".local/reading-question-grounding/red.log"
+    },
+    {
+      "command": "npx tsx --test tests/reading-api.test.ts tests/reading-learning.test.ts tests/reading-storage.test.ts tests/reading-backup.test.ts",
+      "result": "25 passed",
+      "artifact": ".local/reading-question-grounding/tests.log"
+    },
+    {
+      "command": "NEXT_DIST_DIR=.next-reading-question-grounding npm run build -- --webpack",
+      "result": "pass",
+      "artifact": ".local/reading-question-grounding/build.log"
+    },
+    {
+      "command": "E2E_BASE_URL=http://127.0.0.1:3184 npx playwright test tests/e2e/reading-question-grounding.spec.ts tests/e2e/reading-learning.spec.ts",
+      "result": "14 passed; production quiz UI + real API handler invoked in worker with synthetic provider, then persistence/reload; desktop/mobile",
+      "artifact": ".local/reading-question-grounding/e2e.log"
+    },
+    {
+      "command": "npm run check",
+      "result": "pass:222 unit + docs/CSS/typecheck/lint",
+      "artifact": ".local/reading-question-grounding/check.log"
+    }
+  ],
+  "inputHashes": {
+    "src/app/api/reading/questions/route.ts": "35bc98630f43039ba0670f7d904e526c5839860d5b8f7d166ead88c5a68618ec",
+    "src/lib/reading/question-evidence.ts": "acda81e0caed2a23d326aca671d51a69c345a9b285e5ad5ee29b93fe240cb723",
+    "src/lib/reading/schema.ts": "b5171116e9695a4fe938eb4caf41b77b0250e8725670761ef5ddea2a3aa26e55",
+    "src/lib/reading/blocks.ts": "99013d8e0ef82df63d4f564cb9d8c6b9a15f56a1ff40cb5e5ed09d2d931d068d",
+    "src/lib/reading/types.ts": "54c0b00e9ca4fb72522951770733fb5879c37ce8d4dbd1ab1dab7960d2ce2f2e",
+    "src/lib/learning/provider.server.ts": "6ec091d892c7e437272f38d099fa12ba0cd89e66434c11ef2194f899e8819807",
+    "src/components/reading/ReadingWorkspace.tsx": "814a2dc2de0d865db5b55d811ea65bce4addb3e16073a71658035ab5b0c3bcc4",
+    "src/components/reading/ReadingQuiz.tsx": "7af76a253a551930e1792d3f9f006eed8f1c5ed24adaa7b0c96611f46ffa982b",
+    "tests/reading-api.test.ts": "c0270220ac2d61bed3686fb69df34d088599512d1b12841d8b1cea3ef39d2629",
+    "tests/e2e/reading-question-grounding.spec.ts": "6c0be66b9b3f546cec59b0143a8a384ae5876c454ccf4bfbe0095808a288cf28",
+    "tests/e2e/reading-learning.spec.ts": "d346789893d61e3e2c16ef3e58c03fd269eba5d3a44e8fdeaa0768db1a589609",
+    "docs/features/reading.md": "0a184d9659053eccf73a5af67850b7b6df7cdf16215d1034c2107093d06dc426",
+    "docs/work/reading-learning-upgrade/api-contract.md": "2c4cb4f68fa913ebe47ad672476c55e8597e186bfd46c355e550f06983c03137",
+    "package.json": "02cb5302f5718b28d287c11f1c83be4e173fed9d34a4ef2b059a764214c2ddfc",
+    "package-lock.json": "76904d4991911d8b9f489c022a1bc618b5aa13940cab08049b3dec86b154996d",
+    "tsconfig.json": "2ec12791b77c229a4e3258f627d489134227d5627145e72746c1e7bf787b57fd",
+    "next.config.ts": "c5935f5b871fd704a62ee0cb8d3970468ab4f228bbe97d92f9d82b5317848ebf",
+    "playwright.config.ts": "7000274b5ed449a7f83c8c3a00a72ca6d2df376df101d4b05451b2a507c3998f"
+  },
+  "limits": [
+    "No live model request on the user story. Specific original provider rejection category remains uninspected; no learner/provider body or credential logged.",
+    "Evidence covers server quote alignment and schema/persistence; cannot establish semantic correctness of arbitrary generated questions.",
+    "Existing feature evidence remains historical for changed API inputs; RDR05/09 now reference this follow-up."
+  ],
+  "preview": {
+    "userOrigin": "http://localhost:3001",
+    "mode": "existing Turbopack dev in same repo, preserved and not restarted",
+    "agentPreview": "http://127.0.0.1:3178",
+    "modePreview": "current production build, same original preview origin"
+  }
+}

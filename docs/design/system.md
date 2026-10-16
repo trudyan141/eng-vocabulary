@@ -85,3 +85,14 @@ Progress cards show useful learning results without implementation/scoring-ledge
 
 ## Mandatory CSS ownership
 All new UI work and fixes follow [CSS ownership contract](css-ownership.md), including its layer order, component owners, zero-importance/zero-duplicate rule and computed-style/browser checks. `npm run check:css` is included in `npm run check`. Saved-word UK/US IPA stays immediately beneath its respective speaker in the always-visible card header, independently of expansion.
+
+## Feature UI acceptance
+
+Áp dụng cho mọi feature mới hoặc sửa UI, gồm tất cả màn hình con và trạng thái của feature. Mục tiêu là người học biết đang ở đâu, cần làm gì và đi tiếp thế nào, không cần hiểu cấu hình kỹ thuật.
+
+- Settings và tips dùng popup/popover, hoặc tooltip cho giải thích ngắn; không render panel cấu hình/mẹo inline làm đẩy, co, lệch hay đổi chiều rộng nội dung chính. Popup tương tác có tiêu đề, nút đóng, Escape, quản lý focus/khôi phục focus, hỗ trợ touch và keyboard, giới hạn chiều cao/scroll riêng và safe area. Không đặt form/nút tương tác bên trong tooltip. Dùng component popup dùng chung.
+- Mỗi màn có một hành động chính rõ ràng. Chỉ đưa lựa chọn cần cho bước hiện tại ra ngoài; cấu hình nâng cao, công cụ ít dùng và thống kê đặt sau disclosure/menu có nhãn dễ hiểu, mặc định đóng. Không dồn tất cả chức năng vào thanh công cụ hoặc form dài.
+- Giữ mặc định hợp lý, câu chữ ngắn, thứ tự thao tác tuyến tính. Tận dụng component và mẫu tương tác đang dùng; không sinh thêm biến thể chỉ để trang trí. Chức năng cần thiết vẫn tìm được bằng bàn phím/touch.
+- Kiểm tra trực quan setup **và** reader/editor, hỗ trợ, bài tập, tổng kết, lịch sử và dialog liên quan. Không coi build/typecheck hoặc một ảnh setup là đủ nghiệm thu UI.
+- Bắt buộc kiểm tra 320/390/430/768/1280+, zoom200%, chữ Việt/IPA/tên dài, dữ liệu rỗng/nhiều, loading/error/disabled và mở hết panel. Không tràn ngang, cắt chữ/nút, chồng lớp che thao tác, mất vùng cuộn hoặc cố định chiều cao khiến nội dung không tới được.
+- CSS sửa tại owner, có bằng chứng computed geometry/hit testing, ảnh trên build production và kiểm tra focus/keyboard/theme. Chỉ bàn giao manual test khi các màn trong phạm vi đã qua các kiểm tra này; thiếu kiểm chứng phải ghi rõ, không tuyên bố UI hoàn tất.

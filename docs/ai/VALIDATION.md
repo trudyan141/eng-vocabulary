@@ -2,14 +2,24 @@
 
 Read the row for the selected task, not this entire matrix after each edit. Baseline findings F01–F16 and older results are reference, not a pass for new inputs. Run commands from repository root using observed Node 24/npm workflow; see [development](../development.md).
 
+## Scope and token budget
+
+For each change, choose the smallest checks that prove the affected behavior. A small bug starts with its focused regression and relevant callers; it does not automatically require `npm run check`, all unit tests, a build, every browser journey or a performance audit.
+
+Expand only when the changed dependency reaches shared behavior, storage/migration/backup or another high-risk boundary; a failure or unresolved concern suggests wider impact; or the assigned integration/release contract requires it. State the concrete reason before broadening. Required acceptance remains required; a large test count is not a quality target.
+
+After a pass, reuse evidence while affected code/callers/config/fixtures/runtime match. Rerun only impacted checks after a change, not every successful suite. Batch independent checks without duplicate coverage. Save long output under `.local/`; inspect exit status, counts and a short summary first, opening only relevant failure details. Do not dump or repeatedly read full passing logs. Explain limits instead of claiming unrun checks passed.
+
+Docs/rules-only changes use docs/link validation and diff review; no app build, unit or browser suite unless executable behavior also changes. Test execution itself mainly costs machine time; token cost comes from generating tests, tool orchestration and reading output. Optimize all three while preserving meaningful coverage.
+
 ## Commands
 
 | Risk / task checks | Required check and observable acceptance |
 |---|---|
 | DOCS | `npm run check:docs`; `node docs/ai/workflow.mjs check`; `node --test docs/ai/workflow.test.mjs`; `next`; `context TASK_ID`. Check approved pointer, DAG, all current routes, bootstrap bytes and scoped read set. Docs-only changes do not need app build. |
-| TOOLCHAIN | `node --version`, `npm --version`, lock/packageManager/CI agreement; `npm run check` as current baseline. Do not install/regenerate lock merely to gather version. |
-| DATA | `npm run typecheck`; `npm test` including new fake-indexeddb upgrade/backup/transaction tests. Browser isolated v1→new upgrade, corrupt/blocked/quota/failed-save/reload/merge. Existing14tests alone do not cover Skills. DATA-01 / LEARN-03. |
-| PROVIDER | Target schema/client/API tests via `npm test` after adding them; safe fake key assertions, error/deadline/retry/abort. Live request is separate evidence, never log real key. LEARN-01/02, ASSESS-01. |
+| TOOLCHAIN | `node --version`, `npm --version`, lock/packageManager/CI agreement; `npm run check` when establishing/changing the toolchain baseline. Do not install/regenerate lock merely to gather version. |
+| DATA | `npm run typecheck`; affected data tests, including relevant fake-indexeddb upgrade/backup/transaction coverage. Browser isolated v1→new upgrade, corrupt/blocked/quota/failed-save/reload/merge. Existing14tests alone do not cover Skills. DATA-01 / LEARN-03. |
+| PROVIDER | Target schema/client/API test files after adding them; safe fake key assertions, error/deadline/retry/abort. Live request is separate evidence, never log real key. LEARN-01/02, ASSESS-01. |
 | GENERATION | Target unit/integration + browser double click/two same-origin tabs, lease unavailable/expired, pending reload, late response/cancel/stale spec, canonical reuse. LEARN-02. |
 | FLOW | `npm run check`, `npm run build`, production E2E for first full learning journey. Verify records after reload, mock fixture path vs live provider labelled. LEARN-01/03. |
 | ASSESSMENT | Selector/scoring/draft/retest tests + browser device-denied/typed/draft/results→day-one. Audio metrics unsupported=null; history append. ASSESS-01. |

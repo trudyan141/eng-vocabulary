@@ -19,8 +19,8 @@ async function setup(page: import('@playwright/test').Page, liveWordMeaning = fa
     await route.fulfill({ json: {translations:texts.map(()=> 'Bản dịch định nghĩa riêng'),...(texts.length===1?{translated:'Bản dịch định nghĩa riêng'}:{})} });
   });
   await page.goto('/reading/practice-reading');
-  if (await page.getByTitle('History', { exact: true }).isVisible()) await page.getByTitle('History', { exact: true }).click();
-  await page.getByRole('button', { name: /Synthetic word meaning/ }).click();
+  if (await page.getByRole('button', { name: 'Lịch sử Reading', exact: true }).isVisible()) await page.getByRole('button', { name: 'Lịch sử Reading', exact: true }).click();
+  await page.getByRole('button', { name: /Mở bài Synthetic word meaning/ }).click();
 }
 
 async function study(page: import('@playwright/test').Page, word = 'amazing') {
@@ -50,8 +50,9 @@ test('word gloss appears separately from definitions, survives save/reload and n
   await dialog.getByRole('button', { name: 'Save', exact: true }).click();
   await expect(dialog.getByRole('button', { name: 'Saved', exact: true })).toBeDisabled();
   await page.reload();
-  if (await page.getByTitle('History', { exact: true }).isVisible()) await page.getByTitle('History', { exact: true }).click();
-  await page.getByRole('button', { name: /Synthetic word meaning/ }).click();
+  await expect(page.getByRole('heading',{name:'Synthetic word meaning',exact:true})).toBeVisible();
+  if (await page.getByRole('button', { name: 'Lịch sử Reading', exact: true }).isVisible()) await page.getByRole('button', { name: 'Lịch sử Reading', exact: true }).click();
+  await page.getByRole('button', { name: /Mở bài Synthetic word meaning/ }).click();
   await study(page);
   await expect(gloss.getByText('tuyệt vời', { exact: true })).toBeVisible();
   expect(calls).toBe(1);

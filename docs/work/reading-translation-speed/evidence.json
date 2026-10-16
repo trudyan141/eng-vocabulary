@@ -1,0 +1,184 @@
+{
+  "status": "passed-local",
+  "head": "8b87ff86bf22d9ed55b200f8d275ba17dabc28bc",
+  "branch": "feat/reading-dictation-ui",
+  "build": "Lh8k3P7o9X8ZK8IOyvMQI",
+  "runtime": {
+    "node": "24.14.1",
+    "npm": "11.11.0",
+    "browser": "Chrome 155 / Playwright 1.64.1",
+    "mode": "Next webpack production"
+  },
+  "files": {
+    "src/hooks/useParagraphTranslation.ts": "4e4022e3b8ec15f7b2317159b455f31b11f9055e82ad03dce48c7e9a0581a28a",
+    "src/hooks/useSettings.ts": "e33ac6ed55b5988b6b349af125b30b4ef1b1c381f679181caa35febf47900213",
+    "src/components/SettingsProvider.tsx": "0fc5d22e3925e3fbe9fa5bfa0d6ca05ac4355619cb10922311229f95c38a9dd5",
+    "src/components/reading/ArticleReader.tsx": "f24a95392276c76b076821368a53172d04a0627896829c66cc7fd299a28a43d2",
+    "src/components/reading/article/ReaderControls.tsx": "ccc2927cac652780f1016865afb83cfd880e855dc6043fa19d8867f5155cfc12",
+    "src/components/ui/Switch.tsx": "95b690081f8204fa6dce2ae0ee9429d130a78a8232ddd674a62cfd22d6eff882",
+    "src/components/ui/AudioPlaybackStatus.tsx": "a02f56d47703ad47aaead11dc404708ff80f8cf4c9c5dd0bb9e293f854729545",
+    "src/app/reading/practice-reading/page.tsx": "5e28ad5fb5a7abc2edb3a1128e995bbf332b6b9d6de3e1eb5bea643c1cb1e942",
+    "src/components/practice/PracticeWorkspace.tsx": "f1170754063f8194e804bdf295736f22653a70a16173cb3b9f7a614e5edf7a7a",
+    "src/components/practice/practice-workspace.css": "b9b88f92af4306688b98703f412082cf9011e0c65d100c6e4664a93094e3afdf",
+    "src/app/api/translate/route.ts": "96c25896cd30cec4b5deb3e4cc9a6822e13e95d50600a804010b6848f342f3cd",
+    "src/lib/paragraph-translator.ts": "a97ad989224212f11e6b68d0ac554fc3bacdb9a409d409b55e566e26feca502c",
+    "src/lib/translation-response.ts": "a155b9997e501feb6cab3a2fa7066f07e4896069d7b7a9e8ada1adfcd3216244",
+    "src/lib/http.ts": "83ec3e406fa406ac6c8fee1c80a398dea0bc649dc3241bcf42ca89d5b3ef9b3e",
+    "src/lib/learning/provider.server.ts": "6ec091d892c7e437272f38d099fa12ba0cd89e66434c11ef2194f899e8819807",
+    "src/services/translation.ts": "f8bb875f594b71afa6ff440054ff854489a1e9fb338b5bf98c5851717f27447f",
+    "src/services/model-fallback.ts": "78b476dd29f012005b9aa99f36791cec93688e7d32999d1e158525851f917368",
+    "src/services/tts/index.ts": "ce3b8bb608c2114c56c88a78c74d087ac39090b6fb4d1de6399a6b6d7f3577f2",
+    "src/services/tts/browser.ts": "70f3f3356a09f15b703d3500d7bd45b70f169bd15f056247b3eb7ec63782d64a",
+    "src/services/tts/edge.ts": "f3268ab7cc1c7d1aabde97a9913927439569516c63f0aeb690851a77ed24a5e9",
+    "src/services/storage.ts": "b9e4e5569d62a0a14291b3f14ad81b8c5f0eae06fe1fa219aaff1a1cf192d166",
+    "src/constants/skills-models.ts": "f49b155260d51ac34c4b0c3c61bba7b8306b5f0dfa0083bf9c683a0fa5e3becb",
+    "src/constants/settings.ts": "3145fcd9c56371166ea94e1842a470c210279471ff7b49471a56f961b02cecf0",
+    "tests/reading-translation.test.ts": "a8d5ac2d130570bfddefb285c24ecaf73263a279b1b90c8144b86e75d606c0fb",
+    "tests/paragraph-translator.test.ts": "654aa1b6569a485b925819eb7a5c1b8c43bbc908e77bb6cee1bd0e03268bdf3c",
+    "tests/translation-fallback.test.ts": "ef1c369f5053c05ed046df4933e91376e253f4f2bc8ded86b0adf5e7e287d69d",
+    "tests/model-fallback.test.ts": "fd7b0f763936cf7fc5c355806712f17c6888e1d51f259c554303c0996c5d1d89",
+    "tests/word-meaning.test.ts": "ebaba7420d79d59c9f43684831ebef67bb5038db068f5dc98d5464bed6d91f45",
+    "tests/e2e/reading-translation-speed.spec.ts": "bf116f5de187c1dee9fc7e5ff54a39a3f960c98b6cbdcc16614efae842f5f61d",
+    "tests/e2e/reading-word-meaning.spec.ts": "de6a3623c3cb42e861660277593aad3111b8b964fae9c70c1711886abee48983",
+    "package.json": "02cb5302f5718b28d287c11f1c83be4e173fed9d34a4ef2b059a764214c2ddfc",
+    "package-lock.json": "76904d4991911d8b9f489c022a1bc618b5aa13940cab08049b3dec86b154996d",
+    "next.config.ts": "c5935f5b871fd704a62ee0cb8d3970468ab4f228bbe97d92f9d82b5317848ebf",
+    "playwright.config.ts": "7000274b5ed449a7f83c8c3a00a72ca6d2df376df101d4b05451b2a507c3998f",
+    "tsconfig.json": "2ec12791b77c229a4e3258f627d489134227d5627145e72746c1e7bf787b57fd",
+    "docs/features/reading.md": "a9c98c50efa78a0a8a4ba070a975069a2527b975f3c092f640e504d0accca13e",
+    "docs/README.md": "bec79e8dbc91de6a951c94ff2076a4fb66c47ca94de4bd6f9253358f51efe37d",
+    "docs/work/reading-translation-speed/progress.md": "8ef5c4c8080a129049d51585123f140a5169ccad629954c074addc12f6e1f8b4"
+  },
+  "checks": [
+    {
+      "command": "npm run check",
+      "result": "pass; 194 tests, docs/CSS/typecheck/lint",
+      "log": ".local/reading-translation-speed/check-audio.log"
+    },
+    {
+      "command": "NEXT_DIST_DIR=.next-reading-translation-audio npm run build -- --webpack",
+      "result": "pass",
+      "log": ".local/reading-translation-speed/build-audio.log"
+    },
+    {
+      "command": "E2E_BASE_URL=http://127.0.0.1:3179 npx playwright test tests/e2e/reading-translation-speed.spec.ts tests/e2e/reading-word-meaning.spec.ts",
+      "result": "12 passed / 2 live skipped",
+      "log": ".local/reading-translation-speed/audio-e2e.log"
+    },
+    {
+      "command": "E2E_BASE_URL=http://127.0.0.1:3179 npx playwright test tests/e2e/reading-translation-speed.spec.ts --repeat-each=3",
+      "result": "12 passed",
+      "log": ".local/reading-translation-speed/audio-measure.log"
+    },
+    {
+      "command": "npm run check:docs; npm run typecheck after removing generated Next include entries",
+      "result": "pass",
+      "logs": [
+        ".local/reading-translation-speed/docs.log",
+        ".local/reading-translation-speed/final-typecheck.log"
+      ]
+    },
+    {
+      "command": "HTTP /reading/practice-reading on owned port 3178; git diff --check",
+      "result": "200; pass"
+    }
+  ],
+  "regressions": {
+    "baselineLookahead": ".local/reading-translation-speed/baseline.log",
+    "apiReasoning": ".local/reading-translation-speed/route-red.log",
+    "terminalFallback": ".local/reading-translation-speed/fallback-red.log",
+    "prematureAdvance": ".local/reading-translation-speed/advance-red.log",
+    "cause": "Audio rejection was caught and paragraph loop continued; only successful completion may advance now."
+  },
+  "syntheticMeasurements": {
+    "fixtureDelayMs": 600,
+    "profiles": {
+      "mobile": "390x844 touch emulation",
+      "desktop": "1280x900"
+    },
+    "throttling": "No CPU/network throttling; fixed mocked translation delay; two browser workers; fresh isolated context per run",
+    "results": {
+      "mobile": {
+        "runs": [
+          {
+            "coldMs": 885,
+            "warmedMs": 129,
+            "fixtureDelayMs": 600,
+            "requests": 5
+          },
+          {
+            "coldMs": 846,
+            "warmedMs": 136,
+            "fixtureDelayMs": 600,
+            "requests": 5
+          },
+          {
+            "coldMs": 852,
+            "warmedMs": 119,
+            "fixtureDelayMs": 600,
+            "requests": 5
+          }
+        ],
+        "coldMedianMs": 852,
+        "coldRangeMs": [
+          846,
+          885
+        ],
+        "warmMedianMs": 129,
+        "warmRangeMs": [
+          119,
+          136
+        ]
+      },
+      "desktop": {
+        "runs": [
+          {
+            "coldMs": 839,
+            "warmedMs": 130,
+            "fixtureDelayMs": 600,
+            "requests": 5
+          },
+          {
+            "coldMs": 856,
+            "warmedMs": 128,
+            "fixtureDelayMs": 600,
+            "requests": 5
+          },
+          {
+            "coldMs": 889,
+            "warmedMs": 120,
+            "fixtureDelayMs": 600,
+            "requests": 5
+          }
+        ],
+        "coldMedianMs": 856,
+        "coldRangeMs": [
+          839,
+          889
+        ],
+        "warmMedianMs": 128,
+        "warmRangeMs": [
+          120,
+          130
+        ]
+      }
+    },
+    "scope": "Cold/current versus warmed next within fixed synthetic sessions; not live API latency or field performance"
+  },
+  "acceptance": [
+    "VI off does not translate",
+    "Current then one upcoming paragraph only",
+    "Reused validated translations; terminal failures do not discover models",
+    "Immediate retry after cancellation; no stale overwrite",
+    "Toggling VI/translation completion does not advance audio",
+    "Interrupted utterance stops without skipping; genuine end advances",
+    "Word meaning save/reload, retry and stale recovery preserved"
+  ],
+  "limits": [
+    "No live Gemini/key or physical-device voice acceptance",
+    "Original real-engine interruption trigger not observed; reproduced cancellation handling with controlled utterance error",
+    "First uncached paragraph depends on provider; one unused upcoming paragraph may be requested when VI enabled",
+    "No CSS/storage schema changes, no learner data or credentials logged",
+    "Existing Reading/Dictation UI work preserved; no commits/push/deploy"
+  ]
+}

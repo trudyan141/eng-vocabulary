@@ -1,3 +1,4 @@
+import type { ReadingStored, ReadingLease } from '@/lib/reading/types';
 import { openDB, DBSchema, IDBPDatabase } from 'idb';
 import { STORES, type StoreMap, type SkillStore } from '@/lib/learning/types';
 export type LearningSchema = { [K in SkillStore]: { key: string; value: StoreMap[K]; indexes: { 'by-created': number } } };
@@ -5,6 +6,8 @@ import { DEFAULT_SETTINGS } from '@/constants/settings';
 import { SavedWord, FlashcardState, AppSettings, AudioCacheEntry, TTSProvider } from '@/types';
 
 export interface VocabularyDB extends DBSchema, LearningSchema {
+  readingLearning: {key:string; value:ReadingStored; indexes:{'by-updated':number}};
+  readingGeneration: {key:string; value:ReadingLease; indexes:{'by-updated':number}};
   words: {
     key: string;
     value: SavedWord;
@@ -27,7 +30,7 @@ export interface VocabularyDB extends DBSchema, LearningSchema {
 }
 
 const DB_NAME = 'vocabulary-app';
-const DB_VERSION = 2;
+const DB_VERSION = 3;
 
 let dbInstance: IDBPDatabase<VocabularyDB> | null = null;
 let opening: Promise<IDBPDatabase<VocabularyDB>> | null = null;
@@ -38,12 +41,19 @@ export async function getDB(): Promise<IDBPDatabase<VocabularyDB>> {
  let abandoned=false;
  let timer: ReturnType<typeof setTimeout>;
  const request=openDB<VocabularyDB>(DB_NAME, DB_VERSION, {
-  upgrade(db) {
+  upgrade(db,_oldVersion,_newVersion,transaction) {
    if(!db.objectStoreNames.contains('words')){const s=db.createObjectStore('words',{keyPath:'id'});s.createIndex('by-word','word');s.createIndex('by-date','createdAt')}
    if(!db.objectStoreNames.contains('flashcards')){const s=db.createObjectStore('flashcards',{keyPath:'wordId'});s.createIndex('by-due','dueDate')}
    if(!db.objectStoreNames.contains('audioCache')){const s=db.createObjectStore('audioCache',{keyPath:'id'});s.createIndex('by-date','createdAt')}
    if(!db.objectStoreNames.contains('settings'))db.createObjectStore('settings',{keyPath:'id'});
+   for(const name of ['readingLearning','readingGeneration'] as const)if(!db.objectStoreNames.contains(name)){const s=db.createObjectStore(name,{keyPath:'id'});s.createIndex('by-updated','updatedAt')}
    for(const name of STORES)if(!db.objectStoreNames.contains(name)){const s=db.createObjectStore(name,{keyPath:'id'});s.createIndex('by-created','createdAt')}
+   const words=transaction.objectStore('words');if(!words.indexNames.contains('by-word'))words.createIndex('by-word','word');if(!words.indexNames.contains('by-date'))words.createIndex('by-date','createdAt');
+   const cards=transaction.objectStore('flashcards');if(!cards.indexNames.contains('by-due'))cards.createIndex('by-due','dueDate');
+   const audio=transaction.objectStore('audioCache');if(!audio.indexNames.contains('by-date'))audio.createIndex('by-date','createdAt');
+   for(const name of ['readingLearning','readingGeneration'] as const){const store=transaction.objectStore(name);if(!store.indexNames.contains('by-updated'))store.createIndex('by-updated','updatedAt')}
+   for(const name of STORES){const store=transaction.objectStore(name);if(!store.indexNames.contains('by-created'))store.createIndex('by-created','createdAt')}
+
   },
   blocked(){if(typeof window!=='undefined'&&window.dispatchEvent)window.dispatchEvent(new Event('learning-storage-blocked'))},
   blocking(){closeDB()}, terminated(){dbInstance=null;opening=null;}

@@ -26,6 +26,12 @@ export interface VocabularyWord {
 }
 
 export interface GeneratedStory {
+  readingSpec?: import('@/lib/reading/types').ReadingSpec;
+  contentHash?: string;
+  actualWordCount?: number;
+  estimatedDurationMinutes?: number;
+  materialSource?: 'ai'|'curated';
+  curatedId?: string;
   id: string;
   title: string;
   content: string; // The story text with paragraphs (for story mode)

@@ -2,7 +2,7 @@
 
 ## Đầu ra của lượt hiện tại
 
-Chuyển kế hoạch khảo sát thành hợp đồng có thể giao Codex: startup, scope, UI/audio, learning, API, data, packet từng task, ledger và validation. Chỉ chỉnh docs; giữ nguyên code và dữ liệu học.
+Người dùng đã giao triển khai local toàn bộ RDR-00..09 rồi manual test. Giữ dữ liệu cũ và công việc UI/audio có sẵn; trạng thái thực theo ledger/evidence. Yêu cầu bổ sung: tất cả màn hình đơn giản, ít cấu hình, settings/tips trong popup/tooltip và không đổi layout chính.
 
 ## Phân chia triển khai
 
@@ -12,13 +12,13 @@ Thứ tự chính: RDR-00 → 01 → 02 → 03 → 04 → 05 → 06 → 07 → 0
 
 RDR-00 có bản xem trước ba màn hình và quyết định triển khai dựa trên code mới nhất. Khi người dùng đã giao implement, việc tạo bản xem trước và lựa chọn chi tiết thường lệ nằm trong phạm vi đó, không tạo vòng xin phép sau mỗi task. Chỉ hỏi nếu có mâu thuẫn sản phẩm/dữ liệu không giải được từ hợp đồng.
 
-## Điều kiện hoàn tất tài liệu
+## Điều kiện tài liệu
 
 - START dẫn tới đúng checkpoint, ledger và một task đầu tiên; đường dẫn nội bộ tồn tại.
 - Mọi task có dependencies, sourcePaths, contract, acceptance ID và check tương ứng; DAG không chu trình; mọi acceptance ID được định nghĩa trong packet.
 - Quyết định dữ liệu, API, chấm điểm, offline/error và quyền triển khai không mâu thuẫn nhau.
-- `npm run check:docs` đạt; review diff chỉ thay docs theo yêu cầu. Snapshot chuẩn bị ghi input hash và giới hạn, không làm evidence hoàn tất task ứng dụng.
+- `npm run check:docs` đạt; review diff bảo toàn code/dữ liệu có sẵn và docs khớp implementation. Snapshot chuẩn bị ghi input hash và giới hạn, không làm evidence hoàn tất task ứng dụng.
 
-## Điều kiện hoàn tất sản phẩm sau này
+## Điều kiện hoàn tất local
 
 RDR-00..09 đều `done` với evidence phù hợp. Kết luận bàn giao ghi rõ live/device/PWA/hiệu quả học tập chưa chứng minh nếu chưa làm. Task `partial` không tự chuyển `done` vì đã viết code. Các tuyên bố “tăng band”, “CEFR chính xác” hay “offline toàn app” nằm ngoài phạm vi.

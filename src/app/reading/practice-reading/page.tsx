@@ -1,430 +1,50 @@
 'use client';
-
-import { useState, useEffect, useRef, useCallback } from 'react';
-import { useRouter } from 'next/navigation';
-import { useSettings } from '@/hooks/useSettings';
-// Service imports can be reduced since ArticleReader handles TTS
-import { stopCurrentAudio } from '@/services/tts'; 
-import { 
-  GeneratedStory, 
-  ReadingHistoryItem,
-  ReadingMode,
-} from '@/types/reading';
-import { 
-  Send, Loader2, Plus, 
-  X, Trash2, CheckCircle, Circle, MessageSquare, BookOpen, ArrowLeft, History
-} from 'lucide-react';
-import Link from 'next/link';
+import {useCallback,useEffect,useRef,useState} from 'react';
+import Popup from '@/components/ui/Popup';
+import Button from '@/components/ui/Button';
+import {BookOpen,MessageSquare} from 'lucide-react';
 import dynamic from 'next/dynamic';
-const ArticleReader = dynamic(() => import('@/components/reading/ArticleReader'));
-import { parseGeneratedReadingStory } from '@/lib/reading-response';
-
-import { READING_STORAGE_KEY, loadReadingHistory as loadHistory, saveReadingStory as saveToHistory, loadReadingStory as loadStoryById, deleteReadingStory as deleteStory } from '@/services/readingStorage';
-
-// Suggested prompts - organized by mode
-const SUGGESTED_STORY_PROMPTS = [
-  '📚 Self-help story 5 min B1',
-  '🌍 World travel A2 3 min',
-  '🔬 Science article B2',
-  '📖 Random story for me',
-  '💼 Business English C1',
-];
-
-const SUGGESTED_CONVERSATION_PROMPTS = [
-  '☕ Coffee shop chat A2 3 min',
-  '🏢 Job interview B2 5 min',
-  '✈️ Airport check-in A1 2 min',
-  '🛒 Shopping conversation B1',
-  '🎓 Study group discussion C1',
-];
-
-export default function PracticeReadingPage() {
-  const router = useRouter();
-  const [history, setHistory] = useState<ReadingHistoryItem[]>([]);
-  const [currentStory, setCurrentStory] = useState<GeneratedStory | null>(null);
-  const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [inputText, setInputText] = useState('');
-  const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [mode, setMode] = useState<ReadingMode>('story');
-  
-  const { settings, loading:settingsLoading } = useSettings();
-  const inputRef = useRef<HTMLTextAreaElement>(null);
-
-  // Load history on mount
-  useEffect(() => {
-    setHistory(loadHistory());
-  }, []);
-
-  // Generate story
-  const handleGenerate = useCallback(async (prompt?: string) => {
-    if(settingsLoading){setError('Đang đọc Cài đặt. Hãy thử lại sau khi tải xong.');return}
-    const text = prompt || inputText.trim();
-    if (!text && !prompt) return;
-
-    setIsLoading(true);
-    setError(null);
-    setCurrentStory(null);
-    stopCurrentAudio();
-
-    try {
-      const response = await fetch('/api/reading/generate', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'x-gemini-key': settings.geminiApiKey || '',
-          'x-gemini-model': settings.geminiSkillsModel || '',
-        },
-        body: JSON.stringify({ prompt: text, mode }),
-      });
-
-      const data = await response.json();
-
-      if (!response.ok || !data?.success) {
-        throw new Error(typeof data?.error === 'string' ? data.error : 'Failed to generate story');
-      }
-
-      const storyWithDate = {
-        ...parseGeneratedReadingStory(data.story, mode),
-        createdAt: new Date().toISOString()
-      };
-
-      saveToHistory(storyWithDate);
-      setCurrentStory(storyWithDate);
-      setHistory(loadHistory());
-      setInputText('');
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to generate story');
-    } finally {
-      setIsLoading(false);
-    }
-  }, [inputText, settings.geminiApiKey, settings.geminiSkillsModel, settingsLoading, mode]);
-
-  // Load story from history
-  const handleLoadStory = useCallback((id: string) => {
-    stopCurrentAudio();
-    setError(null);
-    setSidebarOpen(false);
-    const story = loadStoryById(id);
-    try {
-      setCurrentStory(parseGeneratedReadingStory(story));
-    } catch {
-      setCurrentStory(null);
-      setError('Bài đọc đã lưu thiếu nội dung hoặc sai định dạng. Dữ liệu cũ vẫn được giữ; hãy thử tạo bài mới.');
-    }
-  }, []);
-
-  // New story
-  const handleNewStory = useCallback(() => {
-    setCurrentStory(null);
-    setError(null);
-    stopCurrentAudio();
-    setInputText('');
-    setSidebarOpen(false);
-  }, []);
-
-  const handleDelete = useCallback((e: React.MouseEvent, id: string) => {
-    e.stopPropagation();
-    if (confirm('Delete this story?')) {
-      const updated = deleteStory(id);
-      setHistory(updated);
-      if (currentStory?.id === id) {
-        handleNewStory();
-      }
-    }
-  }, [currentStory, handleNewStory]);
-
-  const handleToggleRead = useCallback((e: React.MouseEvent, id: string) => {
-    e.stopPropagation();
-    setHistory(prev => {
-      const updated = prev.map(item => {
-        if (item.id === id) {
-          const isCurrentlyRead = item.progress === 100;
-          const newIsRead = !isCurrentlyRead;
-          return { 
-            ...item, 
-            isRead: newIsRead,
-            progress: newIsRead ? 100 : 0 
-          };
-        }
-        return item;
-      });
-      localStorage.setItem(READING_STORAGE_KEY, JSON.stringify(updated));
-      return updated;
-    });
-  }, []);
-
-  // Update reading progress
-  const handleProgressUpdate = useCallback((progress: number) => {
-    if (!currentStory) return;
-    
-    setHistory(prev => {
-      const updated = prev.map(item => {
-        if (item.id === currentStory.id) {
-          // Sync isRead strictly with progress
-          const isRead = progress === 100;
-          return { ...item, progress, isRead };
-        }
-        return item;
-      });
-      localStorage.setItem(READING_STORAGE_KEY, JSON.stringify(updated));
-      return updated;
-    });
-  }, [currentStory]);
-
-  return (
-    <div className="study-shell">
-      {/* Sidebar */}
-      <div className={`fixed inset-y-0 left-0 z-50 w-72 bg-surface border-r border-line transform transition-transform duration-300 ${
-        sidebarOpen ? 'translate-x-0 visible' : '-translate-x-full invisible lg:visible'
-      } lg:relative lg:translate-x-0`}>
-        <div className="flex flex-col h-full p-4">
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="text-lg font-semibold text-ink">History</h2>
-            <button data-intent="secondary"
-              onClick={() => setSidebarOpen(false)}
-              aria-label="Close history"
-              className="lg:hidden p-1 text-muted hover:text-ink"
-            >
-              <X size={20} />
-            </button>
-          </div>
-          
-          {/* Added separators as requested */}
-          <hr className="border-line mb-4" />
-          
-          <button data-intent="primary"
-            onClick={handleNewStory}
-            className="w-full mb-4 py-3 px-4 bg-blue-600 hover:bg-blue-500 text-on-accent rounded-xl font-medium flex items-center justify-center gap-2 transition-colors"
-          >
-            <Plus size={20} />
-            New Reading
-          </button>
-
-          <hr className="border-line mb-4" />
-
-          <div className="flex-1 overflow-y-auto space-y-2">
-            {history.map((item) => {
-              const isItemRead = item.progress === 100;
-              return (
-              <div 
-                key={item.id}
-                className="relative group"
-              >
-                <button data-intent="secondary"
-                  onClick={() => handleLoadStory(item.id)}
-                  className={`w-full p-3 pr-10 text-left rounded-xl border transition-colors ${
-                    currentStory?.id === item.id
-                      ? 'bg-blue-500/20 border-blue-500/50'
-                      : 'bg-panel/50 border-line hover:bg-panel'
-                  }`}
-                >
-                  <p className="text-sm text-ink font-medium truncate">{item.title}</p>
-                  <div className="flex items-center gap-2 mt-1 text-xs text-muted">
-                    <span className={`px-1.5 py-0.5 rounded ${item.mode === 'conversation' ? 'bg-blue-600' : 'bg-hover'}`}>
-                      {item.mode === 'conversation' ? '💬' : '📖'} {item.cefrLevel}
-                    </span>
-                    <span>{item.duration} min</span>
-                  </div>
-                  {/* Progress bar */}
-                  {item.progress !== undefined && item.progress > 0 && (
-                    <div className="mt-2 w-full h-1 bg-hover rounded-full overflow-hidden">
-                      <div 
-                        className="h-full bg-green-500 transition-all duration-300"
-                        style={{ width: `${item.progress}%` }}
-                      />
-                    </div>
-                  )}
-                  {item.progress !== undefined && item.progress > 0 && (
-                    <div className="mt-0.5 text-[10px] text-success text-right">
-                       {item.progress}%
-                    </div>
-                  )}
-                </button>
-                
-                {/* Mark as Read Toggle - Always visible at top right */}
-                <button data-intent="secondary"
-                  onClick={(e) => handleToggleRead(e, item.id)}
-                  className={`absolute right-2 top-2 p-1.5 rounded-full transition-all ${
-                    isItemRead 
-                      ? 'text-green-500 hover:bg-green-500/10' 
-                      : 'text-subtle hover:text-muted hover:bg-panel'
-                  }`}
-                  title={isItemRead ? "Mark as unread" : "Mark as read"}
-                >
-                  {isItemRead ? <CheckCircle size={16} /> : <Circle size={16} />}
-                </button>
-
-                {/* Delete Action - Visible on hover, bottom right */}
-                <button data-intent="danger"
-                  onClick={(e) => handleDelete(e, item.id)}
-                  className="absolute right-2 bottom-2 p-1.5 text-muted hover:text-danger hover:bg-red-500/10 rounded-lg opacity-0 group-hover:opacity-100 transition-all backdrop-blur-sm"
-                  title="Delete story"
-                >
-                  <Trash2 size={14} />
-                </button>
-              </div>
-              );
-            })}
-            {history.length === 0 && (
-              <p className="text-center text-muted text-sm py-4">No stories yet</p>
-            )}
-          </div>
-        </div>
-      </div>
-
-      {/* Overlay for mobile */}
-      {sidebarOpen && (
-        <div 
-          className="fixed inset-0 bg-black/50 z-40 lg:hidden"
-          onClick={() => setSidebarOpen(false)}
-        />
-      )}
-
-      {/* Main content */}
-      <div className="flex-1 flex flex-col h-full relative overflow-y-auto">
-
-        
-        {currentStory ? (
-          <ArticleReader 
-            title={currentStory.title}
-            content={currentStory.content}
-            source={`AI Generated • ${currentStory.cefrLevel}${currentStory.mode === 'conversation' ? ' • Conversation' : ''}`}
-            author="Gemini AI"
-            pubDate={currentStory.createdAt}
-            imageUrl={currentStory.imageUrl}
-            onBack={() => {
-              // Open sidebar on mobile when back is clicked? 
-              // Or just return to "New Story" view?
-              // The user might expect "Back" to go to list, but we have a sidebar.
-              // Let's make "Back" go to the specific "Start New" view (handleNewStory).
-              handleNewStory();
-            }}
-            isLoading={false}
-            highlightedWords={currentStory.vocabularyWords?.map(v => v.word) || []}
-            vocabulary={currentStory.vocabularyWords}
-            onProgressUpdate={handleProgressUpdate}
-            mode={currentStory.mode}
-            voicePair={currentStory.voicePair}
-            conversationLines={currentStory.conversationLines}
-            cefrLevel={currentStory.cefrLevel}
-          />
-        ) : (
-          <div className="flex-1 flex flex-col pt-4">
-             {/* Header for mobile menu and navigation */}
-             <div className="px-4 pb-2 flex items-center gap-2">
-                <button data-intent="secondary"
-                  onClick={() => router.push('/reading')}
-                  className="p-2 text-muted hover:text-ink transition-colors"
-                  title="Back to Reading"
-                >
-                  <ArrowLeft size={24} />
-                </button>
-                <button data-intent="secondary"
-                  onClick={() => setSidebarOpen(true)}
-                  className="p-2 text-muted hover:text-ink transition-colors lg:hidden"
-                  title="History"
-                >
-                  <History size={24} />
-                </button>
-             </div>
-
-             <div className="flex-1 flex flex-col items-center justify-center px-4 py-8">
-              <div className="w-full max-w-2xl">
-                <div className="text-center mb-8">
-                  <h1 className="text-3xl md:text-4xl font-bold text-ink mb-2">
-                    What would you like to read?
-                  </h1>
-                  <p className="text-muted max-w-md mx-auto">
-                    Describe what you want to read. Include level (A1-C2, IELTS), duration, or topic.
-                  </p>
-                </div>
-
-                {/* API Key Warning */}
-                {!settings.geminiApiKey && (
-                  <div className="mb-6 p-4 bg-amber-500/10 border border-amber-500/30 rounded-xl">
-                    <div className="flex items-start gap-3">
-                      <span className="text-warning text-xl">⚠️</span>
-                      <div>
-                        <p className="text-warning font-medium">Gemini API Key Required</p>
-                        <p className="text-warning text-sm mt-1">
-                          To generate AI stories, please add your Gemini API key in{' '}
-                          <Link href="/settings#gemini-settings" className="underline hover:text-warning font-medium">
-                            Settings
-                          </Link>.
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                )}
-
-                {/* Mode Selector */}
-                <div className="flex justify-center mb-6">
-                  <div className="practice-mode-tabs" role="group" aria-label="Reading mode">
-                    <button data-intent="ghost" type="button" aria-pressed={mode === 'story'} onClick={() => setMode('story')}><BookOpen size={18} />Story</button>
-                    <button data-intent="ghost" type="button" aria-pressed={mode === 'conversation'} onClick={() => setMode('conversation')}><MessageSquare size={18} />Conversation</button>
-                  </div>
-                </div>
-
-                {/* Input area */}
-                <div className="relative mb-6">
-                  <textarea
-                    aria-label="Reading topic and level"
-                    ref={inputRef}
-                    value={inputText}
-                    onChange={(e) => setInputText(e.target.value)}
-                    placeholder="e.g., Give me a 5-minute self-help story at B2 level..."
-                    className="block w-full p-4 pb-16 bg-panel border border-line rounded-xl text-ink placeholder-subtle resize-none focus:outline-none focus:border-accent min-h-[140px]"
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter' && !e.shiftKey) {
-                        e.preventDefault();
-                        void handleGenerate(); // Generation reports errors in the page.
-                      }
-                    }}
-                  />
-                  <button data-intent="primary"
-                    aria-label="Generate reading"
-                    onClick={() => handleGenerate()}
-                    disabled={isLoading || !inputText.trim() || !settings.geminiApiKey}
-                    className="practice-submit"
-                  >
-                    {isLoading ? <Loader2 className="animate-spin" size={20} /> : <Send size={20} />}
-                  </button>
-                </div>
-
-                {/* Suggested prompts */}
-                <div className="flex flex-wrap justify-center gap-2 mb-6">
-                  {(mode === 'conversation' ? SUGGESTED_CONVERSATION_PROMPTS : SUGGESTED_STORY_PROMPTS).map((prompt: string, i: number) => (
-                    <button data-intent="secondary"
-                      key={i}
-                      onClick={() => handleGenerate(prompt)}
-                      disabled={isLoading || !settings.geminiApiKey}
-                      className="px-3 py-2 bg-panel border border-line rounded-full text-sm text-secondary hover:bg-hover hover:border-line-strong transition-colors disabled:opacity-50"
-                    >
-                      {prompt}
-                    </button>
-                  ))}
-                </div>
-
-                {/* Error message */}
-                {error && (
-                  <div className="p-4 bg-red-500/20 border border-red-500/30 rounded-xl text-danger text-center">
-                    {error}
-                  </div>
-                )}
-
-                {/* Loading state */}
-                {isLoading && (
-                  <div className="text-center py-8">
-                    <Loader2 className="animate-spin mx-auto mb-4 text-accent" size={40} />
-                    <p className="text-muted">Generating your story...</p>
-                  </div>
-                )}
-              </div>
-            </div>
-          </div>
-        )}
-      </div>
-    </div>
-  );
+import {useSettings} from '@/hooks/useSettings';
+import {stopCurrentAudio} from '@/services/tts';
+import type {GeneratedStory,ReadingHistoryItem} from '@/types/reading';
+import type {ReadingSpec,ReadingStored,ReadingView,ReadingLease} from '@/lib/reading/types';
+import {isTombstone} from '@/lib/reading/types';
+import {readingStatistics,readingRecommendation} from '@/lib/reading/progress';
+import {parseGeneratedReadingStory} from '@/lib/reading-response';
+import {openCuratedReading,curatedQuestionSet} from '@/lib/reading/curated';
+import {materialForStory} from '@/lib/reading/blocks';
+import {generateReading,recoverReadingJob,ReadingRequestError} from '@/services/readingGeneration';
+import {loadReadingHistory,loadReadingStory,saveReadingStory} from '@/services/readingStorage';
+import {allReadingRecords,effectiveRead,ensureReadingRecord,mutateReading,markReading,deleteReadingLearning,recoverableReadingJobs,ReadingProjectionError,projectReadState} from '@/services/readingLearningStorage';
+import PracticeWorkspace from '@/components/practice/PracticeWorkspace';
+import PracticeHistory from '@/components/practice/PracticeHistory';
+import ReadingSetup from '@/components/reading/ReadingSetup';
+const ReadingWorkspace=dynamic(()=>import('@/components/reading/ReadingWorkspace'));
+export default function PracticeReadingPage(){
+ const {settings,loading:settingsLoading,updateSettings}=useSettings();
+ const [projection,setProjection]=useState<{id:string;isRead:boolean}|null>(null);
+ const [retryUntil,setRetryUntil]=useState(0);
+ useEffect(()=>{if(retryUntil>Date.now()){const timer=setTimeout(()=>setRetryUntil(0),retryUntil-Date.now());return()=>clearTimeout(timer)}},[retryUntil]);
+ const [suggestionVersion,setSuggestionVersion]=useState(0),[progressOpen,setProgressOpen]=useState(false);
+ const [history,setHistory]=useState<ReadingHistoryItem[]>([]),[records,setRecords]=useState<ReadingStored[]>([]),[story,setStory]=useState<GeneratedStory|null>(null),[view,setView]=useState<ReadingView>('read'),[historyOpen,setHistoryOpen]=useState(false),[busy,setBusy]=useState(false),[phase,setPhase]=useState(''),[error,setError]=useState(''),[recoverable,setRecoverable]=useState<ReadingLease[]>([]);
+ const guard=useRef(false),request=useRef<AbortController|null>(null),epoch=useRef(0),owner=useRef(''),alive=useRef(true);
+ const refresh=useCallback(async()=>{setHistory(loadReadingHistory());try{const rows=await allReadingRecords();if(alive.current){setRecords(rows);setRecoverable(await recoverableReadingJobs())}}catch{if(alive.current)setError('Chưa đọc được dữ liệu học. Bài cũ vẫn mở được; hãy thử lại hoặc đóng tab cũ đang chặn nâng cấp.')}},[]);
+ const writeURL=useCallback((id:string|null,next:ReadingView='read')=>{const url=new URL(location.href);if(id){url.searchParams.set('story',id);url.searchParams.set('view',next)}else{url.searchParams.delete('story');url.searchParams.delete('view')}window.history.replaceState(null,'',url)},[]);
+ const cancel=useCallback(()=>{epoch.current++;request.current?.abort();guard.current=false;setBusy(false);stopCurrentAudio()},[]);
+ const open=useCallback((id:string,next:ReadingView='read')=>{cancel();setHistoryOpen(false);setError('');try{const loaded=loadReadingStory(id);setStory(parseGeneratedReadingStory(loaded));setView(next);writeURL(id,next)}catch{setStory(null);setError('Bài đọc đã lưu thiếu nội dung hoặc sai định dạng. Dữ liệu cũ vẫn được giữ; hãy mở bài khác.')}},[cancel,writeURL]);
+ useEffect(()=>{alive.current=true;owner.current=crypto.randomUUID();void refresh();const initial=new URL(location.href);const id=initial.searchParams.get('story'),v=initial.searchParams.get('view');if(id)open(id,['read','quiz','summary','review','cloze'].includes(v||'')?v as ReadingView:'read');const update=()=>void refresh();const channel=typeof BroadcastChannel!=='undefined'?new BroadcastChannel('reading-learning'):null;if(channel)channel.onmessage=update;window.addEventListener('storage',update);window.addEventListener('reading-learning-changed',update);const pop=()=>{const u=new URL(location.href),id=u.searchParams.get('story');if(id)open(id);else{setStory(null);stopCurrentAudio()}};window.addEventListener('popstate',pop);return()=>{alive.current=false;request.current?.abort();stopCurrentAudio();channel?.close();window.removeEventListener('storage',update);window.removeEventListener('reading-learning-changed',update);window.removeEventListener('popstate',pop)}},[refresh,open]);
+ const newStory=()=>{cancel();setStory(null);setError('');setHistoryOpen(false);writeURL(null);void refresh()};
+ const generate=async(spec:ReadingSpec,another=false)=>{if(guard.current||settingsLoading||retryUntil>Date.now())return;guard.current=true;const run=++epoch.current,controller=new AbortController();request.current=controller;setBusy(true);setError('');stopCurrentAudio();try{const generated=await generateReading(spec,settings,controller.signal,owner.current,another?crypto.randomUUID():'',message=>{if(run===epoch.current)setPhase(message)});if(run!==epoch.current||controller.signal.aborted)return;setStory(generated);setView('read');writeURL(generated.id);await refresh()}catch(e){if(run===epoch.current&&!controller.signal.aborted){if(e instanceof ReadingRequestError&&e.retryAfter){setRetryUntil(e.retryAfter);setError(`${e.message} Có thể thử lại lúc ${new Date(e.retryAfter).toLocaleTimeString('vi-VN')}.`)}else setError(e instanceof Error?e.message:'Chưa tạo được bài. Thử lại.');await refresh()}}finally{if(run===epoch.current){guard.current=false;setBusy(false)}}};
+ const sample=async(id:string)=>{if(guard.current)return;guard.current=true;setBusy(true);setError('');const run=++epoch.current;try{let selected=await openCuratedReading(id);if(run!==epoch.current)return;const deleted=records.some(r=>r.id===id&&isTombstone(r));if(deleted)selected={...selected,id:`${id}-${crypto.randomUUID()}`,curatedId:id};const material=await materialForStory(selected);if(run!==epoch.current)return;await ensureReadingRecord(selected,material);if(run!==epoch.current)return;saveReadingStory(selected);const set=await curatedQuestionSet(selected);await mutateReading(selected.id,material,r=>{if(!r.questionSets.length)r.questionSets.push(set)});if(run===epoch.current){setStory(selected);setView('read');writeURL(selected.id);await refresh()}}catch(e){if(run===epoch.current)setError(e instanceof Error?e.message:'Chưa mở được bài mẫu.')}finally{if(run===epoch.current){guard.current=false;setBusy(false)}}};
+ const remove=async(e:React.MouseEvent,id:string)=>{e.stopPropagation();if(!confirm('Xóa bài đọc cùng tiến độ, câu hỏi và ngữ cảnh Reading? Từ và flashcard đã lưu vẫn được giữ.'))return;try{if(story?.id===id)newStory();await deleteReadingLearning(id);await refresh()}catch{setError('Đã yêu cầu xóa nhưng chưa dọn đủ lịch sử. Hãy thử xóa lại; từ và flashcard vẫn được giữ.');await refresh()}};
+ const toggle=async(e:React.MouseEvent,id:string)=>{e.stopPropagation();try{const current=parseGeneratedReadingStory(loadReadingStory(id)),material=await materialForStory(current),record=await ensureReadingRecord(current,material);await markReading(id,material,!effectiveRead(record,history.find(h=>h.id===id)?.isRead||false),crypto.randomUUID());await refresh()}catch(e){if(e instanceof ReadingProjectionError)setProjection({id,isRead:e.isRead});setError(e instanceof Error?e.message:'Chưa lưu được việc đọc.')}};
+ const deleted=new Set(records.filter(isTombstone).map(r=>r.id));const visibleHistory=history.filter(h=>!deleted.has(h.id));const resume=[...records].filter(r=>!isTombstone(r)&&r.bookmark&&!effectiveRead(r)).sort((a,b)=>('updatedAt' in b?b.updatedAt:0)-('updatedAt' in a?a.updatedAt:0))[0];
+ const stats=readingStatistics(records),recommendation=readingRecommendation(records,settings.reading?.lastSpec?.cefrLevel||'B1');
+ return <PracticeWorkspace name="Reading" backHref="/reading" active={Boolean(story)} historyOpen={historyOpen} onHistoryOpen={()=>setHistoryOpen(true)} onHistoryClose={()=>setHistoryOpen(false)} onNew={newStory} history={<PracticeHistory name="Reading" rows={visibleHistory.map(h=>{const complete=effectiveRead(records.find(r=>r.id===h.id),h.isRead||h.progress===100);return {id:h.id,title:h.title,kind:h.mode||'story',kindLabel:h.mode==='conversation'?'Hội thoại':'Truyện',icon:h.mode==='conversation'?<MessageSquare size={14}/>:<BookOpen size={14}/>,level:h.cefrLevel,duration:h.duration,progress:records.some(r=>r.id===h.id&&!isTombstone(r)&&r.readMarks.length)?complete?100:0:h.progress,complete}})} kinds={[{value:'story',label:'Truyện'},{value:'conversation',label:'Hội thoại'}]} levels={['A1','A2','B1','B2','C1','C2']} activeId={story?.id} onOpen={id=>open(id)} onDelete={(e,id)=>void remove(e,id)} onToggle={(e,id)=>void toggle(e,id)}/> }>
+  {projection&&<div className="reading-setup-footer"><p>{error}</p><Button type="button" variant="secondary" onClick={()=>void projectReadState(projection.id,projection.isRead).then(()=>{setProjection(null);setError('');return refresh()}).catch(()=>setError('Chưa đồng bộ được lịch sử. Dữ liệu học đã lưu.'))}>Đồng bộ lịch sử</Button></div>}
+  {story?<ReadingWorkspace key={story.id} story={story} initialView={view} legacyRead={history.some(h=>h.id===story.id&&(h.isRead||h.progress===100))} onBack={newStory} onView={next=>{setView(next);writeURL(story.id,next)}}/>:settingsLoading?<p role="status">Đang đọc tùy chọn học…</p>:<><ReadingSetup key={suggestionVersion} busy={busy} cooldown={retryUntil>Date.now()} phase={phase} error={error} onGenerate={(s,another)=>void generate(s,another)} onSample={id=>void sample(id)} onCancel={cancel} canRecover={recoverable.length>0} onRecover={()=>{if(guard.current||!recoverable[0])return;guard.current=true;const run=++epoch.current,controller=new AbortController();request.current=controller;setBusy(true);void recoverReadingJob(recoverable[0].id,owner.current,controller.signal).then(saved=>{if(run!==epoch.current||controller.signal.aborted)return;setStory(saved);setView('read');writeURL(saved.id);return refresh()}).catch(e=>{if(run===epoch.current&&!controller.signal.aborted)setError(e instanceof Error?e.message:'Chưa lưu được bài.')}).finally(()=>{if(run===epoch.current){guard.current=false;setBusy(false)}})}} onContinue={resume?()=>open(resume.id):undefined} continueTitle={visibleHistory.find(h=>h.id===resume?.id)?.title}/>
+   <div className="reading-setup-footer"><Button type="button" variant="ghost" aria-haspopup="dialog" onClick={()=>setProgressOpen(true)}>Xem tiến bộ Reading</Button></div>
+   <Popup open={progressOpen} onClose={()=>setProgressOpen(false)} title="Tiến bộ Reading">{stats.readStories||stats.quizSessions||stats.reviewedContexts?<><ul><li>{stats.readStories} bài đã đánh dấu đọc xong</li><li>{stats.quizSessions} phiên hiểu bài hoàn tất</li><li>{stats.independent} phiên lần đầu không trợ giúp</li><li>{stats.reviewedContexts} ngữ cảnh đã ôn</li></ul><p>{recommendation.message}</p></>:<p>Chưa có kết quả học. Bắt đầu với một bài ngắn; tiến bộ sẽ hiện sau khi bạn học và lưu kết quả.</p>}{recommendation.ready&&<><p>Dựa trên: {recommendation.storyIds.map(id=>visibleHistory.find(h=>h.id===id)?.title||'Bài đã học').join(' · ')}.</p><Button type="button" variant="secondary" onClick={()=>void updateReadingSuggestion()}>Áp dụng gợi ý {recommendation.level}</Button></>}</Popup></>}
+ </PracticeWorkspace>;
+ async function updateReadingSuggestion(){if(!settings.reading)return;try{await updateSettings({reading:{...settings.reading,lastSpec:{...(settings.reading.lastSpec||{schemaVersion:1,format:'story',studyMode:'leisure',cefrLevel:'B1',durationMinutes:3,topic:'Đời sống'}),cefrLevel:recommendation.level}}});setSuggestionVersion(v=>v+1)}catch{setError('Chưa lưu được lựa chọn mức. Hãy thử lại.')}}
 }

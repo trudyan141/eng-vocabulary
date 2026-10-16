@@ -1,0 +1,94 @@
+{
+  "task": "RDR-02",
+  "result": "pass_local",
+  "branch": "feat/reading-dictation-ui",
+  "head": "8b87ff86bf22d9ed55b200f8d275ba17dabc28bc",
+  "runtime": {
+    "node": "24.14.1",
+    "npm": "11.11.0",
+    "next": "16.1.1",
+    "buildMode": "webpack production",
+    "buildId": "rEC8sAGxnyIyRypLXyAC2",
+    "browser": "Chrome155 / Playwright1.64.1",
+    "fixtures": "synthetic isolated browser contexts and fake-indexeddb; no real learner profile"
+  },
+  "acceptance": [
+    {
+      "id": "AC02-1",
+      "result": "pass",
+      "evidence": "Explicit spec/metadata/count validated at API+client; legacy defaults deterministic."
+    },
+    {
+      "id": "AC02-2",
+      "result": "pass",
+      "evidence": "Double submit/same-spec tabs/cancel/429/late response covered; selected model preserved."
+    },
+    {
+      "id": "AC02-3",
+      "result": "pass",
+      "evidence": "Staged quota recovery reuses same response and saves one history row."
+    },
+    {
+      "id": "AC02-4",
+      "result": "pass",
+      "evidence": "No-key original samples only enter history after selection; error preserves choices."
+    }
+  ],
+  "checks": [
+    {
+      "command": "npm run check (Node24 PATH)",
+      "result": "pass: docs/CSS/typecheck/219 unit/lint",
+      "artifact": ".local/reading-learning-upgrade/check-handoff.log"
+    },
+    {
+      "command": "NEXT_DIST_DIR=.next-reading-learning-final5 npm run build -- --webpack",
+      "result": "pass",
+      "artifact": ".local/reading-learning-upgrade/build-final5.log"
+    },
+    {
+      "command": "E2E_BASE_URL=http://127.0.0.1:3183 npx playwright test (risk-selected 16 files; see exact list in validation-evidence.md)",
+      "result": "99 passed/13 intentional skips; two new News fixture label failures superseded by 2/2 News rerun",
+      "artifact": ".local/reading-learning-upgrade/e2e-release.log"
+    },
+    {
+      "command": "npx playwright test tests/e2e/reading-news-regression.spec.ts",
+      "result": "2 passed after case-insensitive accessible-name fixture repair; app source unchanged",
+      "artifact": ".local/reading-learning-upgrade/e2e-news-final.log"
+    },
+    {
+      "command": "npx playwright test tests/e2e/reading-persistence.spec.ts --grep \"long article\"",
+      "result": "2 passed bookmark reload",
+      "artifact": ".local/reading-learning-upgrade/e2e-bookmark.log"
+    },
+    {
+      "command": "npx tsx --test tests/reading-storage.test.ts tests/reading-learning.test.ts",
+      "result": "15 passed including calendar boundaries",
+      "artifact": ".local/reading-learning-upgrade/unit-boundaries-final.log"
+    }
+  ],
+  "inputManifest": {
+    "path": "input-hashes.json",
+    "sha256": "199b321a71749995dc6210f7ecf14f697b2e8854321d6a795bf593465edd4c6d"
+  },
+  "inputHashes": {
+    "src/app/reading/practice-reading/page.tsx": "4acd90286151167d91c8e744a3d45b8fcd0f1b23862030eb3748305c07eb5531",
+    "src/components/reading/ArticleReader.tsx": "53b80e6cd8065a0cf2766c7bf5226262e38021b438505d6153073265c42fde81",
+    "src/types/reading.ts": "9e4898f40ede4e6b531b0e3916552d99c7f867be9fdf8fdd84a387e6df6c6130",
+    "src/services/readingStorage.ts": "87a943b6ddfbadf7fe4720200b4c75de5306ea3bb202fdbc8f71298a845a2de4",
+    "src/app/api/reading/generate/route.ts": "69fefee25f649c0055faed84e776ad0cb53239130d22d1f294e8370bea68af01",
+    "src/lib/reading-response.ts": "67a5990c7205890fdab645682fbaaa501806bc3acb7160937dcf0bf9b27f6c9b",
+    "src/lib/learning/provider.server.ts": "6ec091d892c7e437272f38d099fa12ba0cd89e66434c11ef2194f899e8819807",
+    "tests/reading-response.test.ts": "b9e00697e5df25d63109a31f2e16f2da4e0d0a11c836cb8523a1fd0802f370eb",
+    "src/lib/reading/spec.ts": "e348800816649641cb7836ada7747dd0a36778f66f55294e7667bd0d2a50c877",
+    "src/lib/reading/curated.ts": "a5d9f1ecf495df0986db24ebeedc525cc1156db55d427b7edd871adf2d773311",
+    "src/services/readingGeneration.ts": "4bb718f9c9a627d30b0d7c638161fbdee92d1c88dec6d99cb430021484c32e07",
+    "src/components/reading/ReadingSetup.tsx": "e418eda64330f1caa0292b8fbad0b638a748877863fc52a96a06fe9e1f72cda2",
+    "tests/reading-generation.test.ts": "040e122d2355dfc07afd1eae081266b80f1cdb477972cf7698f69d59d5b01ea1"
+  },
+  "limits": [
+    "Mock provider/audio/browser emulation is not real Gemini/TTS/device/PWA acceptance. RDR-X1 remains deferred.",
+    "CSS zoom200% is a layout lab proxy; manual browser/device zoom still required.",
+    "Pami position is manual/user-draggable per explicit implementation override; its chosen position can cover text.",
+    "No matching old-build performance baseline; current cold route measurements only."
+  ]
+}

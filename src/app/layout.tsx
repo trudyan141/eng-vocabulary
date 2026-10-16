@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import "@/components/reading/reading-learning.css";
+import "@/components/ui/popup.css";
 import FloatingPami from '@/components/manga/FloatingPami';
 import Navigation from "@/components/Navigation";
 import { Toaster } from "sonner";

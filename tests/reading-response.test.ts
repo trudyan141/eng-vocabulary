@@ -48,16 +48,17 @@ test('API rejects malformed story/conversation shapes even when upstream ignores
 });
 
 test('valid story and conversation retain readable content, vocabulary and selected mode', async () => {
-  const lines = [{ speaker: 'Alex', text: 'Hello there.', gender: 'male' }, { speaker: 'Sam', text: 'Nice to meet you.', gender: 'female' }];
+  const lines = [{ speaker: 'Alex', text: 'Hello there. '.repeat(80).trim(), gender: 'male' }, { speaker: 'Sam', text: 'Nice to meet you. '.repeat(45).trim(), gender: 'female' }];
+  const fixtureContent='A useful story. '.repeat(120).trim()+'\n\nAnother paragraph.';
   for (const mode of ['story', 'conversation'] as const) await withProvider({
-    title: 'Synthetic reading', content: 'A useful story.\n\nAnother paragraph.', conversationLines: lines,
+    title: 'Synthetic reading', content: fixtureContent, conversationLines: lines,
     vocabularyWords: [{ word: 'useful', meaning: 'helpful', partOfSpeech: 'adjective' }],
   }, async () => {
     const response = await POST(request(mode));
     assert.equal(response.status, 200);
     const { story } = await response.json();
     assert.equal(story.mode, mode);
-    assert.equal(story.content, mode === 'story' ? 'A useful story.\n\nAnother paragraph.' : 'Alex: Hello there.\n\nSam: Nice to meet you.');
+    assert.equal(story.content, mode === 'story' ? fixtureContent : `Alex: ${lines[0].text}\n\nSam: ${lines[1].text}`);
     assert.equal(story.vocabularyWords[0].word, 'useful');
     assert.deepEqual(JSON.parse(JSON.stringify(parseGeneratedReadingStory(story))), story);
   });

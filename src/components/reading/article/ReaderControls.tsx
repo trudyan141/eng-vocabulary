@@ -74,7 +74,7 @@ export default function ReaderControls({
                 title="Read article aloud"
               >
                 <Volume2 size={18} />
-                <span className="text-sm hidden sm:inline">Listen</span>
+                <span className="text-sm hidden sm:inline">Nghe</span>
               </button>
             ) : (
               <>
@@ -177,7 +177,7 @@ export default function ReaderControls({
           title="Toggle Exercise Mode"
         >
           <PenTool size={18} />
-          <span className="text-sm hidden sm:inline">Exercise</span>
+          <span className="text-sm hidden sm:inline">Điền từ</span>
         </button>
       </div>
     </div>

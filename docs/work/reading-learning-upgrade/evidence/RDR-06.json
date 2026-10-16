@@ -1,0 +1,88 @@
+{
+  "task": "RDR-06",
+  "result": "pass_local",
+  "branch": "feat/reading-dictation-ui",
+  "head": "8b87ff86bf22d9ed55b200f8d275ba17dabc28bc",
+  "runtime": {
+    "node": "24.14.1",
+    "npm": "11.11.0",
+    "next": "16.1.1",
+    "buildMode": "webpack production",
+    "buildId": "rEC8sAGxnyIyRypLXyAC2",
+    "browser": "Chrome155 / Playwright1.64.1",
+    "fixtures": "synthetic isolated browser contexts and fake-indexeddb; no real learner profile"
+  },
+  "acceptance": [
+    {
+      "id": "AC06-1",
+      "result": "pass",
+      "evidence": "Seeded real-word cloze and stable drafts persist across reload; insufficient vocabulary stays explicit."
+    },
+    {
+      "id": "AC06-2",
+      "result": "pass",
+      "evidence": "Cloze check/result/retry has text, separate from read mark and comprehension; mobile/desktop pass."
+    },
+    {
+      "id": "AC06-3",
+      "result": "pass",
+      "evidence": "Summary incomplete/retry/help/report/note/rating flows pass; details/notes in popup."
+    }
+  ],
+  "checks": [
+    {
+      "command": "npm run check (Node24 PATH)",
+      "result": "pass: docs/CSS/typecheck/219 unit/lint",
+      "artifact": ".local/reading-learning-upgrade/check-handoff.log"
+    },
+    {
+      "command": "NEXT_DIST_DIR=.next-reading-learning-final5 npm run build -- --webpack",
+      "result": "pass",
+      "artifact": ".local/reading-learning-upgrade/build-final5.log"
+    },
+    {
+      "command": "E2E_BASE_URL=http://127.0.0.1:3183 npx playwright test (risk-selected 16 files; see exact list in validation-evidence.md)",
+      "result": "99 passed/13 intentional skips; two new News fixture label failures superseded by 2/2 News rerun",
+      "artifact": ".local/reading-learning-upgrade/e2e-release.log"
+    },
+    {
+      "command": "npx playwright test tests/e2e/reading-news-regression.spec.ts",
+      "result": "2 passed after case-insensitive accessible-name fixture repair; app source unchanged",
+      "artifact": ".local/reading-learning-upgrade/e2e-news-final.log"
+    },
+    {
+      "command": "npx playwright test tests/e2e/reading-persistence.spec.ts --grep \"long article\"",
+      "result": "2 passed bookmark reload",
+      "artifact": ".local/reading-learning-upgrade/e2e-bookmark.log"
+    },
+    {
+      "command": "npx tsx --test tests/reading-storage.test.ts tests/reading-learning.test.ts",
+      "result": "15 passed including calendar boundaries",
+      "artifact": ".local/reading-learning-upgrade/unit-boundaries-final.log"
+    }
+  ],
+  "inputManifest": {
+    "path": "input-hashes.json",
+    "sha256": "199b321a71749995dc6210f7ecf14f697b2e8854321d6a795bf593465edd4c6d"
+  },
+  "inputHashes": {
+    "src/app/reading/practice-reading/page.tsx": "4acd90286151167d91c8e744a3d45b8fcd0f1b23862030eb3748305c07eb5531",
+    "src/components/reading/ArticleReader.tsx": "53b80e6cd8065a0cf2766c7bf5226262e38021b438505d6153073265c42fde81",
+    "src/types/reading.ts": "9e4898f40ede4e6b531b0e3916552d99c7f867be9fdf8fdd84a387e6df6c6130",
+    "src/services/readingStorage.ts": "87a943b6ddfbadf7fe4720200b4c75de5306ea3bb202fdbc8f71298a845a2de4",
+    "src/components/reading/article/ReaderControls.tsx": "eae09c55288559c663924c091d213696d986197f78e99e451b305877355a232c",
+    "src/components/reading/article/WordItem.tsx": "8cbd99d67a62ce6c94732401799762f389cd9b5ead2f2db6abe523a5b04e12dc",
+    "src/components/reading/article/WordTooltip.tsx": "32d307c2e4f5a63d0d930d1a3f55673343fdcfa3deec0737172a67e485b0c0ec",
+    "src/components/manga/FloatingPami.tsx": "f79e2d1071b547c5e8a9f4e66d2384c2af7ad4771e5faace9541fa032398857f",
+    "src/components/manga/KawaiiSound.ts": "55791426d179b52b51bc2f1145fbdad6b674757e4a68a47819afbfbd35744650",
+    "src/services/tts/index.ts": "ce3b8bb608c2114c56c88a78c74d087ac39090b6fb4d1de6399a6b6d7f3577f2",
+    "src/app/reading/today-news/page.tsx": "8f873463c8fec9b8b164749c6f9dd933a83fab5714d49824723a5e45e79cae2f",
+    "src/components/reading/ReadingSummary.tsx": "8f9614e772d3b1f914ad8f602b2935f14dcf8b9bfa516178cd7441d9ea71b8bb"
+  },
+  "limits": [
+    "Mock provider/audio/browser emulation is not real Gemini/TTS/device/PWA acceptance. RDR-X1 remains deferred.",
+    "CSS zoom200% is a layout lab proxy; manual browser/device zoom still required.",
+    "Pami position is manual/user-draggable per explicit implementation override; its chosen position can cover text.",
+    "No matching old-build performance baseline; current cold route measurements only."
+  ]
+}

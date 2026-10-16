@@ -10,7 +10,9 @@ Read only the row relevant to the task. Code defines current implementation; doc
 | Browser data, credentials, backup | [data-and-storage.md](data-and-storage.md) |
 | Dictionary, collection, flashcards | [features/vocabulary.md](features/vocabulary.md) |
 | News and generated reading | [features/reading.md](features/reading.md) |
-| Reading upgrade: setup, reader, comprehension, context review (docs ready; app implementation not started) | [Reading START](work/reading-learning-upgrade/START.md), [feature ledger](work/reading-learning-upgrade/tasks.json) |
+| Slow Reading paragraph translation / VI | [Translation checkpoint](work/reading-translation-speed/progress.md) |
+| Reading / Dictation UI parity with Role: history, filters, themes | [UI checkpoint](work/reading-dictation-ui/progress.md), [scope and acceptance](work/reading-dictation-ui/task_plan.md) |
+| Reading upgrade: setup, reader, comprehension, context review and local acceptance | [Reading START](work/reading-learning-upgrade/START.md), [feature ledger](work/reading-learning-upgrade/tasks.json) |
 | YouTube dictation | [features/listening.md](features/listening.md) |
 | Roleplay, opinions, custom Q&A, IPA | [features/speaking.md](features/speaking.md) |
 | Speaking upgrade: Roleplay + Opinions + Your questions (docs ready, implementation not started) | [Speaking START](work/speaking-learning-upgrade/START.md), [feature ledger](work/speaking-learning-upgrade/tasks.json) |

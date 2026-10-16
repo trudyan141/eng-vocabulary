@@ -2,6 +2,12 @@
 
 Target; dùng [scope](scope.md) và [design system](../../design/system.md). Không thay font/theme/mascot identity. UI điều khiển dùng tiếng Việt; bài đọc/câu hỏi dùng tiếng Anh theo trình độ, lời giải tiếng Việt. Nhãn kỹ thuật/hash/request không xuất hiện trong luồng học.
 
+Source update 16/10/2026: user separately requested Reading/Dictation UI parity with current Role. Follow [UI task](../reading-dictation-ui/task_plan.md) and its checkpoint for that implemented subset; do not restart the old inline sidebar or mark the full RDR feature done. Shared PracticeWorkspace/PracticeHistory/HistoryControls own the current UI. Newer design rules supersede suggestions below where they conflict: Pami stays at the learner's position and must never auto-relocate/hide based on control geometry; mode choices use shared underline tabs, compact plain utility actions, all on/off controls use Switch. This UI request does not authorize the full quiz/schema/adaptation project.
+
+## Simplification override — current user requirement
+
+Setup and every inner view must be simple and clear, with one obvious primary action and no broken layout. Setup exposes topic/level/duration and one Generate action; learning mode/extra instructions stay in a shared popup “Tùy chọn học”. Format stays a compact shared tab. Samples are quiet list rows. Progress opens in a shared popup from the setup footer. Reader settings and reading tips use popup/popover, never inline panels shifting content; only current-step controls appear. No full-width statistics block or simultaneous advanced panels. Apply [feature UI acceptance](../../design/system.md#feature-ui-acceptance) to read/help/quiz/cloze/summary/review/history at production widths and zoom, not merely the setup page.
+
 ## U1 — Bắt đầu và lịch sử
 
 Thứ tự nội dung:

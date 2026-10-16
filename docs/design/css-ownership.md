@@ -18,6 +18,10 @@ The order is declared once, before Tailwind import in globals.css. All authored 
 | --- | --- |
 | src/app/globals.css | Palette/type tokens, app shell, shared cards/actions, reading utilities and shared practice controls |
 | src/components/roleplay/speaking-workspace.css | Speaking setup, transcript, composer, objectives and history |
+| src/components/practice/history-controls.css | Shared history search/filter disclosure and pagination for Speaking, Reading and Dictation |
+| src/components/practice/practice-workspace.css | Reading/Dictation shell, history rows, setup and Dictation player/answer/transcript surfaces |
+| src/components/ui/popup.css | Shared native dialog popup for settings/tips, focus-safe overlay geometry and scrolling |
+| src/components/reading/reading-learning.css | Reading setup selectors, learning views, shared ArticleReader typography custom properties, assistance/quiz/review surfaces |
 | src/components/manga/floating-pami.css | All floating Pami geometry, menus, bubbles and gestures |
 | src/components/feature-link.css | Illustrated feature links |
 | src/app/practice/practice.css | Practice hub |

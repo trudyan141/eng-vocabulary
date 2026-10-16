@@ -38,20 +38,19 @@ export default function DictationPlayer({
   }, [videoId, playerRef]);
 
   return (
-    <div className="bg-surface rounded-xl overflow-hidden border border-line h-fit">
-      <YouTube
+    <div className="dictation-video">
+      <div className="dictation-video-frame"><YouTube
         videoId={videoId}
         onReady={onPlayerReady}
         opts={{
           width: '100%',
-          height: '300',
+          height: '100%',
           playerVars: { autoplay: 0, modestbranding: 1, rel: 0 },
         }}
         className="w-full"
-      />
+      /></div>
       
-      <div className="p-4 border-t border-line">
-        <div className="flex items-center justify-center gap-4">
+      <div className="dictation-player-nav">
           <button data-intent="ghost" aria-label="Đoạn trước"
             onClick={onPrev} 
             disabled={currentIndex === 0} 
@@ -71,7 +70,6 @@ export default function DictationPlayer({
           >
             <ChevronRight size={20} />
           </button>
-        </div>
       </div>
     </div>
   );

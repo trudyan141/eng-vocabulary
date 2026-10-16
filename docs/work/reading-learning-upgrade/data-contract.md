@@ -1,10 +1,10 @@
 # Data contract — additive Reading v1
 
-Đọc cùng [data invariants](../../data-and-storage.md). Đây là schema target; chưa migrate hay ghi dữ liệu ở lượt chuẩn bị docs. Không log/export credentials, không dùng learner data thật làm test.
+Đọc cùng [data invariants](../../data-and-storage.md). Schema local đã triển khai; nghiệm thu theo ledger/evidence. Không log/export credentials, không dùng learner data thật làm test.
 
 ## D1 — Nguồn dữ liệu và migration
 
-Code khảo sát đang dùng `vocabulary-app` **version2** (`src/services/storage.ts`), gồm legacy Words/settings/audio và Skills stores. Dòng “legacy version1” trong docs chung không phải lý do hạ version. Target thêm stores và tăng version **3 nếu lúc implement vẫn là2**; nếu version đã đổi thì chọn version kế tiếp dựa code thật, ghi quyết định và test đường upgrade tương ứng.
+Code khảo sát đang dùng `vocabulary-app` **version2** (`src/services/storage.ts`), gồm legacy Words/settings/audio và Skills stores. Dòng “legacy version1” trong docs chung không phải lý do hạ version. Implementation tăng lên **version3**, thêm hai stores Reading và giữ mọi record cũ.
 
 - Giữ database name, mọi store/index hiện có; không clear/delete/recreate store cũ. Trong upgrade chỉ tạo store/index còn thiếu. Kiểm tra fixture từ v1 và v2, gồm Words/cards/settings/Skills; blocked/versionchange có retry và không reset data.
 - Store `readingLearning`, keyPath `id` (= storyId), index `by-updated:updatedAt`.
@@ -111,3 +111,5 @@ Giữ outer import limit50MB hiện tại. Validator mới bound story canonical
 Mỗi story envelope tối đa5MB JSON, tối đa1000 sessions và10000 contexts/events mỗi array. Đây là giới hạn vận hành chống dữ liệu hỏng/quá lớn, không cơ chế xóa; cảnh báo/trả lỗi trước vượt giới hạn và giữ record đã lưu. Import/export không dump raw invalid payload ra log. Các ref tới set/session/question/block/context phải được kiểm theo effective graph; thiếu optional field legacy không có nghĩa legacy record hỏng.
 
 Acceptance dữ liệu nằm trong RDR-01/03/05/07/08/09 và [validation](validation.md). Database version upgrade phải cập nhật test version assertion hiện có, không xóa regression Skills để làm pass.
+
+Dictionary word save không phụ thuộc optional gloss: khi thiếu nghĩa Việt, lưu Words/card atomically nhưng không tạo context review với nghĩa giả; UI báo rõ. Khi có gloss, Words/card/context cùng transaction.

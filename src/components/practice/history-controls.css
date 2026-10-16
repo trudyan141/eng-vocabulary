@@ -1,0 +1,21 @@
+@layer app-components {
+  .history-controls { flex: none; min-width: 0; border-block: 1px solid var(--line); margin: 0 0 12px; }
+  .history-controls>summary { display: flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; font-size: 13px; font-weight: 700; color: var(--accent); list-style: none; }
+  .history-controls>summary::-webkit-details-marker { display: none; }
+  .history-controls>summary>svg:last-child { margin-left: auto; }
+  .history-controls[open]>summary>svg:last-child { transform: rotate(180deg); }
+  .history-controls summary i { width: 7px; height: 7px; background: var(--warning); border-radius: 50%; }
+  .history-controls-fields { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; margin: 4px 0 12px; }
+  .history-controls-fields label { display: flex; flex-direction: column; gap: 5px; min-width: 0; font-size: 13px; font-weight: 600; color: var(--foreground); }
+  .history-controls-fields label span { display: flex; align-items: center; gap: 6px; }
+  .history-controls-fields .history-controls-search { grid-column: 1/-1; }
+  .history-controls-fields :is(input,select) { font: inherit; font-size: 16px; width: 100%; min-width: 0; min-height: 44px; padding: 8px; border: 1px solid var(--line-strong); border-radius: 10px; background: var(--surface); color: var(--foreground); }
+  .history-controls :is(summary,input,select):focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .history-pagination { display: flex; flex: none; align-items: center; justify-content: center; gap: 12px; padding: 8px 0; font-size: 13px; font-variant-numeric: tabular-nums; color: var(--muted); }
+  .history-pagination button[data-intent] { display: grid; place-items: center; width: 44px; min-height: 44px; padding: 8px; background: transparent; border: 0; box-shadow: none; color: var(--accent); }
+  .history-pagination button:disabled { opacity: .4; }
+  @media(min-width:768px) {
+    .history-controls[data-wide=true] .history-controls-fields { grid-template-columns: 2fr repeat(3,minmax(0,1fr)); }
+    .history-controls[data-wide=true] .history-controls-search { grid-column: auto; }
+  }
+}

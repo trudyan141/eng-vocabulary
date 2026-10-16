@@ -71,7 +71,7 @@ test('a suggested word searches the chosen word and persists in the collection',
 
 test('saved Reading stories open and cloze practice preserves the article', async ({ page }) => {
   await page.addInitScript(() => {
-    const story = { id: 'fixture-story', title: 'A useful little habit', content: 'Curiosity helps people discover interesting stories and understand different perspectives.\n\nA little practice makes learning easier every day.', cefrLevel: 'B1', duration: 2, createdAt: '2026-10-15', vocabulary: [], mode: 'story' };
+    const story = { id: 'fixture-story', title: 'A useful little habit', content: 'Curiosity helps people discover interesting stories and understand different perspectives.\n\nA little practice makes learning easier every day.', cefrLevel: 'B1', duration: 2, createdAt: '2026-10-15', vocabularyWords: [{word:'Curiosity',meaning:'sự tò mò'}, {word:'discover',meaning:'khám phá'}, {word:'practice',meaning:'luyện tập'}], mode: 'story' };
     localStorage.setItem('reading_stories', JSON.stringify([{ ...story, progress: 40 }]));
     localStorage.setItem('story_fixture-story', JSON.stringify(story));
   });
@@ -79,13 +79,13 @@ test('saved Reading stories open and cloze practice preserves the article', asyn
   const title = page.getByText('A useful little habit', { exact: true });
   await expect(title).toBeAttached();
   if (page.viewportSize()!.width < 1024) await expect(title).toBeHidden();
-  if (page.viewportSize()!.width < 1024) await page.getByRole('button', { name: 'History', exact: true }).click();
+  if (page.viewportSize()!.width < 1024) await page.getByRole('button', { name: 'Lịch sử Reading', exact: true }).click();
   await title.click();
   await expect(page.getByRole('heading', { name: 'A useful little habit' })).toBeVisible();
   await page.getByTitle('Toggle Exercise Mode').click();
-  await expect(page.getByRole('button', { name: 'Check Answers', exact: true })).toBeVisible();
-  await page.getByRole('button', { name: 'Check Answers', exact: true }).click();
-  await expect(page.getByRole('button', { name: 'Exit Exercise Mode' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Kiểm tra từ', exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Kiểm tra từ', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Quay lại bài đọc' })).toBeVisible();
   await noOverflow(page);
 });
 

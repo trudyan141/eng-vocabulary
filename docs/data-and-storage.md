@@ -1,8 +1,10 @@
 # Data contracts
 
-Current legacy implementation (not the approved v3 target):
+IndexedDB database: `vocabulary-app`, version **3**. Version 1 stores `words`, `flashcards`, `audioCache`, `settings`; additive version 2 adds Skills stores and version 3 adds `readingLearning` and `readingGeneration`. Upgrade preserves existing records and repairs missing indexes; old open tabs must release their connection before upgrade can proceed. Never reset the database to resolve a blocked upgrade.
 
-IndexedDB database: `vocabulary-app`, version 1. Stores: `words`, `flashcards`, `audioCache`, `settings`. Preserve this database name and existing records. New schema versions require explicit upgrade paths.
+Reading learning records are sidecars keyed by story ID, with canonical NFC/LF content hash and exact UTF-16 block spans. They contain explicit read marks, immutable question/answer/help events, session drafts/bookmarks, activity intervals and saved context/review records. Repository transactions validate references, hash and bounds before commit. Session/job leases use owner/epoch fences; a stale tab cannot commit session work. Deletion first records a tombstone to prevent resurrection of stale responses; saved Words/cards remain intact. Generation jobs/staged responses are transient and excluded from backups.
+
+Backup optional `reading.learning` schema 1 carries validated Reading records; optional non-secret Reading preferences preserve font/line-height/highlighting/last choices. Before any import writes, validate nested spans/graph and immutable conflicts against local content and precompute word-ID remaps. Merge immutable events idempotently, preserve authoritative local drafts/read state, remap saved-word context references, and preserve scheduling. Legacy backups without this section do not erase local learning. IndexedDB/localStorage are separate transactions: partial I/O is reported rather than called success. Full contract: [Reading data](work/reading-learning-upgrade/data-contract.md).
 
 Reading canonical keys: `reading_stories` (history) and `story_<id>` (full story). Legacy backups may use `reading_history` / `reading_story_<id>`; import/export must read both, preserve current progress and avoid duplicate IDs.
 
@@ -21,7 +23,7 @@ Backup invariants:
 
 Flashcard UI currently uses weighted random review. SM-2 helpers exist separately; this rebuild preserves scheduling behavior pending a separate product decision.
 
-Approved additive Skills schema/migration/backup/commit target: [skills-data.md](features/skills-data.md). Do not read v1 store inventory above as a ban on the approved additive upgrade; preserve all legacy invariants and prove migration before use.
+Approved additive Skills schema/migration/backup/commit target: [skills-data.md](features/skills-data.md). The additive upgrade must preserve all legacy invariants and prove migration before use.
 
 Explicit saved-word “Tải IPA” can enrich missing UK/US IPA and audio URLs from dictionary lookup. It uses a missing-only transaction, preserves existing fields/reviews, and never recreates deleted words. No schema version change or background migration.
 

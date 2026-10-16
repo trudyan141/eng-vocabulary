@@ -1,0 +1,36 @@
+{
+  "task": "RDR-00",
+  "result": "pass",
+  "runtime": "Node24.14.1/npm11.11.0",
+  "branch": "feat/reading-dictation-ui",
+  "head": "8b87ff86bf22d9ed55b200f8d275ba17dabc28bc",
+  "acceptance": [
+    "AC00-1",
+    "AC00-2",
+    "AC00-3"
+  ],
+  "baselineChecks": [
+    {
+      "command": "npx tsx --test tests/reading-response.test.ts tests/reading-translation.test.ts tests/paragraph-translator.test.ts",
+      "result": "13 pass",
+      "log": ".local/reading-learning-upgrade/baseline.log"
+    },
+    {
+      "command": "npm run typecheck (before implementation)",
+      "result": "pass",
+      "log": ".local/reading-learning-upgrade/baseline-typecheck.log"
+    }
+  ],
+  "dirtySnapshot": ".local/reading-learning-upgrade/initial-status.txt",
+  "design": "../implementation-decisions.md",
+  "dataDecision": "Observed DB2; additive DB3 selected. Preserve localStorage history/legacy URLs and Words/Skills scheduling.",
+  "inputHashes": {
+    "package-lock.json": "76904d4991911d8b9f489c022a1bc618b5aa13940cab08049b3dec86b154996d",
+    "src/components/reading/ArticleReader.tsx": "f24a95392276c76b076821368a53172d04a0627896829c66cc7fd299a28a43d2",
+    "src/app/reading/practice-reading/page.tsx": "5e28ad5fb5a7abc2edb3a1128e995bbf332b6b9d6de3e1eb5bea643c1cb1e942",
+    "docs/work/reading-learning-upgrade/implementation-decisions.md": "50497e88f55ce8bb397edb90272ca32813697c4b2a558f4f16646c1c140343c9"
+  },
+  "limits": [
+    "Baseline and design evidence, not feature completion/provider/device acceptance; later affected source changes supersede baseline verification."
+  ]
+}

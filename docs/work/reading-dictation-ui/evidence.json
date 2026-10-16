@@ -1,0 +1,147 @@
+{
+  "id": "reading-dictation-ui-local-2026-10-16",
+  "date": "2026-10-16",
+  "status": "superseded_by_scroll_followup",
+  "scope": "Reading practice / Daily Dictation UI parity, shared history filters/pagination with Role; full RDR learning project not executed",
+  "inputs": {
+    "head": "8b87ff86bf22d9ed55b200f8d275ba17dabc28bc",
+    "branch": "feat/reading-dictation-ui",
+    "baseline": "clean main; main ref unchanged",
+    "files": {
+      "AGENTS.md": "9fdba5310caf20f685155644ee8421f44ff167a33c152302c493f30246bbcd62",
+      "docs/README.md": "69896924f5b39572faed258ca6bee6396b4363411a0a5679057df6425f743308",
+      "docs/ai/VALIDATION.md": "1bccf0a7564d25cf260145e80d825e6a52f3f2d46f82377a39817d3535a5bdf6",
+      "docs/data-and-storage.md": "fb0f78ce1b7722b1a4295e8be4f71cd4f87b1a7d73f44fbac8ee69e641c8ae46",
+      "docs/design/css-ownership.md": "2831015753a57fd4ff51e7395ea3ff2ea94c14a13081622d0c357f90fe22031e",
+      "docs/design/system.md": "9b26051138d65d5a14951d08c9beec213aa96b26495827b24092b03a41c197b7",
+      "docs/features/listening.md": "6d98630d91ef26a5b6a0dfbf3d79e9c46f487f4788c8bad447c8f4fb7f7fbae9",
+      "docs/features/reading.md": "610bd67ec27877ccfeb55df8b5646959acffdda20e7b36aec9bc48ff773c0d1c",
+      "docs/quy-trinh-lam-viec.md": "7ce2e5ede430fa1ff8141fa77cef8b55f6c361a278eb9b6a050b30c98dfc2033",
+      "docs/work/reading-dictation-ui/findings.md": "b30c52940c44ffa9212a5ad58b421cb6a286b698e645e1c2cb2f01005ca9c455",
+      "docs/work/reading-dictation-ui/progress.md": "4da3487a053765ab127c11b2a412d9d0fe07d862079f7e0341fbf7f2a01cc7e8",
+      "docs/work/reading-dictation-ui/task_plan.md": "4f72c28efce9784dea41a581a928abb45f1ce79951736f4bf0c8f9d3631c8a8d",
+      "docs/work/reading-learning-upgrade/progress.md": "675cf85ac4c133dfa56a28561f5d1f7b0601c5ec497a94ac0b7cf3d0b8061575",
+      "docs/work/reading-learning-upgrade/source-map.md": "f00cb8643186db18e9c9344eb1147f0d6bda0ad76f908e504c8ed640cf7709b5",
+      "docs/work/reading-learning-upgrade/ui-audio-contract.md": "e17608e708a63ef84a9a0eafeb739452a1df389271b64effb67e9ad0ecc76bae",
+      "next.config.ts": "c5935f5b871fd704a62ee0cb8d3970468ab4f228bbe97d92f9d82b5317848ebf",
+      "package-lock.json": "76904d4991911d8b9f489c022a1bc618b5aa13940cab08049b3dec86b154996d",
+      "package.json": "02cb5302f5718b28d287c11f1c83be4e173fed9d34a4ef2b059a764214c2ddfc",
+      "playwright.config.ts": "7000274b5ed449a7f83c8c3a00a72ca6d2df376df101d4b05451b2a507c3998f",
+      "src/app/globals.css": "3f84b976da19c631ed29dea9aaee2967579c96917fd66c841f2c06b22b29a5dd",
+      "src/app/layout.tsx": "2d4e9e2319853009868fd6f6f71e19557949efe6d6f30753dae83487d445ffd2",
+      "src/app/listening/daily-dictation/page.tsx": "65965fc54c5eea1d60419a14ae48b58d8f2d032b1c6eca0373bcbe64b66ae483",
+      "src/app/reading/practice-reading/page.tsx": "5e28ad5fb5a7abc2edb3a1128e995bbf332b6b9d6de3e1eb5bea643c1cb1e942",
+      "src/components/SettingsProvider.tsx": "0fc5d22e3925e3fbe9fa5bfa0d6ca05ac4355619cb10922311229f95c38a9dd5",
+      "src/components/listening/dictation/DictationInput.tsx": "59c39c1c7c6d2396c53e4e3fdde7e96c12fbd3f36c876d3a4e276ba573fa476a",
+      "src/components/listening/dictation/DictationPlayer.tsx": "54e966cd9132e097321b58e917dd3a13d50610efb65d6d0d3dc66f568642ed98",
+      "src/components/listening/dictation/HistorySidebar.tsx": "d4e167402fe2b42cb5477b8506e36ce9fcc87eeb5f132a931aebaf3575ccdfe5",
+      "src/components/listening/dictation/NewSessionView.tsx": "a50b6ed099359211df1709b69bd09f1d776809f05f9d6e1867a07ab7036947ec",
+      "src/components/manga/FloatingPami.tsx": "f79e2d1071b547c5e8a9f4e66d2384c2af7ad4771e5faace9541fa032398857f",
+      "src/components/practice/HistoryControls.tsx": "7a4a7db2d9f1bdd58a3fdb2394742f9b712cfd7ff051f8b61592c24d2ebee70d",
+      "src/components/practice/PracticeHistory.tsx": "85d10a5accf0f6cec459162ae0e4444682ea2adf5e4a7a2b2f369bc1c35cbe76",
+      "src/components/practice/PracticeWorkspace.tsx": "f1170754063f8194e804bdf295736f22653a70a16173cb3b9f7a614e5edf7a7a",
+      "src/components/practice/history-controls.css": "3dd0dc9dde64394c84edec823be64ce527c43a1dcb474032c97b0de4c7a475f9",
+      "src/components/practice/practice-workspace.css": "ac86ac3b87de4bc402c73b6e346b1a89525302c7b2565151894112fa9ea058f1",
+      "src/components/reading/ArticleReader.tsx": "c35e0f49fee304ebe21035a4f5a08f67e012e104976d7a197039d2e070499861",
+      "src/components/reading/article/ReaderControls.tsx": "ccc2927cac652780f1016865afb83cfd880e855dc6043fa19d8867f5155cfc12",
+      "src/components/roleplay/SpeakingHistory.tsx": "6bb4b2f2a4cef758062866a057125aba39df109e560ca983f2928465b54bfa39",
+      "src/components/roleplay/speaking-workspace.css": "16aec47e4575e1ae929ff36412f1e8185c68625d6122e784cb21de63b3eb3f79",
+      "src/components/ui/Switch.tsx": "95b690081f8204fa6dce2ae0ee9429d130a78a8232ddd674a62cfd22d6eff882",
+      "src/hooks/useDialogFocus.ts": "4198405ca1cae3ba00d81c0986a6000dc3b0165a0c093480658f9fe58bc2e6e0",
+      "src/hooks/useSettings.ts": "e33ac6ed55b5988b6b349af125b30b4ef1b1c381f679181caa35febf47900213",
+      "src/services/readingStorage.ts": "2144aa331969b60660de6b2e0d8d263237373e4c6a937d7bd6604bf7cf49d783",
+      "src/services/storage.ts": "b9e4e5569d62a0a14291b3f14ad81b8c5f0eae06fe1fa219aaff1a1cf192d166",
+      "src/services/tts/index.ts": "ce3b8bb608c2114c56c88a78c74d087ac39090b6fb4d1de6399a6b6d7f3577f2",
+      "src/types/dictation.ts": "eb5a5770f392e40ccc57607fabd83ac8c89bee007abdbb8e823c292b3c64bd14",
+      "src/types/reading.ts": "3496614c62d9ff64372e86a8b4dfa78f7ab4cc6694de025e6f6ba69fc2d6ef27",
+      "tests/e2e/app.spec.ts": "34b11d65408248a0e06c643cd08cd13cf8831f27052e5a3740a46fccc08138c8",
+      "tests/e2e/reading-crash.spec.ts": "8539d7a0fc400596668b39a0b71cd6f30190e2743e9ae0c6d03d850bc8ddee1b",
+      "tests/e2e/reading-dictation-ui.spec.ts": "872e59cae87d35cf1c4896750f87bb31cddbc12505fa10881bb23958ce059247",
+      "tests/e2e/reading-dictionary-recovery.spec.ts": "819faf7083315087f258be0dd3752f4884064a0a2dbfcc81d25c94b98d2a1610",
+      "tests/e2e/reading-study-speed.spec.ts": "c63a21b4d0b86a0e2702bb343a1ec608392b554fc04db9dcc49b61677f7df726",
+      "tests/e2e/reading-word-meaning.spec.ts": "de6a3623c3cb42e861660277593aad3111b8b964fae9c70c1711886abee48983",
+      "tsconfig.json": "2ec12791b77c229a4e3258f627d489134227d5627145e72746c1e7bf787b57fd"
+    },
+    "runtime": "v24.14.1",
+    "npm": "11.11.0",
+    "browser": "Chrome 155.0.8059.84 / Playwright 1.64.1",
+    "build": "gQhdzhDl7kCcNxhwJQ535",
+    "buildMode": "Next.js16.1.1 production webpack",
+    "fixture": "isolated synthetic storage/providers in reading-dictation-ui and existing Reading/Speaking test fixtures",
+    "provider": "mock; YouTube blocked for visual captures",
+    "viewport": [
+      320,
+      390,
+      430,
+      768,
+      1280
+    ],
+    "themes": [
+      "Sunshine",
+      "Sakura",
+      "Mint",
+      "Night; actual persisted Settings visual captures"
+    ]
+  },
+  "checks": [
+    {
+      "command": "npm run check",
+      "result": "pass; docs + CSS ownership + typecheck +189 unit tests + lint",
+      "log": ".local/reading-dictation-ui/check.log"
+    },
+    {
+      "command": "NEXT_DIST_DIR=.next-reading-dictation-ui npm run build -- --webpack",
+      "result": "pass",
+      "log": ".local/reading-dictation-ui/build.log"
+    },
+    {
+      "command": "E2E_BASE_URL=http://127.0.0.1:3178 npx playwright test tests/e2e/reading-dictation-ui.spec.ts tests/e2e/speaking-reading-shell.spec.ts tests/e2e/history-structure.spec.ts --workers=2",
+      "result": "22 passed on final build",
+      "log": ".local/reading-dictation-ui/recheck-e2e.log"
+    },
+    {
+      "command": "earlier integrated Reading/word study/Speaking suites",
+      "result": "52 passed;4 conditional live skipped, before final modal layer adjustment; impacted shell/filter/theme22 rerun above",
+      "log": ".local/reading-dictation-ui/final-e2e.log",
+      "reuseLimit": "Do not claim this older build proves the final drawer z-layer; final-build22 covers that change."
+    },
+    {
+      "command": "npx playwright test tests/e2e/app.spec.ts --grep \"saved Reading|dictation checks\" --workers=1",
+      "result": "4 passed before last modal-layer adjustment; reader/cloze/grading code unchanged afterwards",
+      "log": ".local/reading-dictation-ui/journey-e2e.log"
+    },
+    {
+      "command": "node .local/reading-dictation-ui/final-visual.cjs and contrast/geometry assertions",
+      "result": "pass;8 persisted theme/route samples, body/input>=4.5,44px transparent actions,no main overflow; screenshots visually inspected desktop/mobile",
+      "log": ".local/reading-dictation-ui/final-visual.json"
+    },
+    {
+      "command": "npm run check:docs (final docs)",
+      "result": "pass; docs links/metadata + workflow check +6/6 workflow tests",
+      "log": ".local/reading-dictation-ui/docs-final.log"
+    },
+    {
+      "command": "git diff --check; git check-ignore .next-reading-dictation-ui/BUILD_ID .local/reading-dictation-ui/build.log; tsconfig compare",
+      "result": "pass; generated/logs ignored, config restored byte-for-byte"
+    }
+  ],
+  "visualBuild": "gQhdzhDl7kCcNxhwJQ535",
+  "artifacts": [
+    "task_plan.md",
+    "findings.md",
+    "progress.md",
+    ".local/reading-dictation-ui/reading-sakura-desktop.png",
+    ".local/reading-dictation-ui/dictation-mint-desktop.png",
+    ".local/reading-dictation-ui/reading-history-mobile.png",
+    ".local/reading-dictation-ui/dictation-active-mobile.png"
+  ],
+  "limits": [
+    "No live Gemini/YouTube/audio service acceptance;4 live E2E intentionally skipped",
+    "No physical mobile/HTTPS/PWA/learning efficacy acceptance",
+    "No storage schema/provider/grading/flashcard schedule change",
+    "Earlier dev port3124 was already owned; probing images excluded from current acceptance",
+    "Interrupted tests during rebuilding excluded; final production restarted",
+    "Preview3178 retained for user; owned dev3177 stopped; no publication"
+  ],
+  "supersededBy": "scroll-evidence.json"
+}

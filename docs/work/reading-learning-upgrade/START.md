@@ -1,6 +1,6 @@
 # Reading upgrade — Codex bắt đầu tại đây
 
-Trạng thái 16/10/2026: bộ hợp đồng triển khai đã chuẩn bị và kiểm tra từ [plan đã trình bày](../reading-learning-upgrade-plan/task_plan.md). Yêu cầu hiện tại là **viết docs để Codex code**, chưa phải chạy triển khai ứng dụng trong lượt viết docs này.
+Trạng thái hiện tại: người dùng đã trực tiếp yêu cầu triển khai hết RDR-00..09 để manual test. Đọc ledger và checkpoint; docs chuẩn bị trước là target, chỉ các task có evidence hợp lệ mới được tính done.
 
 ## Bắt đầu / tiếp tục
 
@@ -26,9 +26,9 @@ Router `node docs/ai/workflow.mjs next/context` chỉ quản lý rebuild W0–W5
 | Đường dẫn code hiện tại và đường dẫn mới dự kiến | [source map](source-map.md) |
 | Prompt giao việc cho phiên Codex sau | [handoff](HANDOFF.md) |
 
-Mọi tính năng trong các contract là **target chưa triển khai**. Hành vi hiện tại nằm ở [feature Reading](../../features/reading.md). Phải cập nhật feature/data docs khi implementation thực sự thay đổi, không tuyên bố target đã hoạt động chỉ vì có tài liệu.
+Code local đã tích hợp các tính năng; trạng thái nghiệm thu theo ledger/evidence, không suy ra từ contract. Hành vi hiện tại nằm ở [feature Reading](../../features/reading.md). Phải cập nhật feature/data docs khi implementation thực sự thay đổi, không tuyên bố target đã hoạt động chỉ vì có tài liệu.
 
-Task đầu tiên sau lệnh implement: [RDR-00](tasks/RDR-00.md). Không chạy task app chỉ để nghiệm thu bộ docs này.
+Tiếp tục đúng task còn mở trong ledger/checkpoint; không chạy lại baseline hoặc nghiên cứu đã có nếu inputs không đổi.
 
 ## Ranh giới
 

@@ -124,6 +124,7 @@ export interface RoleplaySettings {
 }
 
 export interface AppSettings {
+  reading?: import('@/lib/reading/types').ReadingPreferences;
   palette?: "sunshine" | "sakura" | "mint" | "orchid" | "ocean" | "graphite" | "manga";
   soundEffects?: boolean;
   mascotEnabled?: boolean;

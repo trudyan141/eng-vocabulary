@@ -33,9 +33,10 @@ Nếu trình xem Markdown không hiển thị Mermaid, đọc tương đương: 
 3. **Chọn điểm vào.** Feature/bug thường: từ [mục lục](README.md) tới hợp đồng feature và checkpoint của task. Rebuild v3: dùng [START](ai/START.md), `node docs/ai/workflow.mjs next` rồi `context TASK_ID`; chỉ có một ledger rebuild.
 4. **Đọc theo đường gọi.** Dùng `rg` tìm handler/hook/service thật sự chạy, đọc caller và phụ thuộc trực tiếp. Chỉ mở tài liệu storage nếu sửa lưu trữ, CSS ownership nếu sửa giao diện. Không đọc mọi tài liệu theo thói quen.
 5. **Chứng minh nguyên nhân trước khi sửa bug.** Dùng dữ liệu giả, test lỗi trước rồi mới sửa. Với lỗi đơn giản ít rủi ro, kiểm tra trực tiếp có thể đủ; không tạo test chỉ để lặp lại từng dòng implementation.
-6. **Sửa tại nơi sở hữu hành vi.** Ba chế độ dùng chung chat thì sửa luồng chung. Không copy ba phiên bản hoặc thêm CSS đè lên CSS cũ.
-7. **Kiểm tra đúng rủi ro.** Chạy test hẹp trước để phản hồi nhanh; khi đạt, chạy kiểm tra tích hợp cần thiết. Lỗi test phải được phân biệt là lỗi app, fixture cũ, hay môi trường.
-8. **Bàn giao có bằng chứng.** Ghi lệnh/kết quả, hash đầu vào, build/runtime/fixture, phần chưa kiểm tra. Chỉ nói đã pass khi thực sự có kết quả. Không gọi test mock là đã kiểm chứng giọng thật trên điện thoại.
+6. **UI phải đơn giản và rõ ngay từ thiết kế.** Chốt một hành động chính mỗi màn; settings/tips nằm trong popup/popover (tooltip chỉ cho giải thích ngắn), không làm đổi layout chính; tránh form/toolbar dày đặc. Rà cả màn hình bên trong (reader, trợ giúp, câu hỏi, tổng kết…), không chỉ trang bắt đầu. Trước bàn giao xem bản production ở mobile/desktop/zoom200%, trạng thái dài/lỗi/loading/mở panel; không tràn, cắt, chồng hoặc mất scroll. Chi tiết bắt buộc ở [UI acceptance](design/system.md#feature-ui-acceptance).
+7. **Sửa tại nơi sở hữu hành vi.** Ba chế độ dùng chung chat thì sửa luồng chung. Không copy ba phiên bản hoặc thêm CSS đè lên CSS cũ.
+8. **Kiểm tra đúng rủi ro.** Chạy test hẹp trước để phản hồi nhanh; khi đạt, chạy kiểm tra tích hợp cần thiết. Lỗi test phải được phân biệt là lỗi app, fixture cũ, hay môi trường.
+9. **Bàn giao có bằng chứng.** Ghi lệnh/kết quả, hash đầu vào, build/runtime/fixture, phần chưa kiểm tra. Chỉ nói đã pass khi thực sự có kết quả. Không gọi test mock là đã kiểm chứng giọng thật trên điện thoại.
 
 ## Chọn test thế nào để không tốn công vô ích?
 
@@ -50,7 +51,15 @@ Bảng này là hướng dẫn nhanh; [VALIDATION](ai/VALIDATION.md) là nơi qu
 | Storage/backup | Đọc data contract, test migration/transaction/reload/merge/thất bại; không dùng dữ liệu học thật |
 | Một luồng feature lớn | Check tích hợp và build, E2E production của hành trình; phần provider/device thật ghi riêng |
 
-Sau khi một kiểm tra đạt, chỉ chạy lại nếu code, config, fixture hoặc môi trường ảnh hưởng đã đổi, hay còn nghi vấn chưa giải quyết. Hash giúp biết bằng chứng cũ còn dùng được không. Test toàn repo mỗi lần sửa một dòng làm tốn thời gian; chỉ test hẹp mà bỏ tích hợp cũng dễ sót lỗi.
+Quy tắc mặc định cho các lần làm sau:
+
+- Bắt đầu bằng test đúng hành vi bị sửa và caller liên quan. Bug nhỏ không tự động chạy toàn bộ unit, E2E, build hay performance audit.
+- Chỉ mở rộng khi đụng luồng dùng chung/dữ liệu/migration/backup, test lỗi cho thấy ảnh hưởng rộng hơn, còn nghi vấn, hoặc đang nghiệm thu tích hợp/release có yêu cầu bắt buộc. Nêu lý do cụ thể trước khi mở rộng; không lấy số lượng test làm mục tiêu.
+- Khi đã pass, tái dùng bằng chứng nếu code/caller/config/fixture/runtime liên quan chưa đổi. Chỉ chạy lại phần bị ảnh hưởng; không chạy lại tất cả sau mỗi chỉnh sửa.
+- Lưu log dài ở `.local/`, đọc exit code/số pass-fail/tóm tắt trước. Chỉ mở đúng đoạn lỗi cần điều tra; không đổ hoặc đọc lại toàn bộ log pass.
+- Chỉ sửa docs/rules thì kiểm tra docs/link và diff; không build/test app nếu không đổi hành vi chạy. Không bớt kiểm tra bắt buộc ở ranh giới có rủi ro để tiết kiệm token.
+
+Test chạy bằng máy chủ yếu tốn thời gian máy; token chủ yếu tốn ở việc viết test, điều phối công cụ và đọc kết quả. Chọn đúng phạm vi và đọc log gọn giúp giảm cả token lẫn thời gian chờ. Hash giúp biết bằng chứng cũ còn dùng được không. Chi tiết ở [VALIDATION](ai/VALIDATION.md#scope-and-token-budget).
 
 ## Nhiều file để làm gì, đọc file nào?
 

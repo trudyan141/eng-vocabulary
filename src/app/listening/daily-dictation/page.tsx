@@ -2,13 +2,13 @@
 
 import { useState, useRef, useCallback, useEffect, useMemo } from 'react';
 import { YouTubePlayer, YouTubeEvent } from 'react-youtube';
-import { ArrowLeft, History, Play, CheckCircle } from 'lucide-react';
+import { Play, CheckCircle } from 'lucide-react';
 import { DictationHistoryItem, DictationSession, TranscriptSegment, estimateLevel, calculateTotalDuration } from '@/types/dictation';
 import HistorySidebar from '@/components/listening/dictation/HistorySidebar';
 import DictationPlayer from '@/components/listening/dictation/DictationPlayer';
 import DictationInput from '@/components/listening/dictation/DictationInput';
 import NewSessionView from '@/components/listening/dictation/NewSessionView';
-import SiteFooter from '@/components/SiteFooter';
+import PracticeWorkspace from '@/components/practice/PracticeWorkspace';
 import { useCancellableTimer } from '@/hooks/useCancellableTimer';
 import { useSettings } from '@/hooks/useSettings';
 
@@ -116,6 +116,9 @@ export default function DailyDictationPage() {
   // Sidebar state
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [history, setHistory] = useState<DictationHistoryItem[]>([]);
+  const videoRequest = useRef<AbortController | null>(null);
+  const loadingVideo = useRef(false);
+  useEffect(() => () => videoRequest.current?.abort(), []);
   
   // Dictation state
   const [userInput, setUserInput] = useState('');
@@ -133,7 +136,10 @@ export default function DailyDictationPage() {
 
   // Load history on mount
   useEffect(() => {
-    setHistory(loadHistory());
+    const refresh=()=>setHistory(loadHistory());
+    refresh();
+    window.addEventListener('storage',refresh);
+    return()=>window.removeEventListener('storage',refresh);
   }, []);
 
   // Current progress
@@ -176,7 +182,10 @@ export default function DailyDictationPage() {
   const loadVideo = async (url: string) => {
     // If we're already loading or this is the same video session, just return if only switching
     // But here we are loading a NEW url or refreshing
-    if (!url.trim()) return;
+    if (!url.trim() || loadingVideo.current) return;
+    loadingVideo.current = true;
+    const controller = new AbortController();
+    videoRequest.current = controller;
     
     setIsLoading(true);
     setError(null);
@@ -189,8 +198,10 @@ export default function DailyDictationPage() {
       
       const res = await fetch(`/api/youtube/transcript?url=${encodeURIComponent(url)}`, {
         headers,
+        signal: controller.signal,
       });
       const data = await res.json();
+      if (controller.signal.aborted) return;
       
       if (!res.ok) {
         throw new Error(data.error || 'Failed to load transcript');
@@ -244,13 +255,16 @@ export default function DailyDictationPage() {
       setCurrentSessionId(sessionId);
       setCompletedSegments(new Set());
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to load video');
+      if (!controller.signal.aborted) setError(err instanceof Error ? err.message : 'Failed to load video');
     } finally {
-      setIsLoading(false);
+      if (videoRequest.current === controller) { loadingVideo.current = false; setIsLoading(false); }
     }
   };
 
   const loadFromHistory = (item: DictationHistoryItem) => {
+    videoRequest.current?.abort(); loadingVideo.current = false; setIsLoading(false);
+    cancelStop(); cancelAdvance();
+    playerRef.current?.pauseVideo(); setIsPlaying(false);
     const session = loadSession(item.id);
     if (session) {
       setVideoId(session.videoId);
@@ -269,6 +283,7 @@ export default function DailyDictationPage() {
 
   const handleDelete = (e: React.MouseEvent, id: string) => {
     e.stopPropagation();
+    if (!window.confirm('Xóa bài Dictation này?')) return;
     deleteSessionData(id);
     setHistory(loadHistory());
     if (currentSessionId === id) {
@@ -287,6 +302,9 @@ export default function DailyDictationPage() {
   };
 
   const handleNewSession = () => {
+    videoRequest.current?.abort(); loadingVideo.current = false; setIsLoading(false);
+    cancelStop(); cancelAdvance();
+    playerRef.current?.pauseVideo(); setIsPlaying(false);
     setVideoId(null);
     setVideoTitle('');
     setSegments([]);
@@ -390,7 +408,7 @@ export default function DailyDictationPage() {
   // Keyboard shortcuts
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
+      if (sidebarOpen || e.target instanceof HTMLElement && e.target.closest('input,textarea,select,button,a,summary,[contenteditable]')) return;
       
       if (e.code === 'Space') {
         e.preventDefault();
@@ -404,168 +422,24 @@ export default function DailyDictationPage() {
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [togglePlay, prevSegment, nextSegment]);
-
-  const getLevelColor = (level: string) => {
-    switch (level) {
-      case 'A1':
-      case 'A2':
-      case 'Beginner': 
-        return 'bg-green-600';
-      case 'B1':
-      case 'B2':
-      case 'Intermediate': 
-        return 'bg-yellow-600';
-      case 'C1':
-      case 'C2':
-      case 'Advanced': 
-        return 'bg-red-600';
-      default: 
-        return 'bg-gray-600';
-    }
-  };
+  }, [togglePlay, prevSegment, nextSegment, sidebarOpen]);
 
   return (
-    <div className="study-shell">
-      <HistorySidebar
-        isOpen={sidebarOpen}
-        onClose={() => setSidebarOpen(false)}
-        history={history}
-        currentSessionId={currentSessionId}
-        onNewSession={handleNewSession}
-        onLoadSession={loadFromHistory}
-        onDeleteSession={handleDelete}
-        onToggleComplete={handleToggleComplete}
-      />
-
-      {/* Main content */}
-      <div className="flex-1 flex flex-col h-full relative overflow-y-auto">
-
-        
-        {videoId && segments.length > 0 ? (
-          /* Active Session */
-          <div className="flex-1 flex flex-col p-4">
-            {/* Header */}
-            <div className="flex items-center gap-2 mb-4">
-              <button data-intent="secondary"
-                onClick={handleNewSession}
-                className="p-2 text-muted hover:text-ink transition-colors"
-                title="Back to New Session"
-              >
-                <ArrowLeft size={24} />
-              </button>
-              <button data-intent="secondary"
-                onClick={() => setSidebarOpen(true)}
-                className="p-2 text-muted hover:text-ink transition-colors lg:hidden"
-              >
-                <History size={24} />
-              </button>
-              <div className="flex-1">
-                <h1 className="text-lg font-semibold text-ink truncate">{videoTitle}</h1>
-                <div className="flex items-center gap-2 text-sm">
-                  <span className={`px-2 py-0.5 rounded text-ink text-xs ${getLevelColor(currentLevel)}`}>
-                    {currentLevel}
-                  </span>
-                  <span className="text-muted">{currentDuration} min</span>
-                  <span className="text-muted">•</span>
-                  <span className={progress === 100 ? 'text-success' : 'text-accent'}>
-                    {progress}%
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            {/* Tabs */}
-            <div className="flex gap-1 mb-4 bg-surface p-1 rounded-lg w-fit">
-              <button data-intent="primary"
-                onClick={() => setActiveTab('dictation')}
-                className={`px-4 py-2 rounded-md font-medium transition-colors ${
-                  activeTab === 'dictation' ? 'bg-blue-600 text-on-accent' : 'text-muted hover:text-ink'
-                }`}
-              >
-                Dictation
-              </button>
-              <button data-intent="primary"
-                onClick={() => setActiveTab('transcript')}
-                className={`px-4 py-2 rounded-md font-medium transition-colors ${
-                  activeTab === 'transcript' ? 'bg-blue-600 text-on-accent' : 'text-muted hover:text-ink'
-                }`}
-              >
-                Full Transcript
-              </button>
-            </div>
-
-            {/* Content */}
-            <div className="flex-1 grid lg:grid-cols-2 gap-6">
-              {/* Video Player */}
-              <DictationPlayer
-                videoId={videoId}
-                segments={segments}
-                currentIndex={currentIndex}
-                onPrev={prevSegment}
-                onNext={nextSegment}
-                onPlayerReady={onPlayerReady}
-                playerRef={playerRef}
-              />
-
-              {/* Right Panel */}
-              <div className="bg-surface rounded-xl border border-line p-6 h-fit">
-                {activeTab === 'dictation' ? (
-                  <DictationInput
-                    userInput={userInput}
-                    onChange={(val) => { setUserInput(val); setShowResult(false); }}
-                    onCheck={handleCheck}
-                    onSkip={skipSegment}
-                    onTogglePlay={togglePlay}
-                    isPlaying={isPlaying}
-                    showResult={showResult}
-                    checkResult={checkResult}
-                    isLastSegment={currentIndex === segments.length - 1}
-                  />
-                ) : (
-                  <div className="space-y-3 max-h-96 overflow-y-auto">
-                    {segments.map((segment, idx) => (
-                      <button data-intent="primary"
-                        key={segment.id}
-                        onClick={() => goToSegment(idx)}
-                        className={`w-full text-left p-3 rounded-lg transition-colors flex items-start gap-3 ${
-                          idx === currentIndex ? 'bg-blue-600/20 border border-blue-500' : 'bg-panel hover:bg-hover border border-transparent'
-                        }`}
-                      >
-                        <div className={`w-8 h-8 flex items-center justify-center rounded-full flex-shrink-0 ${
-                          completedSegments.has(segment.id) ? 'bg-green-600' : idx === currentIndex ? 'bg-blue-600' : 'bg-hover'
-                        }`}>
-                          {completedSegments.has(segment.id) ? <CheckCircle size={14} className="text-ink" /> : <Play size={14} className="text-ink" />}
-                        </div>
-                        <span className={`text-sm ${idx === currentIndex ? 'text-ink' : 'text-secondary'}`}>{segment.text}</span>
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </div>
-            </div>
-
-            <div className="mt-4 text-center text-muted text-sm">
-              Press <kbd className="px-2 py-1 bg-panel rounded">Space</kbd> to Play/Pause ·
-              Press <kbd className="px-2 py-1 bg-panel rounded">←</kbd> <kbd className="px-2 py-1 bg-panel rounded">→</kbd> to navigate
-            </div>
-          </div>
-        ) : (
-          /* New Session View */
-          <div className="flex-1 flex flex-col">
-            <NewSessionView
-              onLoadVideo={loadVideo}
-              onOpenSidebar={() => setSidebarOpen(true)}
-              isLoading={isLoading}
-              error={error}
-              hasApiKey={!!settings.supadataApiKey}
-            />
-          </div>
-        )}
-        <div className="mt-auto w-full pb-24">
-          <SiteFooter />
+    <PracticeWorkspace name="Dictation" backHref="/listening" active={!!videoId&&segments.length>0} historyOpen={sidebarOpen} onHistoryOpen={()=>setSidebarOpen(true)} onHistoryClose={()=>setSidebarOpen(false)} onNew={handleNewSession}
+      history={<HistorySidebar history={history} currentSessionId={currentSessionId} onLoadSession={loadFromHistory} onDeleteSession={handleDelete} onToggleComplete={handleToggleComplete}/>}
+    >
+      {videoId&&segments.length>0?<div className="dictation-session">
+        <header className="dictation-heading"><h1>{videoTitle}</h1><div className="dictation-meta"><span>{currentLevel}</span><span>{currentDuration} phút</span><span>{progress}% · {completedSegments.size}/{segments.length} đoạn</span></div></header>
+        <div className="practice-mode-tabs" role="group" aria-label="Dictation view">
+          <button type="button" data-intent="ghost" aria-pressed={activeTab==='dictation'} onClick={()=>setActiveTab('dictation')}>Dictation</button>
+          <button type="button" data-intent="ghost" aria-pressed={activeTab==='transcript'} onClick={()=>setActiveTab('transcript')}>Full Transcript</button>
         </div>
-      </div>
-    </div>
+        <div className="dictation-columns">
+          <DictationPlayer videoId={videoId} segments={segments} currentIndex={currentIndex} onPrev={prevSegment} onNext={nextSegment} onPlayerReady={onPlayerReady} playerRef={playerRef}/>
+          <div className="dictation-answer-panel">{activeTab==='dictation'?<DictationInput userInput={userInput} onChange={val=>{setUserInput(val);setShowResult(false)}} onCheck={handleCheck} onSkip={skipSegment} onTogglePlay={togglePlay} isPlaying={isPlaying} showResult={showResult} checkResult={checkResult} isLastSegment={currentIndex===segments.length-1}/>:<div className="dictation-transcript">{segments.map((segment,idx)=><button type="button" data-intent="ghost" key={segment.id} aria-label={`Nghe đoạn ${idx+1}`} aria-current={idx===currentIndex?'true':undefined} onClick={()=>goToSegment(idx)}>{completedSegments.has(segment.id)?<CheckCircle size={18}/>:<Play size={18}/>}<span>{segment.text}</span></button>)}</div>}</div>
+        </div>
+        <p className="dictation-shortcuts">Space để nghe / tạm dừng · ← → để chuyển đoạn khi không nhập câu trả lời.</p>
+      </div>:<NewSessionView onLoadVideo={loadVideo} isLoading={isLoading} error={error} hasApiKey={!!settings.supadataApiKey}/>}
+    </PracticeWorkspace>
   );
 }

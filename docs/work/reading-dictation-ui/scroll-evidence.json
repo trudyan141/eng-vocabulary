@@ -1,0 +1,124 @@
+{
+  "id": "reading-dictation-scroll-video-2026-10-16",
+  "status": "pass",
+  "inputs": {
+    "head": "8b87ff86bf22d9ed55b200f8d275ba17dabc28bc",
+    "branch": "feat/reading-dictation-ui",
+    "files": {
+      "src/components/practice/practice-workspace.css": "b9b88f92af4306688b98703f412082cf9011e0c65d100c6e4664a93094e3afdf",
+      "src/components/practice/PracticeWorkspace.tsx": "f1170754063f8194e804bdf295736f22653a70a16173cb3b9f7a614e5edf7a7a",
+      "src/components/practice/PracticeHistory.tsx": "85d10a5accf0f6cec459162ae0e4444682ea2adf5e4a7a2b2f369bc1c35cbe76",
+      "src/components/practice/HistoryControls.tsx": "7a4a7db2d9f1bdd58a3fdb2394742f9b712cfd7ff051f8b61592c24d2ebee70d",
+      "src/components/practice/history-controls.css": "3dd0dc9dde64394c84edec823be64ce527c43a1dcb474032c97b0de4c7a475f9",
+      "src/app/globals.css": "3f84b976da19c631ed29dea9aaee2967579c96917fd66c841f2c06b22b29a5dd",
+      "src/components/reading/ArticleReader.tsx": "c35e0f49fee304ebe21035a4f5a08f67e012e104976d7a197039d2e070499861",
+      "src/components/listening/dictation/DictationPlayer.tsx": "54e966cd9132e097321b58e917dd3a13d50610efb65d6d0d3dc66f568642ed98",
+      "src/components/listening/dictation/DictationInput.tsx": "59c39c1c7c6d2396c53e4e3fdde7e96c12fbd3f36c876d3a4e276ba573fa476a",
+      "src/app/reading/practice-reading/page.tsx": "5e28ad5fb5a7abc2edb3a1128e995bbf332b6b9d6de3e1eb5bea643c1cb1e942",
+      "src/app/listening/daily-dictation/page.tsx": "65965fc54c5eea1d60419a14ae48b58d8f2d032b1c6eca0373bcbe64b66ae483",
+      "tests/e2e/reading-dictation-ui.spec.ts": "159e30684302ac62b41d18111f65f9747555f4b1949f3989bf334ff3d8e8904a",
+      "package.json": "02cb5302f5718b28d287c11f1c83be4e173fed9d34a4ef2b059a764214c2ddfc",
+      "package-lock.json": "76904d4991911d8b9f489c022a1bc618b5aa13940cab08049b3dec86b154996d",
+      "playwright.config.ts": "7000274b5ed449a7f83c8c3a00a72ca6d2df376df101d4b05451b2a507c3998f",
+      "next.config.ts": "c5935f5b871fd704a62ee0cb8d3970468ab4f228bbe97d92f9d82b5317848ebf",
+      "tsconfig.json": "2ec12791b77c229a4e3258f627d489134227d5627145e72746c1e7bf787b57fd",
+      "AGENTS.md": "9fdba5310caf20f685155644ee8421f44ff167a33c152302c493f30246bbcd62",
+      "docs/design/css-ownership.md": "2831015753a57fd4ff51e7395ea3ff2ea94c14a13081622d0c357f90fe22031e",
+      "docs/features/reading.md": "3bedb2a2ae2487e6785a521eb277d867d7b0da43e7dfe9746b28c15bf413c9a5",
+      "docs/features/listening.md": "1f1e0ba0a0a5ebc8d394dfd1ad7c0a54198336445e0dd67012b5ac2344409bd9",
+      "docs/work/reading-dictation-ui/progress.md": "1a7a3ca7e1b34a0bfc7183253cdafae8efdd46d59ea92dc7faab3dfdabc799af",
+      "docs/work/reading-dictation-ui/task_plan.md": "e22051fec31956fcc3fdfdeca5ce6097cb7ade0688ee24cd3bb52a3c9289d83f",
+      "docs/work/reading-dictation-ui/findings.md": "33062918fcfeba25e02ec82df775baaafc024e8215e2d448fbce0883a7826267"
+    },
+    "runtime": "v24.14.1",
+    "npm": "11.11.0",
+    "browser": "Chrome155 / Playwright1.64.1",
+    "build": "vlbwCX_IK1GYKQozdJLDu",
+    "mode": "production webpack",
+    "fixture": "50-paragraph synthetic story/conversation;70-line synthetic dictation; isolated history fixtures",
+    "viewports": [
+      320,
+      390,
+      768,
+      1280
+    ],
+    "themes": [
+      "sunshine",
+      "sakura",
+      "mint",
+      "night"
+    ],
+    "provider": "mock/blocked YouTube for fixture visual tests"
+  },
+  "rootCause": {
+    "before": {
+      "shellHeight": 720,
+      "mainClientHeight": 5245,
+      "mainScrollHeight": 5245,
+      "wheelScrollTop": 0,
+      "mainWidth": 760
+    },
+    "after": {
+      "shellHeight": 720,
+      "mainClientHeight": 720,
+      "mainScrollHeight": 5245,
+      "wheelScrollTop": 1000,
+      "mainWidth": 1048
+    },
+    "owner": "practice-workspace.css scoped main rule overrides generic lesson-page margin/max-width; Dictation60/40+stack<1100"
+  },
+  "checks": [
+    {
+      "command": "playwright reading-dictation-ui.spec.ts --grep \"long story|long conversation|video uses\" --project=desktop on old3178",
+      "result": "3 failed as expected before fix",
+      "artifact": ".local/reading-dictation-ui/scroll-red.log"
+    },
+    {
+      "command": "npm run check",
+      "result": "pass;CSS guard/docs/typecheck/189 unit tests/lint",
+      "artifact": ".local/reading-dictation-ui/scroll-check.log"
+    },
+    {
+      "command": "NEXT_DIST_DIR=.next-reading-dictation-scroll npm run build -- --webpack",
+      "result": "pass",
+      "artifact": ".local/reading-dictation-ui/scroll-build.log"
+    },
+    {
+      "command": "E2E_BASE_URL=http://127.0.0.1:3179 npx playwright test tests/e2e/reading-dictation-ui.spec.ts --workers=2",
+      "result": "16 passed; story/conversation actual wheel/end;Dictation main/transcript scrolling/video size/history/filter/themes",
+      "artifact": ".local/reading-dictation-ui/scroll-green.log"
+    },
+    {
+      "command": "node .local/reading-dictation-ui/scroll-fixed.cjs",
+      "result": "pass;computed geometry and wheel observed",
+      "artifact": ".local/reading-dictation-ui/scroll-geometry.log"
+    },
+    {
+      "command": "node .local/reading-dictation-ui/scroll-visual.cjs",
+      "result": "pass;persisted Settings themes screenshots manually inspected",
+      "artifact": ".local/reading-dictation-ui/scroll-visual.json"
+    },
+    {
+      "command": "npm run check:docs; npm run typecheck after removing generated tsconfig paths; git diff --check",
+      "result": "pass",
+      "artifacts": [
+        ".local/reading-dictation-ui/scroll-docs.log",
+        ".local/reading-dictation-ui/scroll-types-final.log"
+      ]
+    }
+  ],
+  "preview": {
+    "url": "http://127.0.0.1:3178",
+    "output": ".next-reading-dictation-scroll",
+    "testServer3179": "stopped"
+  },
+  "limits": [
+    "Mocked/blocked provider/YouTube, no live playback or physical device/PWA acceptance",
+    "User browser storage untouched; same3178origin retained",
+    "Pre-existing UI changes preserved; main unchanged; no push/deploy/data reset"
+  ],
+  "artifacts": [
+    ".local/reading-dictation-ui/scroll-dictation-active-desktop.png",
+    ".local/reading-dictation-ui/scroll-reading-night-desktop.png"
+  ]
+}

@@ -1,18 +1,40 @@
 'use client';
 import { useEffect, useMemo, useState } from 'react';
-import { createAsyncCache } from '@/lib/async-cache';
+import { createParagraphTranslator } from '@/lib/paragraph-translator';
 import { translateToVietnamese } from '@/services/translation';
 import { useSettings } from '@/hooks/useSettings';
-export function useParagraphTranslation(text:string|undefined,enabled:boolean) {
-  const {settings}=useSettings(),{geminiApiKey,geminiSkillsModel}=settings;
-  const client=useMemo(()=>({cache:createAsyncCache<string>(100),config:{geminiApiKey,geminiSkillsModel}}),[geminiApiKey,geminiSkillsModel]);
-  const [state,setState]=useState<{text:string;value:string|null;loading:boolean}>({text:'',value:null,loading:false});
-  useEffect(()=>{
-    if(!enabled||!text)return;
-    const controller=new AbortController();
-    const load=async()=>{setState({text,value:null,loading:true});try{const value=await client.cache.get(text,()=>translateToVietnamese(text,controller.signal,client.config));if(!controller.signal.aborted)setState({text,value,loading:false})}catch(e){if(!controller.signal.aborted)setState({text,value:e instanceof Error?e.message:'Chưa dịch được bằng Gemini. Tắt/bật Dịch để thử lại.',loading:false})}};
-    void load();return()=>controller.abort();
-  },[text,enabled,client]);
-  const matches=enabled&&state.text===text;
-  return {translation:matches?state.value:null,loading:Boolean(matches&&state.loading)};
+
+export function useParagraphTranslation(text: string | undefined, enabled: boolean, nextText?: string) {
+  const { settings, loading: settingsLoading } = useSettings();
+  const { geminiApiKey, geminiSkillsModel } = settings;
+  const client = useMemo(() => createParagraphTranslator((value, signal) =>
+    translateToVietnamese(value, signal, { geminiApiKey, geminiSkillsModel })), [geminiApiKey, geminiSkillsModel]);
+  const [state, setState] = useState<{ client: typeof client; text: string; value: string | null; loading: boolean } | null>(null);
+  const active = enabled && !settingsLoading;
+
+  useEffect(() => () => client.cancel(), [client, active]);
+  useEffect(() => {
+    if (!active || !text) return;
+    let current = true;
+    client.retain(nextText ? [text, nextText] : [text]);
+    const cached = client.peek(text);
+    const load = async () => {
+      setState({ client, text, value: cached ?? null, loading: cached === undefined });
+      try {
+        const value = await client.get(text);
+        if (!current) return;
+        setState({ client, text, value, loading: false });
+        // Prioritize the visible paragraph; warm only one upcoming paragraph after success.
+        if (nextText && nextText !== text) void client.get(nextText).catch(() => {});
+      } catch (error) {
+        if (current) setState({ client, text, value: error instanceof Error ? error.message : 'Chưa dịch được bằng Gemini. Tắt/bật Dịch để thử lại.', loading: false });
+      }
+    };
+    void load();
+    return () => { current = false; };
+  }, [text, nextText, active, client]);
+
+  const cached = active && text ? client.peek(text) : undefined;
+  const matches = active && state?.client === client && state.text === text;
+  return { translation: cached ?? (matches ? state.value : null), loading: Boolean(active && text && cached === undefined && (!matches || state.loading)) };
 }

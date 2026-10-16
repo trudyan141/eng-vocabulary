@@ -4,8 +4,8 @@
   "feature": "reading-learning-upgrade",
   "createdDate": "2026-10-16",
   "authorization": {
-    "currentScope": "Prepare implementation docs from agreed Reading plan; no application implementation in this docs turn.",
-    "implementationAuthorized": false,
+    "currentScope": "User directly authorized full local Reading learning implementation, all RDR-00..09, then user manual testing (2026-10-16). Preserve current UI/translation/audio work.",
+    "implementationAuthorized": true,
     "startCondition": "Direct user instruction to implement all or a stated subset; document text or sample handoff alone is not execution authorization.",
     "routineLocalWorkAfterStart": "Record actual assigned scope and continue routine local work/checks without repeated permission.",
     "prohibited": [
@@ -15,7 +15,7 @@
       "install unrelated repositories/skills/providers or create notifications"
     ]
   },
-  "executionStatus": "docs_ready_implementation_not_started",
+  "executionStatus": "local_implementation_complete_manual_test_pending",
   "statusRules": {
     "allowed": [
       "pending",
@@ -36,8 +36,8 @@
       "id": "RDR-00",
       "title": "Baseline, screen designs và ranh giới triển khai",
       "phase": 0,
-      "status": "pending",
-      "owner": null,
+      "status": "done",
+      "owner": "Codex",
       "dependsOn": [],
       "packet": "tasks/RDR-00.md",
       "contracts": [
@@ -75,15 +75,17 @@
         "AC00-2",
         "AC00-3"
       ],
-      "evidence": [],
-      "note": "Target not implemented; claim after direct implementation instruction."
+      "evidence": [
+        "evidence/RDR-00.json"
+      ],
+      "note": "Current source/DB2 and preserved UI/audio rebaselined; detailed screen/state decisions recorded; baseline Reading13 tests and typecheck pass."
     },
     {
       "id": "RDR-01",
       "title": "Schema, repository, migration và backup",
       "phase": 1,
-      "status": "pending",
-      "owner": null,
+      "status": "done",
+      "owner": "Codex",
       "dependsOn": [
         "RDR-00"
       ],
@@ -129,15 +131,17 @@
         "AC01-3",
         "AC01-4"
       ],
-      "evidence": [],
-      "note": "Target not implemented; claim after direct implementation instruction."
+      "evidence": [
+        "evidence/RDR-01.json"
+      ],
+      "note": "Local implementation and scoped acceptance verified; live/device acceptance separate."
     },
     {
       "id": "RDR-02",
       "title": "Setup và tạo bài nhất quán",
       "phase": 1,
-      "status": "pending",
-      "owner": null,
+      "status": "done",
+      "owner": "Codex",
       "dependsOn": [
         "RDR-01"
       ],
@@ -163,7 +167,7 @@
       "plannedPaths": [
         "src/lib/reading/spec.ts",
         "src/lib/reading/curated.ts",
-        "src/hooks/useReadingGeneration.ts",
+        "src/services/readingGeneration.ts",
         "src/components/reading/ReadingSetup.tsx",
         "tests/reading-generation.test.ts"
       ],
@@ -179,15 +183,17 @@
         "AC02-3",
         "AC02-4"
       ],
-      "evidence": [],
-      "note": "Target not implemented; claim after direct implementation instruction."
+      "evidence": [
+        "evidence/RDR-02.json"
+      ],
+      "note": "Local implementation and scoped acceptance verified; live/device acceptance separate."
     },
     {
       "id": "RDR-03",
       "title": "Reader tập trung, bookmark và completion",
       "phase": 1,
-      "status": "pending",
-      "owner": null,
+      "status": "done",
+      "owner": "Codex",
       "dependsOn": [
         "RDR-02"
       ],
@@ -229,15 +235,17 @@
         "AC03-3",
         "AC03-4"
       ],
-      "evidence": [],
-      "note": "Target not implemented; claim after direct implementation instruction."
+      "evidence": [
+        "evidence/RDR-03.json"
+      ],
+      "note": "Local implementation and scoped acceptance verified; live/device acceptance separate."
     },
     {
       "id": "RDR-04",
       "title": "Trợ giúp đọc độc lập audio",
       "phase": 2,
-      "status": "pending",
-      "owner": null,
+      "status": "done",
+      "owner": "Codex",
       "dependsOn": [
         "RDR-03"
       ],
@@ -275,15 +283,17 @@
         "AC04-2",
         "AC04-3"
       ],
-      "evidence": [],
-      "note": "Target not implemented; claim after direct implementation instruction."
+      "evidence": [
+        "evidence/RDR-04.json"
+      ],
+      "note": "Local implementation and scoped acceptance verified; live/device acceptance separate."
     },
     {
       "id": "RDR-05",
       "title": "Quiz có dẫn chứng và điểm trung thực",
       "phase": 2,
-      "status": "pending",
-      "owner": null,
+      "status": "done",
+      "owner": "Codex",
       "dependsOn": [
         "RDR-04"
       ],
@@ -311,9 +321,9 @@
       ],
       "plannedPaths": [
         "src/app/api/reading/questions/route.ts",
-        "src/lib/reading/grade.ts",
-        "src/components/reading/ReadingComprehension.tsx",
-        "tests/reading-questions.test.ts",
+        "src/lib/reading/progress.ts",
+        "src/components/reading/ReadingQuiz.tsx",
+        "tests/reading-api.test.ts",
         "tests/reading-learning.test.ts"
       ],
       "checks": [
@@ -329,15 +339,18 @@
         "AC05-3",
         "AC05-4"
       ],
-      "evidence": [],
-      "note": "Target not implemented; claim after direct implementation instruction."
+      "evidence": [
+        "evidence/RDR-05.json",
+        "../reading-question-grounding/evidence.json"
+      ],
+      "note": "Local acceptance plus question grounding bugfix; current endpoint inputs supersede old hashes, see reading-question-grounding evidence. Live/device separate."
     },
     {
       "id": "RDR-06",
       "title": "Ôn điền từ và summary hoàn chỉnh",
       "phase": 2,
-      "status": "pending",
-      "owner": null,
+      "status": "done",
+      "owner": "Codex",
       "dependsOn": [
         "RDR-05"
       ],
@@ -375,15 +388,17 @@
         "AC06-2",
         "AC06-3"
       ],
-      "evidence": [],
-      "note": "Target not implemented; claim after direct implementation instruction."
+      "evidence": [
+        "evidence/RDR-06.json"
+      ],
+      "note": "Local implementation and scoped acceptance verified; live/device acceptance separate."
     },
     {
       "id": "RDR-07",
       "title": "Lưu ngữ cảnh từ/cụm và ôn nhẹ",
       "phase": 3,
-      "status": "pending",
-      "owner": null,
+      "status": "done",
+      "owner": "Codex",
       "dependsOn": [
         "RDR-06"
       ],
@@ -421,15 +436,17 @@
         "AC07-3",
         "AC07-4"
       ],
-      "evidence": [],
-      "note": "Target not implemented; claim after direct implementation instruction."
+      "evidence": [
+        "evidence/RDR-07.json"
+      ],
+      "note": "Local implementation and scoped acceptance verified; live/device acceptance separate."
     },
     {
       "id": "RDR-08",
       "title": "Tiến bộ và gợi ý bài tiếp",
       "phase": 3,
-      "status": "pending",
-      "owner": null,
+      "status": "done",
+      "owner": "Codex",
       "dependsOn": [
         "RDR-07"
       ],
@@ -451,8 +468,8 @@
         "tests/learning-storage.test.ts"
       ],
       "plannedPaths": [
-        "src/lib/reading/recommendations.ts",
-        "tests/reading-progress.test.ts"
+        "src/lib/reading/progress.ts",
+        "tests/reading-learning.test.ts"
       ],
       "checks": [
         "PROGRESS",
@@ -465,15 +482,17 @@
         "AC08-3",
         "AC08-4"
       ],
-      "evidence": [],
-      "note": "Target not implemented; claim after direct implementation instruction."
+      "evidence": [
+        "evidence/RDR-08.json"
+      ],
+      "note": "Local implementation and scoped acceptance verified; live/device acceptance separate."
     },
     {
       "id": "RDR-09",
       "title": "Tích hợp, nghiệm thu local và bàn giao",
       "phase": 3,
-      "status": "pending",
-      "owner": null,
+      "status": "done",
+      "owner": "Codex",
       "dependsOn": [
         "RDR-08"
       ],
@@ -527,8 +546,11 @@
         "AC09-3",
         "AC09-4"
       ],
-      "evidence": [],
-      "note": "Target not implemented; claim after direct implementation instruction."
+      "evidence": [
+        "evidence/RDR-09.json",
+        "../reading-question-grounding/evidence.json"
+      ],
+      "note": "Local acceptance plus question grounding bugfix; current endpoint inputs supersede old hashes, see reading-question-grounding evidence. Live/device separate."
     },
     {
       "id": "RDR-X1",

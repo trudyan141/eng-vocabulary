@@ -28,7 +28,7 @@ Client chỉ gửi bài hiện tại, không lịch sử/word library. Tối đa
 
 `blocks` là canonical payload L2, conversation có `speaker` bắt buộc cho line. Hash không include chính IDs; server tính lại từ format/title/kind/text/speaker, sau đó xác minh từng ID. Không deserialize/render HTML từ payload hoặc đưa nguyên DOM vào prompt.
 
-Success `{success:true,questionSet}` theo L4, 3/4/5 câu đúng mức. Validation evidence exact sau provider; thất bại → 422, không lưu một phần questionSet hoặc trả random fixture. Timeout/cancellation/model/header giống A1. Bài mẫu có quiz local, không gọi endpoint.
+Success `{success:true,questionSet}` theo L4, 3/4/5 câu đúng mức. Provider trả dẫn chứng `{blockId,quote}` nguyên văn và duy nhất trong block; server tự tính UTF-16 offsets trước validation/save, không bắt model đếm ký tự. Vị trí legacy đã chính xác vẫn được giữ; nếu lệch/thiếu thì chỉ khôi phục khi quote exact và có đúng một vị trí trong đúng block. Không fuzzy match, không đổi quote, không tìm thay ở block khác, không chọn tùy tiện khi trùng. Prompt chỉ rõ thứ tự kinds theo mức để khớp validator. Validation evidence exact sau grounding; thất bại → 422, không lưu một phần questionSet hoặc trả random fixture. Timeout/cancellation/model/header giống A1. Bài mẫu có quiz local, không gọi endpoint.
 
 ## A3 — Giải thích ngữ cảnh
 
@@ -36,7 +36,7 @@ Endpoint mới `POST /api/reading/assist`: `{schemaVersion:1,requestId,contentHa
 
 Success `{success:true,assistance:{kind,contentHash,blockId,selection,textVi}}`; textVi nonempty <=2000 ký tự, không source echo; structure có thể trình bày text với các cụm tiếng Anh được trích, không HTML tùy ý. Timeout helper 20s/client 25s, same model/key. Không generate đáp án quiz trong hint. Cụm từ chưa có nghĩa có thể nhập thủ công khi AI không sẵn sàng.
 
-Dịch câu/đoạn tiếp tục dùng `/api/translate` hiện có, không bắt buộc Gemini key; giữ kiểm tra nonempty/source echo, limit 5000, deadline10s. Không hứa dịch offline. Refactor hook tách active selection khỏi audio; request key gồm hash/block/span/kind/lang/model khi phù hợp. Cache bounded success only, không cache lỗi thành nghĩa. Request của view đóng có abort hoặc unsubscribe an toàn; không một subscriber abort shared request của subscriber khác.
+Override theo source/bugfix mới: dịch tiếp tục dùng `/api/translate` Gemini/key/model hiện có; helper server30s, client35s mỗi attempt, selected model first và dừng sớm với quota/key/permission/network/timeout. Giữ kiểm tra nonempty/source echo; panel đoạn mới giới hạn5000. Không khôi phục provider cũ. Không hứa dịch offline. Refactor hook tách active selection khỏi audio; request key gồm hash/block/span/kind/lang/model khi phù hợp. Cache bounded success only, không cache lỗi thành nghĩa. Request của view đóng có abort hoặc unsubscribe an toàn; không một subscriber abort shared request của subscriber khác.
 
 ## A4 — Lỗi
 

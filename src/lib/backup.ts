@@ -1,3 +1,5 @@
+import { assertReadingBackup } from './reading/schema';
+import { assertReadingPreferences } from './reading/spec';
 import { assertSpeakingSession } from './speaking-learning';
 import type { AppSettings } from '@/types';
 import { assertSkillsBackup } from './learning/schema';
@@ -57,6 +59,7 @@ export function assertBackup(value: unknown): void {
       throw new Error('Invalid settings');
     }
     for(const key of ['soundEffects','mascotEnabled','reducedMotion'])if(settings[key]!==undefined&&typeof settings[key]!=='boolean')throw new Error('Invalid appearance preferences');
+    if(settings.reading!==undefined)assertReadingPreferences(settings.reading);
     const tts = settings.tts;
     const roleplay = settings.roleplay;
     if(object(tts)){for(const field of ['elevenLabsModel','puterModel'])if(tts[field]!==undefined&&typeof tts[field]!=='string')throw new Error('Invalid TTS model');if(tts.puterEngine!==undefined&&!['standard','neural','generative'].includes(String(tts.puterEngine)))throw new Error('Invalid TTS engine')}
@@ -74,6 +77,7 @@ export function assertBackup(value: unknown): void {
   }
   if (value.reading !== undefined && (!object(value.reading) || !namedRows(value.reading.history) ||
     !namedRows(value.reading.stories))) throw new Error('Invalid reading data');
+  if(object(value.reading)&&value.reading.learning!==undefined)assertReadingBackup(value.reading.learning);
   if (value.dictation !== undefined && (!object(value.dictation) || !namedRows(value.dictation.history) ||
     !record(value.dictation.sessions))) throw new Error('Invalid dictation data');
 }

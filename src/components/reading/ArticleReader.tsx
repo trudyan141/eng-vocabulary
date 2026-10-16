@@ -3,11 +3,20 @@ import {useSettings} from '@/hooks/useSettings';
 
 import { useState, useEffect, useRef, useCallback, useMemo }  from 'react';
 import Image from 'next/image';
+import { toast } from 'sonner';
+import type { ReactNode } from 'react';
+import Popup from '@/components/ui/Popup';
+import IconAction from '@/components/ui/IconAction';
+import ReadingAssistance from './ReadingAssistance';
+import { Languages } from 'lucide-react';
+import type { ReadingBlock, ReadingMaterial, ReadingSpan } from '@/lib/reading/types';
+import { canonicalText, canonicalMaterial, storyBlocks } from '@/lib/reading/blocks';
+import { clozeTerms } from '@/lib/reading/progress';
 import { useParagraphTranslation } from '@/hooks/useParagraphTranslation';
 import WordItem from './article/WordItem';
 import { Loader2, PlayCircle, PauseCircle } from 'lucide-react';
 import { getSettings, getWordByText } from '@/services/storage';
-import { speakSentence, stopCurrentAudio, setTTSVolume, playURL, pauseCurrentAudio, resumeCurrentAudio, createSpeakerVoiceMap, speakConversationLine } from '@/services/tts';
+import { speakSentence, isAudioCancellation, stopCurrentAudio, setTTSVolume, playURL, pauseCurrentAudio, resumeCurrentAudio, createSpeakerVoiceMap, speakConversationLine } from '@/services/tts';
 import { AppSettings } from '@/types';
 import { lookupWord, extractPhonetics, extractExamplesFromEntry } from '@/services/dictionary';
 import { translateToVietnamese, translateWordToVietnamese, translateBatch } from '@/services/translation';
@@ -52,6 +61,12 @@ interface ArticleReaderProps {
   error?: string | null;
   onRetry?: () => void;
   cefrLevel?: string;
+  readingBlocks?: ReadingBlock[];
+  renderBlockTools?: (index:number)=>ReactNode;
+  onReadingHelp?: (kind:string,blockIndex?:number,word?:string)=>void;
+  onSaveReadingWord?: (word:SavedWord)=>Promise<boolean>;
+  onOpenCloze?:()=>void;
+  onPlaybackChange?:(state:{speaking:boolean;paused:boolean})=>void;
 }
 
 export default function ArticleReader({
@@ -73,16 +88,24 @@ export default function ArticleReader({
   fallbackImageUrl,
   error: suppliedError,
   onRetry,
-  cefrLevel = 'B1',
+  readingBlocks, renderBlockTools, onReadingHelp, onSaveReadingWord, onOpenCloze, onPlaybackChange,
 }: ArticleReaderProps) {
   // Keep effects and audio/exercise callbacks safe too, even for callers with invalid runtime data.
-  const content = typeof suppliedContent === 'string' ? suppliedContent : '';
+  const content = typeof suppliedContent === 'string' ? canonicalText(suppliedContent) : '';
+  const blocks = useMemo(()=>storyBlocks({content,mode,conversationLines}),[content,mode,conversationLines]);
   const error = suppliedError || (!isLoading && !content.trim()
     ? 'Bài đọc thiếu nội dung. Hãy quay lại và thử tạo bài mới.' : null);
+
+  const [standaloneMaterial,setStandaloneMaterial]=useState<ReadingMaterial|null>(null);
+  const [standaloneHelp,setStandaloneHelp]=useState(false),[standaloneSelection,setStandaloneSelection]=useState<ReadingSpan|null>(null);
+  useEffect(()=>{if(readingBlocks||isLoading||error)return;let active=true;void canonicalMaterial(mode,title,blocks).then(material=>{if(active)setStandaloneMaterial(material)});return()=>{active=false}},[readingBlocks,isLoading,error,mode,title,blocks]);
+  const displayedBlocks=readingBlocks||standaloneMaterial?.blocks;
+  const blockTools=renderBlockTools||(standaloneMaterial?(index:number)=><IconAction label={`Trợ giúp đoạn ${index+1}`} onClick={()=>{const b=standaloneMaterial.blocks[index];if(!b||b.kind==='image')return;setStandaloneSelection({blockId:b.id,start:0,end:Math.min(300,b.text.length),quote:b.text.slice(0,300)});setStandaloneHelp(true)}}><Languages size={16}/></IconAction>:undefined);
 
   // Text-to-speech state
   const [isSpeaking, setIsSpeaking] = useState(false);
   const [isPaused, setIsPaused] = useState(false);
+  useEffect(()=>{onPlaybackChange?.({speaking:isSpeaking,paused:isPaused})},[isSpeaking,isPaused,onPlaybackChange]);
   const [currentParagraph, setCurrentParagraph] = useState<number>(-1); // This is TTS index
   const [currentDisplayIndex, setCurrentDisplayIndex] = useState<number>(-1); // This is display index for highlighting
   const {settings:translationSettings}=useSettings();
@@ -98,14 +121,8 @@ export default function ArticleReader({
   // Generate hidden words for exercise mode
   const generateHiddenWords = useCallback(() => {
     const newHidden = new Set<string>();
-    const difficultyMap: Record<string, number> = {
-      'A1': 0.1, 'A2': 0.1, 'Beginner': 0.1,
-      'B1': 0.15, 'B2': 0.15, 'Intermediate': 0.15,
-      'C1': 0.2, 'C2': 0.25, 'Advanced': 0.2,
-      'IELTS': 0.2
-    };
-    const ratio = difficultyMap[cefrLevel] || 0.15;
-    
+    const targets = new Set(clozeTerms(content, vocabulary.map(v=>v.word),title));
+    const used = new Set<string>();
     // Helper to process text and find eligible words
     const processText = (text: string, pIdx: number) => {
       // Split by bold markers first to avoid hiding bold words if we want, or treat them normally
@@ -126,9 +143,8 @@ export default function ArticleReader({
              // Eligible if: length > 3, contains letters
              const cleanWord = word.replace(/[.,!?;:()"']/g, '');
              if (cleanWord.length > 3 && /[a-zA-Z]/.test(cleanWord)) {
-               if (Math.random() < ratio) {
-                 newHidden.add(`${pIdx}-${globalWordIdx}`);
-               }
+               const normalized=cleanWord.toLowerCase();
+               if(targets.has(normalized)&&!used.has(normalized)){newHidden.add(`${pIdx}-${globalWordIdx}`);used.add(normalized)}
              }
              globalWordIdx++;
           }
@@ -141,7 +157,7 @@ export default function ArticleReader({
          processText(line.text, idx + 1); // +1 because 0 is title
       });
     } else {
-      const paragraphs = content.split('\n\n');
+      const paragraphs = content.split('\n\n').filter(p=>p.trim());
       paragraphs.forEach((p, idx) => {
          // Skip images, captions, headers logic mirrored from render
          if (!p.startsWith('[[IMAGE:') && !p.startsWith('##')) { // Just simple check, detailed check in loop
@@ -150,7 +166,7 @@ export default function ArticleReader({
       });
     }
     setHiddenIndices(newHidden);
-  }, [content, conversationLines, mode, cefrLevel]);
+  }, [content, conversationLines, mode, vocabulary, title]);
 
   const toggleExerciseMode = () => {
     if (!exerciseMode) {
@@ -205,7 +221,7 @@ export default function ArticleReader({
   
   // Auto-translate state
   const [autoTranslate, setAutoTranslate] = useState(false);
-  const { translation: currentTranslation, loading: translationLoading } = useParagraphTranslation(paragraphsRef.current[currentParagraph], autoTranslate && isSpeaking);
+  const { translation: currentTranslation, loading: translationLoading } = useParagraphTranslation(paragraphsRef.current[currentParagraph], autoTranslate && isSpeaking, paragraphsRef.current[currentParagraph + 1]);
   const playbackRun = useRef(0);
   
   // Volume control state
@@ -233,7 +249,7 @@ export default function ArticleReader({
   const [isSaved, setIsSaved] = useState(false);
   const [saving, setSaving] = useState(false);
   
-  const { addWord } = useWords();
+  const { addWord, refresh:refreshWords } = useWords();
   const wordLookupRun = useRef(0);
   const wordLookupAbort = useRef<AbortController | null>(null);
   useEffect(() => () => {
@@ -276,7 +292,7 @@ export default function ArticleReader({
   useEffect(() => {
     if (currentDisplayIndex >= 0 && paragraphRefs.current[currentDisplayIndex]) {
       paragraphRefs.current[currentDisplayIndex]?.scrollIntoView({
-        behavior: 'smooth',
+        behavior: document.documentElement.dataset.motion==='reduced'||matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',
         block: 'center',
         inline: 'nearest'
       });
@@ -306,50 +322,13 @@ export default function ArticleReader({
     };
   }, []);
 
-  // Build index mapping on content load (so clicking paragraphs works before play)
+  // Canonical block ordinals own display and TTS mapping for both modes.
   useEffect(() => {
-    const displayIndexMap: number[] = [];
-    
-    if (mode === 'conversation' && conversationLines) {
-      conversationLines.forEach((_, i) => displayIndexMap.push(i + 1)); // +1 for title
-      displayIndexMap.unshift(0); // title at 0
-    } else {
-      const allParts = content.split('\n\n');
-      displayIndexMap.push(0); // title at display 0 -> TTS 0
-      
-      let displayIdx = 1;
-      allParts.forEach((p) => {
-        const isImage = p.startsWith('[[IMAGE:');
-        const isCaption = p.startsWith('*') && p.endsWith('*') && !p.startsWith('**');
-        
-        if (!isImage && !isCaption && p.trim().length > 0) {
-          displayIndexMap.push(displayIdx);
-        }
-        displayIdx++;
-      });
-    }
-    
-    displayIndexMapRef.current = displayIndexMap;
-    
-    // Build reverse mapping
-    const reverseMap = new Map<number, number>();
-    displayIndexMap.forEach((displayIdx, ttsIdx) => {
-      reverseMap.set(displayIdx, ttsIdx);
-    });
-    ttsIndexMapRef.current = reverseMap;
-  }, [content, mode, conversationLines]);
-
-  // Text-to-speech functions
-  const getPlainText = (content: string) => {
-    return content
-      .replace(/## /g, '')
-      .replace(/### /g, '')
-      .replace(/#### /g, '')
-      .replace(/\*\*/g, '')
-      .replace(/\*/g, '')
-      .replace(/\n+/g, '. ')
-      .trim();
-  };
+    const map=[0,...blocks.flatMap((block,index)=>block.kind==='paragraph'||block.kind==='line'?[index+1]:[])];
+    displayIndexMapRef.current=map;
+    ttsIndexMapRef.current=new Map(map.map((display,tts)=>[display,tts]));
+    paragraphsRef.current=[title,...blocks.filter(block=>block.kind==='paragraph'||block.kind==='line').map(block=>block.text)];
+  },[blocks,title]);
 
   // Speak a specific paragraph or from start
   const startSpeaking = async (fromParagraph = 0) => {
@@ -377,36 +356,8 @@ export default function ArticleReader({
       if (!settings && mode !== 'conversation') return; // Only require settings for story mode
     }
     
-    // Build paragraphs based on mode
-    let paragraphs: string[];
-    const displayIndexMap: number[] = []; // Maps TTS index -> display index
-    
-    if (mode === 'conversation' && conversationLines) {
-      // For conversation: title + conversation lines (text only)
-      paragraphs = [title, ...conversationLines.map(line => line.text)];
-      // Direct 1:1 mapping for conversation mode
-      paragraphs.forEach((_, i) => displayIndexMap.push(i));
-    } else {
-      // For story: build mapping while filtering
-      const allParts = content.split('\n\n');
-      paragraphs = [title]; // Start with title at TTS index 0, display index 0
-      displayIndexMap.push(0);
-      
-      let displayIdx = 1; // Start from 1 (0 is title)
-      allParts.forEach((p) => {
-        const isImage = p.startsWith('[[IMAGE:');
-        const isCaption = p.startsWith('*') && p.endsWith('*') && !p.startsWith('**');
-        
-        if (!isImage && !isCaption) {
-          const plainText = getPlainText(p);
-          if (plainText.trim().length > 0) {
-            paragraphs.push(plainText);
-            displayIndexMap.push(displayIdx);
-          }
-        }
-        displayIdx++; // Always increment display index
-      });
-    }
+    const paragraphs=[title,...blocks.filter(block=>block.kind==='paragraph'||block.kind==='line').map(block=>block.text)];
+    const displayIndexMap=[0,...blocks.flatMap((block,index)=>block.kind==='paragraph'||block.kind==='line'?[index+1]:[])];
     paragraphsRef.current = paragraphs;
     displayIndexMapRef.current = displayIndexMap;
     
@@ -447,7 +398,15 @@ export default function ArticleReader({
           }
         }
       } catch (err) {
-        console.error('TTS error:', err);
+        // A cancelled/failed utterance is not paragraph completion. A newer run owns its UI.
+        if (run !== playbackRun.current || !isSpeakingRef.current) return;
+        playbackRun.current++;
+        isSpeakingRef.current = false;
+        stopCurrentAudio();
+        setIsSpeaking(false);
+        setIsPaused(false);
+        if (!isAudioCancellation(err)) toast.error('Chưa đọc xong đoạn này. Bấm nút nghe ở đoạn để thử lại.');
+        return;
       }
     }
     
@@ -525,7 +484,8 @@ export default function ArticleReader({
     }
   };
 
-  const showTooltipAt = (text: string, rect: DOMRect) => {
+  const showTooltipAt = (text: string, rect: DOMRect, blockIndex?:number) => {
+     onReadingHelp?.('word-lookup',blockIndex,text);
      wordLookupRun.current++;
      wordLookupAbort.current?.abort();
      setSelectedWord(text);
@@ -677,9 +637,9 @@ export default function ArticleReader({
         createdAt: Date.now(),
         updatedAt: Date.now(),
       };
-      const success = await addWord(wordToSave);
-      if (success) setIsSaved(true);
-    } catch { /* ignore */ } finally {
+      const success = onSaveReadingWord ? await onSaveReadingWord(wordToSave) : await addWord(wordToSave);
+      if (success) { setIsSaved(true); if(onSaveReadingWord)await refreshWords(); }
+    } catch (error) { toast.error(error instanceof Error?error.message:'Chưa lưu được từ. Hãy thử lại.'); } finally {
       setSaving(false);
     }
   };
@@ -697,6 +657,7 @@ export default function ArticleReader({
   return (
     <div className="relative pb-20"> 
       {/* Sticky Header */}
+      <Popup open={standaloneHelp&&!readingBlocks} onClose={()=>setStandaloneHelp(false)} title="Trợ giúp đọc">{standaloneMaterial&&<ReadingAssistance material={standaloneMaterial} selection={standaloneSelection} onSelection={setStandaloneSelection} onHelp={async()=>{}} onSave={async()=>{throw Error('Lưu cụm theo ngữ cảnh hiện hỗ trợ bài Practice Reading.')}} readOnly/>}</Popup>
       <ReaderControls 
         title={title}
         onBack={onBack}
@@ -717,8 +678,8 @@ export default function ArticleReader({
         onSkipParagraph={skipToNextParagraph}
         onVolumeChange={setVolume}
         onToggleMute={() => setIsMuted(!isMuted)}
-        onToggleAutoTranslate={() => setAutoTranslate(!autoTranslate)}
-        onToggleExerciseMode={toggleExerciseMode}
+        onToggleAutoTranslate={() => {if(!autoTranslate)onReadingHelp?.('auto-translation');setAutoTranslate(!autoTranslate)}}
+        onToggleExerciseMode={onOpenCloze||toggleExerciseMode}
       />
 
       {/* Content */}
@@ -785,12 +746,12 @@ export default function ArticleReader({
                       let wordGlobalIndex = 0; // For unique IDs within the paragraph
 
                       return (
-                        <div key={idx} ref={el => { paragraphRefs.current[paragraphIndex] = el; }} className="flex items-start gap-2 group">
-                           <button data-intent="ghost" type="button" aria-label={`${isCurrentParagraph && !isPaused ? 'Tạm dừng' : 'Nghe'} đoạn ${paragraphIndex + 1}`} onClick={() => handleParagraphClick(paragraphIndex)} className="article-paragraph-play">
+                        <div key={idx} ref={el => { paragraphRefs.current[paragraphIndex] = el; }} data-reading-block={displayedBlocks?.[idx]?.id} className="flex items-start gap-2 group">
+                          <div className="article-block-controls"><button data-intent="ghost" type="button" aria-label={`${isCurrentParagraph && !isPaused ? 'Tạm dừng' : 'Nghe'} đoạn ${paragraphIndex + 1}`} onClick={() => handleParagraphClick(paragraphIndex)} className="article-paragraph-play">
                              {isCurrentParagraph && !isPaused ? <PauseCircle size={18} /> : <PlayCircle size={18} />}
-                           </button>
+                           </button>{blockTools?.(idx)}</div>
                           <div className="flex-1 min-w-0">
-                            <p className={`text-secondary text-base md:text-lg leading-relaxed break-words select-none ${isCurrentParagraph ? 'bg-accent-soft -mx-2 px-2 py-1 rounded text-ink' : ''}`}>
+                            <p data-reading-text={displayedBlocks?.[idx]?.id} className={`article-reading-text text-secondary break-words ${isCurrentParagraph ? 'bg-accent-soft -mx-2 px-2 py-1 rounded text-ink' : ''}`}>
                               {/* Styled speaker name */}
                               <span className={`${nameColor} font-semibold text-sm mr-2`}>{line.speaker}:</span>
                               {words.map((part, i) => {
@@ -824,7 +785,7 @@ export default function ArticleReader({
                                           onWordClick={(w, e) => {
                                             e.stopPropagation();
                                             const rect = e.currentTarget.getBoundingClientRect();
-                                            showTooltipAt(w, rect);
+                                            showTooltipAt(w, rect, paragraphIndex-1);
                                           }}
                                         />
                                       );
@@ -846,7 +807,7 @@ export default function ArticleReader({
                     })
                   ) : (
                     // Story mode: render paragraphs with headings
-                    content.split('\n\n').map((paragraph, idx) => {
+                    content.split('\n\n').filter(p=>p.trim()).map((paragraph, idx) => {
                       const paragraphIndex = idx + 1; // 0 is title
                       const isCurrentParagraph = isSpeaking && currentDisplayIndex === paragraphIndex;
                       
@@ -920,12 +881,12 @@ export default function ArticleReader({
                       let wordGlobalIndex = 0;
 
                       return (
-                        <div key={idx} ref={el => { paragraphRefs.current[paragraphIndex] = el; }} className="flex items-start gap-2 group">
-                          <button data-intent="ghost" type="button" aria-label={`${isCurrentParagraph && !isPaused ? 'Tạm dừng' : 'Nghe'} đoạn ${paragraphIndex + 1}`} onClick={() => handleParagraphClick(paragraphIndex)} className="article-paragraph-play">
+                        <div key={idx} ref={el => { paragraphRefs.current[paragraphIndex] = el; }} data-reading-block={displayedBlocks?.[idx]?.id} className="flex items-start gap-2 group">
+                          <div className="article-block-controls"><button data-intent="ghost" type="button" aria-label={`${isCurrentParagraph && !isPaused ? 'Tạm dừng' : 'Nghe'} đoạn ${paragraphIndex + 1}`} onClick={() => handleParagraphClick(paragraphIndex)} className="article-paragraph-play">
                             {isCurrentParagraph && !isPaused ? <PauseCircle size={18} /> : <PlayCircle size={18} />}
-                          </button>
+                          </button>{blockTools?.(idx)}</div>
                           <div className="flex-1 min-w-0">
-                            <p className={`text-secondary text-base md:text-lg leading-relaxed break-words select-none ${isCurrentParagraph ? 'bg-accent-soft -mx-2 px-2 py-1 rounded text-ink' : ''}`}>
+                            <p data-reading-text={displayedBlocks?.[idx]?.id} className={`article-reading-text text-secondary break-words ${isCurrentParagraph ? 'bg-accent-soft -mx-2 px-2 py-1 rounded text-ink' : ''}`}>
                               {parts.map((part, i) => {
                                 const isBold = part.startsWith('**') && part.endsWith('**');
                                 const textContent = isBold ? part.slice(2, -2) : part;
@@ -956,7 +917,7 @@ export default function ArticleReader({
                                           onWordClick={(w, e) => {
                                             e.stopPropagation();
                                             const rect = e.currentTarget.getBoundingClientRect();
-                                            showTooltipAt(w, rect);
+                                            showTooltipAt(w, rect, paragraphIndex-1);
                                           }}
                                         />
                                       );

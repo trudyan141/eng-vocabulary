@@ -38,7 +38,7 @@ export function saveReadingStory(story: GeneratedStory): void {
     duration: story.duration, createdAt: story.createdAt, progress: existing?.progress || 0,
     isRead: existing?.isRead || false, mode: story.mode || 'story' };
   localStorage.setItem(`${STORY_PREFIX}${story.id}`, JSON.stringify(story));
-  localStorage.setItem(READING_STORAGE_KEY, JSON.stringify([item, ...history.filter(row => row.id !== story.id)].slice(0, 50)));
+  localStorage.setItem(READING_STORAGE_KEY, JSON.stringify([item, ...history.filter(row => row.id !== story.id)]));
 }
 
 export function deleteReadingStory(id: string): ReadingHistoryItem[] {

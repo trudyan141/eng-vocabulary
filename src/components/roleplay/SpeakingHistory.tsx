@@ -1,11 +1,12 @@
 'use client';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { ChevronLeft, ChevronRight, Search, Plus, ArrowUpRight, Trash2, SlidersHorizontal, ChevronDown, CheckCircle2, Circle, MessagesSquare, MessageCircle, List, GraduationCap } from 'lucide-react';
+import { Plus, ArrowUpRight, Trash2, CheckCircle2, Circle, MessagesSquare, MessageCircle, List, GraduationCap } from 'lucide-react';
 import {toast} from 'sonner';
 import { deleteSpeaking, readSpeakingArchive } from '@/services/speakingStorage';
 import { filterSpeakingHistory, type SpeakingHistoryRow, type HistoryProgress } from '@/lib/speaking-history';
 import './speaking-workspace.css';
+import { HistoryFilters, HistoryPagination } from '@/components/practice/HistoryControls';
 const names: Record<string,string> = { roleplay:'Roleplay', opinions:'Opinions', custom_qa:'Your questions' };
 const pageSize = 8;
 export default function SpeakingHistory({embedded=false,activeId,refreshKey,onOpen,onDeleted,onArchive}:{embedded?:boolean;activeId?:string;refreshKey?:number;onOpen?:(id:string)=>Promise<void>;onDeleted?:(id:string)=>void;onArchive?:()=>Promise<void>}) {
@@ -36,10 +37,11 @@ export default function SpeakingHistory({embedded=false,activeId,refreshKey,onOp
       <header className="sp-toolbar"><Link href="/speaking/roleplay?new=1">← Your speaking coach</Link><Link href="/speaking/roleplay?new=1"><Plus size={18}/> Bài mới</Link></header>
       <p className="sp-eyebrow">Tiến trình của bạn</p><h1>Lịch sử Speaking</h1><p>Tìm lại buổi học, xem tiến trình và tiếp tục đúng chỗ đã dừng.</p>
       </>}
-      <details className="sp-history-filter-toggle" open={embedded?undefined:true}><summary title="Tìm kiếm và lọc lịch sử"><SlidersHorizontal size={17}/><span>Tìm kiếm & bộ lọc</span>{(query||mode!=='all'||status!=='all'||progress!=='all')&&<i aria-label="Bộ lọc đang áp dụng"/>}<ChevronDown size={15}/></summary><div className="sp-history-filters"><label className="sp-history-search"><span><Search size={16}/> Tìm buổi học</span><input type="search" aria-label="Tìm buổi học" placeholder="Tên bài, chủ đề, cấp độ…" value={query} onChange={e=>{setQuery(e.target.value);setPage(1)}}/></label>
+      <HistoryFilters className="sp-history-filter-toggle" query={query} onQuery={v=>{setQuery(v);setPage(1)}} searchLabel="Tìm buổi học" expanded={!embedded} wide={!embedded} active={!!query||mode!=='all'||status!=='all'||progress!=='all'}>
       <label>Dạng bài<select aria-label="History mode" value={mode} onChange={e=>{setMode(e.target.value);setPage(1)}}><option value="all">Tất cả dạng bài</option>{Object.entries(names).map(([key,name])=><option key={key} value={key}>{name}</option>)}</select></label>
       <label>Buổi học<select value={status} onChange={e=>{setStatus(e.target.value);setPage(1)}}><option value="all">Tất cả buổi</option><option value="active">Đang luyện</option><option value="ended">Đã kết thúc</option></select></label>
-      <label>Tiến trình<select value={progress} onChange={e=>{setProgress(e.target.value as HistoryProgress);setPage(1)}}><option value="all">Mọi tiến trình</option><option value="not_started">Chưa trả lời / đạt mục tiêu</option><option value="in_progress">Đang hoàn thành</option><option value="complete">Hoàn thành 100%</option><option value="review">Có câu cần ôn</option></select></label></div></details>
+      <label>Tiến trình<select value={progress} onChange={e=>{setProgress(e.target.value as HistoryProgress);setPage(1)}}><option value="all">Mọi tiến trình</option><option value="not_started">Chưa trả lời / đạt mục tiêu</option><option value="in_progress">Đang hoàn thành</option><option value="complete">Hoàn thành 100%</option><option value="review">Có câu cần ôn</option></select></label>
+      </HistoryFilters>
       {warnings>0&&<p role="alert">Có {warnings} bản ghi không đọc được. Dữ liệu gốc được giữ nguyên; các buổi còn lại vẫn mở được.</p>}
       <p role="status" className="sp-note">{loading?'Đang tải lịch sử…':`${filtered.length} buổi học · Trang ${current}/${pages}`}</p>
       {!loading&&!filtered.length&&<div className="sp-history-empty"><h2>{rows.length?'Không tìm thấy buổi phù hợp':'Chưa có buổi học đã lưu'}</h2><p>{rows.length?'Thử đổi từ khóa hoặc bộ lọc.':'Bắt đầu một bài luyện, tiến trình sẽ xuất hiện tại đây.'}</p><Link href="/speaking/roleplay?new=1">Chọn dạng bài luyện</Link></div>}
@@ -59,7 +61,7 @@ export default function SpeakingHistory({embedded=false,activeId,refreshKey,onOp
         </div>
         <div className="sp-history-delete">{confirm===r.id?<div role="group" aria-label={`Xác nhận xóa ${r.title}`}><span>Xóa buổi này?</span><button data-intent="danger" disabled={!!deleting} onClick={()=>void remove(r.id)}>Xóa</button><button data-intent="secondary" disabled={!!deleting} onClick={()=>setConfirm(null)}>Giữ lại</button></div>:<button data-intent="ghost" className="sp-delete-icon" aria-label={`Xóa buổi ${r.title}`} title="Xóa buổi học" onClick={()=>setConfirm(r.id)}><Trash2 size={16}/></button>}</div>
       </article></li>)}</ul>
-      {pages>1&&<nav className="sp-history-pagination" aria-label="Phân trang lịch sử"><button data-intent="secondary" aria-label="Trang trước" title="Trang trước" disabled={current===1} onClick={()=>setPage(current-1)}><ChevronLeft size={18}/></button><span>{current} / {pages}</span><button data-intent="secondary" aria-label="Trang sau" title="Trang sau" disabled={current===pages} onClick={()=>setPage(current+1)}><ChevronRight size={18}/></button></nav>}
+      <HistoryPagination className="sp-history-pagination" current={current} pages={pages} onPage={setPage}/>
       {embedded&&<Link className="sp-history-full" aria-label="Lịch sử" href="/speaking/history" onClick={onArchive?e=>{e.preventDefault();void onArchive()}:undefined}>Xem toàn bộ lịch sử <ArrowUpRight size={15}/></Link>}
     </section>;
 }

@@ -10,8 +10,8 @@ async function seed(page: import('@playwright/test').Page) {
     localStorage.setItem(`story_${record.id}`, JSON.stringify(record));
   }, story);
   await page.goto('/reading/practice-reading');
-  if (await page.getByTitle('History', { exact: true }).isVisible()) await page.getByTitle('History', { exact: true }).click();
-  await page.getByRole('button', { name: /Synthetic study speed/ }).click();
+  if (await page.getByRole('button', { name: 'Lịch sử Reading', exact: true }).isVisible()) await page.getByRole('button', { name: 'Lịch sử Reading', exact: true }).click();
+  await page.getByRole('button', { name: /Mở bài Synthetic study speed/ }).click();
 }
 
 for (let run = 1; run <= 3; run++) test(`Study shows dictionary before slow enrichment ${run}`, async ({ page }, info) => {

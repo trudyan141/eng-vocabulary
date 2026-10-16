@@ -1,3 +1,6 @@
+import { normalizedTerm } from '@/lib/reading/blocks';
+import { allReadingRecords, preflightReadingBackup, mergeReadingBackup } from './readingLearningStorage';
+import { isTombstone, type ReadingBackup } from '@/lib/reading/types';
 import {speakingDeletionKey} from '@/services/speakingStorage';
 import { 
   getAllWords, 
@@ -45,6 +48,7 @@ interface ExportData {
   reading?: {
     history: ReadingHistoryItem[];
     stories: GeneratedStory[];
+    learning?: ReadingBackup;
   };
   dictation?: {
     history: DictationHistoryItem[];
@@ -113,6 +117,8 @@ export async function exportData(): Promise<string> {
       } catch(e) { console.error('Failed to export word pronunciation scores', e); }
   }
 
+  const readingRecords=await allReadingRecords();
+  const deletedReading=new Set(readingRecords.filter(isTombstone).map(r=>r.id));
   const readingData = typeof window !== 'undefined' ? getReadingBackup() : { history: [], stories: [] };
 
   // Dictation History & Sessions
@@ -163,7 +169,7 @@ export async function exportData(): Promise<string> {
     },
     ipaScores,
     wordPronunciationScores,
-    reading: readingData,
+    reading: {history:readingData.history.filter(r=>!deletedReading.has(r.id)),stories:readingData.stories.filter(r=>!deletedReading.has(r.id)),learning:{schemaVersion:1,records:readingRecords}},
     dictation: dictationData,
   };
 
@@ -183,6 +189,13 @@ export async function importData(jsonContent: string): Promise<{ success: boolea
       throw new Error('Invalid data format');
     }
 
+    const existingWords=await getAllWords();
+    const existingByText=new Map(existingWords.map(word=>[normalizedTerm(word.word),word.id]));
+    const existingIds=new Set(existingWords.map(word=>word.id)),importedIds=new Map<string,string>();
+    const plannedWords:SavedWord[]=[];
+    for(const word of data.vocabulary.words){const normalized=normalizedTerm(word.word);const existing=existingByText.get(normalized);const id=existing||(existingIds.has(word.id)?`word-${crypto.randomUUID()}`:word.id);importedIds.set(word.id,id);if(!existing){plannedWords.push({...word,id});existingByText.set(normalized,id);existingIds.add(id)}}
+    if(data.reading?.learning)await preflightReadingBackup(data.reading.learning.records,data.reading.stories,importedIds);
+    const deletedReading=new Set((await allReadingRecords()).filter(isTombstone).map(r=>r.id));
     if(skills)await mergeSkills(skills as SkillsBackup);
 
     // Merge non-secret preferences; retain local provider credentials.
@@ -190,26 +203,9 @@ export async function importData(jsonContent: string): Promise<{ success: boolea
       await saveSettings(mergeBackupSettings(await getSettings(), data.settings));
     }
 
-    // 2. Import Vocabulary (Merge)
-    // Fetch all existing words first to check for duplicates by TEXT, not just ID
-    const existingWords = await getAllWords();
-    const existingByText = new Map(existingWords.map(word => [word.word.toLowerCase(), word.id]));
-    const existingIds = new Set(existingWords.map(word => word.id));
-    const importedIds = new Map<string, string>();
+    // Apply the preflighted word identity plan without changing existing review schedules.
     let newWords = 0;
-    for (const word of data.vocabulary.words) {
-      const existingId = existingByText.get(word.word.toLowerCase());
-      if (existingId) {
-        importedIds.set(word.id, existingId);
-        continue;
-      }
-      const id = existingIds.has(word.id) ? `word-${crypto.randomUUID()}` : word.id;
-      await saveWord({ ...word, id });
-      importedIds.set(word.id, id);
-      existingByText.set(word.word.toLowerCase(), id);
-      existingIds.add(id);
-      newWords++;
-    }
+    for(const word of plannedWords){await saveWord(word);newWords++;}
     const existingCards = new Set((await getAllFlashcards()).map(card => card.wordId));
     for (const card of data.vocabulary.flashcards || []) {
       const wordId = importedIds.get(card.wordId);
@@ -300,7 +296,7 @@ export async function importData(jsonContent: string): Promise<{ success: boolea
       try {
         // Import History
         const currentReadingHistory = loadReadingHistory();
-        const importedReadingHistory = data.reading.history || [];
+        const importedReadingHistory = (data.reading.history || []).filter(r=>!deletedReading.has(r.id));
         
         // Merge history: Keep existing, add new ones if ID not present. 
         // If ID present, maybe update progress/isRead if imported is "better"? 
@@ -328,7 +324,7 @@ export async function importData(jsonContent: string): Promise<{ success: boolea
         localStorage.setItem(READING_STORAGE_KEY, JSON.stringify(mergedReadingHistory));
 
         // Import Stories
-        const importedStories = data.reading.stories || [];
+        const importedStories = (data.reading.stories || []).filter(r=>!deletedReading.has(r.id));
         importedStories.forEach(story => {
           const key = `${STORY_PREFIX}${story.id}`;
           if (!loadReadingStory(story.id)) {
@@ -336,9 +332,8 @@ export async function importData(jsonContent: string): Promise<{ success: boolea
             newStories++;
           }
         });
-      } catch (e) {
-        console.error('Failed to import reading data', e);
-      }
+        if(data.reading.learning)await mergeReadingBackup(data.reading.learning.records,importedIds);
+      } catch { throw new Error('Import chưa hoàn tất phần Reading. Một số phần trước đã lưu; có thể thử lại file để tiếp tục.'); }
     }
 
     // 8. Import Dictation Data
