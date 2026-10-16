@@ -16,24 +16,48 @@ export interface TranscriptSegment {
   duration: number;
 }
 
-export interface DictationSession {
+export interface DictationSentence { id: number; text: string }
+export interface DictationAttempt {
+  first?: { correct: boolean; assisted: boolean; at: number };
+  checks: number;
+  correct: boolean;
+  hint: number;
+  skipped: boolean;
+  updatedAt: number;
+}
+export interface DictationLearning {
+  currentIndex: number;
+  drafts: Record<string, string>;
+  attempts: Record<string, DictationAttempt>;
+  view?: 'dictation' | 'transcript' | 'summary';
+  reviewIndices?: number[];
+}
+interface DictationSessionBase {
   id: string;
-  videoId: string;
   title: string;
-  url: string;
-  segments: TranscriptSegment[];
-  totalDuration: number; // in seconds
   level: DictationLevel;
   createdAt: string;
   completedSegments: number[]; // IDs of completed segments
   progress: number; // 0-100
+  schemaVersion?: 1;
+  revision?: number;
+  learning?: DictationLearning;
+  manualComplete?: boolean;
 }
+export type DictationSession = DictationSessionBase & (
+  { source?: 'youtube'; videoId: string; url: string; segments: TranscriptSegment[]; totalDuration?: number } |
+  { source: 'generated'; materialSource: 'ai' | 'sample'; spec: DictationSpec; segments: DictationSentence[] }
+);
+export type DictationCEFR = 'A1' | 'A2' | 'B1' | 'B2' | 'C1' | 'C2';
+export interface DictationSpec { topic: string; level: DictationCEFR; sentenceCount: number; extraInstructions: string }
 
 export interface DictationHistoryItem {
   id: string;
-  videoId: string;
+  videoId?: string;
   title: string;
-  url: string;
+  url?: string;
+  source?: 'youtube' | 'generated';
+  manualComplete?: boolean;
   level: DictationLevel;
   duration: number; // in minutes
   totalSegments: number;

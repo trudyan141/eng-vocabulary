@@ -6,7 +6,7 @@ export default function Page() {
   return <div className="page-enter">
     <PageHeader title="Listening" description="Slow it down. Listen again. Catch every word." />
     <div className="grid gap-5 md:grid-cols-2">
-      <FeatureLink href="/listening/daily-dictation" title="Daily dictation" description="Turn a YouTube video into bite-sized listening practice. Type what you hear and keep your progress." icon={Headphones} label="YouTube · Learn sentence by sentence" tone="teal" />
+      <FeatureLink href="/listening/daily-dictation" title="Daily dictation" description="Nghe và chép từng câu từ YouTube hoặc bài tạo theo trình độ." icon={Headphones} label="YouTube · Bài nghe theo trình độ" tone="teal" />
     </div>
   </div>;
 }

@@ -1,5 +1,5 @@
 'use client';
-import { Play, Square, Loader2 } from 'lucide-react';
+import LessonAudioPlayer from '@/components/ui/LessonAudioPlayer';
 import { useTTS } from '@/hooks/useTTS';
 import { useSettings } from '@/hooks/useSettings';
 import { useEffect, useRef, useState } from 'react';
@@ -19,16 +19,8 @@ export default function AudioPlayer({script,onPlaying}:{script:string;onPlaying?
       if(ticket===sequence.current)setNotice('Đã dừng. Bấm nghe để nghe lại.');
     });
   };
-  return <div className="lesson-player" data-audio-state={playing?'playing':pending?'loading':'idle'}>
-    <div className="lesson-player-main"><button data-intent="secondary" type="button" disabled={settingsLoading} className="lesson-play" aria-label={playing||pending?'Dừng nghe':'Nghe câu mẫu'} aria-pressed={playing} onClick={()=>{
-      if(playing||pending){sequence.current++;stop();setNotice('Đã dừng. Bấm nghe để nghe lại.')}else play(rate);
-    }}>{pending?<Loader2 className="animate-spin" size={23}/>:playing?<Square size={21}/>:<Play size={23}/>}</button>
-    <div className={`lesson-waves ${playing?'playing':''}`} aria-hidden="true">{Array.from({length:28},(_,i)=><i key={i} style={{'--bar':`${[12,27,18,36,24,40,19][i%7]}px`} as React.CSSProperties}/>)}</div></div>
-    <p className="club-small mt-3">Giọng từ Cài đặt: {settings.tts.selectedVoice||'Giọng mặc định của trình duyệt'} · {settings.tts.provider}</p>
-    <div className="lesson-rates"><span>Tốc độ</span>{[.8,1,1.25].map(v=><button data-intent="secondary" type="button" key={v} disabled={settingsLoading} aria-pressed={rate===v} onClick={()=>{
-      if(v===rate)return;setRate(v);
-      if(playing||pending)play(v);else setNotice(`Đã chọn tốc độ ${v}×. Bấm nghe để phát.`);
-    }}>{v===1?'1.0':v}×</button>)}</div>
-    <span className="lesson-player-status" role="status">{error|| (pending?'Đang chuẩn bị giọng đọc…':playing?'Đang phát câu mẫu…':notice)}</span>
-  </div>;
+  return <LessonAudioPlayer phase={playing?'playing':pending?'loading':'idle'} voice={settings.tts.selectedVoice} provider={settings.tts.provider} rate={rate} rates={[.8,1,1.25]} disabled={settingsLoading}
+    status={error || (pending?'Đang chuẩn bị giọng đọc…':playing?'Đang phát câu mẫu…':notice)}
+    onToggle={()=>{if(playing||pending){sequence.current++;stop();setNotice('Đã dừng. Bấm nghe để nghe lại.')}else play(rate)}}
+    onRate={v=>{if(v===rate)return;setRate(v);if(playing||pending)play(v);else setNotice(`Đã chọn tốc độ ${v}×. Bấm nghe để phát.`)}}/>;
 }

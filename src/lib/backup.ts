@@ -3,6 +3,7 @@ import { assertReadingPreferences } from './reading/spec';
 import { assertSpeakingSession } from './speaking-learning';
 import type { AppSettings } from '@/types';
 import { assertSkillsBackup } from './learning/schema';
+import { assertDictationBackup } from './dictation/schema';
 
 const secretField = /api.?key|token|secret|password|credential/i;
 
@@ -80,4 +81,5 @@ export function assertBackup(value: unknown): void {
   if(object(value.reading)&&value.reading.learning!==undefined)assertReadingBackup(value.reading.learning);
   if (value.dictation !== undefined && (!object(value.dictation) || !namedRows(value.dictation.history) ||
     !record(value.dictation.sessions))) throw new Error('Invalid dictation data');
+  if (value.dictation !== undefined) assertDictationBackup(value.dictation);
 }

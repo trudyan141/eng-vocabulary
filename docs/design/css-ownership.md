@@ -19,10 +19,12 @@ The order is declared once, before Tailwind import in globals.css. All authored 
 | src/app/globals.css | Palette/type tokens, app shell, shared cards/actions, reading utilities and shared practice controls |
 | src/components/roleplay/speaking-workspace.css | Speaking setup, transcript, composer, objectives and history |
 | src/components/practice/history-controls.css | Shared history search/filter disclosure and pagination for Speaking, Reading and Dictation |
-| src/components/practice/practice-workspace.css | Reading/Dictation shell, history rows, setup and Dictation player/answer/transcript surfaces |
+| src/components/practice/practice-workspace.css | Shared history archive shell/cards for Speaking/Reading/Listening; Reading/Dictation practice shell, rail, setup and Dictation player/answer/transcript surfaces |
+| src/components/listening/dictation/dictation-learning.css | Generated Dictation setup, sentence controls, hint/alignment, picker, summary and transcript workspace layout; source modifier only for shared lesson grid |
+| src/components/ui/LessonAudioPlayer.tsx + globals.css lesson-player rules | Shared visual lesson audio surface for Skills and Dictation; callers retain playback ownership |
 | src/components/ui/popup.css | Shared native dialog popup for settings/tips, focus-safe overlay geometry and scrolling |
 | src/components/reading/reading-learning.css | Reading setup selectors, learning views, shared ArticleReader typography custom properties, assistance/quiz/review surfaces |
-| src/components/manga/floating-pami.css | All floating Pami geometry, menus, bubbles and gestures |
+| src/components/manga/floating-pami.css | All floating Pami geometry, menus, bubbles and gestures; shared archive visibility state prevents history action occlusion |
 | src/components/feature-link.css | Illustrated feature links |
 | src/app/practice/practice.css | Practice hub |
 | src/components/skills/assessment.css | Assessment hero modifiers, scoped with `.club-hero.assessment-hero` |

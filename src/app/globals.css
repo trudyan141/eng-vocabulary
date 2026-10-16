@@ -1478,6 +1478,9 @@
     align-items: center;
   }
   .lesson-player {
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
     border: 2px solid var(--line-strong);
     border-bottom-width: 4px;
     border-radius: 23px;
@@ -1505,6 +1508,7 @@
     color: var(--cta-ink);
   }
   .lesson-waves {
+    min-width: 0;
     height: 40px;
     display: flex;
     align-items: center;
@@ -1550,7 +1554,7 @@
     background: var(--surface);
     border-radius: 10px;
     padding: 4px 11px;
-    min-height: 38px;
+    min-height: 44px;
   }
   .lesson-rates button[aria-pressed=true] {
     color: var(--accent);

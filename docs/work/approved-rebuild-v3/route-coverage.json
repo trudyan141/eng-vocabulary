@@ -702,6 +702,58 @@
         "reduced-motion"
       ],
       "evidencePolicy": "Attach route+state-specific evidence to owner task; no independent status here. For dynamic routes choose real catalogue values."
+    },
+    {
+      "route": "/reading/history",
+      "source": "src/app/reading/history/page.tsx",
+      "ownerTask": "W4-READ",
+      "dynamic": false,
+      "journey": "history rail link → full archive/filter/page → resume/mark/delete; docs/work/practice-history-navigation/evidence.json",
+      "requiredStates": [
+        "loading",
+        "empty",
+        "error",
+        "ready",
+        "keyboard/focus",
+        "saved/resume-or-not-applicable"
+      ],
+      "visualChecks": [
+        "320",
+        "390",
+        "430",
+        "768",
+        "desktop",
+        "palettes",
+        "dark/system",
+        "reduced-motion"
+      ],
+      "evidencePolicy": "Attach route+state-specific evidence to owner task; no independent status here. For dynamic routes choose real catalogue values."
+    },
+    {
+      "route": "/listening/history",
+      "source": "src/app/listening/history/page.tsx",
+      "ownerTask": "W4-READ",
+      "dynamic": false,
+      "journey": "history rail link → full archive/filter/page → resume/mark/delete; docs/work/practice-history-navigation/evidence.json",
+      "requiredStates": [
+        "loading",
+        "empty",
+        "error",
+        "ready",
+        "keyboard/focus",
+        "saved/resume-or-not-applicable"
+      ],
+      "visualChecks": [
+        "320",
+        "390",
+        "430",
+        "768",
+        "desktop",
+        "palettes",
+        "dark/system",
+        "reduced-motion"
+      ],
+      "evidencePolicy": "Attach route+state-specific evidence to owner task; no independent status here. For dynamic routes choose real catalogue values."
     }
   ]
 }

@@ -1,24 +1,14 @@
 import YouTube, { YouTubePlayer, YouTubeEvent } from 'react-youtube';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { TranscriptSegment } from '@/types/dictation';
 import { useEffect } from 'react';
 
 interface DictationPlayerProps {
   videoId: string;
-  segments: TranscriptSegment[];
-  currentIndex: number;
-  onPrev: () => void;
-  onNext: () => void;
   onPlayerReady: (event: YouTubeEvent) => void;
   playerRef: React.MutableRefObject<YouTubePlayer | null>;
 }
 
 export default function DictationPlayer({
   videoId,
-  segments,
-  currentIndex,
-  onPrev,
-  onNext,
   onPlayerReady,
   playerRef
 }: DictationPlayerProps) {
@@ -50,27 +40,7 @@ export default function DictationPlayer({
         className="w-full"
       /></div>
       
-      <div className="dictation-player-nav">
-          <button data-intent="ghost" aria-label="Đoạn trước"
-            onClick={onPrev} 
-            disabled={currentIndex === 0} 
-            className="p-2 hover:bg-panel rounded-lg disabled:opacity-50 text-muted hover:text-ink"
-          >
-            <ChevronLeft size={20} />
-          </button>
-          
-          <span className="text-secondary font-medium">
-            {currentIndex + 1} / {segments.length}
-          </span>
-          
-          <button data-intent="ghost" aria-label="Đoạn tiếp theo"
-            onClick={onNext} 
-            disabled={currentIndex === segments.length - 1} 
-            className="p-2 hover:bg-panel rounded-lg disabled:opacity-50 text-muted hover:text-ink"
-          >
-            <ChevronRight size={20} />
-          </button>
-      </div>
+
     </div>
   );
 }

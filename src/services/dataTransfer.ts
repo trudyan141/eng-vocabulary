@@ -21,6 +21,7 @@ import { RoleplaySession } from '@/types/roleplay';
 import { IPAScore } from '@/hooks/useIPAScores';
 import { ReadingHistoryItem, GeneratedStory } from '@/types/reading';
 import { DictationHistoryItem, DictationSession } from '@/types/dictation';
+import { dictationDeletionKey, importDictation, preflightDictationImport } from './dictationStorage';
 
 import { getReadingBackup, loadReadingHistory, loadReadingStory, READING_STORAGE_KEY } from './readingStorage';
 import { assertBackup, mergeBackupSettings, withoutCredentials } from '@/lib/backup';
@@ -140,7 +141,7 @@ export async function exportData(): Promise<string> {
               const session: DictationSession = JSON.parse(value);
               // Extract ID from key: dictation_sessions_dict_123 -> dict_123
               const id = key.replace(`${DICTATION_SESSION_KEY}_`, '');
-              sessions[id] = session;
+              if (!localStorage.getItem(dictationDeletionKey(id))) sessions[id] = session;
             }
           } catch (e) {
             console.warn('Failed to parse dictation session', key, e);
@@ -148,7 +149,7 @@ export async function exportData(): Promise<string> {
         }
       }
       
-      dictationData = { history, sessions };
+      dictationData = { history: history.filter((h: DictationHistoryItem) => !localStorage.getItem(dictationDeletionKey(h.id))), sessions };
     } catch (e) { console.error('Failed to export dictation data', e); }
   }
 
@@ -182,6 +183,7 @@ export async function importData(jsonContent: string): Promise<{ success: boolea
     const parsed: unknown = JSON.parse(jsonContent);
     assertBackup(parsed);
     const data = parsed as ExportData;
+    if (data.dictation) preflightDictationImport(data.dictation);
     const skills=data.skills===undefined?undefined:decodeLearning(data.skills);
     if(skills)assertSkillsBackup(skills);
 
@@ -338,62 +340,7 @@ export async function importData(jsonContent: string): Promise<{ success: boolea
 
     // 8. Import Dictation Data
     let newDictationSessions = 0;
-    if (data.dictation) {
-      try {
-        const DICTATION_STORAGE_KEY = 'dictation_history';
-        const DICTATION_SESSION_KEY = 'dictation_sessions';
-
-        // History
-        const currentDictationHistoryStr = localStorage.getItem(DICTATION_STORAGE_KEY);
-        const currentDictationHistory: DictationHistoryItem[] = currentDictationHistoryStr ? JSON.parse(currentDictationHistoryStr) : [];
-        const importedDictationHistory = data.dictation.history || [];
-        
-        const mergedDictationHistory = [...currentDictationHistory];
-        
-        importedDictationHistory.forEach(importedItem => {
-          // Check if exists
-          const existingIndex = mergedDictationHistory.findIndex(h => h.id === importedItem.id);
-          if (existingIndex === -1) {
-              mergedDictationHistory.push(importedItem);
-          } else {
-             // Prefer the one with more progress
-             const existing = mergedDictationHistory[existingIndex];
-             if ((importedItem.progress || 0) > (existing.progress || 0)) {
-                 mergedDictationHistory[existingIndex] = importedItem; // Replace with better progress
-             }
-          }
-        });
-        
-        // Sort
-        mergedDictationHistory.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
-        localStorage.setItem(DICTATION_STORAGE_KEY, JSON.stringify(mergedDictationHistory));
-        
-        // Sessions
-        const importedSessions = data.dictation.sessions || {};
-        Object.entries(importedSessions).forEach(([id, session]) => {
-           const key = `${DICTATION_SESSION_KEY}_${id}`;
-           const existingStr = localStorage.getItem(key);
-           
-           if (!existingStr) {
-               // New session, just add
-               localStorage.setItem(key, JSON.stringify(session));
-               newDictationSessions++;
-           } else {
-               // Existing session, check progress
-               try {
-                   const existingSession: DictationSession = JSON.parse(existingStr);
-                   if ((session.progress || 0) > (existingSession.progress || 0)) {
-                       // Imported has more progress, overwrite
-                       localStorage.setItem(key, JSON.stringify(session));
-                   }
-               } catch(e) { console.warn('Error parsing existing session', e); }
-           }
-        });
-
-      } catch (e) {
-        console.error('Failed to import dictation data', e);
-      }
-    }
+    if (data.dictation) newDictationSessions = await importDictation(data.dictation);
 
     return { 
       success: true, 

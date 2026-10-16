@@ -1,0 +1,145 @@
+{
+  "id": "practice-history-navigation-2026-10-17",
+  "result": "pass",
+  "scope": "Current history/navigation/unified prompt follow-up; prior Dictation work preserved",
+  "inputs": {
+    "head": "7a3a69c7f6c85927f12aac5ba4b792486074ba8b",
+    "branch": "feat/reading-dictation-ui",
+    "files": {
+      "next.config.ts": "c5935f5b871fd704a62ee0cb8d3970468ab4f228bbe97d92f9d82b5317848ebf",
+      "package-lock.json": "76904d4991911d8b9f489c022a1bc618b5aa13940cab08049b3dec86b154996d",
+      "package.json": "02cb5302f5718b28d287c11f1c83be4e173fed9d34a4ef2b059a764214c2ddfc",
+      "playwright.config.ts": "7000274b5ed449a7f83c8c3a00a72ca6d2df376df101d4b05451b2a507c3998f",
+      "src/app/listening/daily-dictation/layout.tsx": "89df8e9d6ad720531902baeea5622f5124cba8c4780813da680d819708b96621",
+      "src/app/listening/daily-dictation/page.tsx": "c18249f11d4c1cb909f96b172ab8cfb6263b665ab60b9deb54a310f02066b433",
+      "src/app/listening/history/page.tsx": "c4de2df44e37071aa3c91c4acdaf6c1cd5c6cbbd2a033af693522f6f6a8fddb4",
+      "src/app/listening/page.tsx": "1aa61d269067349058fd70385054d46f8bb481f60abcffaf65d00efda2d55157",
+      "src/app/reading/history/page.tsx": "c734ee4a417045162fce09df1958e79f56d648e0628102700659b500f06da6a2",
+      "src/app/reading/practice-reading/page.tsx": "f1cd2c386ee291991c1df510ac9ce04aaa09a15c7d938af9a3ffc5aa6682ed69",
+      "src/app/speaking/history/page.tsx": "3e5cbfa414b6537b8f06ae85be5bcd62b12f3cf7579118404f4c96578dbb9c20",
+      "src/components/Navigation.tsx": "a551c0a64aee28b34a501848fa552cd25d911dca1aa11c419a0bc396dd83242b",
+      "src/components/listening/dictation/DictationLesson.tsx": "602db23e601b2b6702989f55cc7c8489d74e8fd0e3a0f2f4fe30773e00d38cf5",
+      "src/components/listening/dictation/DictationPlayer.tsx": "59944be244bab9ff882b8120b0c2133d55d4f674f746b7c7dba8596b15dfa859",
+      "src/components/listening/dictation/DictationSetup.tsx": "603d488a913c5d1282ba5b6189e74461928048008451b45a4072df3c2be33d00",
+      "src/components/listening/dictation/DictationTranscript.tsx": "536923652238776d160a9c16ed974985eb62f8415a99f413945b57a1d39e4760",
+      "src/components/listening/dictation/DictationWorkspace.tsx": "4e75b78a7b81a625ef16dcc6e118027d08b4c8bb67e3ea62886aefb4aa02ee99",
+      "src/components/listening/dictation/HistorySidebar.tsx": "bac5125a57d2b7586fa1267f7aec3863f0bb945e99c334e7a2b80d2126dbaff1",
+      "src/components/listening/dictation/dictation-learning.css": "ea1c8d17a4ceb3ed88e84be3f65efe1b8e698113676abf1172ae0389537d252a",
+      "src/components/manga/floating-pami.css": "bead91be454bec955229707b1ff4559bb18080f387eba277190cb51fded06b35",
+      "src/components/practice/HistoryControls.tsx": "6a1a44e721a0e5cda68266790fcb9f40c2a3f57bd731a45d44a3a4a9d393b3ee",
+      "src/components/practice/HistoryLessonCards.tsx": "2e5153e558ba5c29302c4c1786d2af6d5c26f1ecbd40197797a9ab7af3df4e95",
+      "src/components/practice/PracticeHistory.tsx": "40854dd2e0ebaa741827c52df512f0c220b76567d48b79a93678d68590012c59",
+      "src/components/practice/PracticeHistoryPage.tsx": "88a74bda69e35b16a2a518c56bf35ceca130be12a3f8792df7a736ab0b27baad",
+      "src/components/practice/PracticeWorkspace.tsx": "f1170754063f8194e804bdf295736f22653a70a16173cb3b9f7a614e5edf7a7a",
+      "src/components/practice/history-controls.css": "df09cb541d8f27f6776c32e8408736b1fcf3e06a6703cc960b7edd667ba268f8",
+      "src/components/practice/practice-workspace.css": "5438df1a0e35fbc517ef9aa1260a46753cce33a18cfb7a0643fe2eac43b3c9e6",
+      "src/components/reading/ArticleReader.tsx": "53b80e6cd8065a0cf2766c7bf5226262e38021b438505d6153073265c42fde81",
+      "src/components/reading/ReadingAssistance.tsx": "5deed6aff1fb15729791d6f3c63a6c79612595906ca6409cd51009cf183323db",
+      "src/components/reading/ReadingCloze.tsx": "6ff21962a68b28839b7ef6a8eb66bacaa354cbec82d623ccd959443e57e0e177",
+      "src/components/reading/ReadingPractice.tsx": "f77bf165b2a341af7c2875aa38899c987755ab28bde0f09056a84a050c529da7",
+      "src/components/reading/ReadingQuiz.tsx": "7af76a253a551930e1792d3f9f006eed8f1c5ed24adaa7b0c96611f46ffa982b",
+      "src/components/reading/ReadingReview.tsx": "6359f581ad6c2910131170fd0a3907660eb01c2ea57575675ec0e439a518daf9",
+      "src/components/reading/ReadingSetup.tsx": "ead0542f37a3409ba9be4e21b1eee242d700b39001106f08130f3679b3d7fd51",
+      "src/components/reading/ReadingSummary.tsx": "8f9614e772d3b1f914ad8f602b2935f14dcf8b9bfa516178cd7441d9ea71b8bb",
+      "src/components/reading/ReadingWorkspace.tsx": "814a2dc2de0d865db5b55d811ea65bce4addb3e16073a71658035ab5b0c3bcc4",
+      "src/components/reading/reading-learning.css": "fe46a2d4b74dce247114e593516ddf52ad832779ab25b2698b8e83298b2b0152",
+      "src/components/roleplay/SpeakingHistory.tsx": "e740be3b2040cc419d1bcccecc6a29dd043ddcfb4d38eefeeec6eb38f205f420",
+      "src/components/roleplay/speaking-workspace.css": "6e9cd5a5cedf5f867dbe4d0b7108511aaed7fc64f3d43234ca0a10ba7777387d",
+      "src/lib/dictation/grading.ts": "98ccea9fece5d335b81c5cf6c9992d87db393e3371a069eaabeb3c658c596bec",
+      "src/lib/dictation/samples.ts": "4fe367d1e1da703d311c95f504f46bfecb18f2c5e017233dd4acc62fea6dfebf",
+      "src/lib/dictation/schema.ts": "820207e5d99b775098c11ce393eefa16ecfa95040c13b87c1f2001d2fe157ec5",
+      "src/lib/practice-prompt.ts": "d97d8ab9bed2b5f3cc66edebc4fc2bd46c8176b0a4d6c8577910cd7099ff175a",
+      "src/lib/reading-response.ts": "67a5990c7205890fdab645682fbaaa501806bc3acb7160937dcf0bf9b27f6c9b",
+      "src/lib/speaking-history.ts": "8024459fd9207ad80bd999ae966b406138c63daaec23984d91669bc0c28d9006",
+      "src/services/dictationGeneration.ts": "37a996c60c590c576057a981a80251dd71895ba8a2f4430cd7dd3f7bfc48b6a4",
+      "src/services/dictationStorage.ts": "5bc586ba89b6f9db65a407112e19f4659c3742f855acdc603644b4f9d390785f",
+      "src/services/readingGeneration.ts": "4bb718f9c9a627d30b0d7c638161fbdee92d1c88dec6d99cb430021484c32e07",
+      "src/services/readingLearningStorage.ts": "0b95467db121b9036ac5a21119a4641b332e81c2b699acc66a58c1ea764486d8",
+      "src/services/readingStorage.ts": "87a943b6ddfbadf7fe4720200b4c75de5306ea3bb202fdbc8f71298a845a2de4",
+      "src/services/speakingStorage.ts": "9c4b6adc6257de01a8e08d10098b0139a02323730ef8f7b850398abe4923fd1d",
+      "src/types/dictation.ts": "4056a54949d62c44fd9e053f6196c7873f59ebfb0714448cff7a3d873fab3246",
+      "src/types/reading.ts": "9e4898f40ede4e6b531b0e3916552d99c7f867be9fdf8fdd84a387e6df6c6130",
+      "tests/e2e/dictation-generated.spec.ts": "5e1caca8441c38cbf2b5d54d8913895a24ecd52c86eed574250181a55b1bdd48",
+      "tests/e2e/fixtures/practice-history.ts": "d99b4bb843c7aeebc7f29de5e0e319503427f4e99284448a53f03020799f78f0",
+      "tests/e2e/practice-history-navigation.spec.ts": "a957db11e188b0a5fd3b4277b23e5deccb81e27452f308187fbf47f2a03e1bd7",
+      "tests/e2e/reading-dictation-ui.spec.ts": "d8d3df6be95e13136935e2361af6428b30980df71428584ea38db8507d8f41ac",
+      "tests/e2e/reading-generation.spec.ts": "5ce8375edb1b4c9d284e7c1aa45423cddfbde4d03311aa796a56c45f4cee431e",
+      "tests/e2e/speaking-audio-finish.spec.ts": "201ce1a47b564b10d5e66c283f545f23d334fc019db3416e72395ad630856766",
+      "tests/e2e/speaking-compact-history.spec.ts": "5629af71cf634ba79a34e1ee2337deee5a7d1b127b4e722e8980a4a0fb3aa7cd",
+      "tests/practice-prompt.test.ts": "59b01f36530b19be5db5ceeaf65bc0c4d81aba09b2bf98abd20a6ee9abfef91c",
+      "tsconfig.json": "2ec12791b77c229a4e3258f627d489134227d5627145e72746c1e7bf787b57fd"
+    },
+    "runtime": "Node24.14.1 arm64 / npm11.11.0 / Playwright1.64.1 Chrome channel",
+    "build": "hVZwn_Uur2ztox01CrTe7",
+    "buildMode": "Next16.1.1 Turbopack production",
+    "fixture": "tests/e2e/fixtures/practice-history.ts and synthetic Speaking fixtures",
+    "viewports": "320/390/430/768/1280; zoom200%; sunshine/sakura/mint/night",
+    "provider": "mock"
+  },
+  "checks": [
+    {
+      "command": "npm run check",
+      "result": "242 unit tests, docs/CSS/typecheck/full lint pass",
+      "log": ".local/practice-history-navigation/check.log",
+      "reuseLimit": "Before final presentation-only shared badge/Pami tweaks; these paths revalidated below."
+    },
+    {
+      "command": "NEXT_DIST_DIR=.next-dictation-production npm run build",
+      "result": "pass",
+      "log": ".local/practice-history-navigation/final-build.log"
+    },
+    {
+      "command": "npm run check:css",
+      "result": "pass:12files/1220rules/4586declarations",
+      "log": ".local/practice-history-navigation/final-css.log"
+    },
+    {
+      "command": "npm run lint",
+      "result": "pass",
+      "log": ".local/practice-history-navigation/final-lint.log"
+    },
+    {
+      "command": "npm run typecheck",
+      "result": "pass after generated tsconfig include cleanup",
+      "log": ".local/practice-history-navigation/final-typecheck.log"
+    },
+    {
+      "command": "npm run check:docs",
+      "result": "pass",
+      "log": ".local/practice-history-navigation/final-docs.log"
+    },
+    {
+      "command": "E2E_BASE_URL=http://127.0.0.1:3185 E2E_OUTPUT_DIR=.local/practice-history-navigation/final-e2e npx playwright test tests/e2e/practice-history-navigation.spec.ts tests/e2e/speaking-audio-finish.spec.ts --grep 'archive|creation forms|history cards|rail history|generated badge'",
+      "result": "14 passed on final production build",
+      "log": ".local/practice-history-navigation/final-e2e.log"
+    },
+    {
+      "command": "playwright test tests/e2e/dictation-generated.spec.ts tests/e2e/reading-generation.spec.ts tests/e2e/reading-dictation-ui.spec.ts",
+      "result": "48 passed before final presentation-only tweaks",
+      "log": ".local/practice-history-navigation/regression.log"
+    },
+    {
+      "command": "playwright test tests/e2e/speaking-audio-finish.spec.ts tests/e2e/speaking-compact-history.spec.ts --grep 'history cards|archive filters'",
+      "result": "4 passed before final badge extraction; badge journeys rerun in final14",
+      "log": ".local/practice-history-navigation/speaking.log"
+    }
+  ],
+  "visualReview": [
+    "Reading archive desktop sunshine",
+    "Listening archive mobile night",
+    "Speaking archive mobile sunshine"
+  ],
+  "artifacts": [
+    ".local/practice-history-navigation/final-e2e/",
+    ".local/speaking-learning-upgrade/message-actions/history-sunshine.png",
+    ".local/practice-history-navigation/detect.json"
+  ],
+  "limits": [
+    "Synthetic isolated browser contexts only; existing learner data not reset.",
+    "Mocked provider integration, not live Gemini or acoustic/physical device/PWA testing.",
+    "CUA browser setting disabled; local app verified using Playwright.",
+    "Initial final build found mismatched JSX badge tag; corrected and final build/lint/E2E passed."
+  ],
+  "preview": "http://127.0.0.1:3184",
+  "remoteActions": "none"
+}

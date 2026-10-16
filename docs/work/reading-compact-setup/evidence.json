@@ -1,0 +1,69 @@
+{
+  "result": "pass",
+  "date": "2026-10-17",
+  "head": "7a3a69c7f6c85927f12aac5ba4b792486074ba8b",
+  "branch": "feat/reading-dictation-ui",
+  "runtime": {
+    "node": "24.14.1",
+    "browser": "155.0.8059.84"
+  },
+  "build": {
+    "mode": "webpack production",
+    "directory": ".next-reading-compact",
+    "id": "5GaKHrsSBBiPjl3f9P-po",
+    "preview": "http://127.0.0.1:3187/reading/practice-reading"
+  },
+  "commands": [
+    {
+      "command": "npm run check",
+      "result": "pass: docs/CSS/typecheck/240 unit/lint"
+    },
+    {
+      "command": "NEXT_DIST_DIR=.next-reading-compact npm run build -- --webpack",
+      "result": "pass"
+    },
+    {
+      "command": "E2E_BASE_URL=http://127.0.0.1:3187 npx playwright test tests/e2e/reading-generation.spec.ts tests/e2e/reading-layout.spec.ts",
+      "result": "7 passed, 1 intentional mobile matrix duplicate skipped"
+    },
+    {
+      "command": "node .local/reading-compact-setup/verify.cjs",
+      "result": "pass: 20 theme/viewport combinations; 44x44 inset send; popup geometry/focus; blank/long topic; suggestion and format; exact configured payload; pending/error; reload and sample continue"
+    },
+    {
+      "command": "impeccable detect --json ReadingSetup.tsx reading-learning.css",
+      "result": "3 pre-existing out-of-scope warnings: reader quote/feedback borders, learning tab underline; changed setup no findings"
+    }
+  ],
+  "files": {
+    "src/components/reading/ReadingSetup.tsx": "3172cb979a0d99b9ad2bb82b7afd592aa75faa7892585d69ddab879f20c23250",
+    "src/components/reading/reading-learning.css": "8b03a2a0cc5900363bae36938cf192bb36413fa8802636cc7da716df6f18f433",
+    "src/app/reading/practice-reading/page.tsx": "4acd90286151167d91c8e744a3d45b8fcd0f1b23862030eb3748305c07eb5531",
+    "src/components/practice/PracticeWorkspace.tsx": "f1170754063f8194e804bdf295736f22653a70a16173cb3b9f7a614e5edf7a7a",
+    "src/components/practice/practice-workspace.css": "da4e6627287cfa31b2cca6c06c7867d539638c175c0dd7329212209e92c80dcb",
+    "src/components/ui/Button.tsx": "23208b752ff7bbe7e8e323192a25735f8ce263d16f08155b697c339518afb67a",
+    "src/components/ui/Popup.tsx": "1d9abd7828d13c6d3699b97d249cd87b69f16d7b26b8fed23a60376deb6e05c3",
+    "src/components/ui/popup.css": "0390c717596b93393b6e5201ea7b8daaffef19fbe0dd73f94e5b2c942240f49e",
+    "src/app/globals.css": "035a7e7c6dbb796743924bc234ac54964cd52617760ae1a2eee3f0e0c8472001",
+    "src/lib/reading/spec.ts": "e348800816649641cb7836ada7747dd0a36778f66f55294e7667bd0d2a50c877",
+    "tests/e2e/reading-generation.spec.ts": "5ce8375edb1b4c9d284e7c1aa45423cddfbde4d03311aa796a56c45f4cee431e",
+    "tests/e2e/reading-layout.spec.ts": "1bc7d9dca4ac04589edfbb10728a7d9c70f29e01f3e798ce6ae9a00418efd978",
+    "package-lock.json": "76904d4991911d8b9f489c022a1bc618b5aa13940cab08049b3dec86b154996d",
+    "next.config.ts": "c5935f5b871fd704a62ee0cb8d3970468ab4f228bbe97d92f9d82b5317848ebf",
+    "playwright.config.ts": "7000274b5ed449a7f83c8c3a00a72ca6d2df376df101d4b05451b2a507c3998f"
+  },
+  "artifacts": [
+    ".local/reading-compact-setup/check.log",
+    ".local/reading-compact-setup/build.log",
+    ".local/reading-compact-setup/e2e.log",
+    ".local/reading-compact-setup/browser-evidence.json",
+    ".local/reading-compact-setup/final-desktop.png",
+    ".local/reading-compact-setup/final-mobile.png",
+    ".local/reading-compact-setup/zoom200-popup.png"
+  ],
+  "limits": [
+    "Synthetic isolated browser contexts; mocked provider; no physical-device/PWA/live-provider proof.",
+    "Setup 200% checked as equivalent 640x450 CSS viewport reflow; document CSS zoom is not native browser zoom and fails to trigger responsive sidebar breakpoints. Existing reader CSS-zoom test passes.",
+    "Existing Dictation work preserved; no data/schema change."
+  ]
+}

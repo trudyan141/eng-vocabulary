@@ -1,0 +1,205 @@
+{
+  "taskId": "dictation-generated-practice",
+  "status": "compact-setup-followup-verified-local",
+  "date": "2026-10-17",
+  "inputs": {
+    "head": "7a3a69c7f6c85927f12aac5ba4b792486074ba8b",
+    "branch": "feat/reading-dictation-ui",
+    "files": {
+      "next.config.ts": "c5935f5b871fd704a62ee0cb8d3970468ab4f228bbe97d92f9d82b5317848ebf",
+      "package-lock.json": "76904d4991911d8b9f489c022a1bc618b5aa13940cab08049b3dec86b154996d",
+      "package.json": "02cb5302f5718b28d287c11f1c83be4e173fed9d34a4ef2b059a764214c2ddfc",
+      "playwright.config.ts": "7000274b5ed449a7f83c8c3a00a72ca6d2df376df101d4b05451b2a507c3998f",
+      "src/app/api/dictation/generate/route.ts": "4c60dcd6b367de941743a5d519f0f509181ca69c7988dc465a35185e5d54e3e1",
+      "src/app/listening/daily-dictation/page.tsx": "c18249f11d4c1cb909f96b172ab8cfb6263b665ab60b9deb54a310f02066b433",
+      "src/components/SettingsProvider.tsx": "0fc5d22e3925e3fbe9fa5bfa0d6ca05ac4355619cb10922311229f95c38a9dd5",
+      "src/components/listening/dictation/DictationLesson.tsx": "602db23e601b2b6702989f55cc7c8489d74e8fd0e3a0f2f4fe30773e00d38cf5",
+      "src/components/listening/dictation/DictationPlayer.tsx": "59944be244bab9ff882b8120b0c2133d55d4f674f746b7c7dba8596b15dfa859",
+      "src/components/listening/dictation/DictationSetup.tsx": "4e49bd66bcad210c5576c049e6bf877bb87c419f8e16922750012c4a5ef6b258",
+      "src/components/listening/dictation/DictationWorkspace.tsx": "e3c3faf874a48eca6b5f5b289f3047a7e4791fdcfb33f5632a9c50c46dd30f71",
+      "src/components/listening/dictation/HistorySidebar.tsx": "43646a20a0a4bc37d58668bed61ad8c3193b490fbb8aabf141ef890b66779fa7",
+      "src/components/listening/dictation/dictation-learning.css": "1cf33548c549f8bf2ab185303c761adfaaf440f34c65e4f810335aee20e5a70d",
+      "src/components/practice/HistoryControls.tsx": "7a4a7db2d9f1bdd58a3fdb2394742f9b712cfd7ff051f8b61592c24d2ebee70d",
+      "src/components/practice/PracticeHistory.tsx": "85d10a5accf0f6cec459162ae0e4444682ea2adf5e4a7a2b2f369bc1c35cbe76",
+      "src/components/practice/PracticeWorkspace.tsx": "f1170754063f8194e804bdf295736f22653a70a16173cb3b9f7a614e5edf7a7a",
+      "src/components/practice/history-controls.css": "3dd0dc9dde64394c84edec823be64ce527c43a1dcb474032c97b0de4c7a475f9",
+      "src/components/practice/practice-workspace.css": "da4e6627287cfa31b2cca6c06c7867d539638c175c0dd7329212209e92c80dcb",
+      "src/components/ui/AudioPlaybackStatus.tsx": "fc2ae35cc01f098df9ffcd64f1b8557af90ef988faeeeb67aa98bd46cbf011d8",
+      "src/components/ui/Popup.tsx": "1d9abd7828d13c6d3699b97d249cd87b69f16d7b26b8fed23a60376deb6e05c3",
+      "src/components/ui/Switch.tsx": "95b690081f8204fa6dce2ae0ee9429d130a78a8232ddd674a62cfd22d6eff882",
+      "src/components/ui/popup.css": "0390c717596b93393b6e5201ea7b8daaffef19fbe0dd73f94e5b2c942240f49e",
+      "src/constants/settings.ts": "3145fcd9c56371166ea94e1842a470c210279471ff7b49471a56f961b02cecf0",
+      "src/constants/skills-models.ts": "f49b155260d51ac34c4b0c3c61bba7b8306b5f0dfa0083bf9c683a0fa5e3becb",
+      "src/hooks/useDictationPlayback.ts": "bbc86be36852a3f61477cc87dd59d22dcfea87031c920ab80dd6f5425e4dcbe1",
+      "src/hooks/useSettings.ts": "e33ac6ed55b5988b6b349af125b30b4ef1b1c381f679181caa35febf47900213",
+      "src/lib/backup.ts": "2b42fa70196b5e4f2a39d9cd9a0879a7abc7b9321521431089166f3a0ccc84f9",
+      "src/lib/browser-voices.ts": "e739051ce081c3ada791e1f71669363eb27742b3b343e6d089ec40cd7204154c",
+      "src/lib/dictation/grading.ts": "98ccea9fece5d335b81c5cf6c9992d87db393e3371a069eaabeb3c658c596bec",
+      "src/lib/dictation/samples.ts": "4fe367d1e1da703d311c95f504f46bfecb18f2c5e017233dd4acc62fea6dfebf",
+      "src/lib/dictation/schema.ts": "820207e5d99b775098c11ce393eefa16ecfa95040c13b87c1f2001d2fe157ec5",
+      "src/lib/edge-voices.ts": "c79924cfa69854a388ffb25eecd7bb66330087a13feb9a022ebfa6e12b8750bf",
+      "src/lib/learning/errors.ts": "142eb77642bd754dcebeb73c48c68f4b80c8ccdcefda97335a8571cdc1bba330",
+      "src/lib/learning/provider.server.ts": "6ec091d892c7e437272f38d099fa12ba0cd89e66434c11ef2194f899e8819807",
+      "src/services/dataTransfer.ts": "e0e66260a236c34c61d7a90610cfa00182da4cd1a4ca166107a96d52101a67df",
+      "src/services/dictationGeneration.ts": "37a996c60c590c576057a981a80251dd71895ba8a2f4430cd7dd3f7bfc48b6a4",
+      "src/services/dictationStorage.ts": "5bc586ba89b6f9db65a407112e19f4659c3742f855acdc603644b4f9d390785f",
+      "src/services/storage.ts": "1d09e8fae0cf261d87a1beeb86961ec9a8dcf75914545383416c59988261e6ca",
+      "src/services/translation.ts": "f8bb875f594b71afa6ff440054ff854489a1e9fb338b5bf98c5851717f27447f",
+      "src/services/tts/browser.ts": "70f3f3356a09f15b703d3500d7bd45b70f169bd15f056247b3eb7ec63782d64a",
+      "src/services/tts/chunks.ts": "1d11dec1b22e945cabf4c3ae99a0d96cf671cb98218197b6cafaf79db9eaa5f1",
+      "src/services/tts/edge.ts": "f3268ab7cc1c7d1aabde97a9913927439569516c63f0aeb690851a77ed24a5e9",
+      "src/services/tts/elevenlabs.ts": "8ee72b0eea32df8f7365558331891b5d6d0b4e914c93e4b2b09b83a24cf84898",
+      "src/services/tts/index.ts": "ce3b8bb608c2114c56c88a78c74d087ac39090b6fb4d1de6399a6b6d7f3577f2",
+      "src/services/tts/murf.ts": "a7ceb57bedff8ab6a40a7c93cd3bea2b578bdb023798dca2dacb989d0f6c92ff",
+      "src/services/tts/playback-state.ts": "ad1ddeaf73adeeac094411cb859f179ff21daa290c5a730f433096cf808d5ed5",
+      "src/services/tts/puter.ts": "9cb4396e3d17ab75431c36d74b21628b60352d0e8f9da6124cd3da99c4451eeb",
+      "src/services/tts/speechma.ts": "e381ec2dc26b78e8d75fae59af557183e840d2291d61ab7fd679f135240cbc93",
+      "src/types/dictation.ts": "4056a54949d62c44fd9e053f6196c7873f59ebfb0714448cff7a3d873fab3246",
+      "src/types/index.ts": "78e7e171d17b6afc855f84f39fc378b8ebc0ad2e6d94feae0281a9a910761be7",
+      "tests/data-contracts.test.ts": "87add68e9c4edb8585e548f5330b4a694eb2bd31fed68a71ef302f6e1a172735",
+      "tests/dictation-api.test.ts": "c6da3452775fe7cf57cfd3d51eaf3527e7f09301981400791899562221f4523c",
+      "tests/dictation-backup.test.ts": "f9702ac011ded8385394f94d288874991866552070bd71894457201fa998a5da",
+      "tests/dictation-storage.test.ts": "0b6ac2c1d589a943fc9145cb54c9fc233fd388caac76e41702dc4b418a9cef61",
+      "tests/dictation.test.ts": "6bea5204acec7daca20a0208c9cbe30e5d07b3886118afcbcfac2af7f6159c2a",
+      "tests/e2e/dictation-generated.spec.ts": "8fa5d0379bb488fc61b0503df5aeaec99b5cd4a3033bce98a33ee2e6086ff9a0",
+      "tests/e2e/reading-dictation-ui.spec.ts": "159e30684302ac62b41d18111f65f9747555f4b1949f3989bf334ff3d8e8904a",
+      "tests/reading-backup.test.ts": "d9cd650bba1b1ff8e5c992cc3de1bbbed28e4fcfb70813c7b604a01d96062844",
+      "tsconfig.json": "2ec12791b77c229a4e3258f627d489134227d5627145e72746c1e7bf787b57fd",
+      "src/app/globals.css": "035a7e7c6dbb796743924bc234ac54964cd52617760ae1a2eee3f0e0c8472001",
+      "src/components/ui/LessonAudioPlayer.tsx": "2960dffa8e4952862ceebe72dc9042b7283a6fec5493ac59302c3e6eab7b0edb",
+      "src/components/skills/AudioPlayer.tsx": "bbb91bd886c300ca0e7b2b74cd5a4d5084030d72874a921fc9923ca4daccc0bb",
+      "src/components/listening/dictation/DictationTranscript.tsx": "536923652238776d160a9c16ed974985eb62f8415a99f413945b57a1d39e4760",
+      "src/components/ui/Button.tsx": "23208b752ff7bbe7e8e323192a25735f8ce263d16f08155b697c339518afb67a",
+      "src/components/reading/ReadingSetup.tsx": "3172cb979a0d99b9ad2bb82b7afd592aa75faa7892585d69ddab879f20c23250",
+      "src/components/reading/reading-learning.css": "8b03a2a0cc5900363bae36938cf192bb36413fa8802636cc7da716df6f18f433"
+    },
+    "runtime": "Node24.14.1 arm64 / npm11.11.0 / Next16.1.1 / Chrome155.0.8059.84",
+    "build": "NIysmXyfEDG4xndPv-VNp",
+    "buildMode": "Turbopack production",
+    "buildCommand": "PATH=/Users/trunglk/.nvm/versions/node/v24.14.1/bin:$PATH NEXT_DIST_DIR=.next-dictation-production npm run build",
+    "fixture": "original A1/A2 samples + isolated synthetic Gemini/audio/legacy-history/backup fixtures in hashed tests",
+    "viewports": [
+      "320",
+      "390",
+      "430",
+      "768",
+      "1280"
+    ],
+    "themes": [
+      "Sunshine",
+      "Sakura",
+      "Mint",
+      "Night"
+    ],
+    "zoom": "CSS zoom2 at640x450, plus320/390/430/768/1280 viewport matrix; native/device zoom not certified"
+  },
+  "checks": [
+    {
+      "command": "npm run check",
+      "result": "pass",
+      "unitPass": 240,
+      "unitFail": 0,
+      "log": ".local/dictation-generated-practice/compact-setup-check.log",
+      "scopeNote": "Before final recovery-button/center-wrapper refinements; final affected build/typecheck/lint/CSS and browser layout/default tests below cover final inputs."
+    },
+    {
+      "command": "NEXT_DIST_DIR=.next-dictation-production npm run build",
+      "result": "pass",
+      "log": ".local/dictation-generated-practice/compact-setup-final-build.log"
+    },
+    {
+      "command": "npm run check:css",
+      "result": "pass",
+      "files": 12,
+      "rules": 1204,
+      "declarations": 4531,
+      "log": ".local/dictation-generated-practice/compact-setup-css.log"
+    },
+    {
+      "command": "npm run typecheck (restored tsconfig)",
+      "result": "pass",
+      "log": ".local/dictation-generated-practice/compact-setup-typecheck.log"
+    },
+    {
+      "command": "eslint DictationSetup generated E2E",
+      "result": "pass",
+      "log": ".local/dictation-generated-practice/compact-setup-lint.log"
+    },
+    {
+      "command": "production playwright test dictation-generated --grep 'sample:|explicit spec|same-spec|generation errors|generated setup'",
+      "result": "pass",
+      "passed": 10,
+      "failed": 0,
+      "log": ".local/dictation-generated-practice/compact-setup-e2e.log",
+      "scopeNote": "Before final layout-only source-row centering."
+    },
+    {
+      "command": "production playwright test reading-dictation-ui --grep Dictation",
+      "result": "pass",
+      "passed": 16,
+      "failed": 0,
+      "log": ".local/dictation-generated-practice/compact-setup-youtube.log",
+      "scopeNote": "Pattern also selected Reading journeys; before final layout-only source-row centering."
+    },
+    {
+      "command": "production playwright test dictation-generated --grep 'generated setup|generation errors'",
+      "result": "pass",
+      "passed": 4,
+      "failed": 0,
+      "log": ".local/dictation-generated-practice/compact-setup-final.log",
+      "scopeNote": "Final build;20 viewport/theme combinations, centered source tabs,44×44 send, chip selection, exact count defaults/override, popup/focus, long topic/options, error retention, missing key and zoom2."
+    },
+    {
+      "command": "impeccable detect DictationSetup and owning feature CSS",
+      "result": "pass",
+      "findings": 0,
+      "log": ".local/dictation-generated-practice/compact-setup-detect.json"
+    },
+    {
+      "command": "npm run check:docs; git diff --check",
+      "result": "pass",
+      "log": ".local/dictation-generated-practice/compact-setup-docs.log"
+    }
+  ],
+  "preview": {
+    "url": "http://127.0.0.1:3184/listening/daily-dictation",
+    "distDir": ".next-dictation-production",
+    "keptRunning": true,
+    "storage": "existing3184 origin retained;3178 server/data untouched;3185 separate isolated test server",
+    "testServer": "3185 stopped after final checks;3184 production retained"
+  },
+  "artifacts": [
+    ".local/dictation-generated-practice/compact-setup-final/",
+    ".local/dictation-generated-practice/compact-setup-e2e/",
+    ".local/dictation-generated-practice/compact-setup-youtube/",
+    ".local/dictation-generated-practice/compact-setup-build-tsconfig.json"
+  ],
+  "limits": [
+    "Gemini generation and translation use synthetic provider responses in automated checks; no real learner/key content used.",
+    "Speech lifecycle uses deterministic browser synthesis fixtures; no acoustic quality claim.",
+    "External YouTube playback/physical mobile/HTTPS PWA not certified.",
+    "Without Web Locks, revision checks are not a cross-process transaction.",
+    "Next appended generated types includes during build; removed only those includes afterward, original tsconfig restored and typechecked.",
+    "Live in-app browser follow-up unavailable because local browser use is disabled in Work settings; final visuals checked from isolated Playwright screenshots."
+  ],
+  "uiAcceptance": "Final desktop/mobile light screenshots viewed after centering fix; earlier mobile/night captures viewed. Compact paired selectors, inset shared send, topic chips/options footer and sample rows; no overflow in5sizes×4themes and CSSzoom2/popup. Generation/cancel/quota-recovery/prefs/sample and YouTube/Reading history regression pass in preceding behavior-matched checks.",
+  "followupRootCause": {
+    "setup": "old creation form scattered topic/level/options/fullwidth action; align with existing Reading composition and reuse Button/shared practice-submit",
+    "centering": "inline-flex source group does not center through auto margins in block flow; use a scoped flex wrapper, verified centered by geometry",
+    "preservedWork": "ReadingSetup/reading-learning.css/docs/work/reading-compact-setup already dirty at turn start, used as visual reference and left untouched"
+  },
+  "reference": {
+    "url": "https://dailydictation.com/exercises/english-conversations/1-at-home-1.399/listen-and-type",
+    "access": "web static page read; interactive JS unavailable in web response; CUA local browser disabled; no bypass",
+    "behaviorBasis": "explicit user description and attached screenshots; no claim of live external interaction verification"
+  },
+  "scope": "Dictation creation UI refinement following supplied Reading/Roleplay screenshots; preserve prior sequential exercise logic and separate dirty Reading work.",
+  "priorFeatureEvidence": {
+    "scope": "sequential grading/navigation unchanged this follow-up",
+    "logs": [
+      ".local/dictation-generated-practice/sequential-check.log",
+      ".local/dictation-generated-practice/sequential-e2e.log",
+      ".local/dictation-generated-practice/sequential-final-green.log"
+    ]
+  }
+}

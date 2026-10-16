@@ -1,0 +1,32 @@
+# Implementation contract
+
+## Content and grading
+
+- Generation request schema1: topic1–120 chars, CEFR A1–C2, sentenceCount integer10–30, extraInstructions0–1000 chars. Return title1–200 chars and exactly count English sentence strings, each2–80 words/max600 chars; reject empty/duplicate, HTML, source mismatch, excessive payload. CEFR is requested target, not certified assessment.
+- Model returns a sentence array; do not split periods. Server assigns IDs. AI route uses existing request key/model validation, bounded body and generateJSON, no model hunting.
+- Deterministic word alignment handles inserted/deleted/substituted words. Ignore case, punctuation, curly/straight apostrophes. Recognized contractions normalize (`I'm`/`I am`, `don't`/`do not`, `can't`/`cannot`); ambiguous possessive/is/has forms stay distinct. Numerals and written numbers stay distinct initially; show this in tips and use unambiguous generated material. No synonyms or AI grading.
+- Checks/hints reveal the aligned correct prefix plus one nearest unresolved expected word; every later token is masked, including later matches. Repeated checks/hints with unchanged input never advance the reveal. Extra tokens stay masked and require removal; a trailing extra has no invented expected correction. Failed checks persist assistance after the immutable first event. Persistent assistance metadata never automatically opens feedback on return/reload. No whole-sentence initial-letter/reveal ladder.
+- First answer event immutable; assistance before first Check disqualifies independent first-pass. Hints/answer/transcript are persisted before revealing. New practice has no Skip action; legacy skip metadata remains readable and never marks correct. Legacy completion and manual mark never fabricate first answers.
+
+## Persistence and compatibility
+
+- Keep legacy localStorage names. Existing unversioned YouTube sessions read through adapter, new schemaVersion1 discriminates youtube/generated. Generated sentences have no invented video timestamps.
+- Store draft per sentence, bookmark, active view/review queue, first answer/attempt counts, hint/reveal/skip and current correction status in learning sidecar inside session. Completed IDs remain monotonic; current retry correctness is separate from legacy progress.
+- Session revision checked before writes; browser Web Locks serialize save/delete/import when supported. Deleted IDs have persistent tombstones outside sessions, never resurrect from stale save/AI/backup. Unsupported locks still enforce revision checks; no claim of cross-process atomicity there.
+- Canonical session saved before history index; failure rolls back where possible and reports failure. Retry uses retained generated material, not another provider call. No saved/completion UI on failed commit. Draft edits serialize through the save queue; navigation within the lesson waits for its commit. Only committed drafts are claimed saved; quota errors remain visible and the local input remains available.
+- Backup preflight validates every new session before any write. Merge immutable first attempts conservatively (conflicting first event rejected), union completion, keep local drafts/bookmark, merge monotonic help/attempts; reject same ID with different material. Preserve legacy records and credential/scheduling invariants.
+
+## Compact setup follow-up
+
+Generated setup follows the existing Reading/Roleplay composition: centered header/source tabs, CEFR and sentence-count selects side by side, tinted multiline topic composer with the shared44×44 practice-submit/Button, selectable topic chips and an options popup trigger underneath. Count10–30 remains editable at every CEFR, with defaults reset on level change. The popup contains only extra instructions; samples are simple title/level/count rows. Missing-key, busy/cancel, provider errors and staged save recovery remain explicit. No generation/storage/grading/playback changes. Reading's separate dirty compact-setup work is preserved, not overwritten.
+
+## Playback and UI
+
+- Reuse the existing lesson audio UI through shared LessonAudioPlayer, preserving round play, playback bars, voice/provider label and speed buttons. The bars are decorative, not an acoustic waveform. One playback owner, selected Settings provider/voice/model; no silent fallback. Local speed override only on providers supporting it. No background TTS prefetch or whole-lesson synthesis. No autoplay on open/reload. Repeat default0 extra plays, options1–3, pause0.5/1/2 seconds.
+- Ctrl+Enter (Cmd+Enter on Mac) replays without stealing Space/arrows; Enter checks, Shift+Enter newline. Ignore composition/Alt and popup/history interactions. Escape/hidden/rate/theme/new selection/navigation cancel audio, timers and late callbacks.
+- Settings/tips/sentence picker use shared Popup; switches shared Switch. Full transcript marks exposed sentences assisted, the read-only progress picker never reveals hidden text. Translation on demand via shared translator, failed result retryable/cancelled when changing sentence.
+- Full transcript uses a responsive two-column listening view: selected sentence/player/navigation and a bounded selectable sentence list. Playback exposes its active index for row highlight/autoscroll; translation defaults off and has per-sentence cache/retry/cancellation. Repeat is opt-in and loops the selected sentence or full playback until stopped; the shared audio owner cancels it on Escape/selection/view/theme/hidden/navigation.
+- No previous/next arrow controls or arrow keyboard navigation. The progress picker is read-only. Only a successfully checked correct answer enables forward advancement; auto-next defaults on with bounded1500ms/cancellation and enters summary after the last answer. Transcript selection uses a local cursor and never changes the dictation bookmark.
+- Summary/back/options primary actions use the existing club-button family, preserving padding, raised base and secondary outline.
+- One primary action: generate → check → next → review. Auto advance defaults on by explicit user request; the optional toggle can disable it. Summary reports first-pass/corrected/helped/skipped/unanswered without false score for incomplete work. Review retains original first attempts and does not clear progress/drafts automatically.
+- Feature CSS belongs to shared practice stylesheet for existing Dictation selectors; new feature-only selectors in its layered stylesheet, no duplicate owners.

@@ -10,6 +10,10 @@ Reading canonical keys: `reading_stories` (history) and `story_<id>` (full story
 
 Speaking keys are centralized in `components/roleplay/utils.ts`. Dictation uses `dictation_history` and `dictation_sessions_<id>`. IPA and word pronunciation scores have separate score maps.
 
+Dictation schemaVersion1 supports legacy/default YouTube and explicit generated sessions. Generated material has validated sentence IDs/text and requested spec, without fake video timing. Optional `learning` stores per-sentence drafts/bookmark, immutable first checks, assistance/check counts, current correctness and skip state; completion IDs are monotonic. `revision` rejects stale saves; Web Locks serialize new saves/import/deletes where available (revision-only fallback is not cross-process atomic). `dictation_deleted_<id>` tombstones prevent stale writes/old imports restoring deleted lessons. Manual history completion is separate from measured results.
+
+The canonical Dictation session and history index use separate localStorage writes; index failure attempts rollback and reports failure. `dictation_staged_generation` in sessionStorage retains generated material for saving again without another AI request; transient generation job keys, staged responses and active-session/preferences keys are not exported. Backups validate both sources before writes and reject conflicting material/immutable first checks. Merge unions completed IDs/help and preserves local drafts/bookmark. Tombstones remain local. Credentials and flashcard scheduling are unaffected.
+
 Saved words may carry optional dictionary `license` and `sourceUrls` attribution. These additive record fields require no IndexedDB version change; older words remain valid.
 
 Dictionary search and Reading Study can additionally save an optional `vietnameseMeaning` headword gloss. This is distinct from pronunciation and definition translations; missing values in existing records remain valid and are not filled by a background storage migration. Dictionary lookup can enrich an existing word missing this gloss through a read/write transaction; it preserves all other fields and never recreates a deleted record.

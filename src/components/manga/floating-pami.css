@@ -1,4 +1,5 @@
 @layer app-components {
+  body:has(.practice-history-archive) .floating-pami { display: none; }
   .floating-pami {
     position: fixed;
     top: 0;

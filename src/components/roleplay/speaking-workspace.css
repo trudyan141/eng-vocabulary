@@ -993,7 +993,7 @@
     align-self: flex-end;
     max-width: min(88%,650px);
   }
-  .sp-history-results {
+  .sp-history-results:not(.history-lesson-grid) {
     list-style: none;
     padding: 0;
     display: grid;
@@ -1002,16 +1002,14 @@
   .sp-history-results article {
     display: flex;
     justify-content: space-between;
-    border: 1px solid var(--line);
-    border-radius: 18px;
     flex-wrap: wrap;
     position: relative;
-    background: var(--accent-soft);
     padding: 0;
     gap: 0;
     align-items: stretch;
     overflow: hidden;
   }
+  .sp-history-results article:not(.history-lesson-card) { border: 1px solid var(--line); border-radius: 18px; background: var(--accent-soft); }
   .sp-history-results article>div:first-child {
     min-width: 0;
     flex: 1;
@@ -1080,9 +1078,6 @@
     .sp-chat-mode .sp-question-count {
       font-size: 12px;
     }
-  }
-  body:has(.sp-archive) .floating-pami {
-    display: none;
   }
   @media (max-width:767px) {
     .sp-chat-mode .sp-saved-status:not([data-saved=true]) {
@@ -1312,7 +1307,8 @@
   }
   .sp-history-card-link {
     display: block;
-    padding: 16px 50px 16px 14px;
+    padding: var(--history-card-padding,16px) 50px var(--history-card-padding,16px) var(--history-card-padding,14px);
+    min-height: var(--history-card-min,auto);
     color: var(--foreground);
     text-decoration: none;
     position: relative;
@@ -1322,9 +1318,9 @@
     background: var(--hover);
   }
   .sp-history-card-link h2 {
-    font-size: 15px;
+    font-size: var(--history-title-size,15px);
     font-weight: 800;
-    white-space: nowrap;
+    white-space: var(--history-title-wrap,nowrap);
     text-overflow: ellipsis;
     overflow: hidden;
     line-height: 1.5;
@@ -1857,20 +1853,6 @@
     align-items: center;
     gap: 6px;
     margin: 6px 0;
-  }
-  .sp-history-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    max-width: 100%;
-    padding: 4px 7px;
-    border-radius: 8px;
-    background: var(--surface);
-    color: var(--secondary);
-    font-size: 12px;
-    font-weight: 800;
-    line-height: 1.4;
-    white-space: nowrap;
   }
   .sp-history-badge svg {
     flex: none;

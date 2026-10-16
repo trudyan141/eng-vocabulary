@@ -12,8 +12,10 @@ Read only the row relevant to the task. Code defines current implementation; doc
 | News and generated reading | [features/reading.md](features/reading.md) |
 | Slow Reading paragraph translation / VI | [Translation checkpoint](work/reading-translation-speed/progress.md) |
 | Reading / Dictation UI parity with Role: history, filters, themes | [UI checkpoint](work/reading-dictation-ui/progress.md), [scope and acceptance](work/reading-dictation-ui/task_plan.md) |
+| Reading setup gọn theo Speaking | [Checkpoint](work/reading-compact-setup/progress.md) |
 | Reading upgrade: setup, reader, comprehension, context review and local acceptance | [Reading START](work/reading-learning-upgrade/START.md), [feature ledger](work/reading-learning-upgrade/tasks.json) |
 | YouTube dictation | [features/listening.md](features/listening.md) |
+| Dictation tạo bài theo CEFR, nghe–chép, nháp/tổng kết/luyện lại | [Implementation START](work/dictation-generated-practice/START.md), [checkpoint](work/dictation-generated-practice/progress.md) |
 | Roleplay, opinions, custom Q&A, IPA | [features/speaking.md](features/speaking.md) |
 | Speaking upgrade: Roleplay + Opinions + Your questions (docs ready, implementation not started) | [Speaking START](work/speaking-learning-upgrade/START.md), [feature ledger](work/speaking-learning-upgrade/tasks.json) |
 | Settings and integrations | [features/settings.md](features/settings.md) |
@@ -30,3 +32,5 @@ Read only the row relevant to the task. Code defines current implementation; doc
 V3 was approved on15/10/2026; legacy completion notes are historical, not proof of v3 application acceptance.
 
 Completed work belongs in `archive/`. Historical documents are not startup context. Update the relevant contract when behavior changes; do not repeat implementation details across documents.
+
+Reading/Listening history, navigation và unified prompt follow-up: [checkpoint](work/practice-history-navigation/progress.md), [scope](work/practice-history-navigation/task_plan.md).

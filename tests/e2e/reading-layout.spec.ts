@@ -3,7 +3,7 @@ async function fits(page:Page){expect(await page.evaluate(()=>document.documentE
 test('all Reading inner views fit responsive themes; settings/tips popups never move the article and restore focus',async({page},info)=>{
  test.skip(info.project.name==='mobile','Widths matrix runs once; functional journeys separately cover touch.');test.setTimeout(120000);
  await page.goto('/reading/practice-reading');await expect(page.getByRole('heading',{name:'Đọc một chút, hiểu thêm nhiều.',exact:true})).toBeVisible();expect(await page.getByRole('button',{name:'Generate reading',exact:true}).count()).toBe(1);await expect(page.getByRole('textbox',{name:'Reading topic and level',exact:true})).toHaveCount(0);
- const setupBefore=await page.getByRole('textbox',{name:'Chủ đề Reading',exact:true}).boundingBox();await page.getByRole('button',{name:/Tùy chọn học/}).click();await expect(page.getByRole('dialog',{name:'Tùy chọn học',exact:true})).toBeVisible();expect(await page.getByRole('textbox',{name:'Chủ đề Reading',exact:true}).boundingBox()).toEqual(setupBefore);await page.keyboard.press('Escape');await expect(page.getByRole('button',{name:/Tùy chọn học/})).toBeFocused();
+ await expect(page.getByRole('button',{name:'Tùy chọn học',exact:true})).toHaveCount(0);
  await page.getByRole('button',{name:/A Garden for Everyone Bài mẫu/}).click();await expect(page.getByRole('heading',{name:'A Garden for Everyone',exact:true})).toBeVisible();
  for(const width of [320,390,430,768,1280])for(const palette of ['sunshine','sakura','mint','night']){
   await page.setViewportSize({width,height:844});await page.evaluate(p=>{document.documentElement.dataset.palette=p==='night'?'sunshine':p;document.documentElement.dataset.theme=p==='night'?'dark':'light'},palette);

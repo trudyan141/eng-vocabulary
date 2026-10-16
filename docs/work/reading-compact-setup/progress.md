@@ -1,0 +1,11 @@
+# Reading compact setup
+
+Completed local refinement requested17/10/2026: Reading creation follows the supplied Speaking screenshot. Centered format tabs, level/duration in one row, tinted topic composer with shared44×44 inset send, suggestion chips and compact learning-options popup. Existing generation, preferences, samples, continue/history and learning views preserved. Empty/whitespace topic disables submit. No storage/schema/provider change.
+
+Branch `feat/reading-dictation-ui`, HEAD `7a3a69c7f6c85927f12aac5ba4b792486074ba8b`. Preserve existing Dictation dirty work; no commit/push/deploy/merge/reset/delegation. Changed source only `ReadingSetup.tsx` and owning `reading-learning.css`; shared submit CSS untouched. Feature contract/index updated. Removed only this build's generated tsconfig entries.
+
+Verification: Node24.14.1, `npm run check` passed docs/CSS/typecheck/240 unit/lint; webpack production build `.next-reading-compact`, ID `5GaKHrsSBBiPjl3f9P-po`. Reading generation/layout E2E7 passed/1 intentional duplicate matrix skip. Additional isolated browser acceptance passed20 viewport/theme combinations (320/390/430/768/1280 × sunshine/sakura/mint/dark), popup geometry/focus restore,44×44 send, blank/long topic, format/suggestions, exact spec payload, loading/error, preferences reload and sample continue. Viewed final desktop/mobile screenshots. Existing reader all-inner-view matrix also passed. [Evidence and hashes](evidence.json); logs/fixtures/screenshots in ignored `.local/reading-compact-setup/`.
+
+Harness correction: exact label query included select option text; changed harness to explicit existing select IDs. Setup CSS `zoom:2` did not trigger responsive breakpoints, leaving both desktop sidebars; used640×450 CSS viewport for200% reflow equivalent. Native browser zoom and physical mobile/PWA remain unverified; no unrelated shell change. Mechanical design scan reports three pre-existing reader border/tab warnings outside setup.
+
+Preview: owned production3187 remains available at `/reading/practice-reading`; existing dev3001 hot reloads source and retains its own origin data. No pre-existing server stopped. Next: user reviews current Reading UI; if further changes, rerun only affected acceptance against new hashes. No implementation failure remains.
