@@ -7,6 +7,8 @@ const option = (name, fallback) => args.includes(name) ? args[args.indexOf(name)
 const base = option('--url', 'http://127.0.0.1:3100');
 const label = option('--label', 'current');
 const runs = Number(option('--runs', '3'));
+const chromeFlags = option('--chrome-flags', '--headless --no-sandbox --disable-dev-shm-usage');
+const throttlingMethod = option('--throttling-method', 'simulate');
 const routes = option('--routes', '/,/skills,/skills/assessment,/skills/roadmap,/skills/training?type=connected_speech,/skills/progress,/reading/practice-reading,/speaking/roleplay,/listening/daily-dictation,/settings').split(',');
 const output = resolve('.local/performance', label);
 mkdirSync(output, { recursive: true });
@@ -16,7 +18,7 @@ for (const route of routes) {
     const file = resolve(output, `${route.replaceAll('/', '_') || 'home'}-${run}.json`);
     const result = spawnSync(process.execPath, [
       'node_modules/lighthouse/cli/index.js', new URL(route, base).href,
-      '--chrome-flags=--headless --no-sandbox --disable-dev-shm-usage',
+      `--chrome-flags=${chromeFlags}`, `--throttling-method=${throttlingMethod}`,
       '--only-categories=performance,accessibility', '--output=json', `--output-path=${file}`, '--quiet',
     ], { encoding: 'utf8', env: { ...process.env, CHROME_PATH: process.env.CHROME_PATH || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' } });
     if (result.status !== 0) throw new Error(result.stderr || `Lighthouse failed: ${route}`);
@@ -30,7 +32,8 @@ for (const route of routes) {
       accessibility: report.categories.accessibility.score,
       conditions: { lighthouse: report.lighthouseVersion, userAgent: report.environment.hostUserAgent,
         formFactor: report.configSettings.formFactor, screen: report.configSettings.screenEmulation,
-        throttling: report.configSettings.throttling, throttlingMethod: report.configSettings.throttlingMethod } });
+        throttling: report.configSettings.throttling, throttlingMethod: report.configSettings.throttlingMethod,
+        documentProtocol: resources.find(r => r.resourceType === 'Document' && new URL(r.url).origin === ownOrigin)?.protocol ?? null } });
     console.log(`${label}: ${route} ${run}/${runs}`);
   }
 }

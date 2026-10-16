@@ -15,6 +15,7 @@
 
 # next.js
 /.next/
+/.next-*/
 /out/
 
 # production
@@ -46,5 +47,6 @@ next-env.d.ts
 playwright-report/
 test-results/
 
-# Isolated v3 production verification; preserve the existing dev server.
-/.next-v3/
+# Python skill/search caches; source scripts remain versioned.
+__pycache__/
+*.py[cod]

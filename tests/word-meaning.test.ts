@@ -1,39 +1,9 @@
-import { test } from 'node:test';
-import assert from 'node:assert/strict';
-import { translateWordToVietnamese } from '../src/services/translation';
-
-async function using(fetcher: typeof fetch, run: () => Promise<void>) {
-  const previous = globalThis.fetch; globalThis.fetch = fetcher;
-  try { await run(); } finally { globalThis.fetch = previous; }
-}
-
-test('headword uses validated Vietnamese output from the existing API', async () => {
-  await using(async (url, init) => {
-    assert.equal(url, '/api/translate');
-    assert.equal(JSON.parse(String(init?.body)).text, 'amazing');
-    return Response.json({ translated: 'tuyệt vời' });
-  }, async () => assert.equal(await translateWordToVietnamese('amazing'), 'tuyệt vời'));
-});
-
-test('a primary outage uses independent word translation and validates the fallback', async () => {
-  for (const fallback of ['kinh ngạc', 'amazing', '']) await using(async url =>
-    String(url).startsWith('/') ? Response.json({ error: 'Synthetic rate limit' }, { status: 502 })
-      : Response.json({ responseStatus: 200, responseData: { translatedText: fallback } }), async () => {
-    if (fallback === 'kinh ngạc') assert.equal(await translateWordToVietnamese('amazing'), fallback);
-    else await assert.rejects(translateWordToVietnamese('amazing'));
-  });
-});
-
-test('malformed or echo API successes cannot become word meanings', async () => {
-  for (const translated of [null, 'amazing', '', {}]) await using(async () => Response.json({ translated }), async () => {
-    await assert.rejects(translateWordToVietnamese('amazing'));
-  });
-});
-
-test('cancelled word lookup never starts the fallback', async () => {
-  const owner = new AbortController(); let calls = 0;
-  await using(async () => { calls++; owner.abort(); throw owner.signal.reason; }, async () => {
-    await assert.rejects(translateWordToVietnamese('amazing', owner.signal), { name: 'AbortError' });
-    assert.equal(calls, 1);
-  });
-});
+import {test} from 'node:test';import assert from 'node:assert/strict';
+import {translateWordToVietnamese,translateBatch} from '../src/services/translation';
+const config={geminiApiKey:'synthetic-key',geminiSkillsModel:'gemini-3.5-flash-lite'};
+async function using(fetcher:typeof fetch,run:()=>Promise<void>){const previous=globalThis.fetch;globalThis.fetch=fetcher;try{await run()}finally{globalThis.fetch=previous}}
+test('headword translation forwards configured Gemini model and key to shared API',async()=>{await using(async(url,init)=>{assert.equal(url,'/api/translate');assert.equal(JSON.parse(String(init?.body)).text,'amazing');assert.equal((init?.headers as Record<string,string>)['x-gemini-model'],config.geminiSkillsModel);return Response.json({translated:'tuyệt vời'})},async()=>assert.equal(await translateWordToVietnamese('amazing',undefined,config),'tuyệt vời'))});
+test('Gemini outage exhausts text models with the same credentials and no anonymous provider',async()=>{const models:string[]=[];await using(async(url,init)=>{assert.equal((init?.headers as Record<string,string>)['x-gemini-api-key'],config.geminiApiKey);if(url==='/api/skills/connection')return Response.json({models:['gemini-test-backup']});assert.equal(url,'/api/translate');models.push((init?.headers as Record<string,string>)['x-gemini-model']);return Response.json({error:'Synthetic quota'},{status:429})},async()=>{await assert.rejects(translateWordToVietnamese('amazing',undefined,config),/Synthetic quota/);assert.equal(models[0],config.geminiSkillsModel);assert.ok(models.includes('gemini-test-backup'));assert.equal(models.length,new Set(models).size)})});
+test('malformed/echo Gemini successes cannot become word meanings',async()=>{for(const translated of [null,'amazing','',{}])await using(async()=>Response.json({translated}),async()=>{await assert.rejects(translateWordToVietnamese('amazing',undefined,config))})});
+test('cancelled word lookup stops promptly with no fallback',async()=>{const owner=new AbortController();let calls=0;await using(async()=>{calls++;owner.abort();throw owner.signal.reason},async()=>{await assert.rejects(translateWordToVietnamese('amazing',owner.signal,config),{name:'AbortError'});assert.equal(calls,1)})});
+test('dictionary definitions/examples share one ordered batch and deduplicate identical text',async()=>{let calls=0;await using(async(_,init)=>{calls++;assert.deepEqual(JSON.parse(String(init?.body)).texts,['one','two']);return Response.json({translations:['một','hai']})},async()=>{assert.deepEqual([...(await translateBatch(['one','two','one'],undefined,config))],[['one','một'],['two','hai']]);assert.equal(calls,1)})});

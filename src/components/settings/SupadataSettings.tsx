@@ -33,7 +33,7 @@ export default function SupadataSettings({
           <Video size={20} className="text-success" />
           YouTube Transcript (Supadata)
         </CardTitle>
-        <button
+        <button data-intent="secondary"
           onClick={() => setShowApiKey(!showApiKey)}
           className="text-xs text-muted hover:text-muted"
         >

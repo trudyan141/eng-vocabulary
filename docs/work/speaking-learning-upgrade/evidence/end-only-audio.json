@@ -1,0 +1,107 @@
+{
+  "taskId": "speaking-learning-upgrade",
+  "result": "pass",
+  "change": [
+    "End-only feedback for all3modes; ignore premature provider end unless confirmed by full Roleplay objectives and closing or explicit learner finish. Normal turns do not invoke grading.",
+    "Questions is a single AI-generated prompt entry (existing selected-model question API), no worksheet/preview/reorder/confirm; Opinions/Questions composer icon strip removed.",
+    "Roleplay introduction in first chat bubble and read before opening dialogue on user-started new session; reload/resume stays silent.",
+    "Shared TTS loading vs actual playing lifecycle plus global icon/text/stop; local coach/shared speaker animation; reduced motion/cancel/error/stale-response lifecycle. No redundant local Stop.",
+    "Remove verbose normal mic listening/stopped copy; keep actual errors.",
+    "Actual rubric-derived text score and coverage in final recap; retry unavailable grades; explicit Continue persists without reopening recap; no DB/key reset or legacy finalScore overwrite."
+  ],
+  "inputs": {
+    "head": "6900499",
+    "branch": "feat/speaking-learning-upgrade",
+    "runtime": "Node24.14.1/npm; local production Next16.1.1; Playwright Chrome mobile390x844 and desktop1280x900",
+    "build": "aafB_ayFtcRh5e8fzMAkP",
+    "fixture": "versioned synthetic isolated speaking-audio-finish/audio/audio-practice-pami; synthetic provider/browser recognition/TTS events; no real keys/audio/profile",
+    "files": {
+      "next.config.ts": "c5935f5b871fd704a62ee0cb8d3970468ab4f228bbe97d92f9d82b5317848ebf",
+      "package-lock.json": "76904d4991911d8b9f489c022a1bc618b5aa13940cab08049b3dec86b154996d",
+      "package.json": "b502205d5c11bc9fa84f0a69206163fef164f0a7dc4f71efe587b1036456db92",
+      "playwright.config.ts": "7000274b5ed449a7f83c8c3a00a72ca6d2df376df101d4b05451b2a507c3998f",
+      "src/app/api/speaking-coach/route.ts": "118d52bd1e9234c7e1c5bb8498a6902bd46cadd0df818070f64ce3adc64f8e9b",
+      "src/app/globals.css": "8ec2db0c3d6253de9b6067264ebf828b12314d997a2ca2ca6afeb379be10e054",
+      "src/app/layout.tsx": "2d4e9e2319853009868fd6f6f71e19557949efe6d6f30753dae83487d445ffd2",
+      "src/components/SettingsProvider.tsx": "0fc5d22e3925e3fbe9fa5bfa0d6ca05ac4355619cb10922311229f95c38a9dd5",
+      "src/components/roleplay/ChatInput.tsx": "365fae1b742d00cdecb7bc094fd7a57992fe4731c7bf7312519d82b5303682d6",
+      "src/components/roleplay/ChatView.tsx": "72442facf034a04afe36065e6a56abec364bdc545ac3b31f533af73b99d3ad39",
+      "src/components/roleplay/MessageBubble.tsx": "76fb8b6183bca5e964d2c35dfc361c6f922f21735d953b82b997dafca8af8b37",
+      "src/components/roleplay/ObjectivesPanel.tsx": "97ea52853e3b51a0c0fd763fdd4c225064be218753d4ed193294b655308f53f5",
+      "src/components/roleplay/Sidebar.tsx": "e10a21fe3a6e9f7f8a4b5f516bf593fe952e48062f6badbc6351cd141687aef0",
+      "src/components/roleplay/SpeakingChatTurn.tsx": "5b4854e2f80294ad22ae8536de061982647b8e1cf159394b52b32b45cd12febc",
+      "src/components/roleplay/SpeakingFeedback.tsx": "f1dac39ab6fffb318e72c4548ee186bd738b5dad4edf1142cec88bd2dee93dbd",
+      "src/components/roleplay/SpeakingHistory.tsx": "808272a0ab741d96faedb697094476a6352a8137a9dafc5069b4729f29d4fae5",
+      "src/components/roleplay/SpeakingSummary.tsx": "b349cd35b63781cd3b99f9bf29aa14cbb7bcf6abfd60558b0c44122976df1407",
+      "src/components/roleplay/SpeakingWorkspace.tsx": "6594c0ba5a23bbaa0b8c705b529ecc1f77abe293ef4f11ff437ee39d0a77ea10",
+      "src/components/roleplay/WelcomeScreen.tsx": "50e8d7d2b5fb7c4ee10ce3485282ae0cf040ae3cb4b1d60057da4022447eecc9",
+      "src/components/roleplay/index.ts": "263424c4914dda1f8d6829c70b655c6360ff264e1fa9640ff743a75835b4ebea",
+      "src/components/roleplay/speaking-workspace.css": "ef3afdd8bbfc1aec9c2010574dcfc743024597e4dd803fb5e9910a5a6eec2e10",
+      "src/components/roleplay/utils.ts": "73ec7a315ae331d2f9df5a18a9e54ca0b72578e67c34eb250961bc72c3c8010a",
+      "src/components/ui/AudioPlaybackStatus.tsx": "a02f56d47703ad47aaead11dc404708ff80f8cf4c9c5dd0bb9e293f854729545",
+      "src/components/ui/SpeakerIcon.tsx": "10183b439cb80825debaa325ed69ace35bd4d937f7c8960cb9b7f7da0d5f4075",
+      "src/constants/settings.ts": "3145fcd9c56371166ea94e1842a470c210279471ff7b49471a56f961b02cecf0",
+      "src/hooks/useSpeakingCapture.ts": "131360e680a8bf612915de4aca902b636eda7740726fbd9bddd1c056d4e9a12e",
+      "src/hooks/useSpeakingChatViewport.ts": "5ad3dce6522ec5cb7c78850c4e0518e806b761c2fd7c9b645779c86ebb8c7f07",
+      "src/hooks/useSpeakingSession.ts": "b31fbce88954fd8e4d3a2589f42f52a632a3670886298b7e31b2e993fdd27b8a",
+      "src/hooks/useTTS.ts": "308777c6abde8bc99da2f7d3a7d2eb4b9a4657ce33b80ac46be2144ea4e903d5",
+      "src/lib/learning/reply-stream.server.ts": "b400676ccf00af02abf812224602d6df4dded469e3c9305e53b16149ce5c3eb7",
+      "src/lib/speaking-learning.ts": "060e9f9306b7ec2320682171bc654acc881482dbc1d3ba04d347cb32f711f681",
+      "src/lib/speaking-progress.ts": "b45123a6f44119378c50ddb4103cff683d244ea102e2cb7f63aac0614f5e44c7",
+      "src/services/speakingStorage.ts": "9c4b6adc6257de01a8e08d10098b0139a02323730ef8f7b850398abe4923fd1d",
+      "src/services/tts/browser.ts": "cf9fb59ef99a99a0b8d06eb0d66350f1e89f3f05c1bf31c1cc431d891c3df7e2",
+      "src/services/tts/chunks.ts": "1d11dec1b22e945cabf4c3ae99a0d96cf671cb98218197b6cafaf79db9eaa5f1",
+      "src/services/tts/edge.ts": "eeb2c50f34ec98e5de0e70afdfd0d53597088d287a9218d67bd208b45e9eac73",
+      "src/services/tts/elevenlabs.ts": "8ee72b0eea32df8f7365558331891b5d6d0b4e914c93e4b2b09b83a24cf84898",
+      "src/services/tts/index.ts": "ce3b8bb608c2114c56c88a78c74d087ac39090b6fb4d1de6399a6b6d7f3577f2",
+      "src/services/tts/murf.ts": "a7ceb57bedff8ab6a40a7c93cd3bea2b578bdb023798dca2dacb989d0f6c92ff",
+      "src/services/tts/playback-state.ts": "ad1ddeaf73adeeac094411cb859f179ff21daa290c5a730f433096cf808d5ed5",
+      "src/services/tts/puter.ts": "9cb4396e3d17ab75431c36d74b21628b60352d0e8f9da6124cd3da99c4451eeb",
+      "src/services/tts/speechma.ts": "e381ec2dc26b78e8d75fae59af557183e840d2291d61ab7fd679f135240cbc93",
+      "src/types/roleplay.ts": "05f47cf6c108b1b3a65248492849b1a8df1815d6a56df678179da9bf602a2112",
+      "tests/audio-lifecycle.test.ts": "1a21440a6f0b03157878abb8bce8e10d412956f3883e66f5d4a2e09fbdc3b261",
+      "tests/e2e/audio-practice-pami.spec.ts": "3ab0f0716913a5cadbe251fa73f96372567f1f6ac6e0daf050b41ec81f27c50b",
+      "tests/e2e/audio.spec.ts": "4eee687e8ec42eea4b21dd5231682c2a7c1b9b5b949efdb185afbbee388600ab",
+      "tests/e2e/speaking-audio-finish.spec.ts": "4d9eada1b414747b1da1d8b84abec1e8d6f135520bc427604d9382b05da8eae8",
+      "tests/speaking-progress.test.ts": "331bc94777da796d654026846b42159b86b6e84c3c4a2d535cd8cf6802ecfa78",
+      "tests/speaking-stream.test.ts": "35670a2e42e2a080a5169bfad98866b62cf98329389e60afb84754dd2b81ac43",
+      "tsconfig.json": "2ec12791b77c229a4e3258f627d489134227d5627145e72746c1e7bf787b57fd"
+    },
+    "allSrcTreeSHA256": "ca2c49b5d42a5bf34e691c582a276be234bcdc74a98312ed1327ee3c12b12cf6"
+  },
+  "commands": [
+    "NEXT_DIST_DIR=.next-speaking-audio npm run build",
+    "npm run check",
+    "npm run typecheck (after removing generated dist includes)",
+    "E2E_BASE_URL=http://127.0.0.1:3123 npx playwright test tests/e2e/speaking-audio-finish.spec.ts tests/e2e/audio.spec.ts tests/e2e/audio-practice-pami.spec.ts --grep \"intro is first|closing reply opens|short greeting|Opinions and Questions|all objectives|shared speech|simple Questions keeps|audio waits|denied microphone|recording ownership\""
+  ],
+  "checks": {
+    "build": "pass build-final-visual.log",
+    "check": "pass check-verified.log: docs+6workflow tests, typecheck,172unit tests, full ESLint",
+    "productionBrowser": "20passed e2e-verified.log on final build; true end/premature flag/reopen/reset false completion/grade retry/continue reload/3mode entry/failed Questions generation/drafts+exactURLs/intro speech order/real-start vs pending/globalstop/Escape/reducedmotion/navigation/micdenied/recording cleanup/selected voice+rate",
+    "visual": "Inspected final intro+speaking mobile, Opinions desktop, Questions mobile and recap desktop. No worksheet, composer icon strip, intermediate feedback or duplicate Stop.",
+    "whitespace": "git diff --check passed; tsconfig restored to baseline"
+  },
+  "priorFailures": [
+    "Initial intro browser assertions matched Next.js empty route announcer [role=alert], not an application error. Scoped assertion to .sp-error; both projects passed rerun. Cancellation predicate was also hardened for browser DOMException/error-like AbortError.",
+    "Intermediate implementations/builds before user steering (guided grades, finish toolbar, Questions preview) are superseded and are not acceptance for final behavior."
+  ],
+  "coverageLimits": [
+    "Shared TTS status reaches existing Dictionary/Reading/Skills/IPA/Settings/coach TTS/URL/WebAudio callers by central lifecycle; targeted browser verification includes coach and Skills, not every individual caller/device.",
+    "Physical microphone/provider voice autoplay quality and live Gemini end detection/score calibration remain manual; no reduction in provider latency claimed.",
+    "Historical E2E assertions for mid-turn grading, Questions worksheet/navigation/context dropdown are superseded for changed flows; full historical E2E suite is not claimed as passing. New behavior is covered by current speaking-audio-finish suite."
+  ],
+  "artifacts": [
+    ".local/speaking-learning-upgrade/audio-finish"
+  ],
+  "screenshots": {
+    ".local/speaking-learning-upgrade/audio-finish/simple-Opinions-desktop.png": "648377260cd5df2dbb1500354052b38292062058008bb55190408317f70b10de",
+    ".local/speaking-learning-upgrade/audio-finish/recap-mobile.png": "0d420881b1d4f194f7d5152f0ecaacfef2040db2ab13dd3bee7f9ef6a2d23a41",
+    ".local/speaking-learning-upgrade/audio-finish/speaking-mobile.png": "62e9c3987b0c444b2058a6e71b083b6e826bcbc5bff0df1087f0c6d6535fc47f",
+    ".local/speaking-learning-upgrade/audio-finish/simple-Your-questions-mobile.png": "d727315e8f2b3d3f4d6f2f97609c420b3c97d01c9b640d3871996091c644040c",
+    ".local/speaking-learning-upgrade/audio-finish/recap-desktop.png": "6abcd9e117a5a381b267af29e7f8bc5ec13cb0fbcd6e73ff7ac5d7b9dd918939",
+    ".local/speaking-learning-upgrade/audio-finish/speaking-desktop.png": "842d073d7bb6f48d5f9e0df07a35f8a6443dda25092b10412f44abffd37c1dd5",
+    ".local/speaking-learning-upgrade/audio-finish/simple-Your-questions-desktop.png": "9c7649975fa077de46f70dbdad1ac5b6c9fb131b300f8c0ac0331604bc2fb49f",
+    ".local/speaking-learning-upgrade/audio-finish/simple-Opinions-mobile.png": "3e89d086a9660fdc65db34fd2b5967fa36eed36f7576934543f0ca0560500cd2"
+  }
+}

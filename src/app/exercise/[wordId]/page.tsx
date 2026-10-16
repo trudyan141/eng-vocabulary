@@ -50,7 +50,7 @@ export default function ExercisePage() {
         setLoading(false);
       }
     }
-    loadWord();
+    void loadWord(); // loadWord owns its loading/error state.
   }, [wordId]);
 
   const updateSentence = (id: number, text: string) => {
@@ -108,7 +108,7 @@ export default function ExercisePage() {
     <div className="space-y-6 max-w-2xl mx-auto">
       {/* Header */}
       <div className="flex items-center gap-4">
-        <button
+        <button data-intent="secondary"
           onClick={() => router.back()}
           className="p-2 hover:bg-panel rounded-lg transition-colors"
         >

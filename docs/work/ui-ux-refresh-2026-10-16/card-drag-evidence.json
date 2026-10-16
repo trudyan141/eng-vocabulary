@@ -1,0 +1,94 @@
+{
+  "id": "ui-refresh-card-drag-2026-10-16",
+  "result": "pass",
+  "supersedes": "Earlier UI refresh evidence for these changed inputs only.",
+  "inputs": {
+    "head": "6900499c497f5a53ad85138feacafe1a4e6c3dce",
+    "branch": "feat/speaking-learning-upgrade",
+    "runtime": "Node24.14.1/npm11.11.0/Chrome155",
+    "build": "FfQU3WUc1vInPzTHg7D8O",
+    "mode": "Next16.1.1 production Turbopack",
+    "files": {
+      "src/components/manga/FloatingPami.tsx": "ec4cc23f95feead21f04e37ef0650c832ce7b0021be5873cbe616f2448ab3487",
+      "src/components/manga/floating-pami.css": "06e7f8cadcbe4e34a05ddc6c44fca73e23bca00af1a0feaffb1dba68db939467",
+      "src/app/globals.css": "7e0a397e89f08c227f97ebadf54a2e77e06401528384676af64386636906ac0a",
+      "src/app/page.tsx": "5cb9a8686a6a2f9b2da4077e78c64841945cd8d522c7477960266503d899ea1d",
+      "src/components/ui/Card.tsx": "a0f1131b48f84908d109ced762bf928ca2570d56bac911dc783cf21ded5d5bb0",
+      "tests/e2e/card-drag.spec.ts": "8df63087c2e52de4a0b99ad75e7e38eccc11686cfa2c4432f390f9c5d2e920c2",
+      "package-lock.json": "76904d4991911d8b9f489c022a1bc618b5aa13940cab08049b3dec86b154996d",
+      "tsconfig.json": "2ec12791b77c229a4e3258f627d489134227d5627145e72746c1e7bf787b57fd"
+    },
+    "manifest": ".local/ui-ux-refresh/card-drag/inputs.json",
+    "manifestHash": "84f70075e7db7ca8b31a2416ba47ff8ddfd97114e7fe150a80295c2388bddab2",
+    "provider": "isolated synthetic fixtures; no real learner data/credentials",
+    "viewport": "390x844/1280x900;320/390/430/768/1280 and4themes;CDP touch emulation"
+  },
+  "checks": [
+    {
+      "command": "npm run check",
+      "result": "176unit+6workflow/docs/typecheck/lint passed"
+    },
+    {
+      "command": "NEXT_DIST_DIR=.local/ui-ux-refresh/card-drag/next-final npm run build",
+      "result": "pass"
+    },
+    {
+      "command": "npm run typecheck after removing generated tsconfig includes",
+      "result": "pass"
+    },
+    {
+      "command": "production card-drag.spec.ts + audio-practice-pami.spec.ts",
+      "result": "17passed/1intentional duplicate mobile matrix skip"
+    },
+    {
+      "command": "production app.spec.ts",
+      "result": "26passed;43distinct browser passes total on final build"
+    },
+    {
+      "command": "node .local/ui-ux-refresh/card-drag/touch-check.cjs",
+      "result": "touch requested40,120;drop40,120;reload40,120"
+    }
+  ],
+  "acceptance": [
+    "Manual drag/arrow positions clamp viewport without collision snapping, cross ordinary content/sidebar, preserve exact drop on reload",
+    "Default/reset/focused-control avoidance remains distinct;actual visible dock controls lower bound",
+    "Pami options plain, menu opens inside left/top edges at320x600",
+    "Blue/rose/mint cards have distinct same-tone border/shadow in4themes;Dictionary inline activity tones too",
+    "Suggestions/specimen action transparent no border/shadow;search keyboard/mouse semantics retained",
+    "Saved word rows inset16px left/right, plain divider without rounded button boxes",
+    "Theme persistence, dictionary/retry/save/flashcards,3Speaking modes,Reading/dictation,audio/Pami controls regressions pass"
+  ],
+  "artifacts": {
+    ".local/ui-ux-refresh/card-drag/drop-mobile.png": "9223502c786191b4b84aecc16cbfdd2a293443219ca068c11ceafe84755bd300",
+    ".local/ui-ux-refresh/card-drag/cards-desktop.png": "c215b673521aa69295ab4269cc9543e2bcbd96040d38e7d0f428ac0751349162",
+    ".local/ui-ux-refresh/card-drag/words-mobile.png": "8440117fc6584b8aa5c81d278886f6173f7846deb6ad33d6705ede6175cd6192",
+    ".local/ui-ux-refresh/card-drag/words-desktop.png": "e9486f604a664ef9e53a6195b812f52f3564a4ac9f273ca6acc786cb5435b9b4",
+    ".local/ui-ux-refresh/card-drag/drop-desktop.png": "dde47305fc697a11530d5b0dfc00503163054bed066133b73b22ea6cab331a32",
+    ".local/ui-ux-refresh/card-drag/cards-mobile.png": "05444feb59b69b4be4e95d5aba882250e5f12289fb59e9126011aac7da5d5e61",
+    ".local/ui-ux-refresh/card-drag/build-final.log": "14a914e04249d955174de4977fc946af8fe716be19a948cd2bbec49e1b616850",
+    ".local/ui-ux-refresh/card-drag/check-final.log": "d83beb8fbb0273cff4c796b77d941bf6b9b32af9cb2b8aa48e43329a52558384",
+    ".local/ui-ux-refresh/card-drag/typecheck-final-clean.log": "571845314a098627e7779470f4e1fcc65033506a82e9999ece180f71763d5e27",
+    ".local/ui-ux-refresh/card-drag/browser-final.log": "03341b02995abf6d389883b9dd46122975ab347cf557a89bf60eb96e9f7b3afc",
+    ".local/ui-ux-refresh/card-drag/app-final.log": "656c795bc24517b85c9aecd97553ebe1fc660a9f43e57b12d1c51827d716951d",
+    ".local/ui-ux-refresh/card-drag/touch-check.cjs": "b60639ef3dbb8577aa0c1087b4cdb19e4a22aabf2f3550f6801d024ff954a5ea",
+    ".local/ui-ux-refresh/card-drag/touch-final.json": "1721445d682597a7696a8df9afa92f20b110dd8b509edbfb51981134a8a6c1cb",
+    ".local/ui-ux-refresh/card-drag/touch-final.log": "6d813b011f5a4a38e1a190e7ef5d5b129b3a8ccf3e9f7c7bc7924a9ca40d7024",
+    ".local/ui-ux-refresh/card-drag/inputs.json": "84f70075e7db7ca8b31a2416ba47ff8ddfd97114e7fe150a80295c2388bddab2",
+    ".local/ui-ux-refresh/card-drag/docs-final.log": "03bced52394d32506c7462d438662317a2e8e11f007bc84a20052113c3ded5e9"
+  },
+  "visualInspection": [
+    "cards-desktop.png",
+    "words-desktop.png",
+    "words-mobile.png"
+  ],
+  "limits": [
+    "Touch uses browser emulation, not physical-device certification",
+    "No reset/schema/provider change;onlyexisting Pami position preference writes on user movement",
+    "Prior refresh/voice evidence remains historical and is not claimed as re-executed here"
+  ],
+  "preview": {
+    "url": "http://127.0.0.1:3127/",
+    "session": 88287,
+    "note": "Restarted this chat-owned3127preview on final artifact, preserving browser origin/data;validation used isolated3128origin."
+  }
+}

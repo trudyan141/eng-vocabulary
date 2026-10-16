@@ -1,0 +1,29 @@
+{
+  "taskId": "SPK-00",
+  "result": "pass",
+  "checks": [
+    "DOCS",
+    "DATA",
+    "PERF"
+  ],
+  "inputs": {
+    "head": "6900499c497f5a53ad85138feacafe1a4e6c3dce",
+    "runtime": "Node24.14.1/npm",
+    "files": {
+      "src/types/roleplay.ts": "c0afd489c17d5eb4fcd2039efb2f049fc991393f255b01e3eaf5b4e09b7576d6",
+      "src/components/roleplay/utils.ts": "de9cc3dbfe041db99279db9c572db93f5b25a24e3a07f2c3e01c8ae7fff44fd6",
+      "src/services/dataTransfer.ts": "9740f5419f59d9c3f5a40479fb363f4ea3e78bcf0cba547e067775fe6eea271f",
+      "src/lib/backup.ts": "e0cc7da156221a968fd751056c305f5596ebf239fa71f50450697c5ce6fad586",
+      "src/app/speaking/roleplay/page.tsx": "149dcbd864a63f8a1acc92d602d231f1cd66f7aa7ed56d277df3c21770720ec1"
+    }
+  },
+  "command": "npm run check",
+  "outcome": "130 tests, typecheck, docs, lint passed; reviewed canonical localStorage and export/import caller",
+  "artifacts": [
+    ".local/speaking-learning-upgrade/SPK-00/check.log",
+    "docs/work/speaking-learning-upgrade/implementation-decisions.md"
+  ],
+  "limits": [
+    "No live provider/ASR/teacher latency baseline; measurement harness planned; manual device tests deferred as requested"
+  ]
+}

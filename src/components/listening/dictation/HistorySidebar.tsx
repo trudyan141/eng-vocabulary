@@ -50,7 +50,7 @@ export default function HistorySidebar({
         <div className="flex flex-col h-full p-4">
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-lg font-semibold text-ink">History</h2>
-            <button
+            <button data-intent="secondary"
               onClick={onClose}
               aria-label="Close history"
               className="lg:hidden p-1 text-muted hover:text-ink"
@@ -61,7 +61,7 @@ export default function HistorySidebar({
           
           <hr className="border-line mb-4" />
           
-          <button
+          <button data-intent="primary"
             onClick={onNewSession}
             className="w-full mb-4 py-3 px-4 bg-blue-600 hover:bg-blue-500 text-on-accent rounded-xl font-medium flex items-center justify-center gap-2 transition-colors"
           >
@@ -76,7 +76,7 @@ export default function HistorySidebar({
               const isComplete = item.progress === 100;
               return (
                 <div key={item.id} className="relative group">
-                  <button
+                  <button data-intent="secondary"
                     onClick={() => onLoadSession(item)}
                     className={`w-full p-3 pr-10 text-left rounded-xl border transition-colors ${
                       currentSessionId === item.id
@@ -106,7 +106,7 @@ export default function HistorySidebar({
                     )}
                   </button>
                   
-                  <button
+                  <button data-intent="secondary"
                     onClick={(e) => onToggleComplete(e, item)}
                     className={`absolute right-2 top-2 p-1.5 rounded-full transition-all ${
                       isComplete 
@@ -117,7 +117,7 @@ export default function HistorySidebar({
                     {isComplete ? <CheckCircle size={16} /> : <Circle size={16} />}
                   </button>
 
-                  <button
+                  <button data-intent="danger" aria-label="Xóa buổi này" title="Xóa buổi này"
                     onClick={(e) => onDeleteSession(e, item.id)}
                     className="absolute right-2 bottom-2 p-1.5 text-muted hover:text-danger hover:bg-red-500/10 rounded-lg opacity-0 group-hover:opacity-100 transition-all"
                   >

@@ -1,0 +1,778 @@
+{
+  "taskId": "engineering-quality-2026-10-16",
+  "date": "2026-10-16",
+  "branch": "feat/speaking-learning-upgrade",
+  "head": "6900499",
+  "runtime": "Node24.14.1 / npm11.11.0 / local Chrome Playwright and Lighthouse",
+  "build": {
+    "mode": "Turbopack production",
+    "id": "Jyj14lTIrXMjTFb16MAok",
+    "command": "NEXT_DIST_DIR=.local/engineering-quality-2026-10-16/next-build npm run build",
+    "result": "pass",
+    "artifact": ".local/engineering-quality-2026-10-16/resumed-build.log"
+  },
+  "inputs": {
+    "files": {
+      "eslint.config.mjs": "0b52783a3a3d7c4194e47a3f861c938da549aa1e4379a237e6e002867250582a",
+      "tsconfig.eslint.json": "9aaa446a041ac3e95bdc7db4aa90701c576fa84e92b06215ab4831b28e9d4fe8",
+      ".agents/skill-sources.json": "297d0b875ab82e4ee15c4c8a78c77dfdb5babaed0b4c8a77f1869e3b110c9daf",
+      "src/app/api/youtube/transcript/route.ts": "21c4ade327e0df1eebfd8e24a0a00cb246e7e06abb3f5b4324b7025fa143c067",
+      "src/components/speaking/IPAPracticeModal.tsx": "3dded3f6639b31311caade08b6e353cdaa18c1052836356812f890afbfceeaee",
+      "src/services/storage.ts": "b9e4e5569d62a0a14291b3f14ad81b8c5f0eae06fe1fa219aaff1a1cf192d166",
+      "src/hooks/useWords.ts": "c4119c7e7cb06e842b7d9960de69d32fcc25321557913e2a0dfc86b5f31d2290",
+      "src/app/vocabulary/my-words/page.tsx": "321d53e5455ab9448bd4f55ee41b984547e2de71cdb4384ff1beb8eff1bae869",
+      "src/services/autocomplete.ts": "0c6839f7ff66af3d0707a54b8454a01f7341e4d2a9f0e14d37d348ba159b8c92",
+      "src/lib/edge-voices.ts": "c79924cfa69854a388ffb25eecd7bb66330087a13feb9a022ebfa6e12b8750bf",
+      "src/services/tts/edge.ts": "f3268ab7cc1c7d1aabde97a9913927439569516c63f0aeb690851a77ed24a5e9",
+      "src/app/api/tts/edge/route.ts": "6af3879cbd5f3c6fa79c8ae68661bd483fbb9c5d550716079b1f2c0ae9249e79",
+      "src/components/roleplay/SpeakingHistory.tsx": "406d356f41d574c38e1f111e86dc5fff9411a29187707f16776557cfbf552769",
+      "src/components/roleplay/speaking-workspace.css": "8341ef550b485901da98f80d07e3d025464574782da5336d1c4281dc4da26f9a",
+      "tests/transcript-privacy.test.ts": "9c657a4deeea2d74cbe4fe23a29f8b91395fab703bb63d87e606987d97b62753",
+      "tests/word-delete-atomic.test.ts": "cf7293e45b47733bec8e3eceeeeffd66184f1cc14f57210ae057257588b0df5e",
+      "tests/autocomplete-lifecycle.test.ts": "e45f965b7f5d02307a7b546591175ab09c24d97593193b4c31f8fa5ddbf7dc32",
+      "tests/e2e/word-delete-failure.spec.ts": "95400192beae0e1295f5f0df6c1b15485199c34506fbdbfd86aa8563f6cc31bf",
+      "tests/e2e/history-structure.spec.ts": "c297cb2685c67c99e5c54cee570aafdc125d2b0135289370c5d083f6cb7d5b82",
+      "tests/e2e/shared-switch-fallback.spec.ts": "801254627183b72242c5c341de820fb729752cfbe174beb2a43cb4e7e453abdf",
+      "tests/e2e/word-update-controls.spec.ts": "472cbed9ea237f093fb96453726b50e87c4b6e8f1f0f0dd3a645eb3b5a35cd49"
+    },
+    "lock": "76904d4991911d8b9f489c022a1bc618b5aa13940cab08049b3dec86b154996d",
+    "manifest": ".local/engineering-quality-2026-10-16/resumed-inputs.json",
+    "manifestSha256": "f2119ae533fbb779bdf3b72735272066ead9777d58ec5c23bbca954767881f09",
+    "contracts": {
+      "docs/data-and-storage.md": "fb0f78ce1b7722b1a4295e8be4f71cd4f87b1a7d73f44fbac8ee69e641c8ae46",
+      "docs/design/css-ownership.md": "79e610db91cf846544ac00d2cb6d7a689fe2292abda8ccd090b0b3065191c944",
+      "docs/features/vocabulary.md": "8746e60cf16ccb8b41a90cfcc96c9ece3fe3090407410aa955c5e2826c31ac82",
+      "docs/ai/VALIDATION.md": "1bccf0a7564d25cf260145e80d825e6a52f3f2d46f82377a39817d3535a5bdf6"
+    }
+  },
+  "checks": {
+    "npm run check": {
+      "result": "pass",
+      "unitTests": 189,
+      "workflowTests": 6,
+      "artifact": ".local/engineering-quality-2026-10-16/resumed-check.log"
+    },
+    "duplication": {
+      "result": "pass",
+      "tool": "jscpd4.0.5",
+      "sourceFiles": 263,
+      "clones": 0,
+      "minLines": 12,
+      "minTokens": 100,
+      "artifact": ".local/engineering-quality-2026-10-16/resumed-duplication/jscpd-report.json"
+    },
+    "productionBrowser": {
+      "result": "pass",
+      "artifact": ".local/engineering-quality-2026-10-16/resumed-e2e.log",
+      "passed": 82,
+      "skipped": 4,
+      "command": "E2E_BASE_URL=http://127.0.0.1:3197 E2E_OUTPUT_DIR=.local/engineering-quality-2026-10-16/resumed-e2e PLAYWRIGHT_HTML_OUTPUT_DIR=.local/engineering-quality-2026-10-16/resumed-e2e-report npm run test:e2e -- tests/e2e/word-delete-failure.spec.ts tests/e2e/history-structure.spec.ts tests/e2e/app.spec.ts tests/e2e/audio.spec.ts tests/e2e/word-update-controls.spec.ts tests/e2e/speaking-audio-finish.spec.ts tests/e2e/routes.spec.ts tests/e2e/shared-switch-fallback.spec.ts",
+      "artifacts": [
+        ".local/engineering-quality-2026-10-16/resumed-e2e",
+        ".local/engineering-quality-2026-10-16/resumed-e2e-report"
+      ]
+    },
+    "performance": {
+      "result": "measured-needs-improvement",
+      "command": "npm run perf -- --url http://127.0.0.1:3197 --label engineering-quality-resumed-2026-10-16 --runs 3 --routes /,/speaking/roleplay,/reading/practice-reading",
+      "artifact": ".local/performance/engineering-quality-resumed-2026-10-16/summary.json",
+      "runsPerRoute": 3,
+      "fixture": "fresh isolated browser; empty learning histories; existing public analytics retained",
+      "conditions": {
+        "lighthouse": "13.5.0",
+        "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/155.0.0.0 Safari/537.36",
+        "formFactor": "mobile",
+        "screen": {
+          "mobile": true,
+          "width": 412,
+          "height": 823,
+          "deviceScaleFactor": 1.75,
+          "disabled": false
+        },
+        "throttling": {
+          "rttMs": 150,
+          "throughputKbps": 1638.4,
+          "requestLatencyMs": 562.5,
+          "downloadThroughputKbps": 1474.5600000000002,
+          "uploadThroughputKbps": 675,
+          "cpuSlowdownMultiplier": 4
+        },
+        "throttlingMethod": "simulate"
+      },
+      "summary": [
+        {
+          "route": "/",
+          "lcp": {
+            "median": 3015.228899999999,
+            "min": 3012.4307,
+            "max": 3019.075349999999
+          },
+          "cls": {
+            "median": 0,
+            "min": 0,
+            "max": 0
+          },
+          "tbt": {
+            "median": 41,
+            "min": 36,
+            "max": 46.5
+          },
+          "transfer": {
+            "median": 1121606,
+            "min": 1121565,
+            "max": 1121615
+          },
+          "js": {
+            "median": 207773,
+            "min": 207773,
+            "max": 207773
+          },
+          "fonts": {
+            "median": 55126,
+            "min": 55126,
+            "max": 55126
+          },
+          "images": {
+            "median": 542541,
+            "min": 542541,
+            "max": 542541
+          },
+          "performance": {
+            "median": 0.94,
+            "min": 0.94,
+            "max": 0.95
+          },
+          "accessibility": {
+            "median": 1,
+            "min": 1,
+            "max": 1
+          }
+        },
+        {
+          "route": "/speaking/roleplay",
+          "lcp": {
+            "median": 3085.36635,
+            "min": 3076.78925,
+            "max": 3085.5413999999996
+          },
+          "cls": {
+            "median": 0,
+            "min": 0,
+            "max": 0
+          },
+          "tbt": {
+            "median": 42.5,
+            "min": 33,
+            "max": 43
+          },
+          "transfer": {
+            "median": 681882,
+            "min": 681832,
+            "max": 681891
+          },
+          "js": {
+            "median": 259680,
+            "min": 259680,
+            "max": 259680
+          },
+          "fonts": {
+            "median": 55126,
+            "min": 55126,
+            "max": 55126
+          },
+          "images": {
+            "median": 0,
+            "min": 0,
+            "max": 0
+          },
+          "performance": {
+            "median": 0.94,
+            "min": 0.94,
+            "max": 0.94
+          },
+          "accessibility": {
+            "median": 1,
+            "min": 1,
+            "max": 1
+          }
+        },
+        {
+          "route": "/reading/practice-reading",
+          "lcp": {
+            "median": 3084.09005,
+            "min": 3082.52995,
+            "max": 3116.2653499999997
+          },
+          "cls": {
+            "median": 0,
+            "min": 0,
+            "max": 0
+          },
+          "tbt": {
+            "median": 52.999999999999545,
+            "min": 43,
+            "max": 75.5
+          },
+          "transfer": {
+            "median": 1053907,
+            "min": 1053898,
+            "max": 1053907
+          },
+          "js": {
+            "median": 251652,
+            "min": 251652,
+            "max": 251652
+          },
+          "fonts": {
+            "median": 55126,
+            "min": 55126,
+            "max": 55126
+          },
+          "images": {
+            "median": 418720,
+            "min": 418720,
+            "max": 418720
+          },
+          "performance": {
+            "median": 0.94,
+            "min": 0.93,
+            "max": 0.94
+          },
+          "accessibility": {
+            "median": 1,
+            "min": 1,
+            "max": 1
+          }
+        }
+      ],
+      "interpretation": "Mobile Lighthouse lab baseline only. LCP medians exceed2.5s, CLS0; TBT is not field INP. No overall performance pass or measured speedup claimed."
+    },
+    "finalTypecheck": {
+      "result": "pass",
+      "artifact": ".local/engineering-quality-2026-10-16/resumed-typecheck.log"
+    },
+    "handoffDocs": {
+      "result": "pass",
+      "artifact": ".local/engineering-quality-2026-10-16/final-handoff-docs.log"
+    },
+    "git diff --check": {
+      "result": "pass"
+    }
+  },
+  "limits": [
+    "Synthetic isolated learner/provider fixtures only; no real credentials, learner profiles, microphone or provider acceptance.",
+    "No field INP/CrUX, physical-device or HTTPS/PWA acceptance.",
+    "Duplication scan threshold does not exclude smaller/semantic duplication.",
+    "Local skill discovery observed in current Codex catalog; no separate client/host execution claimed.",
+    "Historical check/build/performance sections precede the followUp record; followUp is final current-input acceptance.",
+    "Final HTTP1 mobile lab LCP remains~3s on Dictionary/Speaking; matchedH2 all routes below2.5s. No deployed transport/field validation or universal performance claim."
+  ],
+  "followUp": {
+    "authorization": "User requested resolving both remaining Speaking test failures and LCP; local-only.",
+    "inputs": {
+      "head": "6900499",
+      "branch": "feat/speaking-learning-upgrade",
+      "runtime": "Node24.14.1/npm11.11.0",
+      "build": "NwuwDJfxYf49d3HlTf-iS",
+      "manifest": ".local/engineering-quality-2026-10-16/remaining/final-inputs.json",
+      "manifestSha256": "bee9b0057ca5c5e8f0bbba734a52233dd05228a8d0ad0d19ea66ce42249d506c",
+      "fixture": "versioned synthetic Speaking end-only fixtures; isolated IndexedDB; mocked providers"
+    },
+    "check": {
+      "command": "npm run check",
+      "result": "pass",
+      "unitTests": 189,
+      "workflowTests": 6,
+      "artifact": ".local/engineering-quality-2026-10-16/remaining/final-check.log"
+    },
+    "build": {
+      "result": "pass",
+      "artifact": ".local/engineering-quality-2026-10-16/final-build.log"
+    },
+    "fullE2E": {
+      "command": "E2E_BASE_URL=http://127.0.0.1:3200 E2E_OUTPUT_DIR=.local/engineering-quality-2026-10-16/remaining/final-full PLAYWRIGHT_HTML_OUTPUT_DIR=.local/engineering-quality-2026-10-16/remaining/final-full-report npm run test:e2e",
+      "result": "pass",
+      "passed": 287,
+      "failed": 0,
+      "skipped": 23,
+      "duration": "5.9min",
+      "projects": [
+        "mobile390x844",
+        "desktop1280x900"
+      ],
+      "skipReasons": "Existing project-conditional mobile/desktop cases, opt-in live upstream and long-session soak; no new skip/fixme in migrated Speaking suites.",
+      "artifact": ".local/engineering-quality-2026-10-16/remaining/final-full.log",
+      "report": ".local/engineering-quality-2026-10-16/remaining/final-full-report/"
+    },
+    "settingsRegression": {
+      "red": ".local/engineering-quality-2026-10-16/remaining/settings-red.log",
+      "green": ".local/engineering-quality-2026-10-16/remaining/settings-green.log",
+      "passed": 20,
+      "fix": "Disable Gemini key input/save until preferences loaded; delayed functional initialization preserves typed keys. No schema change."
+    },
+    "speakingResolution": "Four historical suites updated to approved16/10 end-only/simple-start contract. All current full-suite Speaking cases pass. Historical10 failures no longer outstanding.",
+    "visualReview": [
+      ".local/screenshots/home-mobile.png",
+      ".local/ui-ux-refresh/card-drag/drop-mobile.png"
+    ],
+    "performance": {
+      "result": "pass for matched H2 mobile lab target; HTTP1 local target remains unmet",
+      "commandTemplate": "npm run perf -- --url URL --label LABEL --runs 3 --routes /,/speaking/roleplay,/reading/practice-reading [--chrome-flags --headless --no-sandbox --disable-dev-shm-usage --ignore-certificate-errors for synthetic local HTTPS only]",
+      "baselineBuild": "Jyj14lTIrXMjTFb16MAok",
+      "finalBuild": "NwuwDJfxYf49d3HlTf-iS",
+      "conditions": "Lighthouse13.5.0; cold default mobile; simulated Slow4G/4xCPU;3runs per route; sequential after E2E; external analytics enabled; secure native local HTTP2 proxy upstream to same Next build. Self-signed localhost fixture only.",
+      "h2Before": [
+        {
+          "route": "/",
+          "lcp": {
+            "median": 2266.7145,
+            "min": 2261.987,
+            "max": 2273.923
+          },
+          "cls": {
+            "median": 0,
+            "min": 0,
+            "max": 0
+          },
+          "tbt": {
+            "median": 42,
+            "min": 34,
+            "max": 42.37549999999965
+          },
+          "transfer": {
+            "median": 1088722,
+            "min": 1088717,
+            "max": 1088736
+          },
+          "js": {
+            "median": 189702,
+            "min": 189702,
+            "max": 189711
+          },
+          "fonts": {
+            "median": 52393,
+            "min": 52393,
+            "max": 52393
+          },
+          "images": {
+            "median": 538666,
+            "min": 538657,
+            "max": 538680
+          },
+          "performance": {
+            "median": 0.99,
+            "min": 0.99,
+            "max": 0.99
+          },
+          "accessibility": {
+            "median": 1,
+            "min": 1,
+            "max": 1
+          }
+        },
+        {
+          "route": "/speaking/roleplay",
+          "lcp": {
+            "median": 2259.087,
+            "min": 2258.205,
+            "max": 2261.432
+          },
+          "cls": {
+            "median": 0,
+            "min": 0,
+            "max": 0
+          },
+          "tbt": {
+            "median": 75,
+            "min": 73,
+            "max": 81
+          },
+          "transfer": {
+            "median": 617642,
+            "min": 617642,
+            "max": 617656
+          },
+          "js": {
+            "median": 237074,
+            "min": 237074,
+            "max": 237097
+          },
+          "fonts": {
+            "median": 52393,
+            "min": 52393,
+            "max": 52393
+          },
+          "images": {
+            "median": 0,
+            "min": 0,
+            "max": 0
+          },
+          "performance": {
+            "median": 0.98,
+            "min": 0.98,
+            "max": 0.98
+          },
+          "accessibility": {
+            "median": 1,
+            "min": 1,
+            "max": 1
+          }
+        },
+        {
+          "route": "/reading/practice-reading",
+          "lcp": {
+            "median": 2256.156,
+            "min": 2255.589,
+            "max": 2256.451
+          },
+          "cls": {
+            "median": 0,
+            "min": 0,
+            "max": 0
+          },
+          "tbt": {
+            "median": 38.229499999999916,
+            "min": 35,
+            "max": 53
+          },
+          "transfer": {
+            "median": 1010133,
+            "min": 1010123,
+            "max": 1010142
+          },
+          "js": {
+            "median": 229046,
+            "min": 229046,
+            "max": 229046
+          },
+          "fonts": {
+            "median": 52393,
+            "min": 52393,
+            "max": 52393
+          },
+          "images": {
+            "median": 416176,
+            "min": 416176,
+            "max": 416176
+          },
+          "performance": {
+            "median": 0.99,
+            "min": 0.99,
+            "max": 0.99
+          },
+          "accessibility": {
+            "median": 1,
+            "min": 1,
+            "max": 1
+          }
+        }
+      ],
+      "h2After": [
+        {
+          "route": "/",
+          "lcp": {
+            "median": 2122.139,
+            "min": 2108.383,
+            "max": 2123.054
+          },
+          "cls": {
+            "median": 0,
+            "min": 0,
+            "max": 0
+          },
+          "tbt": {
+            "median": 61.5,
+            "min": 46.5,
+            "max": 73.5
+          },
+          "transfer": {
+            "median": 668881,
+            "min": 668871,
+            "max": 668919
+          },
+          "js": {
+            "median": 181994,
+            "min": 181985,
+            "max": 181994
+          },
+          "fonts": {
+            "median": 52393,
+            "min": 52393,
+            "max": 52393
+          },
+          "images": {
+            "median": 126517,
+            "min": 126508,
+            "max": 126546
+          },
+          "performance": {
+            "median": 0.99,
+            "min": 0.99,
+            "max": 0.99
+          },
+          "accessibility": {
+            "median": 1,
+            "min": 1,
+            "max": 1
+          }
+        },
+        {
+          "route": "/speaking/roleplay",
+          "lcp": {
+            "median": 2257.5879999999997,
+            "min": 2256.815,
+            "max": 2257.902
+          },
+          "cls": {
+            "median": 0,
+            "min": 0,
+            "max": 0
+          },
+          "tbt": {
+            "median": 49,
+            "min": 48.5,
+            "max": 58.5
+          },
+          "transfer": {
+            "median": 618047,
+            "min": 618047,
+            "max": 618074
+          },
+          "js": {
+            "median": 237349,
+            "min": 237349,
+            "max": 237349
+          },
+          "fonts": {
+            "median": 52393,
+            "min": 52393,
+            "max": 52393
+          },
+          "images": {
+            "median": 0,
+            "min": 0,
+            "max": 27
+          },
+          "performance": {
+            "median": 0.99,
+            "min": 0.99,
+            "max": 0.99
+          },
+          "accessibility": {
+            "median": 1,
+            "min": 1,
+            "max": 1
+          }
+        },
+        {
+          "route": "/reading/practice-reading",
+          "lcp": {
+            "median": 2106.5195,
+            "min": 2104.9790000000003,
+            "max": 2107.258
+          },
+          "cls": {
+            "median": 0,
+            "min": 0,
+            "max": 0
+          },
+          "tbt": {
+            "median": 61.5,
+            "min": 57,
+            "max": 62
+          },
+          "transfer": {
+            "median": 700323,
+            "min": 700322,
+            "max": 700373
+          },
+          "js": {
+            "median": 208783,
+            "min": 208783,
+            "max": 208783
+          },
+          "fonts": {
+            "median": 52393,
+            "min": 52393,
+            "max": 52393
+          },
+          "images": {
+            "median": 126517,
+            "min": 126517,
+            "max": 126558
+          },
+          "performance": {
+            "median": 0.99,
+            "min": 0.99,
+            "max": 0.99
+          },
+          "accessibility": {
+            "median": 1,
+            "min": 1,
+            "max": 1
+          }
+        }
+      ],
+      "artifacts": [
+        ".local/performance/engineering-quality-h2-before/summary.json",
+        ".local/performance/engineering-quality-h2-after/summary.json",
+        ".local/engineering-quality-2026-10-16/remaining/lantern-debug.log",
+        ".local/performance/engineering-quality-http1-after/summary.json"
+      ],
+      "interpretation": "Matched H2 LCP medians Dictionary2.267\u21922.122s, Speaking2.259\u21922.258s, Reading2.256\u21922.107s. H2 is a different transport from old HTTP1~3s; do not attribute protocol difference to code. All three current H2 lab routes below2.5s; no field/device/deployed result. Final HTTP1 median Dictionary3.021s, Speaking3.097s, Reading2.869s: Dictionary/Speaking~3s remains in this protocol; not a universal performance fix. Local HTTP1 is not deployed transport evidence.",
+      "http1After": [
+        {
+          "route": "/",
+          "lcp": {
+            "median": 3021.3028000000004,
+            "min": 2940.66745,
+            "max": 3021.60135
+          },
+          "cls": {
+            "median": 0,
+            "min": 0,
+            "max": 0
+          },
+          "tbt": {
+            "median": 53.5,
+            "min": 53.5,
+            "max": 59
+          },
+          "transfer": {
+            "median": 700618,
+            "min": 700608,
+            "max": 700627
+          },
+          "js": {
+            "median": 200063,
+            "min": 200063,
+            "max": 200063
+          },
+          "fonts": {
+            "median": 55126,
+            "min": 55126,
+            "max": 55126
+          },
+          "images": {
+            "median": 129248,
+            "min": 129248,
+            "max": 129248
+          },
+          "performance": {
+            "median": 0.94,
+            "min": 0.94,
+            "max": 0.95
+          },
+          "accessibility": {
+            "median": 1,
+            "min": 1,
+            "max": 1
+          }
+        },
+        {
+          "route": "/speaking/roleplay",
+          "lcp": {
+            "median": 3097.3646,
+            "min": 3096.1677999999993,
+            "max": 3102.2286000000004
+          },
+          "cls": {
+            "median": 0,
+            "min": 0,
+            "max": 0
+          },
+          "tbt": {
+            "median": 50,
+            "min": 49.5,
+            "max": 53.5
+          },
+          "transfer": {
+            "median": 683815,
+            "min": 683806,
+            "max": 684289
+          },
+          "js": {
+            "median": 261465,
+            "min": 261465,
+            "max": 261465
+          },
+          "fonts": {
+            "median": 55126,
+            "min": 55126,
+            "max": 55126
+          },
+          "images": {
+            "median": 0,
+            "min": 0,
+            "max": 0
+          },
+          "performance": {
+            "median": 0.94,
+            "min": 0.94,
+            "max": 0.94
+          },
+          "accessibility": {
+            "median": 1,
+            "min": 1,
+            "max": 1
+          }
+        },
+        {
+          "route": "/reading/practice-reading",
+          "lcp": {
+            "median": 2868.6973,
+            "min": 2866.37,
+            "max": 2875.0185
+          },
+          "cls": {
+            "median": 0,
+            "min": 0,
+            "max": 0
+          },
+          "tbt": {
+            "median": 58.5,
+            "min": 52.5,
+            "max": 60.5
+          },
+          "transfer": {
+            "median": 742759,
+            "min": 742749,
+            "max": 743176
+          },
+          "js": {
+            "median": 229874,
+            "min": 229874,
+            "max": 229874
+          },
+          "fonts": {
+            "median": 55126,
+            "min": 55126,
+            "max": 55126
+          },
+          "images": {
+            "median": 129248,
+            "min": 129248,
+            "max": 129665
+          },
+          "performance": {
+            "median": 0.95,
+            "min": 0.95,
+            "max": 0.95
+          },
+          "accessibility": {
+            "median": 1,
+            "min": 1,
+            "max": 1
+          }
+        }
+      ]
+    },
+    "handoffDocs": {
+      "result": "pass",
+      "artifact": ".local/engineering-quality-2026-10-16/remaining/handoff-docs.log"
+    },
+    "inputDrift": [],
+    "cleanup": "Stopped owned3197/3199/3200 and HTTP2proxy3201/3202; pre-existing3127 preserved; temporary tsconfig includes removed; no dependency/lock change.",
+    "gitDiffCheck": "pass"
+  }
+}

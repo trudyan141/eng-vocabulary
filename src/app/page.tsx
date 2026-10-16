@@ -1,15 +1,18 @@
 'use client';
+import {loadWordPhonetics, type WordPhonetics} from '@/services/word-phonetics';
+import {enrichWordVietnamese} from '@/services/storage';
 
 import { useState, useCallback, useRef, useEffect } from 'react';
 import { DictionaryEntry, ExampleSentence, SavedWord } from '@/types';
 import { lookupWord, extractPhonetics, extractExamplesFromEntry } from '@/services/dictionary';
-import { translateToVietnamese } from '@/services/translation';
+import { translateBatch, translateWordToVietnamese } from '@/services/translation';
 import { getVietnamesePronunciation, getCachedPronunciation, cachePronunciation } from '@/services/pronunciation';
 import { getWordSuggestionsDebounced, WordSuggestion } from '@/services/autocomplete';
-import { getWordByText } from '@/services/storage';
+import { getWordByText, enrichWordMeaning } from '@/services/storage';
 import { useWords } from '@/hooks/useWords';
 import { useSettings } from '@/hooks/useSettings';
-import WordResult from '@/components/WordResult';
+import dynamic from 'next/dynamic';
+const WordResult = dynamic(() => import('@/components/WordResult'));
 import ChibiMascot from '@/components/manga/ChibiMascot';
 import { Loader2, Search, ArrowRight, BookOpen, Headphones, Mic, Library, ArrowUpRight, Bookmark, Sparkles } from 'lucide-react';
 import Link from 'next/link';
@@ -32,6 +35,11 @@ export default function SearchPage() {
     vietnamesePronunciation?: string;
     stressNote?: string;
   } | null>(null);
+  const [vietnameseMeaning, setVietnameseMeaning] = useState('');
+  const [meaningLoading, setMeaningLoading] = useState(false);
+  const [meaningError, setMeaningError] = useState(false);
+  const meaningRef = useRef({ word: '', meaning: '' });
+  const phoneticsRef = useRef<{word:string;values:WordPhonetics}>({word:'',values:{}});
   const [isSaved, setIsSaved] = useState(false);
   const [saving, setSaving] = useState(false);
   const [suggestions, setSuggestions] = useState<WordSuggestion[]>([]);
@@ -65,10 +73,42 @@ export default function SearchPage() {
     }
   }, [query]);
 
+  useEffect(() => {
+    if(!result || (result.ukIpa && result.usIpa))return;
+    const word=result.entry.word, controller=new AbortController();
+    void loadWordPhonetics(word,settings,controller.signal,result).then(async phonetics=>{
+      if(controller.signal.aborted)return;
+      phoneticsRef.current={word:word.toLowerCase(),values:phonetics};
+      setResult(current=>current?.entry.word===word?{...current,...phonetics}:current);
+      const saved=await getWordByText(word);
+      if(saved&&!controller.signal.aborted)await enrichWordVietnamese(saved.id,phonetics);
+    }).catch(()=>{});
+    return ()=>controller.abort();
+  // The word identity owns this request; a partial result must not start an endless retry.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  },[result?.entry.word,settings.geminiApiKey,settings.geminiSkillsModel]);
+
   const handleSelectSuggestion = (word: string) => {
     setQuery(word);
     setShowSuggestions(false);
   };
+
+  const loadMeaning = useCallback(async (word: string, requestId: number, signal: AbortSignal) => {
+    setMeaningLoading(true); setMeaningError(false);
+    try {
+      const meaning = meaningRef.current.word === word && meaningRef.current.meaning
+        ? meaningRef.current.meaning
+        : await translateWordToVietnamese(word, signal, {geminiApiKey:settings.geminiApiKey, geminiSkillsModel:settings.geminiSkillsModel});
+      if (requestId !== requestRef.current || signal.aborted) return;
+      meaningRef.current = {word, meaning}; setVietnameseMeaning(meaning);
+      // A transaction merges with the latest record; never overwrites learner edits.
+      await enrichWordMeaning(word, meaning);
+    } catch {
+      if (requestId === requestRef.current && !signal.aborted) setMeaningError(true);
+    } finally {
+      if (requestId === requestRef.current) setMeaningLoading(false);
+    }
+  }, [settings.geminiApiKey, settings.geminiSkillsModel]);
 
   const handleSearch = useCallback(async (searchTerm?: string) => {
     const word = (searchTerm ?? query).trim().toLowerCase();
@@ -86,12 +126,21 @@ export default function SearchPage() {
     setLoading(true);
     setError(null);
     setResult(null);
+    setIsSaved(false); setVietnameseMeaning(''); setMeaningError(false); setMeaningLoading(false);
+    meaningRef.current = {word, meaning:''};
+    phoneticsRef.current={word,values:{}};
 
     try {
       // 1. First check if word exists in our saved words (local DB)
       const savedWord = await withDeadline(getWordByText(word), 1_500).catch(() => undefined);
       if (requestId !== requestRef.current) return;
       
+      if (savedWord?.vietnameseMeaning?.trim()) {
+        meaningRef.current = {word, meaning:savedWord.vietnameseMeaning};
+        setVietnameseMeaning(savedWord.vietnameseMeaning);
+      } else {
+        void loadMeaning(word, requestId, controller.signal);
+      }
       if (savedWord) {
         // Word found in local DB - use cached data
         const cachedPronunciation = getCachedPronunciation(word);
@@ -158,11 +207,9 @@ export default function SearchPage() {
         const definitionTranslations = new Map<string, string>();
         
         const definitions = entry.meanings.slice(0, 3).map(meaning => meaning.definitions[0]?.definition).filter(Boolean);
-        const [translatedDefinitions, translatedExamples] = await Promise.all([
-          Promise.all(definitions.map(async text => [text, await translateToVietnamese(text, controller.signal)] as const)),
-          Promise.all(examples.map(async (ex, index) => index < 4 ? ({ ...ex, vietnameseTranslation: await translateToVietnamese(ex.text, controller.signal) }) : ex)),
-        ]);
-        for (const [text, translation] of translatedDefinitions) if (translation) definitionTranslations.set(text, translation);
+        const translated=await translateBatch([...definitions,...examples.slice(0,4).map(ex=>ex.text)],controller.signal,{geminiApiKey:settings.geminiApiKey,geminiSkillsModel:settings.geminiSkillsModel});
+        const translatedExamples=examples.map((ex,index)=>index<4?({...ex,vietnameseTranslation:translated.get(ex.text)}):ex);
+        for(const text of definitions){const value=translated.get(text);if(value)definitionTranslations.set(text,value)}
         if (requestId !== requestRef.current) return;
         setResult(prev => prev ? { ...prev, examples: translatedExamples, definitionTranslations } : null);
 
@@ -170,11 +217,12 @@ export default function SearchPage() {
         let pronunciationResult = cachedPronunciation;
         if (!pronunciationResult && settings.geminiApiKey) {
           try {
-            pronunciationResult = await withDeadline(getVietnamesePronunciation(
+            pronunciationResult = await getVietnamesePronunciation(
               word,
               phonetics.ukIpa || phonetics.usIpa,
-              settings.geminiApiKey
-            ), 8_000);
+              settings.geminiApiKey,
+              controller.signal
+            );
 
             
             // Cache the pronunciation
@@ -212,7 +260,7 @@ export default function SearchPage() {
     } finally {
       if (requestId === requestRef.current) setLoading(false);
     }
-  }, [query, words, settings.geminiApiKey]);
+  }, [query, words, settings.geminiApiKey, settings.geminiSkillsModel, loadMeaning]);
 
   const handleKeyDown = (event: React.KeyboardEvent) => {
     if (event.key === 'Escape') setShowSuggestions(false);
@@ -240,6 +288,7 @@ export default function SearchPage() {
         usIpa: result.usIpa,
         ukAudioUrl: result.ukAudioUrl,
         usAudioUrl: result.usAudioUrl,
+        vietnameseMeaning: vietnameseMeaning || undefined,
         vietnamesePronunciation: result.vietnamesePronunciation,
         stressNote: result.stressNote,
         meanings: result.entry.meanings,
@@ -251,6 +300,14 @@ export default function SearchPage() {
       };
 
       const success = await addWord(wordToSave);
+      // A false hook result can also mean a failed write. Verify before showing Saved.
+      const persisted = await getWordByText(wordToSave.word);
+      if (!persisted) throw new Error('Word was not persisted');
+      if (phoneticsRef.current.word===wordToSave.word) await enrichWordVietnamese(persisted.id,phoneticsRef.current.values);
+      const latestMeaning = meaningRef.current;
+      if (latestMeaning.word === wordToSave.word && latestMeaning.meaning) {
+        await enrichWordMeaning(wordToSave.word, latestMeaning.meaning);
+      }
       if (success) {
         setIsSaved(true);
         toast.success('Word saved to your collection!');
@@ -282,7 +339,7 @@ export default function SearchPage() {
 
   return <div>
     <header className="desk-header">
-      <div><p className="mb-2 lg:hidden !mt-0 font-bold !text-ink">CoachMyEnglish</p><h1>The language desk</h1><p>A place for the words you want to keep.</p></div>
+      <div><p className="desk-mobile-brand mb-2 lg:hidden font-bold">CoachMyEnglish</p><h1>The language desk</h1><p>A place for the words you want to keep.</p></div>
       <Link prefetch={false} href="/vocabulary/my-words" className="flex items-center gap-2 text-sm font-semibold text-muted hover:text-accent"><Bookmark size={18} /><span className="hidden sm:inline">Your collection</span><span className="grid size-8 place-items-center rounded-full bg-accent-soft text-accent">{words.length}</span></Link>
     </header>
     <form onSubmit={event => { event.preventDefault(); void handleSearch(); }}>
@@ -296,24 +353,26 @@ export default function SearchPage() {
             placeholder="What word is on your mind?" autoComplete="off" spellCheck={false}
             role="combobox" aria-autocomplete="list" aria-expanded={showSuggestions}
             aria-controls="word-suggestions" aria-activedescendant={activeSuggestion >= 0 ? `suggestion-${activeSuggestion}` : undefined} />
-          <button type="submit" disabled={loading || !query.trim()} aria-label="Look up word">
+          <button data-intent="secondary" type="submit" disabled={loading || !query.trim()} aria-label="Look up word">
             {loading ? <Loader2 size={19} className="animate-spin" /> : <><span className="hidden sm:inline">Look up</span><ArrowRight size={19} /></>}
           </button>
         </div>
         {showSuggestions && suggestions.length > 0 && <ul id="word-suggestions" role="listbox" aria-label="Word suggestions" className="absolute z-30 mt-2 inset-x-0 rounded-xl border border-line bg-surface shadow-lg overflow-hidden">
           {suggestions.map((suggestion, index) => <li id={`suggestion-${index}`} role="option" aria-selected={activeSuggestion === index} key={`${suggestion.word}-${index}`}>
-            <button type="button" tabIndex={-1} onMouseDown={event => { event.preventDefault(); handleSelectSuggestion(suggestion.word); void handleSearch(suggestion.word); }} className="w-full px-4 py-3 text-left text-ink hover:bg-panel">{suggestion.word}</button>
+            <button data-intent="secondary" type="button" tabIndex={-1} onMouseDown={event => { event.preventDefault(); handleSelectSuggestion(suggestion.word); void handleSearch(suggestion.word); }} className="w-full px-4 py-3 text-left text-ink hover:bg-panel">{suggestion.word}</button>
           </li>)}
         </ul>}
       </div>
-      <div className="flex flex-wrap items-center gap-2 mt-3 text-xs text-muted"><span className="mr-1">Try a word</span>{['curiosity', 'resilient', 'serendipity'].map(word => <button type="button" key={word} onClick={() => void handleSearch(word)} className="px-3 py-2 rounded-full border border-line hover:border-accent hover:text-accent">{word}</button>)}</div>
+      <div className="flex flex-wrap items-center gap-2 mt-3 text-xs text-muted"><span className="mr-1">Try a word</span>{['curiosity', 'resilient', 'serendipity'].map(word => <button data-intent="ghost" type="button" key={word} onClick={() => void handleSearch(word)} className="text-action word-suggestion">{word}</button>)}</div>
     </form>
 
     <section className="desk-result" aria-live="polite" aria-busy={loading}>
-      {loading && <div role="status" className="p-6 rounded-xl bg-surface border border-line flex items-center gap-3 text-muted"><Loader2 size={20} className="animate-spin" />Looking up “{query}”…<button type="button" className="ml-auto text-sm underline" onClick={() => { requestRef.current++; searchController.current?.abort(); setLoading(false); setTranslating(false); }}>Cancel search</button></div>}
-      {error && <div role="alert" className="rounded-xl border border-danger/30 bg-danger/5 p-5 text-danger"><p>{error}</p><button className="mt-3 underline font-semibold" onClick={() => void handleSearch()}>Try again</button></div>}
+      {loading && <div role="status" className="p-6 rounded-xl bg-surface border border-line flex items-center gap-3 text-muted"><Loader2 size={20} className="animate-spin" />Looking up “{query}”…<button data-intent="secondary" type="button" className="ml-auto text-sm underline" onClick={() => { requestRef.current++; searchController.current?.abort(); setLoading(false); setTranslating(false); }}>Cancel search</button></div>}
+      {error && <div role="alert" className="rounded-xl border border-danger/30 bg-danger/5 p-5 text-danger"><p>{error}</p><button data-intent="secondary" className="mt-3 underline font-semibold" onClick={() => void handleSearch()}>Try again</button></div>}
       {result && <WordResult entry={result.entry} examples={result.examples} definitionTranslations={result.definitionTranslations}
         ukIpa={result.ukIpa} usIpa={result.usIpa} ukAudioUrl={result.ukAudioUrl} usAudioUrl={result.usAudioUrl}
+        vietnameseMeaning={vietnameseMeaning} meaningLoading={meaningLoading} meaningError={meaningError}
+        onRetryMeaning={() => { if (searchController.current) void loadMeaning(result.entry.word.toLowerCase(), requestRef.current, searchController.current.signal); }}
         vietnamesePronunciation={result.vietnamesePronunciation} stressNote={result.stressNote}
         pronunciationLoading={Boolean(settings.geminiApiKey) && translating && !result.vietnamesePronunciation} ttsSettings={settings.tts}
         onSave={handleSave} isSaved={isSaved} saving={saving} />}
@@ -326,11 +385,11 @@ export default function SearchPage() {
         <h2 className="word-type specimen-word">serendipity</h2>
         <p className="text-sm mb-4">/ˌsɛɹənˈdɪpɪti/ <span className="ml-3 italic">noun</span></p>
         <p>The unexpected discovery of something good.</p>
-        <button onClick={() => void handleSearch('serendipity')} className="specimen-action">Explore this word <ArrowUpRight size={17} /></button>
+        <button data-intent="ghost" onClick={() => void handleSearch('serendipity')} className="text-action specimen-action">Explore this word <ArrowUpRight size={17} /></button>
       </section>
       <section className="word-shelf">
         <h2>Your growing vocabulary</h2><p className="text-xs text-muted mb-3">Words you have made room for.</p>
-        {words.length ? words.slice(-3).reverse().map(word => <button className="shelf-word" key={word.id} onClick={() => void handleSearch(word.word)}><span className="min-w-0"><span className="block font-semibold truncate">{word.word}</span><span className="text-xs text-muted">{word.ukIpa || word.usIpa || 'Saved to your collection'}</span></span><ArrowUpRight size={17} /></button>) : <div className="py-5 text-sm leading-6 text-muted"><Library size={26} className="mb-3" /><p>Found a word you like?<br />Save it here. Come back to it later.</p></div>}
+        {words.length ? words.slice(-3).reverse().map(word => <button data-intent="ghost" className="shelf-word" key={word.id} onClick={() => void handleSearch(word.word)}><span className="min-w-0"><span className="block font-semibold truncate">{word.word}</span><span className="text-xs text-muted">{word.ukIpa || word.usIpa || 'Saved to your collection'}</span></span><ArrowUpRight size={17} /></button>) : <div className="py-5 text-sm leading-6 text-muted"><Library size={26} className="mb-3" /><p>Found a word you like?<br />Save it here. Come back to it later.</p></div>}
         <Link prefetch={false} href="/vocabulary/my-words" className="inline-flex gap-2 items-center mt-5 text-sm font-semibold text-accent">Open your collection <ArrowRight size={16} /></Link>
       </section>
     </div>}
@@ -363,7 +422,7 @@ export default function SearchPage() {
 
     <section className="desk-section">
       <div className="desk-section-heading"><h2>Put your English to work</h2><Link prefetch={false} href="/practice" className="text-sm text-muted hover:text-accent">All practice <ArrowUpRight size={15} className="inline" /></Link></div>
-      <div className="activity-grid">{practice.map(({ href, title, detail, icon: Icon, color, art }) => <Link prefetch={false} key={href} href={href} className="activity-panel" style={{ background: color }}>
+      <div className="activity-grid">{practice.map(({ href, title, detail, icon: Icon, color, art }) => <Link prefetch={false} key={href} href={href} className="activity-panel" style={{ background: color, '--card-fill': color } as React.CSSProperties}>
         <div className="activity-art" aria-hidden="true"><span className="word-type">{art}</span><Icon size={32} strokeWidth={1.3} /></div><h3>{title}</h3><p>{detail}</p>
       </Link>)}</div>
     </section>

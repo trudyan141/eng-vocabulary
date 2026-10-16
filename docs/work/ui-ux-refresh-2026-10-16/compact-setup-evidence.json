@@ -1,0 +1,24 @@
+{
+  "scope": "Missing legacy IPA / compact single-scroll Speaking setup / Questions prompts",
+  "runtime": "Node24.14.1, Chrome Playwright, isolated synthetic records",
+  "inputs": {
+    "src/app/vocabulary/my-words/page.tsx": "828e8287827d3e2c79624d7f5e0b1594bdf712362843bad8a1b20042c7cc2418",
+    "src/services/storage.ts": "b9e4e5569d62a0a14291b3f14ad81b8c5f0eae06fe1fa219aaff1a1cf192d166",
+    "src/components/roleplay/SpeakingWorkspace.tsx": "f4c6611c415e15b5ba2db3ba6cb8e2c601393f18aea324f1e9281ba72ca93680",
+    "src/components/roleplay/speaking-workspace.css": "8341ef550b485901da98f80d07e3d025464574782da5336d1c4281dc4da26f9a",
+    "tests/e2e/compact-setup-ipa.spec.ts": "a62f1e8683f3846ca08889178fcebbbcba562225a596fe2233a7bd4def076d74",
+    "tests/e2e/word-update-controls.spec.ts": "5ce74b8135f97523b1e3a72ae71f82676c6c4508a4a914ac7053636c3ef07007",
+    "tests/data-contracts.test.ts": "87add68e9c4edb8585e548f5330b4a694eb2bd31fed68a71ef302f6e1a172735"
+  },
+  "validation": [
+    "npm run check: exit0,186 unit tests plus workflow/docs/CSS/typecheck/lint",
+    "isolated production build: exit0",
+    "Playwright focused packet:16passed mobile+desktop",
+    "1280x720: workspace clientHeight=scrollHeight=720, document overflow hidden; screenshot inspected"
+  ],
+  "limits": [
+    "No real browser storage, live dictionary availability or physical device acceptance claimed.",
+    "Storage comment updated after build; executable code unchanged."
+  ],
+  "artifacts": ".local/ui-ux-refresh/compact-setup/"
+}

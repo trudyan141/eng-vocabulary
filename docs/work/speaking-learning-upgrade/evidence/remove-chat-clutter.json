@@ -1,0 +1,78 @@
+{
+  "taskId": "speaking-learning-upgrade",
+  "change": "User-requested removal of legacy/saved copy, retry/finish/latest-message controls and old conversation disclosure; existing storage unchanged.",
+  "result": "pass",
+  "inputs": {
+    "head": "6900499",
+    "branch": "feat/speaking-learning-upgrade",
+    "runtime": "Node 24.14.1 / npm; Playwright Chrome desktop 1280x900 and mobile 390x844",
+    "build": "bHuN3bbRPQSMN1k0G_0mb",
+    "fixture": "synthetic versioned Speaking E2E fixtures; no live provider or user profile",
+    "files": {
+      "next.config.ts": "c5935f5b871fd704a62ee0cb8d3970468ab4f228bbe97d92f9d82b5317848ebf",
+      "package-lock.json": "76904d4991911d8b9f489c022a1bc618b5aa13940cab08049b3dec86b154996d",
+      "package.json": "b502205d5c11bc9fa84f0a69206163fef164f0a7dc4f71efe587b1036456db92",
+      "playwright.config.ts": "7000274b5ed449a7f83c8c3a00a72ca6d2df376df101d4b05451b2a507c3998f",
+      "src/app/globals.css": "1346aa53cfe1b30a2d4322bad7907d0e307418c81e2aaf59f98a824c83ac37ee",
+      "src/app/speaking/roleplay/page.tsx": "fc38869c22b589c0a0abfb8277e6d01c5ff3b9158bc74047e87f9cf1ebfeff77",
+      "src/components/roleplay/ChatInput.tsx": "365fae1b742d00cdecb7bc094fd7a57992fe4731c7bf7312519d82b5303682d6",
+      "src/components/roleplay/ChatView.tsx": "72442facf034a04afe36065e6a56abec364bdc545ac3b31f533af73b99d3ad39",
+      "src/components/roleplay/MessageBubble.tsx": "76fb8b6183bca5e964d2c35dfc361c6f922f21735d953b82b997dafca8af8b37",
+      "src/components/roleplay/ObjectivesPanel.tsx": "97ea52853e3b51a0c0fd763fdd4c225064be218753d4ed193294b655308f53f5",
+      "src/components/roleplay/Sidebar.tsx": "e10a21fe3a6e9f7f8a4b5f516bf593fe952e48062f6badbc6351cd141687aef0",
+      "src/components/roleplay/SpeakingChatTurn.tsx": "93ad198a48407ac6f8a7372dc71071a7104bda8bd47f2688ece65a1a13b9b6bd",
+      "src/components/roleplay/SpeakingFeedback.tsx": "f1dac39ab6fffb318e72c4548ee186bd738b5dad4edf1142cec88bd2dee93dbd",
+      "src/components/roleplay/SpeakingHistory.tsx": "e6ff2dbab254d9f9eddd4c55e50788e4a00ace7fcfb5c1a6a8a60f7a442dad99",
+      "src/components/roleplay/SpeakingSummary.tsx": "df9ff9ae72ea0461434977522900f9dbcd37ce74164145fc34cbca05ad430426",
+      "src/components/roleplay/SpeakingWorkspace.tsx": "530e94d64a5b4bd0d82ecc8f7e753c57625bbf44ac7a3f8475941e8b2d74a043",
+      "src/components/roleplay/WelcomeScreen.tsx": "50e8d7d2b5fb7c4ee10ce3485282ae0cf040ae3cb4b1d60057da4022447eecc9",
+      "src/components/roleplay/index.ts": "263424c4914dda1f8d6829c70b655c6360ff264e1fa9640ff743a75835b4ebea",
+      "src/components/roleplay/speaking-workspace.css": "aa0826d2077434a8f89563b58bcfcb974dbbeee5780b390d8bd5cff96b197d06",
+      "src/components/roleplay/utils.ts": "73ec7a315ae331d2f9df5a18a9e54ca0b72578e67c34eb250961bc72c3c8010a",
+      "src/hooks/useSettings.ts": "e33ac6ed55b5988b6b349af125b30b4ef1b1c381f679181caa35febf47900213",
+      "src/hooks/useSpeakingCapture.ts": "cd558b21436a1fa071d2fdc478ae7930e0d4a4012f346e55d492b9be7aab4b08",
+      "src/hooks/useSpeakingChatViewport.ts": "5ad3dce6522ec5cb7c78850c4e0518e806b761c2fd7c9b645779c86ebb8c7f07",
+      "src/hooks/useSpeakingSession.ts": "b31fbce88954fd8e4d3a2589f42f52a632a3670886298b7e31b2e993fdd27b8a",
+      "src/lib/speaking-audio-assessment.ts": "e6786d506601377de3b04e2e02e8e274a83e2d9d7a68b4a663aab01aacb4bf64",
+      "src/lib/speaking-dictation.ts": "a8330970a7145d4b1506aabe819b1ca814d26787ac8398c318ba905eaf2c0848",
+      "src/lib/speaking-history.ts": "8024459fd9207ad80bd999ae966b406138c63daaec23984d91669bc0c28d9006",
+      "src/lib/speaking-learning.ts": "060e9f9306b7ec2320682171bc654acc881482dbc1d3ba04d347cb32f711f681",
+      "src/lib/speaking-progress.ts": "56911b548b0e673d56220b1c42fdf7f0093beff243effff3e37f27d4d563851a",
+      "src/lib/speaking-stream.ts": "247e418953edb23bc02041190582a2cd70efcc81bb7331f92f07bbf4c5fe57e8",
+      "src/services/speakingStorage.ts": "9c4b6adc6257de01a8e08d10098b0139a02323730ef8f7b850398abe4923fd1d",
+      "src/types/roleplay.ts": "04090b2cb0eff67606159f07b9cd6c0e417ae3110679b58139b27e221a26ee98",
+      "tests/e2e/roleplay-crash.spec.ts": "9c0a7a6ada0a5333b8a63b6e525e0f45b0e6f5074e3f195be2ddb3e46312fc09",
+      "tests/e2e/speaking-compact-history.spec.ts": "d6294ebf61e15bf7a063a765ebfed4909abd5ccb61e5491cfbb32ae213f57c2e",
+      "tests/e2e/speaking-learning.spec.ts": "113b39a8e938ba5e6a7f556c8b65e9d98c623b87819dad3039c91c1a78be2279",
+      "tests/e2e/speaking-reading-shell.spec.ts": "300b3fcdecbb6ee64f5ec8b76cca8d23106939f22b7ef5f0db537d4ae5715a8d",
+      "tsconfig.json": "2ec12791b77c229a4e3258f627d489134227d5627145e72746c1e7bf787b57fd"
+    }
+  },
+  "checks": {
+    "build": "passed",
+    "typecheck": "passed including clean tsconfig after removing generated build includes",
+    "lint": "passed scoped changed TSX/tests",
+    "docs": "passed",
+    "browser": "52 passed in initial 54-case production suite; 2 obsolete optional-field assertions failed. Corrected assertions: both mobile/desktop passed targeted rerun (2 passed). All 54 cases covered successfully across runs; application source unchanged."
+  },
+  "artifacts": [
+    ".local/speaking-learning-upgrade/remove-chat-clutter/",
+    ".local/speaking-learning-upgrade/reading-shell/chat-mobile.png",
+    ".local/speaking-learning-upgrade/reading-shell/chat-desktop.png"
+  ],
+  "limits": [
+    "Synthetic browser evidence; no live microphone/provider/physical keyboard verification."
+  ],
+  "failures": [
+    "Initial independent-practice assertion expected isCompleted=false; stored optional field is undefined. Corrected test to assert not completed; both projects passed targeted rerun."
+  ],
+  "commands": [
+    "PATH=/Users/trunglk/.nvm/versions/node/v24.14.1/bin:$PATH NEXT_DIST_DIR=.next-speaking npm run build",
+    "npm run typecheck",
+    "npx eslint src/components/roleplay/SpeakingWorkspace.tsx tests/e2e/{speaking-learning,speaking-compact-history,speaking-reading-shell,coaching-polish,roleplay-crash}.spec.ts",
+    "npm run check:docs",
+    "E2E_BASE_URL=http://127.0.0.1:3120 npx playwright test tests/e2e/speaking-reading-shell.spec.ts tests/e2e/roleplay-crash.spec.ts tests/e2e/speaking-compact-history.spec.ts tests/e2e/speaking-learning.spec.ts",
+    "E2E_BASE_URL=http://127.0.0.1:3120 npx playwright test tests/e2e/speaking-compact-history.spec.ts --grep 'independent practice preserves' --reporter=list"
+  ],
+  "visualQA": "Inspected final desktop/mobile chat screenshots: no saved indicator, retry/finish/latest arrow; input and Send fully visible. Legacy absence and original raw storage preservation verified by existing legacy regression."
+}

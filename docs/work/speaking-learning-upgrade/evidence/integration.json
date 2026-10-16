@@ -1,0 +1,124 @@
+{
+  "taskId": "SPK-integration",
+  "result": "Local core verified; physical/live/teacher/performance acceptance remains partial",
+  "date": "2026-10-16",
+  "HEAD": "6900499c497f5a53ad85138feacafe1a4e6c3dce",
+  "branch": "feat/speaking-learning-upgrade",
+  "runtime": "Node24.14.1/npm11; production Next16.1.1 Turbopack; isolated Chrome desktop/mobile",
+  "checks": [
+    {
+      "command": "npm run check",
+      "exitCode": 0,
+      "result": "147 unit tests +6 docs workflow tests, docs/typecheck/lint passed",
+      "artifact": ".local/speaking-learning-upgrade/check-handoff2.log"
+    },
+    {
+      "command": "NEXT_DIST_DIR=.next-speaking npm run build",
+      "exitCode": 0,
+      "result": "production passed",
+      "artifact": ".local/speaking-learning-upgrade/build-handoff2.log"
+    },
+    {
+      "command": "npm run typecheck (temporary generated build includes removed)",
+      "exitCode": 0,
+      "result": "passed; tsconfig matches baseline",
+      "artifact": ".local/speaking-learning-upgrade/typecheck-clean-config.log"
+    },
+    {
+      "command": "production speaking-learning + roleplay-crash + global-model-selection",
+      "exitCode": 0,
+      "result": "30 passed against final build",
+      "artifact": ".local/speaking-learning-upgrade/e2e-handoff.log"
+    },
+    {
+      "command": "production speaking-learning + app + audio (before final AUTO/Pami placement adjustment)",
+      "exitCode": 0,
+      "result": "56 passed; source scope difference recorded",
+      "artifact": ".local/speaking-learning-upgrade/e2e-release.log"
+    },
+    {
+      "command": "integrated model/backup/app/audio suite (earlier source revision)",
+      "exitCode": 0,
+      "result": "61 passed,1 intentional desktop duplicate backup skipped; historical supporting evidence",
+      "artifact": ".local/speaking-learning-upgrade/e2e-final.log"
+    },
+    {
+      "command": "production pami-interactions + pami-visibility + pami-stacking",
+      "exitCode": 0,
+      "result": "6 passed,2 intentional project skips",
+      "artifact": ".local/speaking-learning-upgrade/e2e-pami.log"
+    },
+    {
+      "command": "npm run check:docs; git diff --check",
+      "exitCode": 0,
+      "result": "passed",
+      "artifact": ".local/speaking-learning-upgrade/docs-handoff.log"
+    }
+  ],
+  "hashes": {
+    "src/app/api/roleplay/route.ts": "c71bfb538f0a86ad8072744463e0249e389888a40dae83a382efd05c32ce4961",
+    "src/app/api/speaking-coach/route.ts": "5ed08f4482791ffc1ea7995cbc3bcd2a0cd2f1bfaa2b4c1a07fe60d5280df0aa",
+    "src/app/api/tts/edge/route.ts": "b30113e7a7edd89a24181f440cab097f2258532453ce5453ef060a6aea141bdd",
+    "src/app/speaking/roleplay/page.tsx": "fc38869c22b589c0a0abfb8277e6d01c5ff3b9158bc74047e87f9cf1ebfeff77",
+    "src/components/Navigation.tsx": "ca293a4e53111aac3339090fa91c03a6aa9ac52e9a2c7a481215c3db27abd272",
+    "src/components/manga/FloatingPami.tsx": "b2ff8c598d17d0a60b9309f4304ac9fb66794dcfdf3ad30ccd59cfe23433e0d2",
+    "src/components/roleplay/ObjectivesPanel.tsx": "8c3a3663ceda5c335ebd73007fd96749781cfe1a1488dd35b548898db6585ac7",
+    "src/components/roleplay/SpeakingFeedback.tsx": "951db8de83bb434e518b231ea2ea7ab8a90fe93bd9a44577280685a0bd8cc1b1",
+    "src/components/roleplay/SpeakingSummary.tsx": "16aaf1e18dc0dea03a547bfd338210d2daa0dff767a129d84702518a0ed247d8",
+    "src/components/roleplay/SpeakingWorkspace.tsx": "2d3f6e2c7107c720e9817eed2a326d2b4cf284021ca0a1fa5b2dee68d7de6626",
+    "src/components/roleplay/WelcomeScreen.tsx": "dbcb15e7d7bf7147fd564439f57784d194d0fa465e3cbc40afc46c24a6e71d3c",
+    "src/components/roleplay/speaking-workspace.css": "62bc750c4b0f13ce6f5f7705c88100ddb3021da40706b747619385861561edc6",
+    "src/components/roleplay/utils.ts": "73ec7a315ae331d2f9df5a18a9e54ca0b72578e67c34eb250961bc72c3c8010a",
+    "src/hooks/useSpeakingCapture.ts": "beea705033cb4f311348c60837d53d1bd5529ee7f17d1f1e8122fec78750a74d",
+    "src/hooks/useSpeakingSession.ts": "9bfa60637ec53d415c9b3fc6923cc64c34f78fa90d84cc208186c48395ff7b96",
+    "src/lib/backup.ts": "a5e5f2b38406bf17ef4496439458fa64bbb209e293b6aa5c9b6289a3029ec95f",
+    "src/lib/learning/provider.server.ts": "314760879bcfc563bb95d74c241446ae77e6911c5eac7d8f9d83b25e76f15ffe",
+    "src/lib/speaking-audio-assessment.ts": "e6786d506601377de3b04e2e02e8e274a83e2d9d7a68b4a663aab01aacb4bf64",
+    "src/lib/speaking-learning.ts": "ed7c99a5ab47c94817118eefd442c1676d6f972edf06634116d460a637a268c0",
+    "src/lib/speaking-progress.ts": "56911b548b0e673d56220b1c42fdf7f0093beff243effff3e37f27d4d563851a",
+    "src/services/dataTransfer.ts": "11fd8b4ec8c321c6dcbb44cbb4bba8347150a4607173dd5c2c3827f2357ccb05",
+    "src/services/speakingStorage.ts": "485f2599c734bc936f5cac44069ed55d938cae541879686c6400b28644872490",
+    "src/types/roleplay.ts": "04090b2cb0eff67606159f07b9cd6c0e417ae3110679b58139b27e221a26ee98",
+    "tests/data-contracts.test.ts": "5e4d4154fe2b85f0c80b71b2b99a5bd4e16f5594c8577fc4515ee4c10a2638af",
+    "tests/e2e/app.spec.ts": "8b301bfab5b6b95bf76407ce596ae0efafc872a19585583e0da343a0aa5cfc8e",
+    "tests/e2e/roleplay-crash.spec.ts": "836e1d2d15b1b6454168dfe924bb0e7f52cd0ee0658e891dd797d7579da779c9",
+    "tests/e2e/speaking-learning.spec.ts": "f264d0b4685fccdba457118b87b3f6e797d4e1c6c491892bcc0d11b3c9874a68",
+    "tests/roleplay-api.test.ts": "5268ce76c5c544101ff52241474cd247ecc2df38e0c889f6b80d5f2156a20f10",
+    "tests/speaking-audio-assessment.test.ts": "3cbfd91a9a44fd4d203001881090ebec40503c337c55f8985def3d43cb0712f4",
+    "tests/speaking-coach-api.test.ts": "0e038a9544c1628d2350d6fb9b0a7ac30c72f7bf45ca15074fa71cf352d0cbcb",
+    "tests/speaking-learning.test.ts": "1f15df1b0ae0aed77028dee90326316504ee9ce2b12b034190738e36a1480199",
+    "tests/speaking-progress.test.ts": "33a2a2ac034217985af554bd38a0bbc915a59d9fefa200e212187cee36eac8f2",
+    "package.json": "b502205d5c11bc9fa84f0a69206163fef164f0a7dc4f71efe587b1036456db92",
+    "package-lock.json": "76904d4991911d8b9f489c022a1bc618b5aa13940cab08049b3dec86b154996d",
+    "tsconfig.json": "2ec12791b77c229a4e3258f627d489134227d5627145e72746c1e7bf787b57fd",
+    "next.config.ts": "074b1e5b337880c548b36a98f93a2207800681c04c93da4434294d0cec499c45",
+    "playwright.config.ts": "7000274b5ed449a7f83c8c3a00a72ca6d2df376df101d4b05451b2a507c3998f"
+  },
+  "limits": [
+    "Synthetic provider/audio lifecycle only; no real profile/credentials/recordings used.",
+    "No live ASR accuracy, live audio scorer, teacher comparison, physical Safari/Android/keyboard, or matched live latency/cost evidence.",
+    "No new paid provider, audio retention or optional realtime assignment.",
+    "Multi-key localStorage rollback is best effort; Web Locks required, unsupported saving fails closed.",
+    "Screenshot QA: composer/dock separation fixed. Floating Pami position can still need manual adjustment in dense scrolled layouts; physical keyboard/Pami acceptance stays partial.",
+    "No matched before/after live timing distributions; metadata measures do not prove speedup."
+  ],
+  "nextAction": "User manual-test.md; provider/device/teacher benchmark remains open",
+  "buildId": "-Glf4AxJqq_hLXWR7Aj84",
+  "modelProvider": "Synthetic fixtures; selected Gemini model forwarded; no live provider acceptance",
+  "viewports": [
+    320,
+    390,
+    430,
+    768,
+    1280
+  ],
+  "network": "local production with isolated synthetic API/audio fixtures",
+  "screenshots": [
+    ".local/speaking-learning-upgrade/lesson-mobile.png",
+    ".local/speaking-learning-upgrade/lesson-desktop.png"
+  ],
+  "supersededUiEvidence": "chat-ui.json: user rejected worksheet arrangement; latest layout/UI source hashes and checks here",
+  "latestFunctionalCorrection": "feedback-caret-hints.json: rubricv2, guided auto-assessment, cursor-aware dictation, current-turn alternative hints supersede prior functional inputs",
+  "latestFollowup": "reading-shell.json",
+  "latestFollowupNote": "Reading-style embedded history/form/back; no duplicate Stop. Final94browser+167unit/6workflow checks passed; physical/live gates unchanged."
+}

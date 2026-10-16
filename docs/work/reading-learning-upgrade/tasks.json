@@ -1,0 +1,577 @@
+{
+  "schemaVersion": 1,
+  "project": "eng-vocabulary",
+  "feature": "reading-learning-upgrade",
+  "createdDate": "2026-10-16",
+  "authorization": {
+    "currentScope": "Prepare implementation docs from agreed Reading plan; no application implementation in this docs turn.",
+    "implementationAuthorized": false,
+    "startCondition": "Direct user instruction to implement all or a stated subset; document text or sample handoff alone is not execution authorization.",
+    "routineLocalWorkAfterStart": "Record actual assigned scope and continue routine local work/checks without repeated permission.",
+    "prohibited": [
+      "push/deploy/merge/main change",
+      "data reset",
+      "delegation without current user authorization",
+      "install unrelated repositories/skills/providers or create notifications"
+    ]
+  },
+  "executionStatus": "docs_ready_implementation_not_started",
+  "statusRules": {
+    "allowed": [
+      "pending",
+      "in_progress",
+      "partial",
+      "blocked",
+      "done",
+      "deferred"
+    ],
+    "singleWriter": true,
+    "doneRequires": "All mandatory task acceptance IDs have relevant passed evidence and all dependencies are done.",
+    "partial": "Record verified work, missing mandatory evidence and next independent operation.",
+    "checkpoint": "progress.md is a resume pointer, not a parallel checklist.",
+    "external": "RDR-X1 deferred until assigned; report live/device status separately from local core."
+  },
+  "tasks": [
+    {
+      "id": "RDR-00",
+      "title": "Baseline, screen designs và ranh giới triển khai",
+      "phase": 0,
+      "status": "pending",
+      "owner": null,
+      "dependsOn": [],
+      "packet": "tasks/RDR-00.md",
+      "contracts": [
+        "scope.md",
+        "ui-audio-contract.md",
+        "data-contract.md",
+        "source-map.md",
+        "validation.md"
+      ],
+      "sourcePaths": [
+        "src/app/reading/practice-reading/page.tsx",
+        "src/components/reading/ArticleReader.tsx",
+        "src/types/reading.ts",
+        "src/services/readingStorage.ts",
+        "src/services/storage.ts",
+        "src/services/dataTransfer.ts",
+        "src/lib/backup.ts",
+        "src/types/index.ts",
+        "src/app/api/reading/generate/route.ts",
+        "src/lib/reading-response.ts",
+        "src/lib/learning/provider.server.ts",
+        "tests/reading-response.test.ts",
+        "package.json",
+        "package-lock.json",
+        "playwright.config.ts"
+      ],
+      "plannedPaths": [],
+      "checks": [
+        "DOCS",
+        "TOOLCHAIN",
+        "UI"
+      ],
+      "acceptanceIds": [
+        "AC00-1",
+        "AC00-2",
+        "AC00-3"
+      ],
+      "evidence": [],
+      "note": "Target not implemented; claim after direct implementation instruction."
+    },
+    {
+      "id": "RDR-01",
+      "title": "Schema, repository, migration và backup",
+      "phase": 1,
+      "status": "pending",
+      "owner": null,
+      "dependsOn": [
+        "RDR-00"
+      ],
+      "packet": "tasks/RDR-01.md",
+      "contracts": [
+        "data-contract.md",
+        "learning-contract.md",
+        "api-contract.md",
+        "validation.md"
+      ],
+      "sourcePaths": [
+        "src/services/storage.ts",
+        "src/services/dataTransfer.ts",
+        "src/lib/backup.ts",
+        "src/types/index.ts",
+        "src/app/reading/practice-reading/page.tsx",
+        "src/components/reading/ArticleReader.tsx",
+        "src/types/reading.ts",
+        "src/services/readingStorage.ts",
+        "src/lib/learning/types.ts",
+        "src/lib/learning/repository.ts",
+        "src/lib/learning/active-time.ts",
+        "tests/learning-storage.test.ts",
+        "src/hooks/useWords.ts",
+        "src/lib/spaced-repetition.ts",
+        "tests/data-contracts.test.ts"
+      ],
+      "plannedPaths": [
+        "src/lib/reading/types.ts",
+        "src/lib/reading/schema.ts",
+        "src/lib/reading/blocks.ts",
+        "src/services/readingLearningStorage.ts",
+        "tests/reading-storage.test.ts"
+      ],
+      "checks": [
+        "DATA",
+        "PROGRESS",
+        "GENERATION"
+      ],
+      "acceptanceIds": [
+        "AC01-1",
+        "AC01-2",
+        "AC01-3",
+        "AC01-4"
+      ],
+      "evidence": [],
+      "note": "Target not implemented; claim after direct implementation instruction."
+    },
+    {
+      "id": "RDR-02",
+      "title": "Setup và tạo bài nhất quán",
+      "phase": 1,
+      "status": "pending",
+      "owner": null,
+      "dependsOn": [
+        "RDR-01"
+      ],
+      "packet": "tasks/RDR-02.md",
+      "contracts": [
+        "scope.md",
+        "ui-audio-contract.md",
+        "learning-contract.md",
+        "api-contract.md",
+        "data-contract.md",
+        "validation.md"
+      ],
+      "sourcePaths": [
+        "src/app/reading/practice-reading/page.tsx",
+        "src/components/reading/ArticleReader.tsx",
+        "src/types/reading.ts",
+        "src/services/readingStorage.ts",
+        "src/app/api/reading/generate/route.ts",
+        "src/lib/reading-response.ts",
+        "src/lib/learning/provider.server.ts",
+        "tests/reading-response.test.ts"
+      ],
+      "plannedPaths": [
+        "src/lib/reading/spec.ts",
+        "src/lib/reading/curated.ts",
+        "src/hooks/useReadingGeneration.ts",
+        "src/components/reading/ReadingSetup.tsx",
+        "tests/reading-generation.test.ts"
+      ],
+      "checks": [
+        "PROVIDER",
+        "GENERATION",
+        "DATA",
+        "UI"
+      ],
+      "acceptanceIds": [
+        "AC02-1",
+        "AC02-2",
+        "AC02-3",
+        "AC02-4"
+      ],
+      "evidence": [],
+      "note": "Target not implemented; claim after direct implementation instruction."
+    },
+    {
+      "id": "RDR-03",
+      "title": "Reader tập trung, bookmark và completion",
+      "phase": 1,
+      "status": "pending",
+      "owner": null,
+      "dependsOn": [
+        "RDR-02"
+      ],
+      "packet": "tasks/RDR-03.md",
+      "contracts": [
+        "ui-audio-contract.md",
+        "learning-contract.md",
+        "data-contract.md",
+        "source-map.md",
+        "validation.md"
+      ],
+      "sourcePaths": [
+        "src/app/reading/practice-reading/page.tsx",
+        "src/components/reading/ArticleReader.tsx",
+        "src/types/reading.ts",
+        "src/services/readingStorage.ts",
+        "src/components/reading/article/ReaderControls.tsx",
+        "src/components/reading/article/WordItem.tsx",
+        "src/components/reading/article/WordTooltip.tsx",
+        "src/components/manga/FloatingPami.tsx",
+        "src/components/manga/KawaiiSound.ts",
+        "src/services/tts/index.ts",
+        "src/app/reading/today-news/page.tsx"
+      ],
+      "plannedPaths": [
+        "src/components/reading/ReadingWorkspace.tsx",
+        "src/hooks/useReadingSession.ts",
+        "tests/e2e/reading-learning.spec.ts"
+      ],
+      "checks": [
+        "UI",
+        "AUDIO",
+        "DATA",
+        "FLOW"
+      ],
+      "acceptanceIds": [
+        "AC03-1",
+        "AC03-2",
+        "AC03-3",
+        "AC03-4"
+      ],
+      "evidence": [],
+      "note": "Target not implemented; claim after direct implementation instruction."
+    },
+    {
+      "id": "RDR-04",
+      "title": "Trợ giúp đọc độc lập audio",
+      "phase": 2,
+      "status": "pending",
+      "owner": null,
+      "dependsOn": [
+        "RDR-03"
+      ],
+      "packet": "tasks/RDR-04.md",
+      "contracts": [
+        "ui-audio-contract.md",
+        "learning-contract.md",
+        "api-contract.md",
+        "data-contract.md",
+        "validation.md"
+      ],
+      "sourcePaths": [
+        "src/app/reading/practice-reading/page.tsx",
+        "src/components/reading/ArticleReader.tsx",
+        "src/types/reading.ts",
+        "src/services/readingStorage.ts",
+        "src/hooks/useParagraphTranslation.ts",
+        "src/app/api/translate/route.ts",
+        "src/lib/translation-response.ts",
+        "src/services/translation.ts",
+        "tests/reading-translation.test.ts"
+      ],
+      "plannedPaths": [
+        "src/app/api/reading/assist/route.ts",
+        "src/components/reading/ReadingAssistance.tsx"
+      ],
+      "checks": [
+        "PROVIDER",
+        "UI",
+        "AUDIO",
+        "PROGRESS"
+      ],
+      "acceptanceIds": [
+        "AC04-1",
+        "AC04-2",
+        "AC04-3"
+      ],
+      "evidence": [],
+      "note": "Target not implemented; claim after direct implementation instruction."
+    },
+    {
+      "id": "RDR-05",
+      "title": "Quiz có dẫn chứng và điểm trung thực",
+      "phase": 2,
+      "status": "pending",
+      "owner": null,
+      "dependsOn": [
+        "RDR-04"
+      ],
+      "packet": "tasks/RDR-05.md",
+      "contracts": [
+        "learning-contract.md",
+        "api-contract.md",
+        "data-contract.md",
+        "ui-audio-contract.md",
+        "validation.md"
+      ],
+      "sourcePaths": [
+        "src/app/reading/practice-reading/page.tsx",
+        "src/components/reading/ArticleReader.tsx",
+        "src/types/reading.ts",
+        "src/services/readingStorage.ts",
+        "src/app/api/reading/generate/route.ts",
+        "src/lib/reading-response.ts",
+        "src/lib/learning/provider.server.ts",
+        "tests/reading-response.test.ts",
+        "src/services/storage.ts",
+        "src/services/dataTransfer.ts",
+        "src/lib/backup.ts",
+        "src/types/index.ts"
+      ],
+      "plannedPaths": [
+        "src/app/api/reading/questions/route.ts",
+        "src/lib/reading/grade.ts",
+        "src/components/reading/ReadingComprehension.tsx",
+        "tests/reading-questions.test.ts",
+        "tests/reading-learning.test.ts"
+      ],
+      "checks": [
+        "PROVIDER",
+        "GENERATION",
+        "DATA",
+        "PROGRESS",
+        "FLOW"
+      ],
+      "acceptanceIds": [
+        "AC05-1",
+        "AC05-2",
+        "AC05-3",
+        "AC05-4"
+      ],
+      "evidence": [],
+      "note": "Target not implemented; claim after direct implementation instruction."
+    },
+    {
+      "id": "RDR-06",
+      "title": "Ôn điền từ và summary hoàn chỉnh",
+      "phase": 2,
+      "status": "pending",
+      "owner": null,
+      "dependsOn": [
+        "RDR-05"
+      ],
+      "packet": "tasks/RDR-06.md",
+      "contracts": [
+        "learning-contract.md",
+        "ui-audio-contract.md",
+        "data-contract.md",
+        "validation.md"
+      ],
+      "sourcePaths": [
+        "src/app/reading/practice-reading/page.tsx",
+        "src/components/reading/ArticleReader.tsx",
+        "src/types/reading.ts",
+        "src/services/readingStorage.ts",
+        "src/components/reading/article/ReaderControls.tsx",
+        "src/components/reading/article/WordItem.tsx",
+        "src/components/reading/article/WordTooltip.tsx",
+        "src/components/manga/FloatingPami.tsx",
+        "src/components/manga/KawaiiSound.ts",
+        "src/services/tts/index.ts",
+        "src/app/reading/today-news/page.tsx"
+      ],
+      "plannedPaths": [
+        "src/components/reading/ReadingSummary.tsx"
+      ],
+      "checks": [
+        "UI",
+        "AUDIO",
+        "PROGRESS",
+        "DATA"
+      ],
+      "acceptanceIds": [
+        "AC06-1",
+        "AC06-2",
+        "AC06-3"
+      ],
+      "evidence": [],
+      "note": "Target not implemented; claim after direct implementation instruction."
+    },
+    {
+      "id": "RDR-07",
+      "title": "Lưu ngữ cảnh từ/cụm và ôn nhẹ",
+      "phase": 3,
+      "status": "pending",
+      "owner": null,
+      "dependsOn": [
+        "RDR-06"
+      ],
+      "packet": "tasks/RDR-07.md",
+      "contracts": [
+        "learning-contract.md",
+        "data-contract.md",
+        "ui-audio-contract.md",
+        "validation.md"
+      ],
+      "sourcePaths": [
+        "src/app/reading/practice-reading/page.tsx",
+        "src/components/reading/ArticleReader.tsx",
+        "src/types/reading.ts",
+        "src/services/readingStorage.ts",
+        "src/services/storage.ts",
+        "src/services/dataTransfer.ts",
+        "src/lib/backup.ts",
+        "src/types/index.ts",
+        "src/hooks/useWords.ts",
+        "src/lib/spaced-repetition.ts",
+        "tests/data-contracts.test.ts"
+      ],
+      "plannedPaths": [
+        "src/components/reading/ReadingReview.tsx"
+      ],
+      "checks": [
+        "DATA",
+        "PROGRESS",
+        "UI"
+      ],
+      "acceptanceIds": [
+        "AC07-1",
+        "AC07-2",
+        "AC07-3",
+        "AC07-4"
+      ],
+      "evidence": [],
+      "note": "Target not implemented; claim after direct implementation instruction."
+    },
+    {
+      "id": "RDR-08",
+      "title": "Tiến bộ và gợi ý bài tiếp",
+      "phase": 3,
+      "status": "pending",
+      "owner": null,
+      "dependsOn": [
+        "RDR-07"
+      ],
+      "packet": "tasks/RDR-08.md",
+      "contracts": [
+        "learning-contract.md",
+        "data-contract.md",
+        "ui-audio-contract.md",
+        "validation.md"
+      ],
+      "sourcePaths": [
+        "src/app/reading/practice-reading/page.tsx",
+        "src/components/reading/ArticleReader.tsx",
+        "src/types/reading.ts",
+        "src/services/readingStorage.ts",
+        "src/lib/learning/types.ts",
+        "src/lib/learning/repository.ts",
+        "src/lib/learning/active-time.ts",
+        "tests/learning-storage.test.ts"
+      ],
+      "plannedPaths": [
+        "src/lib/reading/recommendations.ts",
+        "tests/reading-progress.test.ts"
+      ],
+      "checks": [
+        "PROGRESS",
+        "DATA",
+        "UI"
+      ],
+      "acceptanceIds": [
+        "AC08-1",
+        "AC08-2",
+        "AC08-3",
+        "AC08-4"
+      ],
+      "evidence": [],
+      "note": "Target not implemented; claim after direct implementation instruction."
+    },
+    {
+      "id": "RDR-09",
+      "title": "Tích hợp, nghiệm thu local và bàn giao",
+      "phase": 3,
+      "status": "pending",
+      "owner": null,
+      "dependsOn": [
+        "RDR-08"
+      ],
+      "packet": "tasks/RDR-09.md",
+      "contracts": [
+        "validation.md",
+        "scope.md",
+        "data-contract.md",
+        "source-map.md"
+      ],
+      "sourcePaths": [
+        "src/app/reading/practice-reading/page.tsx",
+        "src/components/reading/ArticleReader.tsx",
+        "src/types/reading.ts",
+        "src/services/readingStorage.ts",
+        "src/services/storage.ts",
+        "src/services/dataTransfer.ts",
+        "src/lib/backup.ts",
+        "src/types/index.ts",
+        "src/app/api/reading/generate/route.ts",
+        "src/lib/reading-response.ts",
+        "src/lib/learning/provider.server.ts",
+        "tests/reading-response.test.ts",
+        "src/components/reading/article/ReaderControls.tsx",
+        "src/components/reading/article/WordItem.tsx",
+        "src/components/reading/article/WordTooltip.tsx",
+        "src/components/manga/FloatingPami.tsx",
+        "src/components/manga/KawaiiSound.ts",
+        "src/services/tts/index.ts",
+        "src/app/reading/today-news/page.tsx",
+        "package.json",
+        "package-lock.json",
+        "playwright.config.ts"
+      ],
+      "plannedPaths": [
+        "docs/work/reading-learning-upgrade/release-notes.md",
+        "docs/work/reading-learning-upgrade/manual-test.md"
+      ],
+      "checks": [
+        "RELEASE",
+        "FLOW",
+        "UI",
+        "AUDIO",
+        "DATA",
+        "PROGRESS",
+        "PERF"
+      ],
+      "acceptanceIds": [
+        "AC09-1",
+        "AC09-2",
+        "AC09-3",
+        "AC09-4"
+      ],
+      "evidence": [],
+      "note": "Target not implemented; claim after direct implementation instruction."
+    },
+    {
+      "id": "RDR-X1",
+      "title": "Live provider và thiết bị (acceptance riêng)",
+      "phase": "external",
+      "status": "deferred",
+      "owner": null,
+      "dependsOn": [
+        "RDR-09"
+      ],
+      "packet": "tasks/RDR-X1.md",
+      "contracts": [
+        "validation.md",
+        "api-contract.md",
+        "ui-audio-contract.md"
+      ],
+      "sourcePaths": [
+        "src/app/api/reading/generate/route.ts",
+        "src/lib/reading-response.ts",
+        "src/lib/learning/provider.server.ts",
+        "tests/reading-response.test.ts",
+        "src/components/reading/article/ReaderControls.tsx",
+        "src/components/reading/article/WordItem.tsx",
+        "src/components/reading/article/WordTooltip.tsx",
+        "src/components/manga/FloatingPami.tsx",
+        "src/components/manga/KawaiiSound.ts",
+        "src/services/tts/index.ts",
+        "src/app/reading/today-news/page.tsx"
+      ],
+      "plannedPaths": [],
+      "checks": [
+        "PROVIDER",
+        "UI",
+        "AUDIO",
+        "PERF"
+      ],
+      "acceptanceIds": [
+        "ACX1-1",
+        "ACX1-2",
+        "ACX1-3"
+      ],
+      "evidence": [],
+      "note": "Optional external acceptance, not a dependency of local core completion."
+    }
+  ]
+}

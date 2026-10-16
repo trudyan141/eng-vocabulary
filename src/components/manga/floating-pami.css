@@ -1,17 +1,207 @@
-/* Each tap gets a distinct pose and a short, finite gesture. */
-.floating-pami-message{width:min(280px,calc(100vw - 24px));white-space:normal;overflow-wrap:anywhere;line-height:1.65}.floating-pami-message.below{bottom:auto;top:100%;margin-top:8px}.pami-sound-status{display:block;border-top:1px solid var(--line);padding-top:6px;margin-top:8px;font-size:12px;color:var(--muted)}
-.floating-pami[data-mood=hover]:not(.dragging) .pami-sprite{animation:pami-tap-wave .65s ease-out both}
-.floating-pami[data-mood=love]:not(.dragging) .pami-sprite{animation:pami-tap-hop .55s ease-out both}
-.floating-pami[data-mood=thinking]:not(.dragging) .pami-sprite{animation:pami-tap-tilt .7s ease-in-out both}
-.floating-pami[data-mood=listening]:not(.dragging) .pami-sprite{animation:pami-tap-listen .75s ease-in-out both}
-.floating-pami[data-mood=complete]:not(.dragging) .pami-sprite{animation:pami-tap-cheer .8s ease-out both}
-.floating-pami[data-mood=reminder]:not(.dragging) .pami-sprite{animation:pami-tap-stretch .8s ease-in-out both}
-.floating-pami.dragging .pami-sprite{animation:none}
-@keyframes pami-tap-wave{0%,100%{transform:rotate(0)}25%{transform:rotate(-9deg)}65%{transform:rotate(9deg)}}
-@keyframes pami-tap-hop{0%,100%{transform:translateY(0)}40%{transform:translateY(-12px) rotate(-5deg)}75%{transform:translateY(-4px)}}
-@keyframes pami-tap-tilt{0%,100%{transform:rotate(0)}50%{transform:rotate(12deg) translateX(3px)}}
-@keyframes pami-tap-listen{0%,100%{transform:rotate(0)}35%{transform:rotate(-12deg)}70%{transform:rotate(-5deg) translateY(-4px)}}
-@keyframes pami-tap-cheer{0%,100%{transform:translateY(0) scale(1)}30%{transform:translateY(-14px) scale(1.06)}65%{transform:translateY(-6px) rotate(8deg)}}
-@keyframes pami-tap-stretch{0%,100%{transform:scale(1)}50%{transform:scale(.95,1.06) translateY(-5px)}}
-@media(prefers-reduced-motion:reduce){.floating-pami .pami-sprite{animation:none!important}}
-:root[data-motion=reduced] .floating-pami .pami-sprite{animation:none!important}
+@layer app-components {
+  .floating-pami {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 104px;
+    height: 156px;
+    z-index: 45;
+    pointer-events: none;
+    contain: layout;
+    will-change: transform;
+  }
+  .floating-pami-drag {
+    display: block;
+    width: 104px;
+    height: 104px;
+    padding: 0;
+    border: 0;
+    background: none;
+    border-radius: 28px;
+    cursor: grab;
+    touch-action: none;
+    pointer-events: auto;
+  }
+  .floating-pami-drag .pami {
+    width: 104px;
+    pointer-events: none;
+  }
+  .floating-pami.dragging .floating-pami-drag {
+    cursor: grabbing;
+  }
+  .floating-pami-options {
+    display: grid;
+    place-items: center;
+    position: absolute;
+    right: 30px;
+    bottom: 0;
+    min-width: 44px;
+    min-height: 44px;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--accent);
+    pointer-events: auto;
+  }
+  .floating-pami-message {
+    position: absolute;
+    bottom: 100%;
+    right: 0;
+    padding: 12px 15px;
+    border: 2px solid var(--line-strong);
+    border-radius: 18px 18px 4px 18px;
+    box-shadow: var(--shadow);
+    background: var(--surface);
+    color: var(--foreground);
+    font-size: 14px;
+    pointer-events: none;
+    width: min(280px,calc(100vw - 24px));
+    white-space: normal;
+    overflow-wrap: anywhere;
+    line-height: 1.65;
+  }
+  .floating-pami-message.align-left {
+    right: auto;
+    left: 0;
+  }
+  .floating-pami-menu {
+    position: absolute;
+    bottom: 0;
+    right: 0;
+    width: 210px;
+    padding: 8px;
+    background: var(--surface);
+    border: 2px solid var(--line-strong);
+    border-radius: 16px;
+    box-shadow: var(--shadow);
+    pointer-events: auto;
+    max-height: calc(100dvh - 32px);
+    overflow-y: auto;
+  }
+  .floating-pami-menu button {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    min-height: 44px;
+    width: 100%;
+    padding: 8px;
+    color: var(--accent);
+    font-size: 14px;
+    border-radius: 10px;
+  }
+  .floating-pami-menu button:hover {
+    background: var(--panel);
+  }
+  .floating-pami[data-mood=hover]:not(.dragging) .pami-sprite {
+    animation: pami-tap-wave .65s ease-out both;
+  }
+  .floating-pami-message.below {
+    bottom: auto;
+    top: 100%;
+    margin-top: 8px;
+  }
+  .pami-sound-status {
+    display: block;
+    border-top: 1px solid var(--line);
+    padding-top: 6px;
+    margin-top: 8px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .floating-pami[data-mood=love]:not(.dragging) .pami-sprite {
+    animation: pami-tap-hop .55s ease-out both;
+  }
+  .floating-pami[data-mood=thinking]:not(.dragging) .pami-sprite {
+    animation: pami-tap-tilt .7s ease-in-out both;
+  }
+  .floating-pami[data-mood=listening]:not(.dragging) .pami-sprite {
+    animation: pami-tap-listen .75s ease-in-out both;
+  }
+  .floating-pami[data-mood=complete]:not(.dragging) .pami-sprite {
+    animation: pami-tap-cheer .8s ease-out both;
+  }
+  .floating-pami[data-mood=reminder]:not(.dragging) .pami-sprite {
+    animation: pami-tap-stretch .8s ease-in-out both;
+  }
+  .floating-pami.dragging .pami-sprite {
+    animation: none;
+  }
+  @keyframes pami-tap-wave {
+    0%,100% {
+      transform: rotate(0);
+    }
+    25% {
+      transform: rotate(-9deg);
+    }
+    65% {
+      transform: rotate(9deg);
+    }
+  }
+  @keyframes pami-tap-hop {
+    0%,100% {
+      transform: translateY(0);
+    }
+    40% {
+      transform: translateY(-12px) rotate(-5deg);
+    }
+    75% {
+      transform: translateY(-4px);
+    }
+  }
+  @keyframes pami-tap-tilt {
+    0%,100% {
+      transform: rotate(0);
+    }
+    50% {
+      transform: rotate(12deg) translateX(3px);
+    }
+  }
+  @keyframes pami-tap-listen {
+    0%,100% {
+      transform: rotate(0);
+    }
+    35% {
+      transform: rotate(-12deg);
+    }
+    70% {
+      transform: rotate(-5deg) translateY(-4px);
+    }
+  }
+  @keyframes pami-tap-cheer {
+    0%,100% {
+      transform: translateY(0) scale(1);
+    }
+    30% {
+      transform: translateY(-14px) scale(1.06);
+    }
+    65% {
+      transform: translateY(-6px) rotate(8deg);
+    }
+  }
+  @keyframes pami-tap-stretch {
+    0%,100% {
+      transform: scale(1);
+    }
+    50% {
+      transform: scale(.95,1.06) translateY(-5px);
+    }
+  }
+  .floating-pami-menu.align-left {
+    left: 0;
+    right: auto;
+  }
+  .floating-pami-menu.below {
+    top: 100%;
+    bottom: auto;
+  }
+}
+@layer app-states {
+  @media (prefers-reduced-motion:reduce) {
+    .floating-pami .pami-sprite {
+      animation: none;
+    }
+  }
+  :root[data-motion=reduced] .floating-pami .pami-sprite {
+    animation: none;
+  }
+}

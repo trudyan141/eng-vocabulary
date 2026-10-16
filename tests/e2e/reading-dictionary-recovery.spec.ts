@@ -7,7 +7,7 @@ async function openAdventure(page: import('@playwright/test').Page) {
     localStorage.setItem('reading_stories', JSON.stringify([record]));
     localStorage.setItem('story_recovery-fixture', JSON.stringify(record));
   });
-  await page.route('**/api.mymemory.translated.net/**', route => route.fulfill({ status: 503, body: 'Synthetic optional translation failure' }));
+  await page.route('**/api/translate', route => route.fulfill({ status: 503, body: 'Synthetic optional translation failure' }));
   await page.goto('/reading/practice-reading');
   if (await page.getByTitle('History', { exact: true }).isVisible()) await page.getByTitle('History', { exact: true }).click();
   await page.getByRole('button', { name: /Synthetic dictionary recovery/ }).click();

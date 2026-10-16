@@ -1,0 +1,69 @@
+import { test, beforeEach, afterEach } from 'node:test';
+import assert from 'node:assert/strict';
+import { rankBrowserVoices, findBrowserVoice } from '../src/lib/browser-voices';
+import * as browser from '../src/services/tts/browser';
+
+const standard = { name: 'Samantha', voiceURI: 'device:samantha', lang: 'en-US', default: true, localService: true };
+const enhanced = { name: 'English Premium', voiceURI: 'device:premium', lang: 'en-US', default: false, localService: true };
+let voices: SpeechSynthesisVoice[] = [];
+const events = new EventTarget();
+let calls = 0;
+let last: SpeechSynthesisUtterance;
+class Utterance { constructor(public text: string) {} }
+const synthesis = {
+  getVoices: () => voices,
+  addEventListener: events.addEventListener.bind(events),
+  removeEventListener: events.removeEventListener.bind(events),
+  speak: (u: SpeechSynthesisUtterance) => { calls++; last = u; },
+  cancel() {},
+};
+Object.defineProperty(globalThis, 'window', { value: { speechSynthesis: synthesis }, configurable: true });
+Object.defineProperty(globalThis, 'SpeechSynthesisUtterance', { value: Utterance, configurable: true });
+beforeEach(() => { voices = []; calls = 0; });
+afterEach(() => browser.cancel());
+
+test('browser ranking excludes novelty, respects enhanced labels and ignores provider branding', () => {
+  const result = rankBrowserVoices([standard, enhanced, { ...standard, name: 'Google Nova', default: false }, { ...standard, name: 'Bad News' }]);
+  assert.equal(result[0], enhanced);
+  assert.equal(result[1], standard);
+  assert.equal(result.length, 3);
+  assert.equal(findBrowserVoice(result, 'device:samantha'), standard);
+  assert.equal(findBrowserVoice(result, 'samantha'), standard);
+});
+
+test('voice enumeration and automatic speech use the same delayed device catalogue', async () => {
+  const catalogue = browser.getVoices();
+  const speech = browser.speak('Synthetic English sample');
+  assert.equal(calls, 0);
+  voices = [standard, enhanced] as SpeechSynthesisVoice[];
+  events.dispatchEvent(new Event('voiceschanged'));
+  const choices = await catalogue;
+  await Promise.resolve();
+  assert.equal(choices[0].id, enhanced.voiceURI);
+  assert.equal(choices[0].localService, true);
+  assert.equal(choices[0].enhancedLabel, true);
+  assert.equal(last.voice, enhanced);
+  last.onend?.(new Event('end') as SpeechSynthesisEvent);
+  await speech;
+});
+
+test('cancel while waiting for voices prevents a late catalogue from speaking', async () => {
+  const speech = browser.speak('Cancelled sample');
+  const rejected = assert.rejects(speech, { name: 'AbortError' });
+  browser.cancel();
+  voices = [enhanced] as SpeechSynthesisVoice[];
+  events.dispatchEvent(new Event('voiceschanged'));
+  await rejected;
+  await Promise.resolve();
+  assert.equal(calls, 0);
+});
+
+test('explicit legacy selection remains honored and missing selection does not silently switch', async () => {
+  voices = [enhanced, standard] as SpeechSynthesisVoice[];
+  const speech = browser.speak('Saved selection sample', { voiceId: 'Samantha' }, undefined, true);
+  assert.equal(last.voice, standard);
+  last.onend?.(new Event('end') as SpeechSynthesisEvent);
+  await speech;
+  await assert.rejects(browser.speak('Missing selection sample', { voiceId: 'Missing voice' }, undefined, true), /Settings/);
+  assert.equal(calls, 1);
+});

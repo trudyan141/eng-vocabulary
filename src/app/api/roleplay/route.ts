@@ -109,6 +109,12 @@ function getTwoStepsLevel(mode: RoleplayMode, current: CEFRLevel | number): stri
 async function callGemini(apiKey:string,modelName:string,signal:AbortSignal,userPrompt:string,action:RoleplayAPIRequest['action']):Promise<string>{
  const data = await generateJSON(userPrompt,apiKey,signal,roleplayResponseSchema(action),45000,modelName,SYSTEM_PROMPT);
  validateRoleplayResponse(data, action);
+ // Compatibility actions receive text only. Never expose fabricated acoustic/proficiency scores.
+ if(data && typeof data === 'object' && 'assessment' in data && data.assessment && typeof data.assessment === 'object') {
+   const assessment = data.assessment as Record<string, unknown>;
+   delete assessment.pronunciationLevel; delete assessment.estimatedCEFR; delete assessment.estimatedIELTS;
+   assessment.pronunciationNotes = 'Chưa đánh giá phát âm: không có âm thanh gốc.';
+ }
  return JSON.stringify(data);
 }
 
@@ -315,6 +321,7 @@ async function handleContinueOpinion(
     conversationHistory: { role: 'user' | 'ai'; content: string }[];
     lastUserMessage: string;
     speechScore?: number;
+    intent?: 'retry' | 'answer' | 'followup';
   }, modelName:string, signal:AbortSignal
 ): Promise<NextResponse> {
   const lastUserMsgClean = sanitizeUserInput(body.lastUserMessage);
@@ -322,7 +329,7 @@ async function handleContinueOpinion(
   const levelDesc = getLevelDescription(body.mode, body.targetLevel);
 
   // Check for "Try Again" intent (short affirmative response)
-  const isRetryIntent = /^(yes|sure|try again|ok|okay|please do|i want to|one more time)/i.test(lastUserMsgClean) && lastUserMsgClean.length < 50;
+  const isRetryIntent = body.intent === 'retry';
 
   if (isRetryIntent) {
     return NextResponse.json({
@@ -337,7 +344,7 @@ ${context}
 TARGET LEVEL: ${body.targetLevel} (${levelDesc})
 
 USER MESSAGE: "${lastUserMsgClean}"
-${body.speechScore !== undefined ? `USER SPEECH CONFIDENCE: ${(body.speechScore * 100).toFixed(1)}% (Use this to evaluate Pronunciation clarity. <80% = Unclear, >90% = Clear)` : 'USER INPUT TYPE: Text (Pronunciation Not Applicable)'}
+USER INPUT TYPE: confirmed text only. No original audio is available. ASR confidence is not pronunciation. Never estimate pronunciation, accent or acoustic fluency. Omit proficiency estimates from this isolated sample.
 
 TASK:
 1. Analyze user's answer to the opinion question.
@@ -358,7 +365,7 @@ OUTPUT JSON SCHEMA:
   "assessment": {
     "estimatedCEFR": "string (A1-C2 based on this message)",
     "estimatedIELTS": number (4.0-9.0 based on this message),
-    "pronunciationLevel": "string|number",
+    "pronunciationLevel": "N/A",
     "vocabularyLevel": "string|number",
     "phrasesLevel": "string|number",
     "pronunciationNotes": "string (Actionable advice)",
@@ -403,7 +410,7 @@ NEXT QUESTION: "${body.nextQuestion || 'NONE - Session End'}"
 TARGET LEVEL: ${body.targetLevel} (${levelDesc})
 
 USER MESSAGE: "${lastUserMsgClean}"
-${body.speechScore !== undefined ? `USER SPEECH CONFIDENCE: ${(body.speechScore * 100).toFixed(1)}% (Use this to evaluate Pronunciation clarity. <80% = Unclear, >90% = Clear)` : 'USER INPUT TYPE: Text (Pronunciation Not Applicable)'}
+USER INPUT TYPE: confirmed text only. No original audio is available. ASR confidence is not pronunciation. Never estimate pronunciation, accent or acoustic fluency. Omit proficiency estimates from this isolated sample.
 
 TASK:
 1. Acknowledge the user's intent.
@@ -429,7 +436,7 @@ OUTPUT JSON SCHEMA:
   "assessment": {
     "estimatedCEFR": "string",
     "estimatedIELTS": number,
-    "pronunciationLevel": "string|number",
+    "pronunciationLevel": "N/A",
     "vocabularyLevel": "string|number",
     "phrasesLevel": "string|number",
     "pronunciationNotes": "string",
@@ -515,7 +522,7 @@ CONVERSATION SO FAR:
 ${historyText}
 
 USER'S LATEST MESSAGE: "${lastUserMessage}"
-${body.speechScore !== undefined ? `USER SPEECH CONFIDENCE: ${(body.speechScore * 100).toFixed(1)}% (Use this to evaluate Pronunciation clarity. <80% = Unclear, >90% = Clear)` : 'USER INPUT TYPE: Text (Pronunciation Not Applicable)'}
+USER INPUT TYPE: confirmed text only. No original audio is available. ASR confidence is not pronunciation. Never estimate pronunciation, accent or acoustic fluency. Omit proficiency estimates from this isolated sample.
 
 TASK: 
 1. Check if the user's message completes any PENDING objective
@@ -578,7 +585,7 @@ OUTPUT JSON SCHEMA:
   ] | null (only if user wants to continue),` : ''}
   "assessment": {
     ${assessmentFields},
-    "pronunciationLevel": "string|number (Estimate based on text/spelling)",
+    "pronunciationLevel": "N/A",
     "vocabularyLevel": "string|number",
     "phrasesLevel": "string|number",
     "pronunciationNotes": "string (Actionable advice)",

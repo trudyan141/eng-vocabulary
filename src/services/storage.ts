@@ -75,9 +75,12 @@ export async function getAllWords(): Promise<SavedWord[]> {
 
 export async function deleteWord(id: string): Promise<void> {
   const db = await getDB();
-  await db.delete('words', id);
-  // Also delete associated flashcard
-  await db.delete('flashcards', id);
+  const tx = db.transaction(['words', 'flashcards'], 'readwrite');
+  await Promise.all([
+    tx.objectStore('words').delete(id),
+    tx.objectStore('flashcards').delete(id),
+    tx.done,
+  ]);
 }
 
 // Flashcard operations
@@ -145,4 +148,37 @@ export async function saveSettings(settings: AppSettings): Promise<void> {
 export async function clearAudioCache(): Promise<void> {
   const db = await getDB();
   await db.clear('audioCache');
+}
+
+/** Enrich an existing record without replacing its examples or review schedule. */
+export async function enrichWordMeaning(word: string, meaning: string): Promise<void> {
+  if (!meaning.trim()) return;
+  const db = await getDB();
+  const tx = db.transaction('words', 'readwrite');
+  const existing = await tx.store.index('by-word').get(word.toLowerCase());
+  if (existing && !existing.vietnameseMeaning?.trim()) {
+    await tx.store.put({ ...existing, vietnameseMeaning: meaning, updatedAt: Date.now() });
+  }
+  await tx.done;
+}
+
+/** Fill missing dictionary phonetics/Vietnamese notes; preserve edits and deleted words. */
+export async function enrichWordVietnamese(id: string, details: Pick<Partial<SavedWord>, 'vietnameseMeaning' | 'vietnamesePronunciation' | 'stressNote' | 'ukIpa' | 'usIpa' | 'ukAudioUrl' | 'usAudioUrl'>): Promise<boolean> {
+  const db = await getDB();
+  const tx = db.transaction('words', 'readwrite');
+  const existing = await tx.store.get(id);
+  if (existing) {
+    const next = { ...existing };
+    for (const key of ['ukIpa', 'usIpa', 'ukAudioUrl', 'usAudioUrl'] as const) {
+      if (!existing[key]?.trim() && details[key]?.trim()) next[key] = details[key].trim();
+    }
+    if (!existing.vietnameseMeaning?.trim() && details.vietnameseMeaning?.trim()) next.vietnameseMeaning = details.vietnameseMeaning.trim();
+    if (!existing.vietnamesePronunciation?.trim() && details.vietnamesePronunciation?.trim()) {
+      next.vietnamesePronunciation = details.vietnamesePronunciation.trim();
+      if (details.stressNote?.trim()) next.stressNote = details.stressNote.trim();
+    }
+    await tx.store.put({ ...next, updatedAt: Date.now() });
+  }
+  await tx.done;
+  return Boolean(existing);
 }

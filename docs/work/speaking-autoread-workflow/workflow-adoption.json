@@ -1,0 +1,36 @@
+{
+  "request": "Apply approved workflow as default for future feature/bug work",
+  "date": "2026-10-16",
+  "head": "6900499c497f5a53ad85138feacafe1a4e6c3dce",
+  "inputs": {
+    "AGENTS.md": "9fdba5310caf20f685155644ee8421f44ff167a33c152302c493f30246bbcd62",
+    ".agents/skills/project-maintenance/SKILL.md": "b91599c733f719687046eb9ce0b1d52ba395721c93d6e869cc9ddd4803721bbf",
+    ".agents/skill-sources.json": "1496065f194cf2315b2c5ee04c0fb5417508d4e3acaf8b8f4c531575940f7682",
+    "docs/agents.md": "13f247de86de19b58e5e3efff26751dca9d36657d2d222e4ece0248c7aaefd28",
+    "docs/quy-trinh-lam-viec.md": "7ce2e5ede430fa1ff8141fa77cef8b55f6c361a278eb9b6a050b30c98dfc2033",
+    "docs/work/speaking-autoread-workflow/progress.md": "f56755c37d3365706a1a0a4d786f213abb8903a0d1a4d53bbd93feb4634c1870"
+  },
+  "checks": [
+    {
+      "command": "npm run check:docs",
+      "result": "pass: references/metadata, DAG/routes/bootstrap8494bytes,6workflow tests"
+    },
+    {
+      "command": "Node js-yaml metadata/reference validation",
+      "result": "pass: actual YAML parse, naming/frontmatter constraints, no placeholders, reference resolution"
+    },
+    {
+      "command": "git diff --check",
+      "result": "pass"
+    }
+  ],
+  "artifacts": {
+    ".local/speaking-autoread-workflow/adoption/docs.log": "f2f8f8ec64851ab9ee6b15ccc0b276bbe0b49eaf68b0cae264902d628df11a04",
+    ".local/speaking-autoread-workflow/adoption/metadata.log": "cbb8ebf154b5fbfbae1a211705bf182053247fcf52e3259c055bf629d8cde1aa"
+  },
+  "limits": [
+    "quick_validate.py unavailable because PyYAML missing in system and bundled Python; used already-installed js-yaml validation and repository docs validation without installing dependencies.",
+    "Docs/skill-only change; app build/tests not rerun. Prior runtime evidence applies only to unchanged matching runtime inputs; prior docs hashes superseded by this record.",
+    "No claim of execution by future sessions or another client; root rule and discoverable existing skill updated locally."
+  ]
+}

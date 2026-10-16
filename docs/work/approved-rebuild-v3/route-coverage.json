@@ -600,6 +600,32 @@
       "evidencePolicy": "Attach route+state-specific evidence to owner task; no independent status here. For dynamic routes choose real catalogue values."
     },
     {
+      "route": "/speaking/history",
+      "source": "src/app/speaking/history/page.tsx",
+      "ownerTask": "W4-SPEAK",
+      "dynamic": false,
+      "journey": "real catalogue/mode → speak/type/listen → history/score; denied mic/keyboard",
+      "requiredStates": [
+        "loading",
+        "empty",
+        "error",
+        "ready",
+        "keyboard/focus",
+        "saved/resume-or-not-applicable"
+      ],
+      "visualChecks": [
+        "320",
+        "390",
+        "430",
+        "768",
+        "desktop",
+        "palettes",
+        "dark/system",
+        "reduced-motion"
+      ],
+      "evidencePolicy": "Attach route+state-specific evidence to owner task; no independent status here. For dynamic routes choose real catalogue values."
+    },
+    {
       "route": "/vocabulary/flashcards",
       "source": "src/app/vocabulary/flashcards/page.tsx",
       "ownerTask": "W4-WORDS",

@@ -41,7 +41,7 @@ export default function Sidebar({
           {/* Header */}
           <div className="p-4 border-b border-line flex items-center justify-between">
             <h2 className="font-semibold text-ink">History</h2>
-            <button
+            <button data-intent="secondary"
               onClick={onClose}
               aria-label="Close history"
               className="p-1 text-muted hover:text-ink lg:hidden"
@@ -52,7 +52,7 @@ export default function Sidebar({
           
           {/* New Chat Button */}
           <div className="p-3">
-            <button
+            <button data-intent="primary"
               onClick={onNewSession}
               className="w-full flex items-center gap-2 px-4 py-3 bg-blue-600 hover:bg-blue-500 text-on-accent rounded-xl transition-colors"
             >
@@ -112,7 +112,7 @@ export default function Sidebar({
                         </span>
                       </div>
                     </div>
-                    <button
+                    <button data-intent="danger" aria-label="Xóa buổi này" title="Xóa buổi này"
                       onClick={(e) => onDeleteHistory(item.id, e)}
                       className="p-1 text-muted hover:text-danger opacity-100 lg:opacity-0 lg:group-hover:opacity-100 transition-opacity"
                     >

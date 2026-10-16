@@ -62,9 +62,9 @@ export default function ArticleHeader({
       
       {/* Title with TTS control */}
       <div className="flex items-start gap-2 group mb-4">
-        <button 
+        <button data-intent="ghost" data-tone="audio" aria-label={isTitleActive && !isPaused ? 'Tạm dừng đọc tiêu đề' : 'Nghe tiêu đề'}
           onClick={onTitleClick} 
-          className="flex-shrink-0 mt-2 text-accent hover:text-accent transition-colors"
+          className="icon-action flex-shrink-0 mt-1"
         >
           {isTitleActive && !isPaused ? <PauseCircle size={24} /> : <PlayCircle size={24} />}
         </button>

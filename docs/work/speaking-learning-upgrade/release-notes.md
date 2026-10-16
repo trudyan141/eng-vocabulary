@@ -1,0 +1,15 @@
+# Bản nâng cấp Speaking local
+
+Phần lõi đã có trong nhánh `feat/speaking-learning-upgrade`: Roleplay, Opinions và Your questions; giao diện chat hai bên, ô nhập neo dưới, icon/tooltip gọn; khôi phục câu/bản nháp, nhiều lần thử,2–3 cách trả lời mẫu theo lượt hiện tại, follow-up chủ động, chuyển câu local, tổng kết và buổi ôn liên kết bản gốc. Lịch sử bên trong coach có tìm kiếm, lọc, phân trang và xóa từng buổi với xác nhận. Giữ URL cũ và canonical storage; không reset dữ liệu.
+
+Mic bấm để nói, chèn tại con trỏ hoặc thay vùng chọn, xem/sửa chữ rồi gửi; không tự restart. Nút thu chuyển đỏ, có nhịp nhẹ và âm bắt đầu/kết thúc theo lựa chọn âm hiệu ứng; giảm chuyển động bỏ animation. Các ô thu ở Skills/Assessment/IPA dùng cùng tín hiệu. Nghe lại/chậm hơn/tự đọc opt-in dùng giọng và provider hiện có. Escape/đổi bài/tab nền/stop event hủy hoạt động cũ. Nhập chữ luôn có đường tiếp tục. Lưu tự động hiện trạng thái nhỏ; lỗi/xung đột mới hiện khung phục hồi. Backup giữ lần thử/draft và không xuất credentials; tab cũ không tự tạo lại buổi đã xóa.
+
+AI trả lời ngắn bằng luồng chữ hiện sớm, tách việc tạo gợi ý và chấm điểm. Có hướng dẫn sẽ tự chấm từng lượt; tự luyện/phỏng vấn chấm khi yêu cầu/cuối buổi. Góp ý ngay dưới câu người học và trước câu bot, có câu sửa/câu mẫu cao hơn một bước nhưng giữ ý. Bốn tiêu chí chấm cả câu ngắn hiểu được; chỉ bản chữ không hiểu được mới thiếu điểm. Nhãn độ khó câu mẫu không phải chứng nhận CEFR/IELTS; chưa chấm âm học từ bản chữ. Mục tiêu hoàn thành chuyển xanh và có toast xanh một lần. Toàn bộ bản dịch dùng Gemini đang chọn; nút chính/phụ/hoàn thành/cần ôn/xóa có màu theo chức năng và theme. Không thêm engine hay tự lưu bản ghi âm mới.
+
+Chưa nghiệm thu: độ chính xác speech với người nói thật; Safari/Android/bàn phím thực; tốc độ/chi phí before-after dịch vụ thật; chất lượng chấm đối chiếu giáo viên; tích hợp scorer âm thanh. Có adapter/fixture và bảng benchmark cho các bước này, chưa có provider được chọn. SPK-X1 realtime vẫn tùy chọn chưa làm. Ledger giữ partial cho các acceptance liên quan, không tuyên bố mọi cổng đã đạt.
+
+Xem [manual test](manual-test.md), [benchmark](provider-device-benchmark.md) và [evidence mới nhất](evidence/coaching-polish.json). Mọi thay đổi local, chưa commit/push/deploy/merge; main vẫn ở HEAD ban đầu.
+
+Latest UI correction after user review: conventional two-sided chat, anchored composer, compact context/voice menus and per-turn feedback; previous worksheet screenshots superseded. See [chat review](chat-ui-review.md) and [latest evidence](evidence/chat-ui.json).
+
+Latest user-directed layout: [Reading-style shell evidence](evidence/reading-shell.json). Lịch sử quay về thanh bên giống Reading, bộ lọc thu gọn ở trên, progress cards/xóa/phân trang giữ nguyên. Mobile mở bằng icon lịch sử, đóng bằng Escape hoặc nút X. Form tạo bài gọn với tab ba dạng và icon gửi trong ô nhập; back dạng mũi tên. Chat chỉ còn mic và Gửi/Hủy phản hồi cạnh input, không có Stop dư. Thao tác chọn buổi vẫn lưu nháp trước khi chuyển; xóa buổi hiện tại quay về form mới.

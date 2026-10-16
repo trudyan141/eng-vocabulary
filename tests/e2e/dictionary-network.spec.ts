@@ -4,7 +4,7 @@ test('direct dictionary result is usable without a Vercel response or optional t
   let proxyCalls = 0;
   await page.route('**/api/dictionary?**', route => { proxyCalls++;return route.fulfill({ status: 504, json: { error: 'Fixture proxy timeout' } }); });
   await page.route('https://api.dictionaryapi.dev/**', route => route.fulfill({ json: entry }));
-  await page.route('**/api.mymemory.translated.net/**', () => {});
+  await page.route('**/api/translate', () => {});
   await page.goto('/');
   await page.getByRole('combobox', { name: 'Look up an English word', exact: true }).fill('handsome');await page.getByRole('button', { name: 'Look up word', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'handsome', exact: true })).toBeVisible({ timeout: 2500 });
@@ -15,7 +15,7 @@ test('direct dictionary result is usable without a Vercel response or optional t
 test('a healthy server proxy wins while the browser connection stalls', async ({ page }) => {
   await page.route('https://api.dictionaryapi.dev/**', () => {});
   await page.route('**/api/dictionary?**', route => route.fulfill({ json: entry }));
-  await page.route('**/api.mymemory.translated.net/**', () => {});
+  await page.route('**/api/translate', () => {});
   await page.goto('/');
   await page.getByRole('combobox', { name: 'Look up an English word', exact: true }).fill('handsome');await page.getByRole('button', { name: 'Look up word', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'handsome', exact: true })).toBeVisible({ timeout: 2500 });

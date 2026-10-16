@@ -67,7 +67,7 @@ export default function MessageBubble({
           </div>
           
           {message.role === 'ai' && (
-            <button
+            <button data-intent="secondary"
               onClick={() => isSpeaking ? onStopSpeaking() : onSpeak(message.content)}
               className="mt-2 flex items-center gap-1 text-xs text-muted hover:text-ink transition-colors"
             >
@@ -137,7 +137,7 @@ function AssessmentCard({ assessment, isExpanded, mode, targetLevel, onToggle }:
 
   return (
     <div className="w-full bg-panel/60 border border-line/50 rounded-xl overflow-hidden">
-      <button
+      <button data-intent="secondary"
         onClick={onToggle}
         className="w-full px-4 py-3 flex items-center justify-between hover:bg-hover/30 transition-colors"
       >

@@ -6,6 +6,7 @@ import { Toaster } from "sonner";
 import SiteFooter from "@/components/SiteFooter";
 import Script from "next/script";
 import WebVitalsReporter from "@/components/WebVitalsReporter";
+import AudioPlaybackStatus from '@/components/ui/AudioPlaybackStatus';
 import SettingsProvider from "@/components/SettingsProvider";
 
 export const metadata: Metadata = {
@@ -135,11 +136,13 @@ export default function RootLayout({
         
         <SiteFooter />
         <FloatingPami />
+        <AudioPlaybackStatus />
 
 
-        <Toaster 
+        <Toaster richColors
           position="top-right"
           toastOptions={{
+            classNames:{success:'app-toast-success',error:'app-toast-danger',warning:'app-toast-warning',info:'app-toast-info'},
             style: {
               background: 'var(--surface)',
               border: '1px solid var(--line)',

@@ -10,5 +10,5 @@ export default function ChibiMascot({mood='idle',message,size='md',showBubble=tr
  const react=(m:MascotMood)=>{if(timer.current)clearTimeout(timer.current);setReaction(m);timer.current=setTimeout(()=>setReaction(null),2400)};
  const style={backgroundPosition:`${(frame%3)*50}% ${Math.floor(frame/3)*50}%`};
  const art=<span aria-hidden="true" className={`pami-sprite ${current==='love'||current==='correct'||current==='complete'?'pami-cheer':''}`} style={style}/>;
- return <div className={`pami pami-${size} ${className}`} data-mood={current}>{showBubble?<p className="pami-message" role="status">{copy}</p>:null}{interactive?<button type="button" className="pami-touch" aria-label="Chơi cùng Pami" onPointerEnter={()=>{if(mood==='idle')react('hover')}} onFocus={()=>{if(mood==='idle')react('hover')}} onClick={()=>{react('love');kawaiiSound.playPop();onBubbleClick?.()}}>{art}</button>:art}</div>;
+ return <div className={`pami pami-${size} ${className}`} data-mood={current}>{showBubble?<p className="pami-message" role="status">{copy}</p>:null}{interactive?<button data-intent="ghost" type="button" className="pami-touch" aria-label="Chơi cùng Pami" onPointerEnter={()=>{if(mood==='idle')react('hover')}} onFocus={()=>{if(mood==='idle')react('hover')}} onClick={()=>{react('love');kawaiiSound.playPop();onBubbleClick?.()}}>{art}</button>:art}</div>;
 }

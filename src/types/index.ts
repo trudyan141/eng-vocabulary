@@ -98,6 +98,9 @@ export interface VoiceConfig {
 }
 
 export interface Voice {
+  /** Browser catalogue metadata only; not a saved preference or quality guarantee. */
+  localService?: boolean;
+  enhancedLabel?: boolean;
   id: string;
   name: string;
   language: string;

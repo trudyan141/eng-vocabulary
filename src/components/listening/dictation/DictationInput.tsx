@@ -32,7 +32,7 @@ export default function DictationInput({
   return (
     <div className="space-y-4">
       <div className="flex items-center gap-3">
-        <button 
+        <button data-intent="primary"
           onClick={onTogglePlay} 
           className="w-12 h-12 flex items-center justify-center bg-blue-600 hover:bg-blue-500 rounded-full text-on-accent"
         >
@@ -105,7 +105,7 @@ export default function DictationInput({
       )}
 
       <div className="flex gap-3">
-        <button
+        <button data-intent="primary"
           onClick={onCheck}
           disabled={!userInput.trim()}
           className="flex-1 px-4 py-3 bg-blue-600 hover:bg-blue-500 disabled:bg-hover disabled:cursor-not-allowed text-on-accent rounded-lg font-medium transition-colors flex items-center justify-center gap-2"
@@ -113,7 +113,7 @@ export default function DictationInput({
           <Check size={18} />
           Check
         </button>
-        <button
+        <button data-intent="secondary"
           onClick={onSkip}
           disabled={isLastSegment}
           className="px-4 py-3 bg-hover hover:bg-gray-600 disabled:opacity-50 text-ink rounded-lg font-medium transition-colors flex items-center gap-2"

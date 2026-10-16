@@ -79,7 +79,7 @@ export default function SoundPage() {
       <div className="max-w-2xl mx-auto space-y-6">
         {/* Header */}
         <header className="flex items-center space-x-4">
-          <button 
+          <button data-intent="secondary"
             onClick={() => router.back()}
             className="p-2 hover:bg-panel rounded-lg transition-colors"
           >
@@ -108,7 +108,7 @@ export default function SoundPage() {
         {/* Play Sound Section */}
         <div className="bg-surface rounded-2xl p-6 flex flex-col items-center justify-center space-y-4">
            <span className="text-xl text-muted font-mono">/{sound.symbol}/</span>
-           <button 
+           <button data-intent="secondary"
              onClick={() => handleSpeak(sound!.ttsValue || sound!.symbol, 'main')}
              className="w-16 h-16 rounded-full bg-pink-500 flex items-center justify-center hover:bg-pink-600 transition-colors shadow-lg shadow-pink-500/20"
            >
@@ -149,7 +149,7 @@ export default function SoundPage() {
               const hasScore = !!scoreData;
 
               return (
-                <button
+                <button data-intent="secondary"
                   key={index}
                   onClick={() => setSelectedExample(example.word)}
                   className={`

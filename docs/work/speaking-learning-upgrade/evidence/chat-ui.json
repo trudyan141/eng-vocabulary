@@ -1,0 +1,95 @@
+{
+  "taskId": "SPK-04-chat-ui",
+  "date": "2026-10-16",
+  "result": "local UI implementation verified; user/physical keyboard acceptance pending",
+  "HEAD": "6900499c497f5a53ad85138feacafe1a4e6c3dce",
+  "branch": "feat/speaking-learning-upgrade",
+  "buildId": "tSbXEY3AKf9jgfqtm7-ri",
+  "runtime": "Node24.14.1/npm; production Next16.1.1 Turbopack; isolated Chrome desktop/mobile emulation",
+  "viewportWidths": [
+    320,
+    390,
+    430,
+    768,
+    1280
+  ],
+  "network": "Synthetic local fixtures only; no live credentials or learner profile",
+  "hashes": {
+    "src/components/roleplay/SpeakingWorkspace.tsx": "0b3054a48dd42f76a5ab5eceb1a77c111bf1fdd1975a4a5424b0c663b8e13135",
+    "src/components/roleplay/SpeakingChatTurn.tsx": "cb1fc6155adbd3888c92c7448c12cd20e407cb340bbb09e088bd33052c11e0b2",
+    "src/components/roleplay/speaking-workspace.css": "92a9faec9e0ca8fab732d2403d64205799ba7db2b236afabe27355175c24f143",
+    "src/hooks/useSpeakingChatViewport.ts": "5ad3dce6522ec5cb7c78850c4e0518e806b761c2fd7c9b645779c86ebb8c7f07",
+    "tests/e2e/speaking-learning.spec.ts": "8f6dc49ed0ef5f87e1d6cd8051caad46329dae7e99c086e5603f32f79d253cd0",
+    "tests/e2e/roleplay-crash.spec.ts": "0b2b96c7a53bb664d1d57bdc4ef4c4e2f7662bc5c39ed92789db2cedcf61f029",
+    "playwright.config.ts": "7000274b5ed449a7f83c8c3a00a72ca6d2df376df101d4b05451b2a507c3998f",
+    "tsconfig.json": "2ec12791b77c229a4e3258f627d489134227d5627145e72746c1e7bf787b57fd",
+    "package.json": "b502205d5c11bc9fa84f0a69206163fef164f0a7dc4f71efe587b1036456db92",
+    "package-lock.json": "76904d4991911d8b9f489c022a1bc618b5aa13940cab08049b3dec86b154996d"
+  },
+  "checks": [
+    {
+      "command": "npm run typecheck (including after removing generated build includes)",
+      "exitCode": 0,
+      "artifact": ".local/speaking-learning-upgrade/chat-ui/typecheck-clean.log"
+    },
+    {
+      "command": "npm run lint",
+      "exitCode": 0,
+      "artifact": ".local/speaking-learning-upgrade/chat-ui/lint-handoff.log"
+    },
+    {
+      "command": "npm test",
+      "exitCode": 0,
+      "result": "147 passed",
+      "artifact": ".local/speaking-learning-upgrade/chat-ui/unit.log"
+    },
+    {
+      "command": "NEXT_DIST_DIR=.next-speaking npm run build",
+      "exitCode": 0,
+      "artifact": ".local/speaking-learning-upgrade/chat-ui/build-handoff.log"
+    },
+    {
+      "command": "production speaking-learning/roleplay-crash/global-model-selection",
+      "exitCode": 0,
+      "result": "32 passed, final source and fixtures",
+      "artifact": ".local/speaking-learning-upgrade/chat-ui/e2e-handoff.log"
+    },
+    {
+      "command": "expanded Speaking/app browser suite before viewport clamp adjustment",
+      "exitCode": 1,
+      "result": "56 passed;2 locator failures after feedback disclosure; locator corrected and both rerun passed",
+      "artifact": ".local/speaking-learning-upgrade/chat-ui/e2e-final.log"
+    },
+    {
+      "command": "npm run check:docs",
+      "exitCode": 1,
+      "result": "Unrelated concurrent Reading packet missing links; no edits to that packet",
+      "artifact": ".local/speaking-learning-upgrade/chat-ui/docs-current.log"
+    },
+    {
+      "command": "git diff --check",
+      "exitCode": 0
+    }
+  ],
+  "acceptance": [
+    "AI left and learner right, compact context collapsed by default",
+    "AI message and entire composer/send button visible at responsive sizes, before and after sending",
+    "Independent transcript scroll, reading older messages preserved, latest-message button works",
+    "Feedback/hints/voice/history/navigation and all3 mode save/reload/backup remain usable",
+    "Source unchanged for API/domain/storage/audio provider; no new packages/model/provider"
+  ],
+  "screenshots": [
+    ".local/speaking-learning-upgrade/chat-ui/chat-mobile.png",
+    ".local/speaking-learning-upgrade/chat-ui/chat-desktop.png"
+  ],
+  "limits": [
+    "Physical Safari/Android/keyboard acceptance remains manual.",
+    "Live ASR/audio scorer/teacher/performance gates unchanged; no new claims.",
+    "Previous UI evidence input hashes superseded by this revision."
+  ],
+  "references": [
+    "https://www.assistant-ui.com/elements/thread",
+    "https://elements.ai-sdk.dev/components/conversation"
+  ],
+  "nextAction": "User review local chat and existing manual-test.md; no push/main change"
+}

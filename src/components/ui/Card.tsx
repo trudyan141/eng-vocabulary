@@ -16,6 +16,7 @@ export default function Card({ children, className = '', onClick, hoverable = fa
 
   return (
     <div
+      data-card="surface"
       onClick={onClick}
       onKeyDown={onClick ? (event) => {
         if (event.target === event.currentTarget && (event.key === 'Enter' || event.key === ' ')) {

@@ -101,7 +101,7 @@ export default function InstallPWA() {
             <li>Scroll down and tap <strong className="text-ink">&quot;Add to Home Screen&quot;</strong></li>
             <li>Tap <strong className="text-ink">&quot;Add&quot;</strong> to confirm</li>
           </ol>
-          <button
+          <button data-intent="secondary"
             onClick={() => setShowIOSInstructions(false)}
             className="text-xs text-accent hover:underline"
           >

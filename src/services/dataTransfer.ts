@@ -1,3 +1,4 @@
+import {speakingDeletionKey} from '@/services/speakingStorage';
 import { 
   getAllWords, 
   getAllFlashcards, 
@@ -69,11 +70,16 @@ function getAllSessions(): Record<string, RoleplaySession> {
           const id = key.replace(`${STORAGE_KEY}_`, '');
           sessions[id] = session;
         }
-      } catch (e) {
-        console.warn('Failed to parse session', key, e);
+      } catch {
+        console.warn('Failed to parse speaking session');
       }
     }
   }
+  // Some historical sessions existed only as the active snapshot. Include them without rewriting storage.
+  try {
+    const active = localStorage.getItem(STORAGE_KEY);
+    if(active) { const session = JSON.parse(active); if(session && typeof session.id === 'string' && !sessions[session.id]) sessions[session.id] = session; }
+  } catch { console.warn('Failed to parse active speaking session'); }
   return sessions;
 }
 
@@ -242,6 +248,7 @@ export async function importData(jsonContent: string): Promise<{ success: boolea
       // "ko làm mất data đang có" -> If I have a session, keep mine.
       if (!localStorage.getItem(key)) {
         localStorage.setItem(key, JSON.stringify(session));
+        localStorage.removeItem(speakingDeletionKey(id));
         newSessions++;
       }
     });
@@ -398,8 +405,8 @@ export async function importData(jsonContent: string): Promise<{ success: boolea
       message: `Imported successfully!\nAdded/Updated:\n- ${newHistoryItems} conversations\n- ${newSessions} roleplay sessions\n- ${newWords} words\n- ${newStories} reading stories\n- ${newDictationSessions} dictation sessions` 
     };
 
-  } catch (error) {
-    console.error('Import error:', error);
+  } catch {
+    console.error('Import failed');
     return { success: false, message: 'Failed to import data. Invalid file format.' };
   }
 }

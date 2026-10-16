@@ -1,7 +1,7 @@
 'use client';
 
 import PageHeader from '@/components/PageHeader';
-import { useState } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { SavedWord } from '@/types';
 import { useWords } from '@/hooks/useWords';
@@ -17,10 +17,14 @@ import IPAPracticeModal from '@/components/speaking/IPAPracticeModal';
 import { IpaSound } from '@/data/ipa-data';
 import { getWordScores, saveWordScore } from '@/services/wordPronunciation';
 import { useMemo } from 'react';
+import { translateWordToVietnamese } from '@/services/translation';
+import { getVietnamesePronunciation, getCachedPronunciation } from '@/services/pronunciation';
+import { enrichWordVietnamese } from '@/services/storage';
+import { loadWordPhonetics } from '@/services/word-phonetics';
 
 export default function MyWordsPage() {
   const router = useRouter();
-  const { words, loading, removeWord } = useWords();
+  const { words, loading, removeWord, refresh } = useWords();
   const { settings } = useSettings();
   const { speak, playUrl, isPlaying, isLoading } = useTTS();
   const [filter,setFilter]=useState(''),[page,setPage]=useState(0);
@@ -29,6 +33,58 @@ export default function MyWordsPage() {
   const [expandedWord, setExpandedWord] = useState<string | null>(null);
   const [practiceWord, setPracticeWord] = useState<SavedWord | null>(null);
   const [wordScores, setWordScores] = useState<Record<string, number>>({});
+
+  const [updatingWord, setUpdatingWord] = useState<string | null>(null);
+  const [updateErrors, setUpdateErrors] = useState<Record<string, string>>({});
+  const updateAbort = useRef<AbortController | null>(null);
+  useEffect(() => () => updateAbort.current?.abort(), []);
+
+  const updateIPA = async (word: SavedWord) => {
+    if (updateAbort.current) return;
+    const controller = new AbortController(); updateAbort.current = controller;
+    setUpdatingWord(word.id); setUpdateErrors(errors => ({...errors, [word.id]:''}));
+    try {
+      const phonetics = await loadWordPhonetics(word.word, settings, controller.signal, word);
+      if (controller.signal.aborted) return;
+      if (!await enrichWordVietnamese(word.id, phonetics)) throw new Error('Từ này đã được xóa khỏi sổ từ.');
+      await refresh();
+    } catch (error) {
+      if (!controller.signal.aborted) setUpdateErrors(errors => ({...errors,[word.id]:error instanceof Error ? error.message : 'Chưa tải được IPA.'}));
+    } finally {
+      if (!controller.signal.aborted) setUpdatingWord(null);
+      if (updateAbort.current === controller) updateAbort.current = null;
+    }
+  };
+
+  const updateVietnamese = async (word: SavedWord) => {
+    if (updateAbort.current) return;
+    const controller = new AbortController(); updateAbort.current = controller;
+    setUpdatingWord(word.id); setUpdateErrors(errors => ({...errors, [word.id]:''}));
+    try {
+      const [meaning, pronunciation] = await Promise.allSettled([
+        word.vietnameseMeaning?.trim() ? Promise.resolve(word.vietnameseMeaning) : translateWordToVietnamese(word.word, controller.signal, settings),
+        word.vietnamesePronunciation?.trim() ? Promise.resolve({vietnamesePronunciation:word.vietnamesePronunciation, stressNote:word.stressNote}) :
+          Promise.resolve(getCachedPronunciation(word.word)).then(cached => cached || getVietnamesePronunciation(word.word, word.ukIpa || word.usIpa, settings.geminiApiKey, controller.signal)),
+      ]);
+      if (controller.signal.aborted) return;
+      const details = {
+        vietnameseMeaning: meaning.status === 'fulfilled' ? meaning.value : undefined,
+        ...(pronunciation.status === 'fulfilled' ? pronunciation.value : undefined),
+      };
+      if (!details.vietnameseMeaning && !details.vietnamesePronunciation) throw new Error('Chưa tải được thông tin. Kiểm tra Gemini trong Cài đặt rồi thử lại.');
+      const persisted = await enrichWordVietnamese(word.id, details);
+      if (!persisted) throw new Error('Từ này đã được xóa khỏi sổ từ.');
+      await refresh();
+      if (!details.vietnameseMeaning?.trim() || !details.vietnamesePronunciation?.trim()) {
+        setUpdateErrors(errors => ({...errors, [word.id]:'Đã lưu phần tải được. Vẫn còn thông tin thiếu; bạn có thể cập nhật lại.'}));
+      } else toast.success('Đã cập nhật nghĩa và phát âm tiếng Việt');
+    } catch (error) {
+      if (!controller.signal.aborted) setUpdateErrors(errors => ({...errors, [word.id]:error instanceof Error ? error.message : 'Chưa cập nhật được. Hãy thử lại.'}));
+    } finally {
+      if (!controller.signal.aborted) setUpdatingWord(null);
+      if (updateAbort.current === controller) updateAbort.current = null;
+    }
+  };
 
   const persistedScores = useMemo(() => {
     const scores = getWordScores();
@@ -58,8 +114,12 @@ export default function MyWordsPage() {
 
   const handleDelete = async (id: string, word: string) => {
     if (confirm(`Delete "${word}" from your collection?`)) {
-      await removeWord(id);
-      toast.success(`"${word}" removed from collection`);
+      try {
+        await removeWord(id);
+        toast.success(`"${word}" removed from collection`);
+      } catch {
+        toast.error('Could not remove word. Your collection has not changed. Please try again.');
+      }
     }
   };
 
@@ -158,33 +218,43 @@ export default function MyWordsPage() {
                       />
                     </div>
                   </div>
-                  <div className="flex gap-2">
+                  <div className="saved-word-accents">
+                    <div className="saved-word-accent" data-accent="uk">
                     <SpeakerIcon
                       onClick={(e) => {
                         e?.stopPropagation();
-                        handlePlayUK(word);
+                        void handlePlayUK(word); // useTTS handles playback failure.
                       }}
                       isPlaying={isPlaying(`${word.id}-uk`)}
                       isLoading={isLoading(`${word.id}-uk`)}
                       size="sm"
                       variant="uk"
                     />
+                      <span><b>UK</b>{word.ukIpa && <span>{word.ukIpa}</span>}</span>
+                    </div>
+                    <div className="saved-word-accent" data-accent="us">
                     <SpeakerIcon
                       onClick={(e) => {
                         e?.stopPropagation();
-                        handlePlayUS(word);
+                        void handlePlayUS(word); // useTTS handles playback failure.
                       }}
                       isPlaying={isPlaying(`${word.id}-us`)}
                       isLoading={isLoading(`${word.id}-us`)}
                       size="sm"
                       variant="us"
                     />
+                      <span><b>US</b>{word.usIpa && <span>{word.usIpa}</span>}</span>
+                    </div>
                   </div>
+                  {(!word.ukIpa || !word.usIpa) && <div className="saved-word-ipa-update" onClick={e => e.stopPropagation()}>
+                    <button data-intent="ghost" disabled={!!updatingWord} onClick={() => void updateIPA(word)}>{updatingWord === word.id ? 'Đang tải IPA…' : 'Tải IPA'}</button>
+                    {updateErrors[word.id] && <small role="alert">{updateErrors[word.id]}</small>}
+                  </div>}
                 </div>
                 
                 <div className="flex items-center gap-3">
                   {/* Practice Pronunciation Button */}
-                  <button
+                  <button data-intent="secondary"
                     onClick={(e) => handlePractice(word, e)}
                     className="inline-flex size-11 items-center justify-center bg-panel hover:bg-hover border-2 border-line-strong rounded-2xl transition-colors"
                     title="Practice pronunciation"
@@ -192,7 +262,7 @@ export default function MyWordsPage() {
                     <Mic size={18} className="text-success" />
                   </button>
                   {/* Exercise Button */}
-                  <button
+                  <button data-intent="secondary"
                     onClick={(e) => {
                       e.stopPropagation();
                       router.push(`/exercise/${word.id}`);
@@ -216,23 +286,14 @@ export default function MyWordsPage() {
               {/* Expanded Content */}
               {expandedWord === word.id && (
                 <div className="mt-4 pt-4 border-t border-line space-y-4">
-                  {/* IPA */}
-                  <div className="flex gap-4 text-sm">
-                    {word.ukIpa && (
-                      <span className="text-muted">
-                        <span className="text-accent">UK</span> {word.ukIpa}
-                      </span>
-                    )}
-                    {word.usIpa && (
-                      <span className="text-muted">
-                        <span className="text-danger">US</span> {word.usIpa}
-                      </span>
-                    )}
+                  <div className="space-y-2" aria-live="polite">
+                    {word.vietnameseMeaning?.trim() && <p className="text-ink"><span className="block text-xs text-muted">Nghĩa tiếng Việt</span>{word.vietnameseMeaning}</p>}
+                    {(!word.vietnameseMeaning?.trim() || !word.vietnamesePronunciation?.trim()) && <button data-intent="ghost" type="button" className="text-action" disabled={updatingWord !== null} aria-busy={updatingWord === word.id} onClick={() => void updateVietnamese(word)}>{updatingWord === word.id ? 'Đang cập nhật…' : 'Cập nhật tiếng Việt'}</button>}
+                    {updateErrors[word.id] && <p role="alert" className="text-sm text-muted">{updateErrors[word.id]}</p>}
                   </div>
-
                   {/* Vietnamese Pronunciation */}
                   {word.vietnamesePronunciation ? (
-                    <div className="bg-panel border border-blue-500/30 rounded-xl p-3">
+                    <div className="word-pronunciation">
                       <div className="flex items-center gap-2 mb-1">
                         <span className="text-accent font-medium text-sm">🇻🇳 Vietnamese Pronunciation</span>
                       </div>
@@ -246,9 +307,7 @@ export default function MyWordsPage() {
                       )}
                     </div>
                   ) : (
-                    <div className="bg-panel/30 border border-line/30 rounded-xl p-3">
-                      <span className="text-muted text-sm">🇻🇳 No Vietnamese pronunciation</span>
-                    </div>
+                    <p className="text-muted text-sm">Chưa có cách đọc tiếng Việt.</p>
                   )}
 
                   {/* Meanings */}
@@ -284,7 +343,7 @@ export default function MyWordsPage() {
                       size="sm"
                       onClick={(e) => {
                         e.stopPropagation();
-                        handleDelete(word.id, word.word);
+                        void handleDelete(word.id, word.word); // The handler reports write failure.
                       }}
                       icon={<Trash2 size={16} />}
                     >
@@ -298,7 +357,7 @@ export default function MyWordsPage() {
         </div>
       )}
 
-      {words.length>0?<nav className="club-inline justify-between" aria-label="Trang từ vựng"><button className="club-button secondary" disabled={currentPage===0} onClick={()=>{setPage(currentPage-1);setExpandedWord(null)}}>Trang trước</button><span role="status">Trang {currentPage+1} / {pageCount}</span><button className="club-button secondary" disabled={currentPage+1>=pageCount} onClick={()=>{setPage(currentPage+1);setExpandedWord(null)}}>Trang tiếp</button></nav>:null}
+      {words.length>0?<nav className="club-inline justify-between" aria-label="Trang từ vựng"><button data-intent="secondary" className="club-button secondary" disabled={currentPage===0} onClick={()=>{setPage(currentPage-1);setExpandedWord(null)}}>Trang trước</button><span role="status">Trang {currentPage+1} / {pageCount}</span><button data-intent="secondary" className="club-button secondary" disabled={currentPage+1>=pageCount} onClick={()=>{setPage(currentPage+1);setExpandedWord(null)}}>Trang tiếp</button></nav>:null}
       {words.length>0&&!filteredWords.length?<p className="club-empty">Chưa tìm thấy từ này trong sổ. Thử một từ ngắn hơn nhé.</p>:null}
       {/* Pronunciation Practice Modal */}
       {practiceWord && wordAsIpaSound && (

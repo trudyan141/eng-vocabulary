@@ -1,7 +1,7 @@
 import {getSettings} from './storage';
-import {isTextGenerationModel} from '@/constants/skills-models';
+import {withModelFallback} from './model-fallback';
 // Vietnamese pronunciation service using Google Generative AI
-import { GoogleGenerativeAI } from '@google/generative-ai';
+
 
 interface PronunciationResult {
   vietnamesePronunciation: string;
@@ -14,10 +14,12 @@ const sessionCache = new Map<string, PronunciationResult>();
 export async function getVietnamesePronunciation(
   word: string,
   ipa?: string,
-  apiKey?: string
+  apiKey?: string,
+  signal?: AbortSignal
 ): Promise<PronunciationResult | null> {
+  signal?.throwIfAborted();
   const {geminiSkillsModel}=await getSettings();
-  if(!geminiSkillsModel||!isTextGenerationModel(geminiSkillsModel))throw new Error('Chọn model Gemini trong Cài đặt.');
+
   const cacheKey = `${geminiSkillsModel}:${word.toLowerCase()}:${ipa||''}`;
   
   // Check session cache first
@@ -32,8 +34,10 @@ export async function getVietnamesePronunciation(
   }
 
   try {
+    const { GoogleGenerativeAI } = await import('@google/generative-ai');
+    signal?.throwIfAborted();
     const genAI = new GoogleGenerativeAI(apiKey);
-    const model = genAI.getGenerativeModel({ model: geminiSkillsModel });
+
 
     const prompt = ipa 
       ? `Hãy viết cách phát âm tiếng Việt cho từ tiếng Anh "${word}" (IPA: ${ipa}).
@@ -50,27 +54,22 @@ Ví dụ:
 Trả về CHÍNH XÁC theo format JSON sau (không thêm gì khác):
 {"vietnamesePronunciation": "cách-phát-âm", "stressNote": "nhấn mạnh vào âm nào"}`;
 
-    const result = await model.generateContent(prompt);
-    const textResponse = result.response.text();
-    
-    if (!textResponse) {
-      return null;
-    }
+    const pronunciationResult = await withModelFallback({geminiApiKey:apiKey,geminiSkillsModel},async modelName=>{
+      const model=genAI.getGenerativeModel({model:modelName});
+      const result=await model.generateContent(prompt, {timeout:15000});
+      const jsonMatch=result.response.text().match(/\{[^}]+\}/);
+      if(!jsonMatch)throw new Error('Model trả thiếu phát âm.');
+      const parsed=JSON.parse(jsonMatch[0]);
+      if(typeof parsed.vietnamesePronunciation!=='string'||!parsed.vietnamesePronunciation.trim())throw new Error('Model trả thiếu phát âm.');
+      return {vietnamesePronunciation:parsed.vietnamesePronunciation.trim(),stressNote:typeof parsed.stressNote==='string'?parsed.stressNote:undefined};
+    },signal);
 
-    // Parse JSON from response
-    const jsonMatch = textResponse.match(/\{[^}]+\}/);
-    if (!jsonMatch) {
-      console.error('Failed to parse pronunciation JSON');
-      return null;
-    }
-
-    const pronunciationResult: PronunciationResult = JSON.parse(jsonMatch[0]);
-    
     // Cache the result
     sessionCache.set(cacheKey, pronunciationResult);
     
     return pronunciationResult;
   } catch (error: unknown) {
+    signal?.throwIfAborted();
     const errorMessage = error instanceof Error ? error.message : String(error);
     console.error('Pronunciation provider failed');
     

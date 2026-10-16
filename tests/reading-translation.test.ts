@@ -1,92 +1,23 @@
-import { test } from 'node:test';
-import assert from 'node:assert/strict';
-import { NextRequest } from 'next/server';
-import { POST } from '../src/app/api/translate/route';
-
-const source = 'One evening, Leo decided to change his routine.';
-const request = (body: unknown = { text: source }) => new NextRequest('http://local/api/translate', {
-  method: 'POST', body: JSON.stringify(body), headers: { 'Content-Type': 'application/json' },
+import {test} from 'node:test';import assert from 'node:assert/strict';
+import {POST} from '../src/app/api/translate/route';
+import {createAsyncCache} from '../src/lib/async-cache';import {validateTranslation} from '../src/lib/translation-response';
+const source='One evening, Leo decided to change his routine.',translation='Một buổi tối, Leo quyết định thay đổi thói quen.';
+const headers={'Content-Type':'application/json','x-gemini-api-key':'synthetic-key','x-gemini-model':'gemini-3.5-flash-lite'};
+const request=(body:unknown={text:source},signal?:AbortSignal)=>new Request('http://local/api/translate',{method:'POST',headers,body:JSON.stringify(body),signal});
+const envelope=(translations:unknown)=>Response.json({candidates:[{content:{parts:[{text:JSON.stringify({translations})}]}}]});
+async function upstream(fetcher:typeof fetch,run:()=>Promise<void>){const previous=globalThis.fetch;globalThis.fetch=fetcher;try{await run()}finally{globalThis.fetch=previous}}
+test('all translation goes to selected Gemini model with cancellation and validated ordered batch',async()=>{
+ await upstream(async(url,init)=>{assert.match(String(url),/gemini-3.5-flash-lite:generateContent$/);assert.equal((init?.headers as Record<string,string>)['x-goog-api-key'],'synthetic-key');assert(init?.signal instanceof AbortSignal);return envelope([translation,'Câu thứ hai.'])},async()=>{const r=await POST(request({texts:[source,'Second sentence.']}));assert.equal(r.status,200);assert.deepEqual((await r.json()).translations,[translation,'Câu thứ hai.'])});
+ await upstream(async()=>envelope([translation]),async()=>{const r=await POST(request());assert.equal(r.status,200);assert.equal((await r.json()).translated,translation)});
 });
-
-async function upstream(fetcher: typeof fetch, run: () => Promise<void>) {
-  const previous = globalThis.fetch;
-  globalThis.fetch = fetcher;
-  try { await run(); } finally { globalThis.fetch = previous; }
-}
-
-test('translation failures never report the English source as a successful translation', async () => {
-  for (const fetcher of [
-    async () => { throw new Error('Synthetic offline'); },
-    async () => new Response('', { status: 429 }),
-    async () => Response.json({ unexpected: true }),
-    async () => Response.json([[]]),
-    async () => Response.json([[[source, source]]]),
-    async () => Response.json([[[`  ${source.toUpperCase()}  `, source]]]),
-    async () => Response.json([[[{ invalid: true }, source]]]),
-  ] as typeof fetch[]) await upstream(fetcher, async () => {
-    const response = await POST(request());
-    assert.equal(response.status, 502);
-    const data = await response.json();
-    assert.equal(data.translated, undefined);
-    assert.equal(data.original, undefined);
-    assert.equal(typeof data.error, 'string');
-  });
+test('Gemini translation never treats source echoes, malformed shapes or wrong-length batches as success',async()=>{
+ for(const result of [[source],[source.toUpperCase()],[''],[{}],[],[translation,translation]])await upstream(async()=>envelope(result),async()=>{const r=await POST(request());assert.equal(r.status,422);assert.equal((await r.json()).translated,undefined)});
 });
-
-test('valid Vietnamese translation joins every segment and forwards cancellation/deadline', async () => {
-  await upstream(async (url, init) => {
-    assert.equal(new URL(String(url)).searchParams.get('tl'), 'vi');
-    assert.equal(new URL(String(url)).searchParams.get('q'), source);
-    assert.ok(init?.signal instanceof AbortSignal);
-    return Response.json([[['Một buổi tối, ', 'One evening, '], ['Leo quyết định thay đổi thói quen.', 'Leo decided to change his routine.']]]);
-  }, async () => {
-    const response = await POST(request());
-    assert.equal(response.status, 200);
-    assert.equal((await response.json()).translated, 'Một buổi tối, Leo quyết định thay đổi thói quen.');
-  });
+test('invalid inputs are rejected before provider; missing key has a clear recoverable error',async()=>{
+ await upstream(async()=>{assert.fail('must not fetch')},async()=>{for(const body of [null,{}, {text:' '},{text:'x'.repeat(12001)},{text:source,to:3},{text:source,from:['en']},{texts:['a'.repeat(7000),'b'.repeat(7000)]}])assert.equal((await POST(request(body))).status,400);const previous=process.env.GEMINI_API_KEY;delete process.env.GEMINI_API_KEY;const r=await POST(new Request('http://local/api/translate',{method:'POST',headers:{'x-gemini-model':'gemini-3.5-flash-lite'},body:JSON.stringify({text:source})}));if(previous!==undefined)process.env.GEMINI_API_KEY=previous;assert.equal(r.status,401)});
 });
-
-test('invalid inputs are rejected before contacting the translation provider', async () => {
-  await upstream(async () => { assert.fail('must not fetch'); }, async () => {
-    for (const body of [null, {}, { text: ' ' }, { text: 'x'.repeat(5001) }, { text: source, to: null }, { text: source, from: ['en'] }]) {
-      assert.equal((await POST(request(body))).status, 400);
-    }
-  });
+test('quota and cancellation do not call another translation provider or echo English',async()=>{
+ let calls=0;await upstream(async()=>{calls++;return new Response('',{status:429})},async()=>{const r=await POST(request());assert.equal(r.status,429);assert.equal((await r.json()).translated,undefined);assert.equal(calls,1)});
+ const controller=new AbortController();controller.abort();await upstream(async(_,init)=>{init?.signal?.throwIfAborted();throw new Error('unreachable')},async()=>assert.equal((await POST(request(undefined,controller.signal))).status,499));
 });
-
-import { createAsyncCache } from '../src/lib/async-cache';
-import { validateTranslation } from '../src/lib/translation-response';
-
-test('client validation rejects a source echo without caching it, and retry can succeed', async () => {
-  const cache = createAsyncCache<string>();
-  let calls = 0;
-  const load = () => cache.get(source, async () => {
-    calls++;
-    return validateTranslation(calls === 1 ? source : 'Một buổi tối, Leo quyết định thay đổi thói quen.', source);
-  });
-  await assert.rejects(load(), /Untranslated source/);
-  assert.equal(await load(), 'Một buổi tối, Leo quyết định thay đổi thói quen.');
-  await load();
-  assert.equal(calls, 2);
-  assert.throws(() => validateTranslation('   ', source));
-});
-
-test('upstream cancellation/body failures return a recoverable error', async () => {
-  for (const fetcher of [
-    async () => { throw new DOMException('Synthetic deadline', 'TimeoutError'); },
-    async () => new Response('invalid json'),
-  ] as typeof fetch[]) await upstream(fetcher, async () => {
-    assert.equal((await POST(request())).status, 502);
-  });
-  const controller = new AbortController();
-  controller.abort();
-  await upstream(async (_url, init) => {
-    assert.equal(init?.signal?.aborted, true);
-    init?.signal?.throwIfAborted();
-    throw new Error('unreachable');
-  }, async () => {
-    assert.equal((await POST(new NextRequest('http://local/api/translate', {
-      method: 'POST', body: JSON.stringify({ text: source }), signal: controller.signal,
-    }))).status, 502);
-  });
-});
+test('translation cache evicts a source echo and retry succeeds',async()=>{const cache=createAsyncCache<string>();let calls=0;const load=()=>cache.get(source,async()=>validateTranslation(++calls===1?source:translation,source));await assert.rejects(load());assert.equal(await load(),translation);await load();assert.equal(calls,2)});

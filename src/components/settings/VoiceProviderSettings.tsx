@@ -4,6 +4,7 @@ import Button from '@/components/ui/Button';
 import { Volume2, ExternalLink, Check } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { toast } from 'sonner';
+import { stopCurrentAudio } from '@/services/tts';
 
 const providers: { id: TTSProvider; name: string; description: string; requiresKey: boolean; keyUrl?: string }[] = [
   { 
@@ -84,8 +85,9 @@ export default function VoiceProviderSettings({
   }, [settings.tts.provider]);
 
   const handleProviderChange = async (provider: TTSProvider) => {
-    await updateTTSSettings({ provider });
-    toast.success(`Voice provider changed to ${providers.find(p => p.id === provider)?.name}`);
+    stopCurrentAudio();
+    try { await updateTTSSettings({ provider, selectedVoice: undefined }); toast.success('Đã đổi nguồn giọng đọc'); }
+    catch { toast.error('Chưa lưu được nguồn giọng đọc. Thử lại.'); }
   };
 
   const handleSaveVoiceApiKey = async () => {
@@ -103,7 +105,7 @@ export default function VoiceProviderSettings({
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Voice Provider</CardTitle>
+        <CardTitle>Nguồn giọng đọc</CardTitle>
       </CardHeader>
       <CardContent>
         <div className="space-y-3">
@@ -175,10 +177,10 @@ export default function VoiceProviderSettings({
             <Button
                 onClick={onTestVoice}
                 variant="secondary"
-                loading={isTestingVoice}
+                aria-busy={isTestingVoice}
                 icon={<Volume2 size={18} />}
             >
-                Test Voice
+                {isTestingVoice ? 'Dừng nghe thử' : 'Nghe thử giọng'}
             </Button>
           )}
 

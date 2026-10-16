@@ -12,10 +12,11 @@ async function setup(page: import('@playwright/test').Page, liveWordMeaning = fa
     const word = route.request().url().split('/').pop()!;
     return route.fulfill({ json: [{ word, phonetics: [], meanings: [{ partOfSpeech: 'adjective', definitions: [{ definition: `${word} English definition`, synonyms: [], antonyms: [] }] }] }] });
   });
-  await page.route('**/api.mymemory.translated.net/**', async route => {
-    if (liveWordMeaning && new URL(route.request().url()).searchParams.get('q') === 'amazing') return route.continue();
+  await page.route('**/api/translate', async route => {
+    const b=route.request().postDataJSON();const texts=b.texts||[b.text];if(texts.length===1&&['amazing','journey'].includes(texts[0]))return route.fallback();
+    if (liveWordMeaning) return route.continue();
     await new Promise(resolve => setTimeout(resolve, 600));
-    await route.fulfill({ json: { responseStatus: 200, responseData: { translatedText: 'Bản dịch định nghĩa riêng' } } });
+    await route.fulfill({ json: {translations:texts.map(()=> 'Bản dịch định nghĩa riêng'),...(texts.length===1?{translated:'Bản dịch định nghĩa riêng'}:{})} });
   });
   await page.goto('/reading/practice-reading');
   if (await page.getByTitle('History', { exact: true }).isVisible()) await page.getByTitle('History', { exact: true }).click();

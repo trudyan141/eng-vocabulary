@@ -1,4 +1,5 @@
 'use client';
+import {recordingStartCue,recordingStopCue} from '@/services/recordingFeedback';
 import { useState, useRef, useCallback, useEffect, type RefObject } from 'react';
 import type { RoleplaySettings } from '@/types';
 import type { SpeechRecognitionEvent, SpeechRecognition } from '@/components/roleplay/utils';
@@ -226,7 +227,7 @@ export function useSpeechInput(roleplaySettings: RoleplaySettings, inputRef: Ref
   }, [startSilenceTimeout, clearSilenceTimeout, setInputText, inputRef]);
 
   // Toggle listening
-  const toggleListening = useCallback(() => {
+  const toggleListening = useCallback(async () => {
     if (!speechSupported || !recognitionRef.current || recognitionActiveRef.current) return;
     
     // Clear any pending auto-start to prevent collision
@@ -242,6 +243,7 @@ export function useSpeechInput(roleplaySettings: RoleplaySettings, inputRef: Ref
         // Don't clear cumulative here either
         sessionFinalTranscriptRef.current = '';
         recognitionRef.current.stop();
+        recordingStopCue();
         setIsListening(false);
         clearSilenceTimeout();
       } catch (err) {
@@ -257,7 +259,9 @@ export function useSpeechInput(roleplaySettings: RoleplaySettings, inputRef: Ref
         // Sync cumulative with current input text to support appending after edit
         cumulativeTranscriptRef.current = inputRef.current?.value || '';
         sessionFinalTranscriptRef.current = '';
-        recognitionRef.current.start();
+        await recordingStartCue();
+        if(!isListeningRef.current)return;
+        recognitionRef.current?.start();
         setIsListening(true);
         inputRef.current?.focus();
       } catch (err) {

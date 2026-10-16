@@ -17,7 +17,7 @@ export default function AboutSettings({ onShowChangelog }: AboutSettingsProps) {
         </p>
         <div className="flex items-center gap-3 mt-2">
             Version 5.2.0
-          <button
+          <button data-intent="secondary"
             onClick={onShowChangelog}
             className="text-sm text-accent hover:text-accent hover:underline transition-colors"
           >

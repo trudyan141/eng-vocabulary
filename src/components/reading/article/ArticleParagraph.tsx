@@ -32,9 +32,9 @@ const ArticleParagraph = forwardRef<HTMLDivElement, ArticleParagraphProps>(({
   if (paragraph.startsWith('## ')) {
     return (
       <div ref={ref} className="flex items-start gap-2 group mt-6 mb-2">
-        <button 
+        <button data-intent="ghost" type="button" aria-label={`${isCurrentParagraph && !isPaused ? 'Tạm dừng' : 'Nghe'} đoạn ${paragraphIndex + 1}`}
           onClick={() => onParagraphClick(paragraphIndex)} 
-          className="flex-shrink-0 mt-1.5 text-accent hover:text-accent"
+          className="article-paragraph-play"
         >
           {isCurrentParagraph && !isPaused ? <PauseCircle size={20} /> : <PlayCircle size={20} />}
         </button>
@@ -48,9 +48,9 @@ const ArticleParagraph = forwardRef<HTMLDivElement, ArticleParagraphProps>(({
   if (paragraph.startsWith('### ')) {
     return (
       <div ref={ref} className="flex items-start gap-2 group mt-4 mb-2">
-        <button 
+        <button data-intent="ghost" type="button" aria-label={`${isCurrentParagraph && !isPaused ? 'Tạm dừng' : 'Nghe'} đoạn ${paragraphIndex + 1}`}
           onClick={() => onParagraphClick(paragraphIndex)} 
-          className="flex-shrink-0 mt-1 text-accent hover:text-accent"
+          className="article-paragraph-play"
         >
           {isCurrentParagraph && !isPaused ? <PauseCircle size={18} /> : <PlayCircle size={18} />}
         </button>
@@ -64,9 +64,9 @@ const ArticleParagraph = forwardRef<HTMLDivElement, ArticleParagraphProps>(({
   if (paragraph.startsWith('#### ')) {
     return (
       <div ref={ref} className="flex items-start gap-2 group mt-3 mb-1">
-        <button 
+        <button data-intent="ghost" type="button" aria-label={`${isCurrentParagraph && !isPaused ? 'Tạm dừng' : 'Nghe'} đoạn ${paragraphIndex + 1}`}
           onClick={() => onParagraphClick(paragraphIndex)} 
-          className="flex-shrink-0 mt-0.5 text-accent hover:text-accent"
+          className="article-paragraph-play"
         >
           {isCurrentParagraph && !isPaused ? <PauseCircle size={16} /> : <PlayCircle size={16} />}
         </button>
@@ -82,9 +82,9 @@ const ArticleParagraph = forwardRef<HTMLDivElement, ArticleParagraphProps>(({
 
   return (
     <div ref={ref} className="flex items-start gap-2 group">
-      <button 
+      <button data-intent="ghost" type="button" aria-label={`${isCurrentParagraph && !isPaused ? 'Tạm dừng' : 'Nghe'} đoạn ${paragraphIndex + 1}`}
         onClick={() => onParagraphClick(paragraphIndex)} 
-        className="flex-shrink-0 mt-1.5 text-muted hover:text-accent"
+        className="article-paragraph-play"
       >
         {isCurrentParagraph && !isPaused ? <PauseCircle size={18} /> : <PlayCircle size={18} />}
       </button>

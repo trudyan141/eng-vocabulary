@@ -29,7 +29,7 @@ const nextConfig: NextConfig = {
             value: `
               default-src 'self';
               script-src 'self' 'unsafe-inline' 'unsafe-eval' blob: https://www.googletagmanager.com https://www.youtube.com https://s.ytimg.com https://www.google.com https://*.googleapis.com https://js.puter.com;
-              connect-src 'self' https://api.puter.com https://js.puter.com https://api.elevenlabs.io https://api.murf.ai https://*.murf.ai https://api.speechma.com https://api.streamelements.com https://www.google-analytics.com https://api.dictionaryapi.dev https://stats.g.doubleclick.net https://api.datamuse.com https://api.mymemory.translated.net https://generativelanguage.googleapis.com https://www.google.com https://*.googleapis.com wss://*.googleapis.com wss://www.google.com https://image.pollinations.ai;
+              connect-src 'self' https://api.puter.com https://js.puter.com https://api.elevenlabs.io https://api.murf.ai https://*.murf.ai https://api.speechma.com https://api.streamelements.com https://www.google-analytics.com https://api.dictionaryapi.dev https://stats.g.doubleclick.net https://api.datamuse.com https://generativelanguage.googleapis.com https://www.google.com https://*.googleapis.com wss://*.googleapis.com wss://www.google.com https://image.pollinations.ai;
               frame-src 'self' https://www.youtube.com;
               style-src 'self' 'unsafe-inline';
               img-src 'self' data: https: https://image.pollinations.ai;

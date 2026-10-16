@@ -1,0 +1,25 @@
+{
+  "acceptance": [
+    "AC01-1",
+    "AC01-2",
+    "AC01-3"
+  ],
+  "checks": {
+    "unit": "passed roleplay-api + speaking-progress",
+    "production": "NEXT_DIST_DIR=.next-speaking npm run build passed",
+    "browser": "2 passed (desktop and mobile) speaking-learning.spec.ts"
+  },
+  "artifacts": [
+    ".local/speaking-learning-upgrade/SPK-00/flow-tests.log",
+    ".local/speaking-learning-upgrade/SPK-00/flow-e2e.log"
+  ],
+  "hashes": {
+    "src/components/roleplay/WelcomeScreen.tsx": "dbcb15e7d7bf7147fd564439f57784d194d0fa465e3cbc40afc46c24a6e71d3c",
+    "src/components/roleplay/ObjectivesPanel.tsx": "8c3a3663ceda5c335ebd73007fd96749781cfe1a1488dd35b548898db6585ac7",
+    "src/lib/speaking-progress.ts": "56911b548b0e673d56220b1c42fdf7f0093beff243effff3e37f27d4d563851a",
+    "src/app/api/roleplay/route.ts": "b68a0c58bb4ea7850334b580b81d2fdbd25505980669bab28d65b6e4fd507f0a"
+  },
+  "limits": [
+    "Synthetic provider; no live microphone test"
+  ]
+}

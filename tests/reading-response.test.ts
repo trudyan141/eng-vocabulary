@@ -1,3 +1,5 @@
+import {SettingsContext} from '../src/components/SettingsProvider';
+import {DEFAULT_SETTINGS} from '../src/constants/settings';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import React from 'react';
@@ -18,7 +20,7 @@ async function withProvider(value: unknown, run: () => Promise<void>) {
 }
 
 test('missing article content renders a recoverable error instead of calling split', () => {
-  const html = renderToStaticMarkup(React.createElement(ArticleReader, { title: 'Synthetic title', content: undefined as unknown as string }));
+  const html = renderToStaticMarkup(React.createElement(SettingsContext.Provider,{value:{settings:DEFAULT_SETTINGS,loading:false,updateSettings:async()=>{}}},React.createElement(ArticleReader, { title: 'Synthetic title', content: undefined as unknown as string })));
   assert.match(html, /Failed to load article content/);
 });
 

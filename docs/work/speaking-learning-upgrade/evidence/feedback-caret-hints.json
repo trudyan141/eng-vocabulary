@@ -1,0 +1,90 @@
+{
+  "taskId": "SPK-feedback-caret-hints",
+  "date": "2026-10-16",
+  "result": "local fixes verified",
+  "HEAD": "6900499c497f5a53ad85138feacafe1a4e6c3dce",
+  "branch": "feat/speaking-learning-upgrade",
+  "buildId": "dSGBCckk20_qyo_rwiEGG",
+  "runtime": "Node24.14.1/npm; Next16.1.1 production Turbopack; Chrome desktop/mobile synthetic fixtures",
+  "viewportWidths": [
+    320,
+    390,
+    430,
+    768,
+    1280
+  ],
+  "provider": "Synthetic provider/ASR only; user-selected model forwarded by existing client/server path; no live-key use",
+  "hashes": {
+    "src/app/api/speaking-coach/route.ts": "a4afad40e0adc85071c2c3c352f4ae87c2ca390de53c3d14aaf454767c7ef13f",
+    "src/lib/speaking-learning.ts": "fe160757ce0fcd44b04dfb9294e0bf538d6024a96d718ad50ffe09d1796eb39b",
+    "src/lib/speaking-dictation.ts": "a8330970a7145d4b1506aabe819b1ca814d26787ac8398c318ba905eaf2c0848",
+    "src/hooks/useSpeakingCapture.ts": "3c31c30fd5b8085bbd0b64c62d967c4307c13306c34a41be4859b141047fecea",
+    "src/components/roleplay/SpeakingWorkspace.tsx": "5b95d60824943577eeec7e2cd875fd2f36c9b8f86adc95bbf1669ab626d2d098",
+    "src/components/roleplay/SpeakingFeedback.tsx": "0091e9a7dcd1d8cdea960f121dc33ae05906dcb84e8405f71d53136b39f88c18",
+    "src/components/roleplay/SpeakingChatTurn.tsx": "3e465cc5a6f1a639657653803e06d2d492591c58a98c04e0e0f8363eaf8355cc",
+    "src/components/roleplay/speaking-workspace.css": "d1f7050d1c7e48c990b7529b3933576a076f8226b44d9fb31c0634f18dc54362",
+    "src/lib/learning/provider.server.ts": "314760879bcfc563bb95d74c241446ae77e6911c5eac7d8f9d83b25e76f15ffe",
+    "tests/speaking-coach-api.test.ts": "44396f34089f4e248b08ea553948332462d00b5a8fe0d61b1a6d604dd2f11421",
+    "tests/speaking-learning.test.ts": "fdc6cf7cc3708d52fb36e9aaa33c395f13efe7c5134362da387df5af6e32dcea",
+    "tests/speaking-dictation.test.ts": "4e85563cbf20cf0f80ffa01ecc4eaa5df946969b7e2d2f89290861a1d2ea0530",
+    "tests/e2e/speaking-learning.spec.ts": "92144da54c9d11fa3fb8348ea25d75db6a091a2c10841c2865c79ee2c60c28de",
+    "tests/e2e/roleplay-crash.spec.ts": "98ed8d87bebcd34b7003d6840c2890d17aea78350753aff69b915f4689213e97",
+    "tests/data-contracts.test.ts": "5e4d4154fe2b85f0c80b71b2b99a5bd4e16f5594c8577fc4515ee4c10a2638af",
+    "tsconfig.json": "2ec12791b77c229a4e3258f627d489134227d5627145e72746c1e7bf787b57fd",
+    "playwright.config.ts": "7000274b5ed449a7f83c8c3a00a72ca6d2df376df101d4b05451b2a507c3998f",
+    "package.json": "b502205d5c11bc9fa84f0a69206163fef164f0a7dc4f71efe587b1036456db92",
+    "package-lock.json": "76904d4991911d8b9f489c022a1bc618b5aa13940cab08049b3dec86b154996d"
+  },
+  "checks": [
+    {
+      "command": "npm run check (after build/generated-type cleanup)",
+      "exitCode": 0,
+      "result": "152 unit tests+6 docs workflow tests; typecheck/lint/docs passed",
+      "artifact": ".local/speaking-learning-upgrade/feedback-caret-hints/check-delivery-final.log"
+    },
+    {
+      "command": "NEXT_DIST_DIR=.next-speaking npm run build",
+      "exitCode": 0,
+      "artifact": ".local/speaking-learning-upgrade/feedback-caret-hints/build-delivery.log"
+    },
+    {
+      "command": "production speaking-learning/roleplay-crash/global-model-selection",
+      "exitCode": 0,
+      "result": "36 passed",
+      "artifact": ".local/speaking-learning-upgrade/feedback-caret-hints/e2e-final.log"
+    },
+    {
+      "command": "synthetic visual inspection at390 and1280 widths",
+      "exitCode": 0,
+      "result": "Saved reply/feedback done; score preview and3 current alternatives visible",
+      "artifact": ".local/speaking-learning-upgrade/feedback-caret-hints/visual2.log"
+    },
+    {
+      "command": "npm run check:docs; git diff --check",
+      "exitCode": 0,
+      "artifact": ".local/speaking-learning-upgrade/feedback-caret-hints/docs-final.log"
+    }
+  ],
+  "acceptance": [
+    "Short fragment receives independently justified text scores; no global word-count suppression, no acoustic/proficiency fabrication",
+    "v1 feedback remains readable; v2 regrade available; guided automatically assesses, independent remains requested",
+    "Caret insertion, selection replacement, cumulative interim correction, moving caret during capture and reload tested",
+    "Current AI-turn hints contain full alternative replies; old/untagged progressive caches ignored; late old hints cannot overwrite new turn",
+    "Model selection, three-mode flows, backup/restore/quota/two tabs and audio interruption regressions retained"
+  ],
+  "screenshots": [
+    ".local/speaking-learning-upgrade/feedback-caret-hints/visual-390.png",
+    ".local/speaking-learning-upgrade/feedback-caret-hints/visual-1280.png"
+  ],
+  "failedApproaches": [
+    "First integrated run exposed patched attempt state overwritten by new hint learning object; preserved patched attempt fields before updating hints, rerun passed.",
+    "Parallel build/typecheck invalidated temporary Next generated type path once; removed only generated .next-speaking tsconfig entries and ran final full check after build.",
+    "First visual selector expected one contiguous score substring but browser wrapped score text; inspected synthetic saved-state completion and final images instead."
+  ],
+  "limits": [
+    "No live ASR/physical microphone/teacher scoring calibration claimed.",
+    "No bulk regrade/history rewrite: existing all-null v1 feedback needs explicit Chấm lại câu này.",
+    "Guided feedback is an additional selected-model request after reply; independent mode remains available without automatic grading."
+  ],
+  "nextAction": "User reloads local3118 and tries actual mic/key. No push/main change."
+}

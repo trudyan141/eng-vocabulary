@@ -28,7 +28,7 @@ export function useWords() {
   }, []);
 
   useEffect(() => {
-    loadWords();
+    void loadWords(); // Initial load handles read failures.
   }, [loadWords]);
 
   const addWord = async (word: SavedWord): Promise<boolean> => {
@@ -68,6 +68,7 @@ export function useWords() {
       await loadWords();
     } catch (error) {
       console.error('Failed to remove word:', error);
+      throw error;
     }
   };
 

@@ -1,0 +1,36 @@
+{
+  "scope": "Shared switches, adjacent word IPA and dictionary/Gemini vocabulary model fallback",
+  "buildId": "ZSDohkR3Q5Xbn5q5uWsw1",
+  "runtime": "Node24.14.1 / npm11 / isolated Chrome Playwright",
+  "inputs": {
+    "src/components/ui/Switch.tsx": "95b690081f8204fa6dce2ae0ee9429d130a78a8232ddd674a62cfd22d6eff882",
+    "src/app/globals.css": "3f84b976da19c631ed29dea9aaee2967579c96917fd66c841f2c06b22b29a5dd",
+    "src/app/page.tsx": "ffca0a439fbe8b15f44fab0e807030c7ce49441386adfa0e79370c70fa9aa353",
+    "src/components/WordResult.tsx": "c00248268211ed0d72815dfc60e0b64d6d42599e4e8a66d2948c0360d4599048",
+    "src/app/vocabulary/my-words/page.tsx": "321d53e5455ab9448bd4f55ee41b984547e2de71cdb4384ff1beb8eff1bae869",
+    "src/services/model-fallback.ts": "322b5480fd67fa3532b7fe318f3751e797c3a0bbe5aed7e98026a424b4dc7eef",
+    "src/services/word-phonetics.ts": "dd7d9ec0b419fa9f405806c0d61cfa2461913add177dadc434bacb1c22874ad4",
+    "src/services/pronunciation.ts": "186143a57d9172525a19d164910b1d9eed0e2db1d7ae9614855a04684e267639",
+    "src/services/translation.ts": "5afdabfee18009e43251b661e4691ec897cc4ef98fb307286a60b1a9496be5ad",
+    "src/components/settings/AppearanceSettings.tsx": "558496939a9232a246aa62c24a6293498b67f3c589acf09373a548904d001308",
+    "src/components/settings/SpeakingModeSettings.tsx": "2a50974fc13a3b44c6791728525eb21aa1aef59b368c5df2551215b82a6e5c04",
+    "src/components/reading/article/ReaderControls.tsx": "ccc2927cac652780f1016865afb83cfd880e855dc6043fa19d8867f5155cfc12",
+    "src/components/roleplay/SpeakingWorkspace.tsx": "c1eacb7137e01d581cfcf34fd9ccee05deaa1c024db007521dc527081c661287",
+    "tests/css-ownership.test.ts": "a477274ec0f5405d1bf6fdb27832af48ae4c72ab3e7088f9ca9c08e514d25105",
+    "tests/model-fallback.test.ts": "fd7b0f763936cf7fc5c355806712f17c6888e1d51f259c554303c0996c5d1d89",
+    "tests/word-meaning.test.ts": "4b6b5d77a7ceb5534a5ab14e9de3720e3ab44c896a335a6ac367d6d1d3dd0f04",
+    "tests/e2e/shared-switch-fallback.spec.ts": "801254627183b72242c5c341de820fb729752cfbe174beb2a43cb4e7e453abdf",
+    "tests/e2e/word-update-controls.spec.ts": "472cbed9ea237f093fb96453726b50e87c4b6e8f1f0f0dd3a645eb3b5a35cd49"
+  },
+  "checks": {
+    "npm run check": "exit0;189unit+6workflow/docs/CSS/typecheck/lint",
+    "production build": "exit0",
+    "production browser packet": "38passed/4intentional skips;26route sweep + mobile/desktop controls,4themes,partial/errors/late IPA persistence",
+    "diff check": "exit0"
+  },
+  "artifacts": ".local/ui-ux-refresh/switch-release-*.log and switch-release-results/; switch-dark.png; switch-mobile.png",
+  "limits": [
+    "Synthetic providers/storage; no real key/live-provider/private-profile/device acceptance.",
+    "Vocabulary model fallback applies to phonetics, pronunciation and translation; lesson generation/streaming policy unchanged."
+  ]
+}

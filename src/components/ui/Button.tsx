@@ -5,16 +5,18 @@ import { Loader2 } from 'lucide-react';
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   children: ReactNode;
-  variant?: 'primary' | 'secondary' | 'ghost' | 'danger';
+  variant?: 'primary' | 'secondary' | 'ghost' | 'danger' | 'warning' | 'success';
   size?: 'sm' | 'md' | 'lg';
   loading?: boolean;
   icon?: ReactNode;
 }
 
 const variantClasses = {
+  success:'border-2 border-b-4',
+  warning:'border-2 border-b-4',
   primary: 'bg-blue-700 hover:bg-blue-800 text-on-accent border-2 border-[var(--cta-base)] border-b-4 shadow-sm active:translate-y-px',
-  secondary: 'bg-surface hover:bg-panel text-accent border-2 border-line-strong border-b-4',
-  ghost: 'bg-transparent hover:bg-panel text-secondary',
+  secondary: 'bg-surface hover:bg-panel text-accent border border-line-strong',
+  ghost: 'bg-transparent text-secondary border-0',
   danger: 'bg-surface hover:bg-panel text-danger border-2 border-danger/40 border-b-4',
 };
 
@@ -36,11 +38,12 @@ export default function Button({
 }: ButtonProps) {
   return (
     <button
+      data-intent={variant}
       disabled={disabled || loading}
       className={`
         inline-flex items-center justify-center gap-2
-        font-extrabold min-h-12
-        rounded-2xl
+        font-bold min-h-11
+        rounded-xl
         transition-colors duration-150
         focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-4
         disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100

@@ -102,6 +102,7 @@ export interface RoleplaySession {
   // Scoring
   finalScore?: number; // 0-100 based on breakdown
   isCompleted?: boolean;
+  completionReason?: 'learner_end' | 'objectives' | 'continued';
 }
 
 // API Request/Response types
@@ -150,6 +151,7 @@ export interface ContinueOpinionRequest {
   conversationHistory: { role: 'user' | 'ai'; content: string }[];
   lastUserMessage: string;
   speechScore?: number;
+  intent?: 'retry' | 'answer' | 'followup';
 }
 
 export type RoleplayAPIRequest = 

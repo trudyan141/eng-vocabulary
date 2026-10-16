@@ -56,7 +56,7 @@ test('a suggested word searches the chosen word and persists in the collection',
   await page.route('**/api.datamuse.com/**', route => route.fulfill({ json: [{ word: 'curiosity', score: 100 }] }));
   await page.route('**/api/dictionary?**', route => route.fulfill({ json: [{ word: 'curiosity', phonetic: '/kjʊəˈriɒsəti/', phonetics: [],
     meanings: [{ partOfSpeech: 'noun', definitions: [{ definition: 'A desire to learn.', example: 'Curiosity brings discovery.', synonyms: [], antonyms: [] }], synonyms: [], antonyms: [] }], sourceUrls: [] }] }));
-  await page.route('**/api.mymemory.translated.net/**', route => route.fulfill({ json: { responseStatus: 200, responseData: { translatedText: 'Sự tò mò' } } }));
+  await page.route('**/api/translate', route => route.fulfill({ json: { translations:(route.request().postDataJSON().texts||[route.request().postDataJSON().text]).map(()=> 'Sự tò mò'),translated:'Sự tò mò' } }));
   await page.goto('/');
   await page.getByRole('button', { name: 'curiosity', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'curiosity', exact: true })).toBeVisible();
@@ -127,7 +127,7 @@ for (const mode of ['Roleplay', 'Opinions', 'Your questions']) {
     await expect(page.getByRole('button', { name: mode, exact: true })).toHaveAttribute('aria-pressed', 'true');
     await page.getByLabel('Speaking scenario or questions').fill(mode === 'Your questions' ? 'What helps you learn?' : 'Coffee practice B1');
     await page.getByRole('button', { name: 'Start speaking practice' }).click();
-    await expect(page.getByText(mode === 'Your questions' ? /Custom Q&A Session/ : 'Welcome to our speaking fixture.', { exact: false }).first()).toBeVisible();
+    await expect(page.getByRole('log',{name:'Conversation',exact:true}).getByText(mode === 'Roleplay' ? 'Welcome to our speaking fixture.' : 'What helps you learn?',{exact:true})).toBeVisible();
     await noOverflow(page);
   });
 }
@@ -135,7 +135,7 @@ for (const mode of ['Roleplay', 'Opinions', 'Your questions']) {
 
 test('dictionary result is usable while optional translation is stalled', async ({ page }) => {
   await page.route('**/api/dictionary?**', route => route.fulfill({ json: [{ word: 'curiosity', phonetics: [], meanings: [{ partOfSpeech: 'noun', definitions: [{ definition: 'A desire to learn.', synonyms: [], antonyms: [] }], synonyms: [], antonyms: [] }] }] }));
-  await page.route('**/api.mymemory.translated.net/**', () => {});
+  await page.route('**/api/translate', () => {});
   await page.goto('/');
   await page.getByRole('button', { name: 'curiosity', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'curiosity', exact: true })).toBeVisible({ timeout: 2500 });
@@ -187,7 +187,7 @@ test('a dictionary failure can be retried and a cancelled search can be replaced
 
 test('saved word writing and flashcard keyboard review preserve the collection',async({page})=>{
  await page.route('**/api/dictionary?**',r=>r.fulfill({json:[{word:'curiosity',phonetics:[],meanings:[{partOfSpeech:'noun',definitions:[{definition:'A desire to learn.',synonyms:[],antonyms:[]}],synonyms:[],antonyms:[]}]}]}));
- await page.route('**/api.mymemory.translated.net/**',r=>r.fulfill({json:{responseStatus:200,responseData:{translatedText:'Sự tò mò'}}}));
+ await page.route('**/api/translate',r=>r.fulfill({json:{translations:(r.request().postDataJSON().texts||[r.request().postDataJSON().text]).map(()=> 'Sự tò mò'),translated:'Sự tò mò'}}));
  await page.goto('/');await page.getByRole('button',{name:'curiosity',exact:true}).click();await expect(page.getByRole('heading',{name:'curiosity',exact:true})).toBeVisible();await page.getByRole('button',{name:/save/i}).first().click();await expect(page.getByText('Word saved to your collection!',{exact:true})).toBeVisible();await page.goto('/vocabulary/my-words');await page.getByTitle('Practice writing',{exact:true}).click();await expect(page.getByRole('heading',{name:'Practice: curiosity',exact:true})).toBeVisible();await noOverflow(page);
  await page.goto('/vocabulary/flashcards');await page.getByRole('button',{name:'Lật thẻ · xem nghĩa',exact:true}).press('Enter');await expect(page.getByRole('button',{name:'Xem mặt từ vựng',exact:true})).toHaveAttribute('aria-pressed','true');await page.getByRole('button',{name:'Good',exact:false}).click();await expect(page.getByText('1 reviewed',{exact:true})).toBeVisible();await page.goto('/vocabulary/my-words');await expect(page.getByText('curiosity',{exact:true}).first()).toBeVisible();
 });

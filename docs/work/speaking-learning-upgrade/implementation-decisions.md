@@ -1,0 +1,13 @@
+# Local implementation decisions · 16/10/2026
+
+User now authorized full local implementation and will manual test afterwards; no push/main change. Start6900499 clean main; working branch feat/speaking-learning-upgrade. No delegation. Realtime framework/new paid provider/account/audio retention not implicitly selected by “làm hết”; implement usable existing-provider core and report those optional/live gates separately.
+
+Storage: optional version2 learning field on existing RoleplaySession; stable question/attempt IDs, per-question draft/status and provenance. Same canonical roleplay_session, roleplay_session_<id>, roleplay_history; legacy records normalized in memory, not bulk rewritten. Existing dataTransfer exports full session objects; extend validation to check v2 fields before import. Async Web Locks + revision check for writes; best-effort rollback on multi-key failure, explicit conflict/unsaved UI. Backup collision keeps existing local record as current import contract does.
+
+UI: existing Pami theme, composer belongs to chat column, collapse history/context; mode-specific questions/controls, no auto-mic/auto-send default. Typed/browser recognition usable without new vendor; no long-lived audio retained. Audio controls share current TTS ownership; bounded session cancellation and no transcript logs.
+
+Provider: existing selected text model/system instruction; brief conversation responses separate from explicit deep-assessment action. Per-attempt job IDs and abort guards; no async result writes into new question/session. Questions navigation is deterministic local. Acoustic fields always unavailable without real audio scorer; rubric text feedback names its evidence/limits and rejects empty/short unsupported grading. No token confidence→pronunciation inference. Legacy estimated scores are labelled, not reinterpreted.
+
+Performance: existing full reply+grade+TTS is source-observed baseline; no claimed live seconds. Capture metadata-only submit→reply/grade/first audio, production synthetic lifecycle checks plus manual/live benchmark worksheet (no fabricated live speed benchmark). Keep provider max token default for callers; brief roleplay uses bounded output separately if supported by shared helper change and regression checks.
+
+Implementation integration: SPK02–10 were developed as one vertical slice so storage acceptance can exercise real UI callers. Task dependencies still gate done status. Navigation treats /speaking/roleplay as a focused lesson; global stop-audio event also cancels capture/requests. UI retains native shared settings/selected provider; feedback is on demand to avoid an automatic second billed request each turn. Physical keyboard/speech/teacher/performance gates remain partial.

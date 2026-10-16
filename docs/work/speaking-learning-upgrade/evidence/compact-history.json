@@ -1,0 +1,114 @@
+{
+  "taskId": "SPK-compact-history-translation-caret",
+  "date": "2026-10-16",
+  "result": "Local implementation verified; live/device/teacher calibration remains manual",
+  "HEAD": "6900499c497f5a53ad85138feacafe1a4e6c3dce",
+  "branch": "feat/speaking-learning-upgrade",
+  "buildId": "Joy1Ci1YHI6XiFVdcF111",
+  "runtime": "Node24.14.1/npm11; Next16.1.1 production; isolated Chrome desktop and mobile contexts",
+  "hashes": {
+    "src/app/api/speaking-coach/route.ts": "4425db199ecff4b9a9e4959c36fb9b3459b4dde79dbee860c959031d3db6f372",
+    "src/app/speaking/page.tsx": "97557c08950951d1f31bdedba035b798990b4ee2495328085daa42c0192e7994",
+    "src/app/speaking/history/page.tsx": "3e5cbfa414b6537b8f06ae85be5bcd62b12f3cf7579118404f4c96578dbb9c20",
+    "src/app/speaking/roleplay/page.tsx": "fc38869c22b589c0a0abfb8277e6d01c5ff3b9158bc74047e87f9cf1ebfeff77",
+    "src/components/FeatureLink.tsx": "f0715779332a273cd413411949d11298d4a109a39704e1466863af71b3ec6703",
+    "src/components/roleplay/SpeakingWorkspace.tsx": "b36479bf8446cfcfe6bdc5eee204faee9eb9391c7061bd754e53e3d61efc1761",
+    "src/components/roleplay/SpeakingChatTurn.tsx": "9c2204904bf538155c1077c6aac76da9f5c572543e699d9e3ac6261b6417ff6c",
+    "src/components/roleplay/SpeakingSummary.tsx": "0fe4e39ff296766816d7a68758dc7dfbc58a2b48e86535c910432daf904b5e2f",
+    "src/components/roleplay/SpeakingFeedback.tsx": "26462cc98bbf632f36877827466c171a41690740e2b8254dd86e5df5b7b7248f",
+    "src/components/roleplay/SpeakingHistory.tsx": "3095eb5a65ee75eec98db386b2b9904d2b3858b83bd54763552f8f1de05c0aaa",
+    "src/components/roleplay/speaking-workspace.css": "aaf5f44ee91c7b0a757943a85ca4505f8a649db36fa435360e02b91c1a2376d0",
+    "src/hooks/usePracticeRecording.ts": "0d4fc3ff129bb4c72a24baa3562fdab4b1a2d7ab429011b16fd14d8bef60692f",
+    "src/hooks/useSpeakingCapture.ts": "3c31c30fd5b8085bbd0b64c62d967c4307c13306c34a41be4859b141047fecea",
+    "src/hooks/useSpeakingSession.ts": "9bfa60637ec53d415c9b3fc6923cc64c34f78fa90d84cc208186c48395ff7b96",
+    "src/hooks/useSpeakingChatViewport.ts": "5ad3dce6522ec5cb7c78850c4e0518e806b761c2fd7c9b645779c86ebb8c7f07",
+    "src/components/skills/ExerciseRunner.tsx": "2b5c8d0680352398bef77bb94036085848816c53ba2c8df3f7241b94c15cc462",
+    "src/components/skills/DiagnosticUI.tsx": "7c94c7931f6e57d17cf15288924aad31985b93b5b2bddc2a602ecfe03296c73d",
+    "src/lib/speaking-learning.ts": "07856054cb0cb3c225e22ac83a157969004e6f057540c67242833ac5e11aa413",
+    "src/lib/speaking-history.ts": "8024459fd9207ad80bd999ae966b406138c63daaec23984d91669bc0c28d9006",
+    "src/lib/speaking-dictation.ts": "a8330970a7145d4b1506aabe819b1ca814d26787ac8398c318ba905eaf2c0848",
+    "src/services/speakingStorage.ts": "6d9bb75e5428e7c5a8b1f671074e7f4379720ca3ff2ef00ef286fc759d79ef72",
+    "src/components/roleplay/utils.ts": "73ec7a315ae331d2f9df5a18a9e54ca0b72578e67c34eb250961bc72c3c8010a",
+    "src/lib/backup.ts": "a5e5f2b38406bf17ef4496439458fa64bbb209e293b6aa5c9b6289a3029ec95f",
+    "src/services/dataTransfer.ts": "11fd8b4ec8c321c6dcbb44cbb4bba8347150a4607173dd5c2c3827f2357ccb05",
+    "src/lib/learning/provider.server.ts": "314760879bcfc563bb95d74c241446ae77e6911c5eac7d8f9d83b25e76f15ffe",
+    "src/lib/translation-response.ts": "a155b9997e501feb6cab3a2fa7066f07e4896069d7b7a9e8ada1adfcd3216244",
+    "src/app/api/translate/route.ts": "e136b728ef65c109af3edf32fcd4b6dc99ec9315e2b954f289152ac156d07a7d",
+    "tests/speaking-coach-api.test.ts": "ab8237c67bc3f1abeeb52a1590cf87afe7b0b2c1555715a10a48362399443237",
+    "tests/speaking-history.test.ts": "2e347e6369428fc99addeded9fea9bc4f7c3e7d2f5dce8c6e484aca3220424cc",
+    "tests/e2e/speaking-compact-history.spec.ts": "40b665660024b4ed88784e285e6649fae41e4a1d8d9a1cc3c8bda55d0e034251",
+    "tests/e2e/speaking-learning.spec.ts": "70644ca1d3afb829502a84768a5afb3d902110315c145c2e3477c8a077cd9828",
+    "tests/e2e/recording-caret.spec.ts": "362f0d8e459e732428a7dcd5a18ede397ef70a956574e960dc1e8caeade98345",
+    "tests/e2e/roleplay-crash.spec.ts": "98ed8d87bebcd34b7003d6840c2890d17aea78350753aff69b915f4689213e97",
+    "tests/e2e/global-model-selection.spec.ts": "df5424deab28d93ee0160c1a9013c2f2bb7421ccff03a2e81abb4a90385f9b68",
+    "tests/e2e/learning.spec.ts": "0f834570f257d018a313228bf0d1a67762bac9875ae8402c4c7109e79931847d",
+    "tests/data-contracts.test.ts": "5e4d4154fe2b85f0c80b71b2b99a5bd4e16f5594c8577fc4515ee4c10a2638af",
+    "package.json": "b502205d5c11bc9fa84f0a69206163fef164f0a7dc4f71efe587b1036456db92",
+    "package-lock.json": "76904d4991911d8b9f489c022a1bc618b5aa13940cab08049b3dec86b154996d",
+    "playwright.config.ts": "7000274b5ed449a7f83c8c3a00a72ca6d2df376df101d4b05451b2a507c3998f",
+    "next.config.ts": "074b1e5b337880c548b36a98f93a2207800681c04c93da4434294d0cec499c45",
+    "tsconfig.json": "2ec12791b77c229a4e3258f627d489134227d5627145e72746c1e7bf787b57fd",
+    "docs/work/approved-rebuild-v3/route-coverage.json": "2bfcb336473ca44289acaecb45370c3930ee9498a818cb944475cb602e287d5e",
+    ".local/speaking-learning-upgrade/compact-history/visual.mjs": "afe7d683924b18ae9de09913907b4ace2fc666b2ac6d0f6ebec1b77872dc2979"
+  },
+  "checks": [
+    {
+      "command": "npm run check",
+      "exitCode": 0,
+      "result": "156 unit +6 docs workflow tests; docs/typecheck/lint passed; generated includes removed",
+      "artifact": ".local/speaking-learning-upgrade/compact-history/check-handoff.log"
+    },
+    {
+      "command": "NEXT_DIST_DIR=.next-speaking npm run build",
+      "exitCode": 0,
+      "artifact": ".local/speaking-learning-upgrade/compact-history/build-final.log"
+    },
+    {
+      "command": "production speaking-learning + speaking-compact-history + recording-caret + roleplay-crash + global-model-selection",
+      "exitCode": 0,
+      "result": "50 passed",
+      "artifact": ".local/speaking-learning-upgrade/compact-history/e2e-final.log"
+    },
+    {
+      "command": "production Skills learning speaking regressions",
+      "exitCode": 0,
+      "result": "10 passed",
+      "artifact": ".local/speaking-learning-upgrade/compact-history/skills-e2e-delivery.log"
+    },
+    {
+      "command": "isolated visual fixture at390/1280; screenshots inspected",
+      "exitCode": 0,
+      "artifact": ".local/speaking-learning-upgrade/compact-history/visual-final.log",
+      "result": "Hints, final coach recap and history inspected; companion does not cover history controls; mobile saved indicator hidden while unsaved"
+    }
+  ],
+  "acceptance": [
+    "Compact icon/tooltip controls and default-closed3-option hints in all3 modes; no lesson action modal; visible anchored input at320–1280 and all4 themes",
+    "Back/new selects other mode while explicit session reload/history resumes exact draft; searchable type/status/progress/review filters and8-row pagination",
+    "End preserves in-flight grades, scores all missing/null text attempts against own question/preceding AI turn; recap last in conversation, no invented acoustic or global proficiency score",
+    "429 free translation uses selected configured Gemini; empty/source echoes rejected and changing question clears previous translation",
+    "Chat and shared Skills training/diagnostic capture insert at caret/selection, replace interim, reanchor, preserve suffix and stop/ignore stale recognition on manual edits",
+    "Canonical keys, backup merge, no history trimming/reset, quota/conflict/corrupt recovery retained"
+  ],
+  "screenshots": [
+    ".local/speaking-learning-upgrade/compact-history/hints-390.png",
+    ".local/speaking-learning-upgrade/compact-history/recap-390.png",
+    ".local/speaking-learning-upgrade/compact-history/history-390.png",
+    ".local/speaking-learning-upgrade/compact-history/hints-1280.png",
+    ".local/speaking-learning-upgrade/compact-history/recap-1280.png",
+    ".local/speaking-learning-upgrade/compact-history/history-1280.png"
+  ],
+  "failedApproaches": [
+    "First48-case browser run:38 passed/10 failed. Fixed active snapshot activation on explicit history resume; abort stale hints on a new AI reply and stop automatic navigation hint fetches. Fixture updates wait for durable save before reload and issue two rapid button activations without relying on a moving disabled icon hitbox. Final50 passed.",
+    "Initial docs check required assigning the new history route to existing W4-SPEAK coverage owner; no rebuild status was changed.",
+    "History browser hydration was deferred until mount to satisfy hooks lint; final full check passed.",
+    "Concurrent final Skills run exposed a pre-existing running-clock fixture assumption: clock advanced before the exact3:50 assertion. Paused the synthetic clock before loading the page; isolated final10 Skills cases passed. No application clock logic changed. Failed9pass/1fail run retained in skills-e2e-final.log."
+  ],
+  "limits": [
+    "ASR fixtures do not prove actual microphone/browser transcription accuracy; physical Chrome/Safari, accents/noise still manual.",
+    "Selected-model translation/grading fallback verified synthetically; no user credentials or private learning data used. Public upstream probe observed429 HTML, not a successful translation.",
+    "Text rubric scoring quality needs teacher/live review. Final recap summarizes actual saved per-attempt AI feedback; no separate session-level AI call or invented score.",
+    "No push/deploy/merge/main changes. Existing unrelated Reading work preserved."
+  ],
+  "nextAction": "User reloads local3118; manual-test.md covers all3 modes, real mic, translation and history. Owned preview session91222."
+}

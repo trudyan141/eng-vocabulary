@@ -1,4 +1,5 @@
 'use client';
+import {useSettings} from '@/hooks/useSettings';
 
 import { useState, useEffect, useRef, useCallback, useMemo }  from 'react';
 import Image from 'next/image';
@@ -9,7 +10,7 @@ import { getSettings, getWordByText } from '@/services/storage';
 import { speakSentence, stopCurrentAudio, setTTSVolume, playURL, pauseCurrentAudio, resumeCurrentAudio, createSpeakerVoiceMap, speakConversationLine } from '@/services/tts';
 import { AppSettings } from '@/types';
 import { lookupWord, extractPhonetics, extractExamplesFromEntry } from '@/services/dictionary';
-import { translateToVietnamese, translateWordToVietnamese } from '@/services/translation';
+import { translateToVietnamese, translateWordToVietnamese, translateBatch } from '@/services/translation';
 import { useWords } from '@/hooks/useWords';
 import type { DictionaryEntry, ExampleSentence, SavedWord } from '@/types';
 import { getVietnamesePronunciation, getCachedPronunciation, cachePronunciation } from '@/services/pronunciation';
@@ -84,6 +85,7 @@ export default function ArticleReader({
   const [isPaused, setIsPaused] = useState(false);
   const [currentParagraph, setCurrentParagraph] = useState<number>(-1); // This is TTS index
   const [currentDisplayIndex, setCurrentDisplayIndex] = useState<number>(-1); // This is display index for highlighting
+  const {settings:translationSettings}=useSettings();
   const [ttsSettings, setTtsSettings] = useState<AppSettings['tts'] | null>(null);
   const [geminiApiKey, setGeminiApiKey] = useState<string>('');
   
@@ -256,7 +258,7 @@ export default function ArticleReader({
         // Use defaults
       }
     };
-    loadTtsSettings();
+    void loadTtsSettings(); // Settings failures retain defaults.
   }, []);
   
   // Save volume to localStorage and update TTS volume in real-time
@@ -463,7 +465,7 @@ export default function ArticleReader({
   const skipToNextParagraph = () => {
     const nextIdx = currentParagraph + 1;
     if (nextIdx < paragraphsRef.current.length) {
-      startSpeaking(nextIdx);
+      void startSpeaking(nextIdx).catch(() => stopSpeaking());
     } else {
       stopSpeaking();
     }
@@ -480,7 +482,7 @@ export default function ArticleReader({
         pauseSpeaking();
       }
     } else if (ttsIndex !== undefined) {
-      startSpeaking(ttsIndex);
+      void startSpeaking(ttsIndex).catch(() => stopSpeaking());
     }
   };
 
@@ -566,7 +568,7 @@ export default function ArticleReader({
     setLoadingQuick(true);
     setQuickTranslation(null);
     try {
-      const translation = await translateToVietnamese(selectedWord);
+      const translation = await translateToVietnamese(selectedWord, undefined, translationSettings);
       setQuickTranslation(translation || 'No translation found');
     } catch {
       setQuickTranslation('Failed to translate');
@@ -580,7 +582,7 @@ export default function ArticleReader({
     setLoadingMeaning(true);
     setMeaningError(false);
     try {
-      const meaning = await translateWordToVietnamese(word, signal);
+      const meaning = await translateWordToVietnamese(word, signal, translationSettings);
       if (current()) setWordMeaning(meaning);
     } catch { if (current()) setMeaningError(true); }
     finally { if (current()) setLoadingMeaning(false); }
@@ -647,15 +649,7 @@ export default function ArticleReader({
       // Each completion updates only the still-open lookup, preserving input order.
       void Promise.allSettled([
         loadPronunciation(),
-        ...definitions.map(async definition => {
-          const translated = await translateToVietnamese(definition, controller.signal);
-          if (translated && current()) setDefinitionTranslations(previous => new Map(previous).set(definition, translated));
-        }),
-        ...examples.map(async (text, idx) => {
-          const translated = await translateToVietnamese(text, controller.signal);
-          if (translated && current()) setTranslatedExamples(previous => previous.map((example, index) =>
-            index === idx ? { ...example, vietnameseTranslation: translated } : example));
-        }),
+        (async()=>{const translations=await translateBatch([...definitions,...examples],controller.signal,translationSettings);if(!current())return;setDefinitionTranslations(new Map(definitions.flatMap(text=>{const value=translations.get(text);return value?[[text,value] as [string,string]]:[]})));setTranslatedExamples(previous=>previous.map(ex=>({...ex,vietnameseTranslation:translations.get(ex.text)})))})(),
       ]);
     } catch { if (current()) setWordLookupError('Chưa tải được dữ liệu từ điển. Hãy thử lại.'); }
     finally { if (current()) setLoadingWord(false); }
@@ -742,7 +736,7 @@ export default function ArticleReader({
                 <p className="mb-2 font-medium">Failed to load article content</p>
                 <p className="text-sm opacity-80 mb-4">{error}</p>
                 {onRetry && (
-                  <button
+                  <button data-intent="secondary"
                     onClick={onRetry}
                     className="px-4 py-2 bg-red-500/20 hover:bg-red-500/30 text-danger rounded-lg transition-colors text-sm font-medium"
                   >
@@ -792,7 +786,7 @@ export default function ArticleReader({
 
                       return (
                         <div key={idx} ref={el => { paragraphRefs.current[paragraphIndex] = el; }} className="flex items-start gap-2 group">
-                           <button onClick={() => handleParagraphClick(paragraphIndex)} className="flex-shrink-0 mt-1.5 text-muted hover:text-accent">
+                           <button data-intent="ghost" type="button" aria-label={`${isCurrentParagraph && !isPaused ? 'Tạm dừng' : 'Nghe'} đoạn ${paragraphIndex + 1}`} onClick={() => handleParagraphClick(paragraphIndex)} className="article-paragraph-play">
                              {isCurrentParagraph && !isPaused ? <PauseCircle size={18} /> : <PlayCircle size={18} />}
                            </button>
                           <div className="flex-1 min-w-0">
@@ -859,7 +853,7 @@ export default function ArticleReader({
                       if (paragraph.startsWith('## ')) {
                          return (
                           <div key={idx} ref={el => { paragraphRefs.current[paragraphIndex] = el; }} className="flex items-start gap-2 group mt-6 mb-2">
-                                <button onClick={() => handleParagraphClick(paragraphIndex)} className="flex-shrink-0 mt-1.5 text-accent hover:text-accent">
+                                <button data-intent="ghost" type="button" aria-label={`${isCurrentParagraph && !isPaused ? 'Tạm dừng' : 'Nghe'} đoạn ${paragraphIndex + 1}`} onClick={() => handleParagraphClick(paragraphIndex)} className="article-paragraph-play">
                                   {isCurrentParagraph && !isPaused ? <PauseCircle size={20} /> : <PlayCircle size={20} />}
                                 </button>
                             <h2 className={`flex-1 min-w-0 text-xl md:text-2xl font-bold text-accent break-words ${isCurrentParagraph ? 'bg-accent-soft -mx-2 px-2 rounded' : ''}`}>
@@ -871,7 +865,7 @@ export default function ArticleReader({
                       if (paragraph.startsWith('### ')) {
                         return (
                           <div key={idx} ref={el => { paragraphRefs.current[paragraphIndex] = el; }} className="flex items-start gap-2 group mt-4 mb-2">
-                                <button onClick={() => handleParagraphClick(paragraphIndex)} className="flex-shrink-0 mt-1 text-accent hover:text-accent">
+                                <button data-intent="ghost" type="button" aria-label={`${isCurrentParagraph && !isPaused ? 'Tạm dừng' : 'Nghe'} đoạn ${paragraphIndex + 1}`} onClick={() => handleParagraphClick(paragraphIndex)} className="article-paragraph-play">
                                   {isCurrentParagraph && !isPaused ? <PauseCircle size={18} /> : <PlayCircle size={18} />}
                                 </button>
                             <h3 className={`flex-1 min-w-0 text-lg md:text-xl font-semibold text-accent break-words ${isCurrentParagraph ? 'bg-accent-soft -mx-2 px-2 rounded' : ''}`}>
@@ -883,7 +877,7 @@ export default function ArticleReader({
                       if (paragraph.startsWith('#### ')) {
                          return (
                           <div key={idx} ref={el => { paragraphRefs.current[paragraphIndex] = el; }} className="flex items-start gap-2 group mt-3 mb-1">
-                            <button onClick={() => handleParagraphClick(paragraphIndex)} className="flex-shrink-0 mt-0.5 text-accent hover:text-accent">
+                            <button data-intent="ghost" type="button" aria-label={`${isCurrentParagraph && !isPaused ? 'Tạm dừng' : 'Nghe'} đoạn ${paragraphIndex + 1}`} onClick={() => handleParagraphClick(paragraphIndex)} className="article-paragraph-play">
                               {isCurrentParagraph && !isPaused ? <PauseCircle size={16} /> : <PlayCircle size={16} />}
                             </button>
                             <h4 className={`flex-1 min-w-0 text-base md:text-lg font-semibold text-ink break-words ${isCurrentParagraph ? 'bg-accent-soft -mx-2 px-2 rounded' : ''}`}>
@@ -927,7 +921,7 @@ export default function ArticleReader({
 
                       return (
                         <div key={idx} ref={el => { paragraphRefs.current[paragraphIndex] = el; }} className="flex items-start gap-2 group">
-                          <button onClick={() => handleParagraphClick(paragraphIndex)} className="flex-shrink-0 mt-1.5 text-muted hover:text-accent">
+                          <button data-intent="ghost" type="button" aria-label={`${isCurrentParagraph && !isPaused ? 'Tạm dừng' : 'Nghe'} đoạn ${paragraphIndex + 1}`} onClick={() => handleParagraphClick(paragraphIndex)} className="article-paragraph-play">
                             {isCurrentParagraph && !isPaused ? <PauseCircle size={18} /> : <PlayCircle size={18} />}
                           </button>
                           <div className="flex-1 min-w-0">
@@ -988,7 +982,7 @@ export default function ArticleReader({
                 {/* Exercise Mode Check Button */}
                 {exerciseMode && !showResults && (
                    <div className="flex justify-center pt-8 pb-4">
-                      <button 
+                      <button data-intent="primary"
                         onClick={checkAnswers}
                         className="px-8 py-3 bg-blue-600 hover:bg-blue-500 text-on-accent font-semibold rounded-xl shadow-lg shadow-blue-500/20 transition-all transform hover:scale-105"
                       >
@@ -1000,7 +994,7 @@ export default function ArticleReader({
                    <div className="flex justify-center pt-8 pb-4">
                      <div className="bg-panel text-ink px-6 py-3 rounded-xl border border-line">
                         <p className="text-center font-medium">Check the colors for your results!</p>
-                        <button 
+                        <button data-intent="secondary"
                              onClick={toggleExerciseMode}
                              className="mt-2 text-accent hover:text-accent text-sm underline"
                         >

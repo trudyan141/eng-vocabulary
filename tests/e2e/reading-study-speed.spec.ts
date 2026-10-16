@@ -22,10 +22,10 @@ for (let run = 1; run <= 3; run++) test(`Study shows dictionary before slow enri
       partOfSpeech: 'noun', definitions: [{ definition: `Synthetic definition ${i}`, example: `Synthetic example ${i}` }],
     })) }] });
   });
-  await page.route('**/api.mymemory.translated.net/**', async route => {
+  await page.route('**/api/translate', async route => {
     enrichmentRequests.push(route.request().url());
     await new Promise(resolve => setTimeout(resolve, 1200));
-    await route.fulfill({ json: { responseStatus: 200, responseData: { translatedText: 'Bản dịch thử nghiệm' } } });
+    await route.fulfill({ json: {translations:(route.request().postDataJSON().texts||[route.request().postDataJSON().text]).map(()=> 'Bản dịch thử nghiệm'),translated:'Bản dịch thử nghiệm'} });
   });
   await seed(page);
   await page.getByRole('button', { name: 'curiosity', exact: true }).click();
@@ -51,11 +51,11 @@ test('late enrichment cannot replace another word; failed enrichment keeps dicti
   const pending = new Promise<void>(resolve => { started = resolve; });
   let release!: () => void;
   const held = new Promise<void>(resolve => { release = resolve; });
-  await page.route('**/api.mymemory.translated.net/**', async route => {
-    if (new URL(route.request().url()).searchParams.get('q')?.startsWith('curiosity')) {
+  await page.route('**/api/translate', async route => {
+    if ((route.request().postDataJSON().texts||[route.request().postDataJSON().text]).some((text:string)=>text.startsWith('curiosity'))) {
       started();
       await held;
-      await route.fulfill({ json: { responseStatus: 200, responseData: { translatedText: 'STALE_TRANSLATION' } } }).catch(() => {});
+      await route.fulfill({ json: {translations:(route.request().postDataJSON().texts||[route.request().postDataJSON().text]).map(()=> 'STALE_TRANSLATION'),translated:'STALE_TRANSLATION'} }).catch(() => {});
     } else await route.fulfill({ status: 503, body: 'Synthetic unavailable' });
   });
   await seed(page);

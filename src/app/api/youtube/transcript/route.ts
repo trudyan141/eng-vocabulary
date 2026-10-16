@@ -30,9 +30,6 @@ export async function GET(request: Request) {
     return NextResponse.json({ error: 'Invalid YouTube URL' }, { status: 400 });
   }
 
-  console.log(`[Transcript] Fetching for video: ${videoId}`);
-  console.log(`[Transcript] Supadata API key: ${supadataApiKey}`);
-
   // Check if running on localhost
   const host = request.headers.get('host') || '';
   const isLocalhost = host.includes('localhost') || host.includes('127.0.0.1');
@@ -43,7 +40,6 @@ export async function GET(request: Request) {
       const supadataResult = await fetchFromSupadata(url, supadataApiKey);
       if (supadataResult) {
         console.log(`[Transcript] Successfully fetched from Supadata`);
-        console.log(`[Transcript] Supadata result: ${JSON.stringify(supadataResult)}`);
         // Fetch video title
         const title = await fetchVideoTitle(videoId);
         
@@ -55,8 +51,8 @@ export async function GET(request: Request) {
           source: 'supadata',
         });
       }
-    } catch (error) {
-      console.log('[Transcript] Supadata failed, trying fallback...', error);
+    } catch {
+      console.log('[Transcript] Supadata failed, trying fallback...');
     }
   } else if (isLocalhost) {
     console.log('[Transcript] Running on localhost, skipping Supadata to save tokens.');
@@ -80,8 +76,8 @@ export async function GET(request: Request) {
     return NextResponse.json({ 
       error: 'No transcript available. This video may not have captions enabled. Try a video with subtitles/CC.' 
     }, { status: 404 });
-  } catch (error) {
-    console.error('[Transcript] All methods failed:', error);
+  } catch {
+    console.error('[Transcript] All methods failed');
     
     // Provide helpful error message
     const errorMessage = supadataApiKey 
@@ -106,8 +102,8 @@ async function fetchFromSupadata(url: string, apiKey: string): Promise<{ segment
   });
 
   if (!response.ok) {
-    const errorText = await response.text();
-    console.error('[Supadata] Error:', response.status, errorText);
+    // Provider bodies and thrown errors may echo credentials or transcript text.
+    console.error('[Supadata] Error:', response.status);
     
     if (response.status === 401 || response.status === 403) {
       throw new Error('Invalid Supadata API key');

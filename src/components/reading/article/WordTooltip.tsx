@@ -75,24 +75,24 @@ export default function WordTooltip({
       role="dialog" aria-modal="true" aria-label={`Study ${word}`}
       className="word-tooltip"
       style={{
-        position: 'fixed',
-        left: (window.innerWidth < 768 && showFullDetails) ? '50%' : `${Math.max(showFullDetails ? 236 : 162, Math.min(position.x, window.innerWidth - (showFullDetails ? 236 : 162)))}px`,
-        top: (window.innerWidth < 768 && showFullDetails) ? '50%' : `${position.y}px`,
-        transform: (window.innerWidth < 768 && showFullDetails) 
-          ? 'translate(-50%, -50%)' 
-          : position.placement === 'bottom' 
-            ? 'translate(-50%, 0)' 
+
+        '--tooltip-left': (window.innerWidth < 768 && showFullDetails) ? '50%' : `${Math.max(showFullDetails ? 236 : 162, Math.min(position.x, window.innerWidth - (showFullDetails ? 236 : 162)))}px`,
+        '--tooltip-top': (window.innerWidth < 768 && showFullDetails) ? '50%' : `${position.y}px`,
+        '--tooltip-transform': (window.innerWidth < 768 && showFullDetails)
+          ? 'translate(-50%, -50%)'
+          : position.placement === 'bottom'
+            ? 'translate(-50%, 0)'
             : 'translate(-50%, -100%)',
-        zIndex: 9999,
-        width: (window.innerWidth < 768 && showFullDetails) ? '95vw' : 'auto',
-        maxWidth: '100vw'
-      }}
+
+        '--tooltip-width': (window.innerWidth < 768 && showFullDetails) ? '95vw' : 'auto',
+
+      } as React.CSSProperties}
     >
       {!showFullDetails ? (
         <div className="flex flex-col gap-2 p-2 bg-surface/95 backdrop-blur-xl border border-blue-500/20 rounded-xl shadow-2xl">
           <div className="flex items-center justify-between px-2 pb-2 border-b border-line">
             <span className="text-sm font-bold text-ink max-w-[150px] truncate">{word}</span>
-            <button onClick={onClose} aria-label="Close word details" className="text-muted hover:text-ink"><X size={14} /></button>
+            <button data-intent="secondary" onClick={onClose} aria-label="Close word details" className="text-muted hover:text-ink"><X size={14} /></button>
           </div>
           {quickTranslation && (
             <div className="px-2 py-1 mb-1">
@@ -100,10 +100,10 @@ export default function WordTooltip({
             </div>
           )}
           <div className="flex gap-2">
-            <button onClick={onQuickLookup} disabled={loadingQuick} className="flex-1 flex items-center justify-center gap-2 px-3 py-2 bg-emerald-600 hover:bg-emerald-500 text-on-accent rounded-lg text-xs font-semibold">
+            <button data-intent="secondary" onClick={onQuickLookup} disabled={loadingQuick} className="flex-1 flex items-center justify-center gap-2 px-3 py-2 bg-emerald-600 hover:bg-emerald-500 text-on-accent rounded-lg text-xs font-semibold">
               {loadingQuick ? <Loader2 size={14} className="animate-spin" /> : <Zap size={14} fill="currentColor" />} Fast
             </button>
-            <button onClick={onWordLookup} className="flex-1 flex items-center justify-center gap-2 px-3 py-2 bg-blue-600 hover:bg-blue-500 text-on-accent rounded-lg text-xs font-semibold">
+            <button data-intent="primary" onClick={onWordLookup} className="flex-1 flex items-center justify-center gap-2 px-3 py-2 bg-blue-600 hover:bg-blue-500 text-on-accent rounded-lg text-xs font-semibold">
                <BookOpen size={14} /> Study
             </button>
           </div>
@@ -113,10 +113,10 @@ export default function WordTooltip({
            <div className="flex items-center justify-between p-4 bg-gradient-to-r from-blue-600/20 to-teal-600/20 border-b border-blue-500/20">
              <h3 className="text-xl font-bold text-ink">{word}</h3>
              <div className="flex items-center gap-2">
-               <button onClick={onSave} disabled={loadingWord || !wordData || saving || isSaved} className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all disabled:opacity-60 ${isSaved ? 'bg-emerald-500/20 text-success border border-emerald-500/30' : 'bg-blue-600 hover:bg-blue-500 text-on-accent'}`}>
+               <button data-intent="primary" onClick={onSave} disabled={loadingWord || !wordData || saving || isSaved} className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all disabled:opacity-60 ${isSaved ? 'bg-emerald-500/20 text-success border border-emerald-500/30' : 'bg-blue-600 hover:bg-blue-500 text-on-accent'}`}>
                  {isSaved ? <Check size={14} /> : <BookmarkPlus size={14} />} {isSaved ? 'Saved' : 'Save'}
                </button>
-               <button onClick={onClose} aria-label="Close word details" className="text-muted hover:text-ink p-1.5"><X size={20} /></button>
+               <button data-intent="secondary" onClick={onClose} aria-label="Close word details" className="text-muted hover:text-ink p-1.5"><X size={20} /></button>
              </div>
            </div>
            <section aria-label="Nghĩa tiếng Việt" aria-live="polite" className="px-4 py-3 border-b border-line">
@@ -125,7 +125,7 @@ export default function WordTooltip({
                : loadingMeaning ? <p className="text-sm text-muted flex items-center gap-2"><Loader2 size={14} className="animate-spin" />Đang dịch nghĩa từ…</p>
                : meaningError ? <div>
                  <p className="text-sm text-muted">Chưa dịch được nghĩa của từ này.</p>
-                 <button onClick={onRetryMeaning} className="min-h-11 text-accent font-semibold underline">Thử dịch lại</button>
+                 <button data-intent="secondary" onClick={onRetryMeaning} className="min-h-11 text-accent font-semibold underline">Thử dịch lại</button>
                </div> : <p className="text-sm text-muted">Chưa có nghĩa tiếng Việt.</p>}
            </section>
            <div className="p-4 max-h-64 overflow-y-auto custom-scrollbar">
@@ -142,7 +142,7 @@ export default function WordTooltip({
                            <div className="flex items-center gap-2 bg-blue-500/10 rounded-lg px-2 py-1 border border-blue-500/20">
                              <span className="text-accent font-mono text-sm">🇬🇧 {phonetics.ukIpa}</span>
                              {phonetics.ukAudioUrl && (
-                               <button aria-label="Play British pronunciation" onClick={() => onPlayAudio(phonetics.ukAudioUrl!)} className="text-accent"><Volume2 size={14} /></button>
+                               <button data-intent="secondary" aria-label="Play British pronunciation" onClick={() => onPlayAudio(phonetics.ukAudioUrl!)} className="text-accent"><Volume2 size={14} /></button>
                              )}
                            </div>
                          )}
@@ -150,7 +150,7 @@ export default function WordTooltip({
                            <div className="flex items-center gap-2 bg-blue-500/10 rounded-lg px-2 py-1 border border-blue-500/20">
                              <span className="text-accent font-mono text-sm">🇺🇸 {phonetics.usIpa}</span>
                              {phonetics.usAudioUrl && (
-                               <button aria-label="Play American pronunciation" onClick={() => onPlayAudio(phonetics.usAudioUrl!)} className="text-accent"><Volume2 size={14} /></button>
+                               <button data-intent="secondary" aria-label="Play American pronunciation" onClick={() => onPlayAudio(phonetics.usAudioUrl!)} className="text-accent"><Volume2 size={14} /></button>
                              )}
                            </div>
                          )}
@@ -187,7 +187,7 @@ export default function WordTooltip({
              ) : (
                <div className="space-y-3 text-center">
                  <p role="alert" className="text-muted">{lookupError || 'Chưa tải được dữ liệu từ điển.'}</p>
-                 <button onClick={onWordLookup} className="min-h-11 rounded-xl border border-line bg-accent-soft px-4 text-accent font-semibold">Thử lại</button>
+                 <button data-intent="secondary" onClick={onWordLookup} className="min-h-11 rounded-xl border border-line bg-accent-soft px-4 text-accent font-semibold">Thử lại</button>
                </div>
              )}
            </div>

@@ -1,0 +1,107 @@
+{
+  "status": "local_UI_implemented_verified_pending_user_manual_review",
+  "branch": "feat/speaking-learning-upgrade",
+  "HEAD": "6900499c497f5a53ad85138feacafe1a4e6c3dce",
+  "mainUnchanged": "6900499c497f5a53ad85138feacafe1a4e6c3dce",
+  "buildId": "vY3OddVTxjiQedSaYSk1m",
+  "runtime": "Node24.14.1/npm11; Next16.1.1 production; isolated Chrome mobile/desktop",
+  "sourceUnchangedDuringBuild": true,
+  "hashes": {
+    "src/components/roleplay/SpeakingWorkspace.tsx": "4e0ec63ff6a16b317512c7c569f24d5af16a46885d9df38ab7ee8c3a87a94d79",
+    "src/components/roleplay/SpeakingHistory.tsx": "e6ff2dbab254d9f9eddd4c55e50788e4a00ace7fcfb5c1a6a8a60f7a442dad99",
+    "src/components/roleplay/speaking-workspace.css": "aa0826d2077434a8f89563b58bcfcb974dbbeee5780b390d8bd5cff96b197d06",
+    "src/hooks/useSpeakingChatViewport.ts": "5ad3dce6522ec5cb7c78850c4e0518e806b761c2fd7c9b645779c86ebb8c7f07",
+    "src/hooks/useDialogFocus.ts": "4198405ca1cae3ba00d81c0986a6000dc3b0165a0c093480658f9fe58bc2e6e0",
+    "src/hooks/useSpeakingSession.ts": "b31fbce88954fd8e4d3a2589f42f52a632a3670886298b7e31b2e993fdd27b8a",
+    "src/services/speakingStorage.ts": "9c4b6adc6257de01a8e08d10098b0139a02323730ef8f7b850398abe4923fd1d",
+    "tests/e2e/speaking-reading-shell.spec.ts": "90e57646108862e32a4d972d0071bee6cc74491bbc028293b44b0041fa117099",
+    "tests/e2e/speaking-learning.spec.ts": "c24fef173b5f6e244af5b062efe469ee06eca66b4404813f04b95fa1757a0b34",
+    "tests/e2e/speaking-compact-history.spec.ts": "557418ef48941a1768fe2aba8923a9a20ee75b3466bcd7af774c728078a0bb92",
+    "tests/e2e/coaching-polish.spec.ts": "c54f1650e8bd98b6be4d55bcc81373cd48afa53b985dca90c0c414b966e79e8b",
+    "tests/e2e/app.spec.ts": "37f52b89bfc40d1c9bfad3cf806f1dd8556735e43ed65cc99c670da0e2119951",
+    "tests/e2e/global-model-selection.spec.ts": "df5424deab28d93ee0160c1a9013c2f2bb7421ccff03a2e81abb4a90385f9b68",
+    "tests/e2e/roleplay-crash.spec.ts": "98ed8d87bebcd34b7003d6840c2890d17aea78350753aff69b915f4689213e97",
+    "package.json": "b502205d5c11bc9fa84f0a69206163fef164f0a7dc4f71efe587b1036456db92",
+    "package-lock.json": "76904d4991911d8b9f489c022a1bc618b5aa13940cab08049b3dec86b154996d",
+    "next.config.ts": "c5935f5b871fd704a62ee0cb8d3970468ab4f228bbe97d92f9d82b5317848ebf",
+    "tsconfig.json": "2ec12791b77c229a4e3258f627d489134227d5627145e72746c1e7bf787b57fd",
+    "playwright.config.ts": "7000274b5ed449a7f83c8c3a00a72ca6d2df376df101d4b05451b2a507c3998f",
+    "docs/work/speaking-learning-upgrade/ui-audio-contract.md": "1be82f9968b8d80d3710197e2dc46aef006a134911a3c0ee09dc0102c35371c7"
+  },
+  "checks": [
+    {
+      "command": "NEXT_DIST_DIR=.next-speaking npm run build",
+      "result": "passed",
+      "log": ".local/speaking-learning-upgrade/reading-shell/build-handoff.log"
+    },
+    {
+      "command": "npm run check",
+      "result": "passed167unit+6workflow; docs/typecheck/lint; tsconfig temporary includes removed",
+      "log": ".local/speaking-learning-upgrade/reading-shell/check-resume.log"
+    },
+    {
+      "command": "E2E_BASE_URL=http://127.0.0.1:3118 npx playwright test speaking-reading-shell speaking-learning speaking-compact-history coaching-polish app global-model-selection roleplay-crash",
+      "result": "94passed",
+      "log": ".local/speaking-learning-upgrade/reading-shell/resume.log"
+    },
+    {
+      "command": "git diff --check",
+      "result": "passed"
+    }
+  ],
+  "scope": [
+    "Reading-style sidebar history with independently scrolling progress cards, collapsible filters, delete/pagination/resume",
+    "Mobile drawer with backdrop, focus trap, Escape and inert underlying main",
+    "Draft-safe inline activation and active-delete exit",
+    "Reading-style setup/back and3segmented modes with inset send",
+    "Only mic and Send/request cancel beside input; no duplicate global Stop",
+    "Preserved visual-viewport composer sizing for keyboard"
+  ],
+  "failures": [
+    "first62cases:61passed/one synthetic translation key setup failure; subsequent full suite translation cases both passed",
+    "earlier92case suite91passed/one ambiguous heading locator caused by history duplicate; scoped level1 and rerun",
+    "handoff run interrupted after92of94cases recorded passed; not final acceptance. Resume suite94completed passed",
+    "Premature preview/check started during build, stopped and rerun after build completion; aborted logs retained"
+  ],
+  "screenshots": "setup-mobile/desktop, setup-sunshine/sakura/mint/night, history-filter-mobile/desktop, chat-mobile/desktop inspected; no overflow across320/390/768/1280 fixture sweeps",
+  "artifactsSHA256": {
+    ".local/speaking-learning-upgrade/reading-shell/pre-keyboard.log": "fe89048fb20ef7d91c8a71a5806c93cf924c4280f81832d1fcdc27e103f39641",
+    ".local/speaking-learning-upgrade/reading-shell/chat-desktop.png": "1898c37f16315423312da934b142d9be275fd1be1607341bbeb684dfc5a8026e",
+    ".local/speaking-learning-upgrade/reading-shell/delivery-aborted.log": "5949490ca7140eee98f5218c501f62bbe3500a0dfaeb486750016ded81a6f157",
+    ".local/speaking-learning-upgrade/reading-shell/check-resume.log": "faabb8692ef21e4b358b5db54c0ea2d122d429c97fb8b1994f86bea509f47a53",
+    ".local/speaking-learning-upgrade/reading-shell/setup-night.png": "49fe1cee629374ace0f146a361f1811e86ca29685d7e7c51697346e5beb49c94",
+    ".local/speaking-learning-upgrade/reading-shell/setup-sakura.png": "1bb9fb15f3caccbb8d7096f83d4ab348db52ef07fede66bc08245b4101322068",
+    ".local/speaking-learning-upgrade/reading-shell/first.log": "8bd15de084286fce32179d9618ae329b3f82cf1c673ee3ac22913f32f0284ea4",
+    ".local/speaking-learning-upgrade/reading-shell/lint.log": "2f95456a611549fc9d7228c2043e514d0e496638842dd644928b9df4c88c3aa2",
+    ".local/speaking-learning-upgrade/reading-shell/check-handoff.log": "ac91195e3ab91f50905a904e3c3c395bad1a8265d7e39cd3af19360feecbd5d3",
+    ".local/speaking-learning-upgrade/reading-shell/setup-mobile.png": "bcfbb191a348fd271c37e6ea0ec2cdfec1662b803e3d574763fdbe7010270716",
+    ".local/speaking-learning-upgrade/reading-shell/handoff.log": "da1a49cfa20ec174172ac6b69478296c804c030e0e84fe54085c0bff14bf64e2",
+    ".local/speaking-learning-upgrade/reading-shell/build-delivery.log": "79580cfa3978bde7f0c024cbf7c4efc50715f472838ed324224d898898db32c2",
+    ".local/speaking-learning-upgrade/reading-shell/typecheck.log": "571845314a098627e7779470f4e1fcc65033506a82e9999ece180f71763d5e27",
+    ".local/speaking-learning-upgrade/reading-shell/check-delivery.log": "2b6900454656d33e5a8ade1896d5d5593095d47c976423531c943277bb8466a0",
+    ".local/speaking-learning-upgrade/reading-shell/build-final.log": "446b5ceecef0bc1164b7986008475f68053f19d2a1bc053f8276e299175d0998",
+    ".local/speaking-learning-upgrade/reading-shell/check-final.log": "309552ffc331d3970182ab8acec0423e8b586bd08f31bc35d8335545ac008959",
+    ".local/speaking-learning-upgrade/reading-shell/setup-sunshine.png": "bf1165cc05cd4751f3dee57f05619e9c104acd1b7ce14467d4f408c1cf5c0185",
+    ".local/speaking-learning-upgrade/reading-shell/build-first.log": "05df3af400c9b1e970541d5a569e533fed5711024f8e750b0f615f79ca057e87",
+    ".local/speaking-learning-upgrade/reading-shell/build-handoff.log": "361c98d9ced93bbd9cf9316d1c8dec4f5d22592130b56b3f40158df0925ec38b",
+    ".local/speaking-learning-upgrade/reading-shell/setup-desktop.png": "f9c0aa0a027c1d6321971357d32e53be52928ed3fbf08da0e79feba15e0c7400",
+    ".local/speaking-learning-upgrade/reading-shell/history-filter-desktop.png": "c9c8b6d516a52e2c43b2400ad2ef59f83f5686d5d08337c2e965b4485e917af7",
+    ".local/speaking-learning-upgrade/reading-shell/check-aborted.log": "7c1f4ebc7da7b4de8b5742b929337847331c8613f80c19eb44ad38ed31fca082",
+    ".local/speaking-learning-upgrade/reading-shell/setup-mint.png": "f8ef96d1adb58d6b02adc1438ce3dee1d645ff10b9c43f4b28245f100a2dabf9",
+    ".local/speaking-learning-upgrade/reading-shell/chat-mobile.png": "ff24cf80093d42e04ca323ba6924e55df4e772088ea26f347c5269c373ba8e94",
+    ".local/speaking-learning-upgrade/reading-shell/resume.log": "2a0a5a0af352112c47a64fc0e1a178d3a1128cc26af8071462bf8d6e99eb8a3e",
+    ".local/speaking-learning-upgrade/reading-shell/final.log": "9a915a38590dd7047316bf2f2215c58fc94c7a1d373363f7f07861d3a2354696",
+    ".local/speaking-learning-upgrade/reading-shell/check.log": "81a803f93042f410452ee2c222345d39b4710a6b69df8302a5fdb7ac883495eb",
+    ".local/speaking-learning-upgrade/reading-shell/history-filter-mobile.png": "7b32ed32a7c4cd2dfd817aa82d64276f6d0b571d1976d7e5689ac9d078f2c38d"
+  },
+  "preview": {
+    "url": "http://127.0.0.1:3118/speaking/roleplay?new=1",
+    "ownedToolSession": 79581
+  },
+  "limits": [
+    "Synthetic recognition/provider fixtures, no real learner keys or private content",
+    "Physical microphone/ASR and mobile keyboard acceptance remain manual",
+    "No backend/storage migration/provider selection changes; prior live scoring/calibration limitations unchanged"
+  ],
+  "previousEvidence": "coaching-polish.json"
+}

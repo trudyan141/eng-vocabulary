@@ -2,9 +2,13 @@
 
 `AGENTS.md` is the shared root contract for Codex and compatible Antigravity versions. `.agents/skills/` is the project skill discovery root. Check the client's actual discovery UI; source validation does not prove a second client ran the workflow.
 
+The approved [feature/bug workflow](quy-trinh-lam-viec.md) is required by root `AGENTS.md`. The existing `project-maintenance` skill contains its compact execution steps; trivial edits follow the same principles with a short note and proportionate checks. Do not load the full explanation each turn or install a parallel workflow framework.
+
 Project maintenance is intentionally short: task-local checkpoints, scoped reading, root-cause debugging, relevant checks and honest handoff. It draws on the patterns in [Planning with Files](https://github.com/OthmanAdi/planning-with-files), [Context Engineering](https://github.com/muratcankoylan/Agent-Skills-for-Context-Engineering) and [Superpowers](https://github.com/obra/superpowers), without enabling their full hook frameworks.
 
 Use existing installed `frontend-design`, `performance`, and `web-design-guidelines` when relevant. Vendored upstream skills and their pinned revisions are listed in `.agents/skill-sources.json`. Each skill keeps references on disk and loads them only when needed.
+
+The project also vendors `systematic-debugging` (reproduce and trace before fixing), `verification-before-completion` (input-matched evidence), `receiving-code-review` (verify feedback), `nodejs-backend-patterns` and `api-design-principles` (existing Next.js handlers). These are project-scoped adaptations, not the full Superpowers framework: no hooks, automatic delegation, worktree/branch lifecycle or external posting. Root privacy/local-only rules take precedence over illustrative upstream examples. See the [engineering quality checkpoint](work/engineering-quality-2026-10-16/progress.md) for installation and audit evidence.
 
 Rules: no blanket read-all-docs requirement, no automatic transcript replay, no global 'current task' overwritten by multiple agents. Never cache credentials in task notes. Keep immutable failure evidence concise; retry only when assumptions or implementation changed.
 

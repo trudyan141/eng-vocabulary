@@ -6,6 +6,8 @@ import { IpaSound } from '@/data/ipa-data';
 import { speakSentence, stopCurrentAudio } from '@/services/tts';
 import { useSettings } from '@/hooks/useSettings';
 
+import {recordingStartCue,recordingStopCue} from '@/services/recordingFeedback';
+import {kawaiiSound} from '@/components/manga/KawaiiSound';
 import type { SpeechRecognition, SpeechRecognitionEvent } from '@/components/roleplay/utils';
 import { useDialogFocus } from '@/hooks/useDialogFocus';
 
@@ -39,6 +41,8 @@ export default function IPAPracticeModal({
   const [recordedAudio, setRecordedAudio] = useState<Blob | null>(null);
   const [isPlayingRecording, setIsPlayingRecording] = useState(false);
 
+  const micStartEpoch=useRef(0);
+  useEffect(()=>()=>{micStartEpoch.current++;kawaiiSound.stop()},[isOpen]);
   const recognitionRef = useRef<SpeechRecognition | null>(null);
   const silenceTimerRef = useRef<NodeJS.Timeout | null>(null);
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
@@ -224,7 +228,6 @@ export default function IPAPracticeModal({
   };
 
   const analyzePronunciation = useCallback((userTranscript: string) => {
-    console.log('Analyzing pronunciation (raw):', userTranscript);
     if (hasAnalyzedRef.current) return;
     hasAnalyzedRef.current = true;
 
@@ -236,7 +239,6 @@ export default function IPAPracticeModal({
     const input = words[words.length - 1]; // Take the last word
     
     setAnalyzedWord(input); // <--- Store for display
-    console.log('[Speech] Analyzed Input:', input);
     
     // Calculate similarity score
     let calculatedScore = calculateSimilarity(target, input);
@@ -309,7 +311,7 @@ export default function IPAPracticeModal({
       setRecordedAudio(null);
       
       // Start recording
-      startRecording();
+      void startRecording(); // Recorder reports its own device failures.
     };
 
     // Debug VAD Lifecycle
@@ -335,7 +337,7 @@ export default function IPAPracticeModal({
       }
 
       const currentText = finalTranscript || interimTranscript;
-      console.log('[Speech] Result:', currentText);
+
       
       if (currentText) {
         setTranscript(currentText);
@@ -423,7 +425,8 @@ export default function IPAPracticeModal({
     }
   };
 
-  const startListening = () => {
+  const startListening = async () => {
+    const epoch=++micStartEpoch.current;
     if (!recognitionRef.current) {
       alert('Speech recognition is not supported in this browser.');
       return;
@@ -440,7 +443,9 @@ export default function IPAPracticeModal({
     }
     
     try {
-      recognitionRef.current.start();
+      await recordingStartCue();
+      if(epoch!==micStartEpoch.current||!isOpen||document.hidden)return;
+      recognitionRef.current?.start();
     } catch (e) {
       console.error("Failed to start recognition:", e);
     }
@@ -450,10 +455,12 @@ export default function IPAPracticeModal({
     if (isListening) {
       if (recognitionRef.current) {
         recognitionRef.current.stop();
+        stopRecording();
+        recordingStopCue();
       }
     } else {
       hasAnalyzedRef.current = false; 
-      startListening();
+      void startListening(); // Recognition start failures are handled internally.
     }
   };
 
@@ -481,7 +488,7 @@ export default function IPAPracticeModal({
         onClick={(e) => e.stopPropagation()}
       >
         {/* Close Button */}
-        <button
+        <button data-intent="secondary"
           onClick={onClose}
             aria-label="Close pronunciation practice"
           className="absolute top-4 right-4 p-2 text-muted hover:text-ink transition-colors"
@@ -501,7 +508,7 @@ export default function IPAPracticeModal({
           </div>
 
           {/* Listen Button */}
-          <button
+          <button data-intent="secondary"
             onClick={handleListen}
             className="flex items-center gap-2 px-6 py-3 rounded-xl bg-red-500 hover:bg-red-600 text-on-accent font-medium transition-transform active:scale-95 shadow-lg shadow-red-500/20"
           >
@@ -522,7 +529,9 @@ export default function IPAPracticeModal({
             </div>
 
             <div className="flex justify-center">
-                <button
+                <button data-intent="secondary"
+                data-recording={isListening}
+                aria-label={isListening?'Dừng ghi âm phát âm':'Ghi âm phát âm'}
                 onClick={handleToggleListening}
                 className={`
                     w-20 h-20 rounded-full flex items-center justify-center transition-all duration-300 shadow-xl
@@ -566,7 +575,7 @@ export default function IPAPracticeModal({
                             We heard: <span className="text-ink font-medium">&quot;{analyzedWord}&quot;</span>
                         </p>
                         {recordedAudio && (
-                            <button
+                            <button data-intent="secondary"
                                 onClick={playRecording}
                                 className={`
                                     p-1.5 rounded-lg transition-all duration-200

@@ -14,10 +14,11 @@ import StorageSettings from '@/components/settings/StorageSettings';
 import AppInstallation from '@/components/settings/AppInstallation';
 import AboutSettings from '@/components/settings/AboutSettings';
 import ChangelogModal from '@/components/settings/ChangelogModal';
+import { stopCurrentAudio } from '@/services/tts';
 
 export default function SettingsPage() {
   const { settings, updateTTSSettings, updateSettings, voices, loadingVoices, refreshVoices, loading } = useSettings({ voices: true });
-  const { speak, isLoading } = useTTS();
+  const { speak, isLoading, error: voiceError, stop } = useTTS();
   const [elevenLabsKey, setElevenLabsKey] = useState('');
   const [murfKey, setMurfKey] = useState('');
   const [geminiKey, setGeminiKey] = useState('');
@@ -27,21 +28,18 @@ export default function SettingsPage() {
   // Initialize API keys from settings only once when loaded
   useEffect(() => {
     if (!loading && elevenLabsKey === '' && murfKey === '' && geminiKey === '' && supadataKey === '') {
-      setElevenLabsKey(settings.tts.elevenLabsApiKey || '');
-      setMurfKey(settings.tts.murfApiKey || '');
-      setGeminiKey(settings.geminiApiKey || '');
-      setSupadataKey(settings.supadataApiKey || '');
+      setElevenLabsKey(value => value || settings.tts.elevenLabsApiKey || '');
+      setMurfKey(value => value || settings.tts.murfApiKey || '');
+      setGeminiKey(value => value || settings.geminiApiKey || '');
+      setSupadataKey(value => value || settings.supadataApiKey || '');
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [loading]);
 
+  useEffect(() => { stopCurrentAudio(); }, [settings.tts.provider, settings.tts.selectedVoice, settings.tts.speed]);
   const handleTestVoice = async () => {
-    console.log('[Settings] Testing voice with:', {
-      provider: settings.tts.provider,
-      selectedVoice: settings.tts.selectedVoice,
-      speed: settings.tts.speed,
-    });
-    await speak('Hello! This is a test of the text-to-speech system.', settings.tts, 'test');
+    if (isLoading('test')) { stop(); return; }
+    await speak('Hello! Let’s practise English together. Clear words, a little confidence, and a new idea every day.', settings.tts, 'test');
   };
 
   return (
@@ -63,6 +61,8 @@ export default function SettingsPage() {
         setMurfKey={setMurfKey}
       />
 
+      {voiceError && <p role="alert" className="club-error">{voiceError}</p>}
+
       <AvailableVoices
         settings={settings}
         voices={voices}
@@ -78,6 +78,7 @@ export default function SettingsPage() {
 
       </div><div className="settings-group">
       <GeminiSettings
+        loading={loading}
         settings={settings}
         updateSettings={updateSettings}
         geminiKey={geminiKey}

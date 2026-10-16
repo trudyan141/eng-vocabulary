@@ -1,3 +1,4 @@
+import Switch from '@/components/ui/Switch';
 import { ArrowLeft, Volume2, Play, Pause, SkipForward, Square, VolumeX, Languages, ExternalLink, PenTool } from 'lucide-react';
 import React, { useState } from 'react';
 
@@ -53,7 +54,7 @@ export default function ReaderControls({
     <div className="sticky top-0 z-30 bg-background/95 backdrop-blur-sm border-b border-line/50">
       <div className="max-w-3xl mx-auto py-3 px-4 flex items-center justify-between gap-2">
         {onBack && (
-          <button
+          <button data-intent="ghost"
             onClick={onBack}
             aria-label="Back to reading"
             className="flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-500 text-on-accent rounded-lg transition-colors"
@@ -67,7 +68,7 @@ export default function ReaderControls({
         {!isLoading && (
           <div className="flex items-center gap-1 sm:gap-2">
             {!isSpeaking ? (
-              <button
+              <button data-intent="ghost" data-tone="audio"
                 onClick={onStartSpeaking}
                 className="flex items-center gap-2 px-3 py-2 bg-green-600 hover:bg-green-500 text-on-accent rounded-lg transition-colors"
                 title="Read article aloud"
@@ -78,7 +79,7 @@ export default function ReaderControls({
             ) : (
               <>
                 {isPaused ? (
-                  <button
+                  <button data-intent="ghost" data-tone="audio"
                     onClick={onResumeSpeaking}
                     className="flex items-center gap-2 px-3 py-2 bg-green-600 hover:bg-green-500 text-on-accent rounded-lg transition-colors"
                     title="Resume"
@@ -86,7 +87,7 @@ export default function ReaderControls({
                     <Play size={18} />
                   </button>
                 ) : (
-                  <button
+                  <button data-intent="ghost" data-tone="audio"
                     onClick={onPauseSpeaking}
                     className="flex items-center gap-2 px-3 py-2 bg-yellow-600 hover:bg-yellow-500 text-ink rounded-lg transition-colors"
                     title="Pause"
@@ -94,14 +95,14 @@ export default function ReaderControls({
                     <Pause size={18} />
                   </button>
                 )}
-                <button
+                <button data-intent="ghost"
                   onClick={onSkipParagraph}
                   className="flex items-center gap-2 px-3 py-2 bg-blue-600 hover:bg-blue-500 text-on-accent rounded-lg transition-colors"
                   title="Skip to next paragraph"
                 >
                   <SkipForward size={18} />
                 </button>
-                <button
+                <button data-intent="ghost" data-tone="audio"
                   onClick={onStopSpeaking}
                   className="flex items-center gap-2 px-3 py-2 bg-red-600 hover:bg-red-500 text-on-accent rounded-lg transition-colors"
                   title="Stop"
@@ -117,7 +118,7 @@ export default function ReaderControls({
             {/* Volume Control */}
             {(isSpeaking || isPaused) && (
               <div className="relative flex items-center gap-1">
-                <button
+                <button data-intent="ghost" data-tone="audio"
                   aria-label="Audio volume controls"
                   aria-expanded={showVolumeSlider}
                   onClick={() => setShowVolumeSlider(!showVolumeSlider)}
@@ -132,7 +133,7 @@ export default function ReaderControls({
                     className="absolute left-0 top-full mt-1 z-10 bg-panel border border-line rounded-lg p-3 shadow-xl flex flex-col items-center gap-2"
                     onClick={(e) => e.stopPropagation()}
                   >
-                    <button aria-label={isMuted ? "Unmute audio" : "Mute audio"} onClick={onToggleMute} className="p-2 hover:bg-hover rounded-lg">
+                    <button data-intent="ghost" data-tone="audio" aria-label={isMuted ? "Unmute audio" : "Mute audio"} onClick={onToggleMute} className="p-2 hover:bg-hover rounded-lg">
                       {isMuted ? <VolumeX size={20} className="text-danger" /> : <Volume2 size={20} className="text-accent" />}
                     </button>
                     <input
@@ -153,18 +154,9 @@ export default function ReaderControls({
         )}
         
         {/* Auto-translate toggle */}
-        <div className="flex items-center gap-1 bg-panel/50 px-2 py-1.5 rounded-lg">
-          <Languages size={14} className="text-muted" />
-          <span className="text-xs text-muted hidden sm:inline">VI</span>
-          <button
-            aria-label="Translate paragraphs automatically"
-            aria-pressed={autoTranslate}
-            onClick={onToggleAutoTranslate}
-            className={`relative w-10 h-5 rounded-full transition-colors ${autoTranslate ? 'bg-blue-600' : 'bg-gray-600'}`}
-          >
-            <span className={`absolute top-0.5 left-0.5 w-4 h-4 bg-white rounded-full transition-transform shadow ${autoTranslate ? 'translate-x-5' : 'translate-x-0'}`} />
-          </button>
-        </div>
+        <Switch label="Translate paragraphs automatically" checked={autoTranslate} onCheckedChange={onToggleAutoTranslate}>
+          <Languages size={16} aria-hidden="true" /><span>VI</span>
+        </Switch>
         
         {link && (
           <a aria-label="Open original article" href={link} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 px-4 py-2 bg-panel hover:bg-hover text-secondary hover:text-ink rounded-lg transition-colors">
@@ -174,7 +166,7 @@ export default function ReaderControls({
         )}
         
         {/* Exercise Mode Toggle */}
-        <button
+        <button data-intent="ghost"
           aria-pressed={exerciseMode}
           onClick={onToggleExerciseMode}
           className={`flex items-center gap-2 px-3 py-2 rounded-lg transition-colors ${

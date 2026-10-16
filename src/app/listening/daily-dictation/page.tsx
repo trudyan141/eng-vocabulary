@@ -447,14 +447,14 @@ export default function DailyDictationPage() {
           <div className="flex-1 flex flex-col p-4">
             {/* Header */}
             <div className="flex items-center gap-2 mb-4">
-              <button
+              <button data-intent="secondary"
                 onClick={handleNewSession}
                 className="p-2 text-muted hover:text-ink transition-colors"
                 title="Back to New Session"
               >
                 <ArrowLeft size={24} />
               </button>
-              <button
+              <button data-intent="secondary"
                 onClick={() => setSidebarOpen(true)}
                 className="p-2 text-muted hover:text-ink transition-colors lg:hidden"
               >
@@ -477,7 +477,7 @@ export default function DailyDictationPage() {
 
             {/* Tabs */}
             <div className="flex gap-1 mb-4 bg-surface p-1 rounded-lg w-fit">
-              <button
+              <button data-intent="primary"
                 onClick={() => setActiveTab('dictation')}
                 className={`px-4 py-2 rounded-md font-medium transition-colors ${
                   activeTab === 'dictation' ? 'bg-blue-600 text-on-accent' : 'text-muted hover:text-ink'
@@ -485,7 +485,7 @@ export default function DailyDictationPage() {
               >
                 Dictation
               </button>
-              <button
+              <button data-intent="primary"
                 onClick={() => setActiveTab('transcript')}
                 className={`px-4 py-2 rounded-md font-medium transition-colors ${
                   activeTab === 'transcript' ? 'bg-blue-600 text-on-accent' : 'text-muted hover:text-ink'
@@ -525,7 +525,7 @@ export default function DailyDictationPage() {
                 ) : (
                   <div className="space-y-3 max-h-96 overflow-y-auto">
                     {segments.map((segment, idx) => (
-                      <button
+                      <button data-intent="primary"
                         key={segment.id}
                         onClick={() => goToSegment(idx)}
                         className={`w-full text-left p-3 rounded-lg transition-colors flex items-start gap-3 ${

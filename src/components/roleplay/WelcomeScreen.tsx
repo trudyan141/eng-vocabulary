@@ -40,25 +40,14 @@ export default function WelcomeScreen({
   const quickPrompts = speakingType === 'opinions' ? QUICK_PROMPTS_OPINIONS : QUICK_PROMPTS;
 
   const handleSend = () => {
-    // Text detection priority: check for "opinion" and common typos in input
-    const lowerInput = inputText.toLowerCase();
-    // Regex to match 'opinion' and common typos: opninion, opinon, opnion, etc.
-    const opinionPattern = /op[in]+[io]+n/i;
-    const detectedType: SpeakingType = 
-      opinionPattern.test(lowerInput) || 
-      lowerInput.includes('do you think') || 
-      lowerInput.includes('what are') ||
-      lowerInput.includes('what do you')
-        ? 'opinions' 
-        : speakingType;
-    onSend(detectedType);
+    onSend(speakingType);
   };
 
   return (
     <div className="flex-1 flex flex-col items-center px-5 pt-20 pb-8 relative overflow-y-auto">
       {/* Top Controls */}
       <div className="absolute top-4 left-4 flex items-center gap-2 z-10">
-        <button
+        <button data-intent="secondary"
           onClick={() => router.push('/speaking')}
           className="p-2 text-muted hover:text-ink transition-colors"
           title="Back to Speaking"
@@ -66,7 +55,7 @@ export default function WelcomeScreen({
           <ArrowLeft size={24} />
         </button>
         {onOpenSidebar && (
-          <button
+          <button data-intent="secondary"
             onClick={onOpenSidebar}
             className="p-2 text-muted hover:text-ink transition-colors"
             title="History"
@@ -113,7 +102,7 @@ export default function WelcomeScreen({
 
       <div className="flex flex-wrap justify-center gap-2 mb-4" role="group" aria-label="Speaking mode">
         {([{ id: 'roleplay', label: 'Roleplay' }, { id: 'opinions', label: 'Opinions' }, { id: 'custom_qa', label: 'Your questions' }] as const).map(item =>
-          <button key={item.id} type="button" aria-pressed={speakingType === item.id} onClick={() => setSpeakingType(item.id)}
+          <button data-intent="secondary" key={item.id} type="button" aria-pressed={speakingType === item.id} onClick={() => setSpeakingType(item.id)}
             className={`rounded-xl border px-4 py-3 text-sm font-medium ${speakingType === item.id ? 'border-accent bg-accent-soft text-accent' : 'border-line bg-surface text-muted hover:bg-panel'}`}>{item.label}</button>)}
       </div>
       {/* Mode Description */}
@@ -152,7 +141,8 @@ export default function WelcomeScreen({
           />
           <div className="flex items-center justify-between px-4 pb-3">
             <div className="flex items-center gap-2">
-              <button 
+              <button data-intent="secondary"
+                data-recording={isListening}
                 onClick={onToggleListening}
                 disabled={!speechSupported}
                 className={`p-2 rounded-lg transition-colors ${
@@ -170,7 +160,7 @@ export default function WelcomeScreen({
                 <span className="text-danger text-sm animate-pulse">Listening...</span>
               )}
             </div>
-            <button
+            <button data-intent="primary"
               onClick={handleSend}
               aria-label="Start speaking practice"
               disabled={!inputText.trim() || isLoading || !apiKey}
@@ -195,7 +185,7 @@ export default function WelcomeScreen({
         {/* Quick Prompts */}
         <div className="flex flex-wrap justify-center gap-2 mt-6">
           {quickPrompts.map((prompt, idx) => (
-            <button
+            <button data-intent="secondary"
               key={idx}
               onClick={() => onQuickPrompt(prompt, speakingType)}
               className="px-4 py-2 bg-panel/50 hover:bg-blue-500/20 border border-line hover:border-blue-500/50 rounded-full text-sm text-secondary hover:text-ink transition-all"

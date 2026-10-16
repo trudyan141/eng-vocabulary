@@ -1,0 +1,123 @@
+{
+  "id": "ui-ux-refresh-2026-10-16",
+  "status": "local_implementation_verified",
+  "authorization": "User requested implementation of Vietnamese plan, brighter color/borders like Duolingo/ELSA energy with own Pami identity; voice controls exclusively in existing Settings.",
+  "inputs": {
+    "head": "6900499c497f5a53ad85138feacafe1a4e6c3dce",
+    "branch": "feat/speaking-learning-upgrade",
+    "runtime": "Node24.14.1/npm11.11.0/Chrome155.0.8059.84",
+    "build": "o2wErt6KdkBV8TqBGJXJ_",
+    "buildMode": "Next16.1.1 production Turbopack",
+    "manifest": ".local/ui-ux-refresh/inputs-final.json",
+    "manifestSha256": "bb8a3a95e9255a5076c6ee5cf35472a2580eaa3c3cae292bc8752b59646912de",
+    "provider": "mocked device voices/translation/Edge, isolated synthetic storage; no personal profile or real key",
+    "fixtureFiles": [
+      "tests/e2e/ui-ux-refresh.spec.ts",
+      "tests/e2e/speaking-audio-finish.spec.ts",
+      "tests/browser-voices.test.ts"
+    ],
+    "viewport": "390x844,1280x900;320/430/768/1280 sweeps;4themes;DPR2capture"
+  },
+  "checks": [
+    {
+      "command": "npm run check",
+      "result": "passed176unit+6workflow/docs/typecheck/lint"
+    },
+    {
+      "command": "NEXT_DIST_DIR=.local/ui-ux-refresh/next-delivery npm run build",
+      "result": "passed"
+    },
+    {
+      "command": "npm run typecheck after removing generated tsconfig includes",
+      "result": "passed"
+    },
+    {
+      "command": "production playwright7selected files on3127",
+      "result": "83passed/3intentional skips/2obsolete Questions fixture failures; corrected fixture rerun2passed;85distinct cases verified across runs"
+    },
+    {
+      "command": "ui-ux-refresh.spec.ts --grep bright shared themes",
+      "result": "2passed on actual dark class;5semantic contrast pairs>=4.5 across4themes/8routes"
+    },
+    {
+      "command": "route-sweep.cjs",
+      "result": "27templates/54Sunshine-Night320px states with no overflow; IPA blocked YouTube Event reproduced identically on baseline3124anddelivery3127"
+    },
+    {
+      "command": "Impeccable detect --json changed UI targets",
+      "result": "ran once;7warnings/advisories, no critical findings;incumbent/brief choices reviewed, not warning-free"
+    }
+  ],
+  "acceptance": [
+    "Fresh distinct Pami4theme palette, clear borders, lighter secondary actions shared across app",
+    "Unboxed audio/translation utilities, distinct semantic colors, accessible labels/focus/hit areas;all3chat modes share component",
+    "Plain objective trigger and compact rows;native dialog keyboard/outside/close/restore focus;mobile sheet/desktop anchor",
+    "Native-resolution Pami atlas and384avatar from original approved masters;DPR2actually requests retina asset",
+    "Browser Auto waits for actual device voices, same selector for mobile/desktop, no brand-quality bonus;honors legacy names/stableURI and rejects missing explicit voice",
+    "All voice selection/catalogue/resolution/preview/speed in Settings only, no Speaking voice selector",
+    "Drafts/history/translations/recap/dictionary/reading/audio/Pami regressions verified;no schema/provider-default/reset"
+  ],
+  "artifacts": {
+    ".local/ui-ux-refresh/skills-desktop.png": "4906651a3a523b0c556ff1dd8e1be85ca89102b665fb3002db9983e41a1b5d0e",
+    ".local/ui-ux-refresh/chat-desktop.png": "f28905c6a65cdca94f4e7b307c5103f913c64a69a4792867768fb372d3f3068a",
+    ".local/ui-ux-refresh/visual-today-1280.png": "f168e84ed1d86b35c5d1b67fa5adc02111f257a4fc2f9068cd24d4867ef348ce",
+    ".local/ui-ux-refresh/pami-retina-mobile.png": "d8afa54fa2ae30e8c8a6ce8433587e19b535896441e4eef72e869a83ee5d28b6",
+    ".local/ui-ux-refresh/visual-today-390.png": "1dca265cb6eefab4c34a3ae82100c55e2057cef0b01e458b6b199d3716aabc8b",
+    ".local/ui-ux-refresh/reading-mobile.png": "efee897f46b045831eb2731ef624d89dac79899267128e5549d4c25e353d5167",
+    ".local/ui-ux-refresh/speaking-mobile.png": "080ccb52ab6b53e4d998e7bae4487e63ac8d82c9e738d0301a59f52e7ffe9d03",
+    ".local/ui-ux-refresh/objectives-mobile.png": "ed67866ca945b2d7607086eaff20175e86202d4711a4f9365c661f762f9b8685",
+    ".local/ui-ux-refresh/settings-desktop.png": "74479619ca829735b00df8edb6cf293b70ac014a137d805ae1a6c36e4c8721df",
+    ".local/ui-ux-refresh/speaking-desktop.png": "f007650949fa70c44285e3048603968690bc75c81d5fcfa6389180cffead962e",
+    ".local/ui-ux-refresh/chat-mobile.png": "292054242596f63d1880f315356a75bbfe3c9e5195539194e5bd089d3745ef84",
+    ".local/ui-ux-refresh/objectives-desktop.png": "0808982aa06032890a23df29e38fe961203fdca69fcf332421c4f6ff59c6b09f",
+    ".local/ui-ux-refresh/skills-mobile.png": "78a6e21be9b880b2fc014575f6f295e93fdb508ee6ac948797131d9e6caaabba",
+    ".local/ui-ux-refresh/reading-desktop.png": "6681543878f38a6245ce8a6f245ccb97d061ad90c3a9d15287c4464cf8514168",
+    ".local/ui-ux-refresh/settings-mobile.png": "cd33f532a9587a253349525a7a2b6212322630c56a8b3ea9eed554729030fc16",
+    ".local/ui-ux-refresh/check-delivery.log": "487b6dcb88f0ea16e514a2d92a62d0253339482340e19de55ebb232993322ec9",
+    ".local/ui-ux-refresh/build-delivery.log": "f8d8e5f79d1a81a84a370b104486baa84ef72625d7569afd6149d8702e677472",
+    ".local/ui-ux-refresh/typecheck-clean.log": "571845314a098627e7779470f4e1fcc65033506a82e9999ece180f71763d5e27",
+    ".local/ui-ux-refresh/lint-fixtures-final.log": "5949490ca7140eee98f5218c501f62bbe3500a0dfaeb486750016ded81a6f157",
+    ".local/ui-ux-refresh/browser-delivery.log": "17c1ee977821834c1b89ea8d227117e1f8f838daac9e3e228fb3d229aaca94fa",
+    ".local/ui-ux-refresh/questions-retest.log": "5c4130165661322b067662e01fd67282b09fdc9a8a917b7a6a9f29dfc38cf9ce",
+    ".local/ui-ux-refresh/themes-final.log": "93858c0c26c360a02175218c42aa4537c665c5d646041b8165de0bbc6f0b954e",
+    ".local/ui-ux-refresh/route-sweep.json": "41d59cc84ba942fcdb8d367f207da3974acf0b91153a800f6a82a6ea3f364f50",
+    ".local/ui-ux-refresh/route-sweep.log": "60683bdedf5c99bbe93ec99f7000c38fba8b95c5c0462ffe741bde22f3a04ee9",
+    ".local/ui-ux-refresh/ipa-blocked-comparison.json": "bd75252c9ec2892886332aa99a365abb3fe544d293cf2629c425082380348043",
+    ".local/ui-ux-refresh/retina-assets.json": "e48f2a20c17aea49cdd3562f4b02db663341681f148f3bbf6ce1fb468bff065c",
+    ".local/ui-ux-refresh/design-detector.json": "be8c48b9a251813b5dceec44fc0cb1dbbcb39dbe24555ca6239aa8db32277f49",
+    ".local/ui-ux-refresh/impeccable-context.log": "7c654b74cf4ca3df6e4f94ba5d01c778ae6a9a765427f3267f9ae64deebc3b6e",
+    ".local/ui-ux-refresh/skill-install.log": "433fe99f4f5289f7bccbee9efa49e65706affc1ced76dc89f3eca5c11aed6783",
+    ".local/ui-ux-refresh/inputs-final.json": "bb8a3a95e9255a5076c6ee5cf35472a2580eaa3c3cae292bc8752b59646912de",
+    ".local/ui-ux-refresh/docs-final.log": "08d641600819b875beb6753d541894ffba6580fec0e4b379c5374b4dc8af6039"
+  },
+  "limits": [
+    "No live naturalness/listening, microphone or physical-device certification",
+    "Auto can only select voices exposed by device; enhanced names are hints, no fabricated system voice",
+    "3existing skips:2live Reading provider checks and1duplicate mobile matrix",
+    "Route smoke uses empty/missing record states, not every persisted scenario;blocked external IPA media Event is baseline behavior",
+    "Image source native1254atlas=418pixels/pose;not unlimited3xdensity for large renders",
+    "Impeccable rules are advisory against user-directed border/Pami identity;7findings retained with rationale"
+  ],
+  "preview": {
+    "url": "http://127.0.0.1:3127/skills",
+    "settings": "http://127.0.0.1:3127/settings",
+    "session": 47589
+  },
+  "failuresResolved": [
+    "prefer-const timer lint",
+    "Generic bubble button color overrode new audio tone",
+    "Audio light contrast4.478 corrected darker and remeasured",
+    "Old speech fixture needed matching mocked Utterance for plain mock voices",
+    "Settings synthetic IndexedDB fixture used incompatible extra key argument",
+    "Historical Questions fixture double-start/title assumptions superseded by simple question chat"
+  ],
+  "visualInspection": [
+    "objectives-mobile.png",
+    "objectives-desktop.png",
+    "chat-mobile.png",
+    "settings-mobile.png",
+    "visual-today-390.png",
+    "visual-today-1280.png",
+    "pami-retina-mobile.png"
+  ]
+}

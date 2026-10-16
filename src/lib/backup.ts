@@ -1,3 +1,4 @@
+import { assertSpeakingSession } from './speaking-learning';
 import type { AppSettings } from '@/types';
 import { assertSkillsBackup } from './learning/schema';
 
@@ -44,6 +45,9 @@ export function assertBackup(value: unknown): void {
   }
   if ((value.roleplay.history !== undefined && !namedRows(value.roleplay.history)) ||
     (value.roleplay.sessions !== undefined && !record(value.roleplay.sessions))) throw new Error('Invalid speaking history');
+  if (object(value.roleplay.sessions)) for (const [id, session] of Object.entries(value.roleplay.sessions)) {
+    if (object(session) && session.schemaVersion !== undefined) { assertSpeakingSession(session); if(session.id !== id) throw new Error('Speaking session ID mismatch'); }
+  }
   if (value.settings !== undefined) {
     const settings = value.settings;
     if (!object(settings) || (settings.tts !== undefined && !object(settings.tts)) ||

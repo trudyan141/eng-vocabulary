@@ -13,5 +13,5 @@ export default function LessonLoading({stage,message,onCancel}:{stage:Generation
  <ol className="lesson-loading-steps">{stages.map(([id,label],index)=><li key={id} aria-current={index===current?'step':undefined} data-state={index<current?'done':index===current?'current':'pending'}>{index<current?<Check size={17} aria-hidden="true"/>:index===current?<Loader2 className="animate-spin" size={17} aria-hidden="true"/>:<span aria-hidden="true" className="lesson-loading-dot"/>}<span>{label}</span></li>)}</ol>
  <p className="lesson-loading-elapsed">Đã chờ {seconds} giây{seconds>=15?' · Vẫn đang xử lý. Bạn có thể huỷ và dùng bài biên soạn.':''}</p>
  <p className="club-sub">AI không cung cấp phần trăm hoàn thành. Mỗi yêu cầu AI có giới hạn 45 giây; toàn bộ lượt mở bài tối đa 90 giây. Nếu có lỗi, thông báo sẽ xuất hiện tại đây.</p>
- <button type="button" className="club-button secondary" onClick={onCancel}>Huỷ tạo bài</button></section>;
+ <button data-intent="secondary" type="button" className="club-button secondary" onClick={onCancel}>Huỷ tạo bài</button></section>;
 }

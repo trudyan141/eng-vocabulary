@@ -138,7 +138,7 @@ export function loadHistory(): HistoryItem[] {
 
 export function saveHistory(history: HistoryItem[]): void {
   try {
-    localStorage.setItem(HISTORY_KEY, JSON.stringify(history.slice(0, MAX_HISTORY)));
+    localStorage.setItem(HISTORY_KEY, JSON.stringify(history));
   } catch {
     console.error('Failed to save history');
   }

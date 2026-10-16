@@ -1,6 +1,6 @@
 # Codex bắt đầu ở đây — nâng cấp Speaking đủ ba chế độ
 
-**Trạng thái: đã chuẩn bị tài liệu; CHƯA được bắt đầu code.** Yêu cầu hiện tại của người dùng chỉ cho phép tạo docs. Chỉ khi có chỉ dẫn mới yêu cầu triển khai, chuyển sang thực hiện task. Khi đó các bước local thông thường trong phạm vi đã giao không cần hỏi phép lại từng task; không suy ra quyền publish, cài dịch vụ mới hay mở rộng chi phí.
+**Trạng thái: người dùng đã yêu cầu triển khai toàn bộ lõi local; đang kiểm tra trên nhánh `feat/speaking-learning-upgrade`.** Xem checkpoint/ledger để biết phần đã xác minh và phần chờ manual/live. Không push/deploy/merge/main change, không mở provider/chi phí/audio retention/realtime mới.
 
 ## Đọc tối thiểu để tiếp tục
 

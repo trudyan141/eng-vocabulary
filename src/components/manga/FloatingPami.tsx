@@ -30,17 +30,9 @@ export default function FloatingPami(){
  const enabled=!loading&&settings.mascotEnabled!==false;
  const bounds=useCallback(()=>{const view=window.visualViewport;return {width:view?.width||innerWidth,height:view?.height||innerHeight,left:view?.offsetLeft||0,top:view?.offsetTop||0}},[]);
  const place=useCallback((value?:Point,save=false)=>{
-   const b=bounds(),w=104,h=156,bottom=innerWidth<768?100:24;
-   const sidebar=document.querySelector('.club-sidebar')?.getBoundingClientRect();
-   const safeLeft=sidebar&&sidebar.width>0?Math.max(b.left+8,sidebar.right+8):b.left+8;
-   const p={x:Math.max(safeLeft,Math.min(value?.x??b.width-w-24,b.left+b.width-w-8)),y:Math.max(b.top+72,Math.min(value?.y??b.height-h-bottom,b.top+b.height-h-bottom))};
-   const controls=[...document.querySelectorAll<HTMLElement>('main button,main input,main textarea,main select,main a,main audio')].filter(el=>el.getClientRects().length).map(el=>el.getBoundingClientRect());
-   for(const heading of document.querySelectorAll('main h1, .lesson-page > p.text-accent')){const range=document.createRange();range.selectNodeContents(heading);controls.push(range.getBoundingClientRect())}
-   const overlaps=(q:Point)=>controls.some(r=>r.right>q.x&&r.left<q.x+w&&r.bottom>q.y&&r.top<q.y+h);
-   if(overlaps(p)){
-     const candidates=[{x:b.left+b.width-w-8,y:b.top+80},{x:safeLeft,y:b.top+80},{x:safeLeft,y:b.top+b.height-h-bottom}];
-     const safe=candidates.find(q=>!overlaps(q));if(safe)Object.assign(p,safe);
-   }
+   const b=bounds(),w=104,h=156;
+   // Placement belongs to the learner; only viewport edges constrain it.
+   const p={x:Math.max(b.left+8,Math.min(value?.x??b.left+b.width-w-24,b.left+b.width-w-8)),y:Math.max(b.top+8,Math.min(value?.y??b.top+b.height-h-(b.width<768?104:24),b.top+b.height-h-8))};
    point.current=p;setPosition(p);
    if(save)try{localStorage.setItem(KEY,JSON.stringify({x:(p.x-b.left)/b.width,y:(p.y-b.top)/b.height}))}catch{}
  },[bounds]);
@@ -69,22 +61,12 @@ export default function FloatingPami(){
    },40000);
    return()=>{clearInterval(occasional);window.removeEventListener('pami-mood',signal)};
  },[enabled,settings.reducedMotion,react,place]);
- // Move off a focused answer/control, and keep the mascot out of the mobile keyboard.
- useEffect(()=>{
-   if(!enabled)return;
-   const focus=(event:FocusEvent)=>{
-     const target=event.target;if(!(target instanceof HTMLElement)||wrapper.current?.contains(target))return;
-     const a=target.getBoundingClientRect(),p=point.current;
-     if(a.right>p.x&&a.left<p.x+104&&a.bottom>p.y&&a.top<p.y+156)place({x:8,y:80});
-   };
-   document.addEventListener('focusin',focus);return()=>document.removeEventListener('focusin',focus);
- },[enabled,place]);
  const tap=()=>{const next=tapReactions[tapIndex.current++%tapReactions.length];react(next.mood,next.message);void kawaiiSound.play(next.sound)};
  const toggleSound=async()=>{setSoundError('');try{const value=!settings.soundEffects;await updateSettings({soundEffects:value});kawaiiSound.setEnabled(value);if(value)void kawaiiSound.play('meow')}catch{setSoundError('Chưa đổi được âm thanh. Bạn thử lại nhé.')}};
  if(!enabled)return null;
  return <div ref={wrapper} className={`floating-pami ${dragging?'dragging':''}`} style={{transform:`translate3d(${position?.x||0}px,${position?.y||0}px,0)`,visibility:position?'visible':'hidden'}} data-mood={mood} onKeyDown={event=>{if(event.key==='Escape'){setMenu(false);setBubble('');kawaiiSound.stop()}}}>
    {bubble?<p role="status" className={`floating-pami-message ${position&&position.x<(bounds().width>=768?450:180)?'align-left':''} ${position&&position.y<250?'below':''}`}>{bubble}<span className="pami-sound-status">{settings.soundEffects?'Âm thanh đang bật':'Âm thanh đang tắt · bật trong Tuỳ chọn Pami'}</span></p>:null}
-   <button type="button" className="floating-pami-drag" aria-label="Di chuyển Pami" aria-describedby="pami-drag-help" onPointerDown={event=>{
+   <button data-intent="ghost" type="button" className="floating-pami-drag" aria-label="Di chuyển Pami" aria-describedby="pami-drag-help" onPointerDown={event=>{
      if(event.button!==0)return;event.currentTarget.setPointerCapture(event.pointerId);drag.current={id:event.pointerId,x:event.clientX,y:event.clientY,origin:point.current,moved:false};setDragging(true);setMenu(false);
    }} onPointerMove={event=>{
      const start=drag.current;if(!start||event.pointerId!==start.id)return;const dx=event.clientX-start.x,dy=event.clientY-start.y;
@@ -96,9 +78,9 @@ export default function FloatingPami(){
    }} onPointerCancel={()=>{drag.current=null;setDragging(false)}} onClick={()=>{if(suppressClick.current){suppressClick.current=false;return}if(!dragging)tap()}} onKeyDown={event=>{
      const delta:Record<string,Point>={ArrowLeft:{x:-16,y:0},ArrowRight:{x:16,y:0},ArrowUp:{x:0,y:-16},ArrowDown:{x:0,y:16}};
      if(event.key==='Home'){event.preventDefault();place(undefined,true)}else if(delta[event.key]){event.preventDefault();const d=delta[event.key];place({x:point.current.x+d.x,y:point.current.y+d.y},true)}else if(event.key==='Escape'){setBubble('');setMenu(false)}
-   }}><ChibiMascot mood={mood} size="md" interactive={false} showBubble={false}/></button>
+   }}><ChibiMascot mood={mood} size="sm" interactive={false} showBubble={false}/></button>
    <span id="pami-drag-help" className="sr-only">Kéo để di chuyển. Dùng phím mũi tên khi có focus; Home để về góc mặc định. Enter để động viên.</span>
-   <button type="button" className="floating-pami-options" aria-label="Tuỳ chọn Pami" aria-expanded={menu} onClick={()=>setMenu(v=>!v)}><MoreHorizontal size={18}/></button>
-   {menu?<div className="floating-pami-menu"><button type="button" onClick={()=>void toggleSound()} aria-pressed={settings.soundEffects===true}>{settings.soundEffects?<Volume2 size={16}/>:<VolumeX size={16}/ >}{settings.soundEffects?'Tắt tiếng Pami':'Bật tiếng Pami'}</button>{soundError?<p role="alert">{soundError}</p>:null}<button type="button" onClick={()=>{place(undefined,true);setMenu(false)}}><RotateCcw size={16}/>Về góc mặc định</button><button type="button" onClick={()=>void updateSettings({mascotEnabled:false}).catch(()=>toast.error('Chưa ẩn được Pami. Hãy thử lại.'))}><X size={16}/>Ẩn Pami</button></div>:null}
+   <button data-intent="ghost" type="button" className="floating-pami-options" aria-label="Tuỳ chọn Pami" aria-expanded={menu} onClick={()=>setMenu(v=>!v)}><MoreHorizontal size={18}/></button>
+   {menu?<div className={`floating-pami-menu ${position&&position.x<120?'align-left':''} ${position&&position.y<160?'below':''}`}><button data-intent="secondary" type="button" onClick={()=>void toggleSound()} aria-pressed={settings.soundEffects===true}>{settings.soundEffects?<Volume2 size={16}/>:<VolumeX size={16}/ >}{settings.soundEffects?'Tắt tiếng Pami':'Bật tiếng Pami'}</button>{soundError?<p role="alert">{soundError}</p>:null}<button data-intent="secondary" type="button" onClick={()=>{place(undefined,true);setMenu(false)}}><RotateCcw size={16}/>Về góc mặc định</button><button data-intent="secondary" type="button" onClick={()=>void updateSettings({mascotEnabled:false}).catch(()=>toast.error('Chưa ẩn được Pami. Hãy thử lại.'))}><X size={16}/>Ẩn Pami</button></div>:null}
  </div>;
 }

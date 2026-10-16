@@ -10,7 +10,7 @@ Speaking keys are centralized in `components/roleplay/utils.ts`. Dictation uses 
 
 Saved words may carry optional dictionary `license` and `sourceUrls` attribution. These additive record fields require no IndexedDB version change; older words remain valid.
 
-Reading Study can additionally save an optional `vietnameseMeaning` headword gloss. This is distinct from pronunciation and definition translations; missing values in existing records remain valid and are not filled by a background storage migration.
+Dictionary search and Reading Study can additionally save an optional `vietnameseMeaning` headword gloss. This is distinct from pronunciation and definition translations; missing values in existing records remain valid and are not filled by a background storage migration. Dictionary lookup can enrich an existing word missing this gloss through a read/write transaction; it preserves all other fields and never recreates a deleted record.
 
 Backup invariants:
 - Export contains learning data and non-secret preferences, never credentials, including Supadata and any future API key/token fields.
@@ -22,3 +22,7 @@ Backup invariants:
 Flashcard UI currently uses weighted random review. SM-2 helpers exist separately; this rebuild preserves scheduling behavior pending a separate product decision.
 
 Approved additive Skills schema/migration/backup/commit target: [skills-data.md](features/skills-data.md). Do not read v1 store inventory above as a ban on the approved additive upgrade; preserve all legacy invariants and prove migration before use.
+
+Explicit saved-word “Tải IPA” can enrich missing UK/US IPA and audio URLs from dictionary lookup. It uses a missing-only transaction, preserves existing fields/reviews, and never recreates deleted words. No schema version change or background migration.
+
+Word IPA enrichment now tries dictionary → Gemini when dictionary text is missing. Gemini text-model fallback covers vocabulary phonetics, Vietnamese pronunciation and translation, trying the selected model before discovered/configured candidates. Valid partial IPA survives later provider errors and can be saved; missing fields remain retryable. No credentials or generated phonetics are added to docs/logs.

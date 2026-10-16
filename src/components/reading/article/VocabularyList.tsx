@@ -19,7 +19,7 @@ export default function VocabularyList({ vocabulary, onWordClick }: VocabularyLi
       {/* Revised UI: List of clickable yellow words */}
       <div className="flex flex-wrap gap-3">
         {vocabulary.map((vocab, index) => (
-          <button 
+          <button data-intent="secondary"
             key={index}
             onClick={(e) => onWordClick(vocab.word, e)}
             className="text-warning hover:text-warning font-bold text-lg hover:underline transition-colors px-2 py-1 bg-amber-500/10 hover:bg-amber-500/20 rounded-lg cursor-pointer"

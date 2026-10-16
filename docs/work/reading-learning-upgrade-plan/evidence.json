@@ -1,0 +1,55 @@
+{
+  "id": "reading-learning-upgrade-plan-2026-10-16",
+  "kind": "static-survey-and-docs",
+  "result": "pass",
+  "inputs": {
+    "head": "6900499c497f5a53ad85138feacafe1a4e6c3dce",
+    "branch": "feat/speaking-learning-upgrade",
+    "files": {
+      "AGENTS.md": "753384bc72ab94d6832278c063c3f9c630b0c5979ec4686106030641f91ff375",
+      "package.json": "b502205d5c11bc9fa84f0a69206163fef164f0a7dc4f71efe587b1036456db92",
+      "package-lock.json": "76904d4991911d8b9f489c022a1bc618b5aa13940cab08049b3dec86b154996d",
+      "docs/features/reading.md": "b523e480f6e4cd4bd708090468da3f788a8b0143da33c12b60ee3c1c9abe1bd4",
+      "docs/design/system.md": "5397fdac8f528cd532238e497b38c69567525b828db8774d5be99912d0871aed",
+      "docs/data-and-storage.md": "e1e6755f689585d67b69b5033d9a273cd2a9c32d7a186e28d10d09a5abdc1ddf",
+      "docs/ai/VALIDATION.md": "1bccf0a7564d25cf260145e80d825e6a52f3f2d46f82377a39817d3535a5bdf6",
+      "src/app/reading/practice-reading/page.tsx": "d5ae5c9522a64f3492c3c432ec61e88e4c87abef2ab7da0dc9dc7955f92d5e7d",
+      "src/app/reading/today-news/page.tsx": "38c91020623f0f826ae6234b2d8b00e14bf15a60be08c5a519e4aa8e59222cd8",
+      "src/app/api/reading/generate/route.ts": "84539bb7843cdd0e41e59ec597d74d8b50ca3930f04af6a77fc46e531a38538e",
+      "src/components/reading/ArticleReader.tsx": "fc4bbf439fb900fd972b1bb906aea0462432dcc44719d6bd0da1fd466b5a7f18",
+      "src/components/reading/article/ReaderControls.tsx": "9133550951ec239114f4085adc2a5bd8fb4f26684fd0c0e6ba584a97e13c07cb",
+      "src/components/reading/article/WordItem.tsx": "8cbd99d67a62ce6c94732401799762f389cd9b5ead2f2db6abe523a5b04e12dc",
+      "src/types/reading.ts": "3496614c62d9ff64372e86a8b4dfa78f7ab4cc6694de025e6f6ba69fc2d6ef27",
+      "src/services/readingStorage.ts": "2144aa331969b60660de6b2e0d8d263237373e4c6a937d7bd6604bf7cf49d783",
+      "src/lib/reading-response.ts": "67a5990c7205890fdab645682fbaaa501806bc3acb7160937dcf0bf9b27f6c9b",
+      "src/hooks/useParagraphTranslation.ts": "31d58d2b74d4f08fdd053580e9424bd8cd0c81118f8043599c9846acea7875eb",
+      "src/lib/learning/provider.server.ts": "314760879bcfc563bb95d74c241446ae77e6911c5eac7d8f9d83b25e76f15ffe",
+      "src/components/manga/FloatingPami.tsx": "b2ff8c598d17d0a60b9309f4304ac9fb66794dcfdf3ad30ccd59cfe23433e0d2",
+      "docs/work/reading-learning-upgrade-plan/task_plan.md": "9c5ad9b40b20283ea460f6a45971b7927640e9560d76c5f52276a591df952912",
+      "docs/work/reading-learning-upgrade-plan/findings.md": "2d9bd97e6f8de583dd0b3cca9081ab672f432988134fd4017bcd36fcce6f0a23"
+    },
+    "runtime": "v24.14.1",
+    "build": "none; plan only",
+    "fixture": "user-supplied screenshot; no learner DB accessed",
+    "provider": "none",
+    "npm": "11.11.0"
+  },
+  "checks": [
+    {
+      "command": "PATH=/Users/trunglk/.nvm/versions/node/v24.14.1/bin:$PATH npm run check:docs",
+      "result": "pass; docs links/skill metadata, workflow check, 6/6 workflow tests",
+      "log": ".local/reading-learning-upgrade-plan/docs-check.log"
+    }
+  ],
+  "artifacts": [
+    "task_plan.md",
+    "findings.md",
+    "progress.md"
+  ],
+  "limits": [
+    "Static source and supplied screenshot review only",
+    "No browser, build, live provider, device or learning efficacy acceptance",
+    "Pre-existing Speaking/shared dirty work preserved",
+    "GitHub stars approximate direct-page display at research time"
+  ]
+}

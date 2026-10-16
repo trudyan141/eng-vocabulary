@@ -8,6 +8,7 @@ import { useState, useEffect, useRef } from 'react';
 import { toast } from 'sonner';
 
 interface GeminiSettingsProps {
+  loading: boolean;
   settings: AppSettings;
   updateSettings: (settings: Partial<AppSettings>) => Promise<void>;
   geminiKey: string;
@@ -15,6 +16,7 @@ interface GeminiSettingsProps {
 }
 
 export default function GeminiSettings({
+  loading,
   settings,
   updateSettings,
   geminiKey,
@@ -49,7 +51,7 @@ export default function GeminiSettings({
           <Sparkles size={20} className="text-accent" />
           Google Gemini AI
         </CardTitle>
-        <button
+        <button data-intent="secondary"
           onClick={() => setShowApiKeys(!showApiKeys)}
           className="text-xs text-muted hover:text-muted"
         >
@@ -63,6 +65,7 @@ export default function GeminiSettings({
         <div className="space-y-3">
           <Input
             label="Gemini API key"
+            disabled={loading}
             autoComplete="off"
             type={showApiKeys ? 'text' : 'password'}
             value={geminiKey}
@@ -89,11 +92,11 @@ export default function GeminiSettings({
           </label>
           <div className="club-form-row"><label htmlFor="skills-model-preset">Chọn nhanh model Gemini</label><select id="skills-model-preset" value={SKILLS_MODEL_CHOICES.some(m=>m.id===model)?model:''} onChange={e=>{if(e.target.value)setModel(e.target.value)}}><option value="" disabled>Model khác / nhập tên ở trên</option>{SKILLS_MODEL_CHOICES.map(m=><option key={m.id} value={m.id}>{m.label}</option>)}</select></div>
           <p className="club-small">Mặc định: Gemini 3.5 Flash-Lite. Danh sách gợi ý chưa xác nhận quyền của key; dùng “Thử model” để kiểm tra. Model 3.5 Flash cũ được Google chuyển sang 3.6 Flash. Bấm Lưu model AI để áp dụng.</p>
-          <div className="club-inline"><button type="button" className="club-button secondary" disabled={checking||!geminiKey.trim()} onClick={()=>void check('list')}>Kiểm tra key & tải model</button><button type="button" className="club-button secondary" disabled={checking||!geminiKey.trim()||!isTextGenerationModel(model.trim())} onClick={()=>void check('test')}>Thử model</button></div>
+          <div className="club-inline"><button data-intent="secondary" type="button" className="club-button secondary" disabled={checking||!geminiKey.trim()} onClick={()=>void check('list')}>Kiểm tra key & tải model</button><button data-intent="secondary" type="button" className="club-button secondary" disabled={checking||!geminiKey.trim()||!isTextGenerationModel(model.trim())} onClick={()=>void check('test')}>Thử model</button></div>
           <p className="club-small">Kiểm tra chỉ gửi yêu cầu mẫu, không gửi bài học. Thử model có thể dùng một ít hạn mức API. Key lưu trên thiết bị; không cần gửi key vào chat.</p>
           {status?<p role="status" className="club-note">{status}</p>:null}
-          <div className="club-inline"><button type="button" className="club-button secondary" disabled={!isTextGenerationModel(model.trim())} onClick={()=>void updateSettings({geminiSkillsModel:model.trim()}).then(()=>toast.success('Đã lưu model AI')).catch(()=>toast.error('Chưa lưu được model. Hãy thử lại.'))}>Lưu model AI</button>
-          <Button onClick={handleSaveGeminiKey} icon={<Save size={14} />}>
+          <div className="club-inline"><button data-intent="secondary" type="button" className="club-button secondary" disabled={!isTextGenerationModel(model.trim())} onClick={()=>void updateSettings({geminiSkillsModel:model.trim()}).then(()=>toast.success('Đã lưu model AI')).catch(()=>toast.error('Chưa lưu được model. Hãy thử lại.'))}>Lưu model AI</button>
+          <Button disabled={loading} onClick={handleSaveGeminiKey} icon={<Save size={14} />}>
             Save Gemini Key
           </Button></div>
         </div>

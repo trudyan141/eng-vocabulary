@@ -85,7 +85,7 @@ export default function NewsPage() {
         setShowAddSource(false);
         setNewSourceUrl('');
         // Trigger fetch for this new source
-        fetchNews(null, true, updated);
+        void fetchNews(null, true, updated);
       } else {
         // Adding a completely custom URL
         // Fetch metadata
@@ -106,7 +106,7 @@ export default function NewsPage() {
           setShowAddSource(false);
           setNewSourceUrl('');
           // Refresh to include new source content
-          fetchNews(null, true, updated);
+          void fetchNews(null, true, updated);
         } else {
           setAddSourceError(data.error || 'Failed to fetch site info');
         }
@@ -126,9 +126,9 @@ export default function NewsPage() {
       
       if (selectedSource === id) {
         setSelectedSource(null);
-        fetchNews(null, true, updated);
+        void fetchNews(null, true, updated);
       } else {
-         fetchNews(selectedSource, true, updated);
+         void fetchNews(selectedSource, true, updated);
       }
     }
   };
@@ -276,7 +276,7 @@ export default function NewsPage() {
   useEffect(() => {
     // Only fetch if we have sources
     if (customSources.length > 0) {
-      fetchNews();
+      void fetchNews(); // fetchNews owns loading/error state.
     }
   }, [fetchNews, customSources.length]);
 
@@ -284,7 +284,7 @@ export default function NewsPage() {
     if (loading) return;
     setSelectedSource(sourceId);
     setArticles([]); 
-    fetchNews(sourceId, true);
+    void fetchNews(sourceId, true);
   };
 
   const handleBack = useCallback(() => {
@@ -355,7 +355,7 @@ export default function NewsPage() {
           <div className="flex flex-wrap justify-center gap-2">
             {/* Show "All Sources" button only if we have sources */}
             {customSources.length > 0 && (
-                <button
+                <button data-intent="secondary"
                     onClick={() => handleSourceChange(null)}
                     disabled={loading}
                     className={`px-4 py-2 rounded-full text-sm font-medium transition-all ${
@@ -371,7 +371,7 @@ export default function NewsPage() {
             {/* Active Sources */}
             {customSources.map((source) => (
               <div key={source.id} className="flex items-center gap-2">
-                <button
+                <button data-intent="secondary"
                   onClick={() => handleSourceChange(source.id)}
                   disabled={loading}
                   className={`px-4 py-2 rounded-full text-sm font-medium transition-all ${
@@ -382,7 +382,7 @@ export default function NewsPage() {
                 >
                   {source.name.slice(0, 15)}{source.name.length > 15 ? '...' : ''}
                 </button>
-                <button
+                <button data-intent="danger"
                   onClick={(e) => handleDeleteSource(e, source.id)}
                   disabled={loading}
                   className={`inline-flex size-11 items-center justify-center bg-surface hover:bg-hover border-2 border-line rounded-2xl text-muted hover:text-danger transition-colors ${loading ? 'cursor-not-allowed' : ''}`}
@@ -394,7 +394,7 @@ export default function NewsPage() {
             ))}
             
             {/* Add Source Button is always visible */}
-            <button
+            <button data-intent="primary"
               onClick={() => setShowAddSource(true)}
               disabled={loading && customSources.length > 0} // Only disable if actually loading something
               className={`club-button ${loading && customSources.length > 0 ? 'opacity-50 cursor-not-allowed' : ''}`}
@@ -406,19 +406,19 @@ export default function NewsPage() {
             
             {customSources.length > 0 && (
                 <div className="flex items-center gap-2 pl-2 border-l border-line/50">
-                <button
+                <button data-intent="secondary"
                     onClick={() => fetchNews(selectedSource, true)}
                     disabled={loading}
-                    className="club-button secondary !p-3"
+                    className="club-button secondary news-source-action"
                     aria-label="Refresh" title="Refresh"
                 >
                     <RefreshCw size={16} className={loading ? 'animate-spin' : ''} />
                 </button>
                 
-                <button
+                <button data-intent="warning"
                     onClick={handleResetSources}
                     disabled={loading}
-                    className={`club-button secondary !p-3 ${loading ? 'opacity-50 cursor-not-allowed' : ''}`}
+                    className={`club-button secondary news-source-action ${loading ? 'opacity-50 cursor-not-allowed' : ''}`}
                     aria-label="Remove all sources" title="Remove all sources"
                 >
                     <RotateCcw size={16} />
@@ -454,13 +454,13 @@ export default function NewsPage() {
                 )}
 
                 <div className="flex gap-3 pt-2">
-                    <button
+                    <button data-intent="secondary"
                       onClick={() => setShowAddSource(false)}
                       className="flex-1 px-4 py-2 bg-panel hover:bg-hover text-secondary rounded-lg transition-colors text-sm"
                     >
                       Cancel
                     </button>
-                    <button
+                    <button data-intent="primary"
                       onClick={() => handleAddSource()}
                       disabled={addingSource || !newSourceUrl}
                       className="flex-1 px-4 py-2 bg-blue-600 hover:bg-blue-500 text-on-accent rounded-2xl transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 text-sm"
@@ -486,7 +486,7 @@ export default function NewsPage() {
         {error && !loading && customSources.length > 0 && (
           <div className="text-center py-20">
             <p className="text-danger mb-4">{error}</p>
-            <button
+            <button data-intent="primary"
               onClick={() => fetchNews(selectedSource, true)}
               className="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-on-accent rounded-2xl transition-colors"
             >
@@ -503,7 +503,7 @@ export default function NewsPage() {
             <p className="text-muted max-w-xs">
               We couldn&apos;t load any articles from your sources. Please check the URLs or try refreshing.
             </p>
-            <button
+            <button data-intent="primary"
               onClick={() => fetchNews(selectedSource, true)}
               className="mt-2 px-4 py-2 bg-blue-600 hover:bg-blue-500 text-on-accent rounded-2xl transition-colors flex items-center gap-2"
             >
@@ -517,7 +517,7 @@ export default function NewsPage() {
         {!loading && !error && articles.length > 0 && (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 px-4">
             {articles.map((article) => (
-              <button
+              <button data-intent="secondary"
                 key={article.id}
                 onClick={() => fetchArticleDetail(article)}
                 className="group relative overflow-hidden bg-surface border-2 border-line rounded-3xl text-left shadow-[var(--shadow)] transition-colors hover:border-line-strong hover:bg-hover"

@@ -15,7 +15,8 @@ import {
   X, Trash2, CheckCircle, Circle, MessageSquare, BookOpen, ArrowLeft, History
 } from 'lucide-react';
 import Link from 'next/link';
-import ArticleReader from '@/components/reading/ArticleReader';
+import dynamic from 'next/dynamic';
+const ArticleReader = dynamic(() => import('@/components/reading/ArticleReader'));
 import { parseGeneratedReadingStory } from '@/lib/reading-response';
 
 import { READING_STORAGE_KEY, loadReadingHistory as loadHistory, saveReadingStory as saveToHistory, loadReadingStory as loadStoryById, deleteReadingStory as deleteStory } from '@/services/readingStorage';
@@ -180,7 +181,7 @@ export default function PracticeReadingPage() {
         <div className="flex flex-col h-full p-4">
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-lg font-semibold text-ink">History</h2>
-            <button
+            <button data-intent="secondary"
               onClick={() => setSidebarOpen(false)}
               aria-label="Close history"
               className="lg:hidden p-1 text-muted hover:text-ink"
@@ -192,7 +193,7 @@ export default function PracticeReadingPage() {
           {/* Added separators as requested */}
           <hr className="border-line mb-4" />
           
-          <button
+          <button data-intent="primary"
             onClick={handleNewStory}
             className="w-full mb-4 py-3 px-4 bg-blue-600 hover:bg-blue-500 text-on-accent rounded-xl font-medium flex items-center justify-center gap-2 transition-colors"
           >
@@ -210,7 +211,7 @@ export default function PracticeReadingPage() {
                 key={item.id}
                 className="relative group"
               >
-                <button
+                <button data-intent="secondary"
                   onClick={() => handleLoadStory(item.id)}
                   className={`w-full p-3 pr-10 text-left rounded-xl border transition-colors ${
                     currentStory?.id === item.id
@@ -242,7 +243,7 @@ export default function PracticeReadingPage() {
                 </button>
                 
                 {/* Mark as Read Toggle - Always visible at top right */}
-                <button
+                <button data-intent="secondary"
                   onClick={(e) => handleToggleRead(e, item.id)}
                   className={`absolute right-2 top-2 p-1.5 rounded-full transition-all ${
                     isItemRead 
@@ -255,7 +256,7 @@ export default function PracticeReadingPage() {
                 </button>
 
                 {/* Delete Action - Visible on hover, bottom right */}
-                <button
+                <button data-intent="danger"
                   onClick={(e) => handleDelete(e, item.id)}
                   className="absolute right-2 bottom-2 p-1.5 text-muted hover:text-danger hover:bg-red-500/10 rounded-lg opacity-0 group-hover:opacity-100 transition-all backdrop-blur-sm"
                   title="Delete story"
@@ -312,14 +313,14 @@ export default function PracticeReadingPage() {
           <div className="flex-1 flex flex-col pt-4">
              {/* Header for mobile menu and navigation */}
              <div className="px-4 pb-2 flex items-center gap-2">
-                <button
+                <button data-intent="secondary"
                   onClick={() => router.push('/reading')}
                   className="p-2 text-muted hover:text-ink transition-colors"
                   title="Back to Reading"
                 >
                   <ArrowLeft size={24} />
                 </button>
-                <button
+                <button data-intent="secondary"
                   onClick={() => setSidebarOpen(true)}
                   className="p-2 text-muted hover:text-ink transition-colors lg:hidden"
                   title="History"
@@ -359,29 +360,9 @@ export default function PracticeReadingPage() {
 
                 {/* Mode Selector */}
                 <div className="flex justify-center mb-6">
-                  <div className="inline-flex bg-panel rounded-lg p-1 gap-1">
-                    <button
-                      onClick={() => setMode('story')}
-                      className={`flex items-center gap-2 px-4 py-2 rounded-md text-sm font-medium transition-all ${
-                        mode === 'story'
-                          ? 'bg-blue-600 text-on-accent'
-                          : 'text-muted hover:text-ink hover:bg-hover'
-                      }`}
-                    >
-                      <BookOpen size={16} />
-                      Story
-                    </button>
-                    <button
-                      onClick={() => setMode('conversation')}
-                      className={`flex items-center gap-2 px-4 py-2 rounded-md text-sm font-medium transition-all ${
-                        mode === 'conversation'
-                          ? 'bg-blue-600 text-on-accent'
-                          : 'text-muted hover:text-ink hover:bg-hover'
-                      }`}
-                    >
-                      <MessageSquare size={16} />
-                      Conversation
-                    </button>
+                  <div className="practice-mode-tabs" role="group" aria-label="Reading mode">
+                    <button data-intent="ghost" type="button" aria-pressed={mode === 'story'} onClick={() => setMode('story')}><BookOpen size={18} />Story</button>
+                    <button data-intent="ghost" type="button" aria-pressed={mode === 'conversation'} onClick={() => setMode('conversation')}><MessageSquare size={18} />Conversation</button>
                   </div>
                 </div>
 
@@ -393,19 +374,19 @@ export default function PracticeReadingPage() {
                     value={inputText}
                     onChange={(e) => setInputText(e.target.value)}
                     placeholder="e.g., Give me a 5-minute self-help story at B2 level..."
-                    className="w-full p-4 pr-12 bg-panel border border-line rounded-xl text-ink placeholder-subtle resize-none focus:outline-none focus:border-blue-500 min-h-[120px]"
+                    className="block w-full p-4 pb-16 bg-panel border border-line rounded-xl text-ink placeholder-subtle resize-none focus:outline-none focus:border-accent min-h-[140px]"
                     onKeyDown={(e) => {
                       if (e.key === 'Enter' && !e.shiftKey) {
                         e.preventDefault();
-                        handleGenerate();
+                        void handleGenerate(); // Generation reports errors in the page.
                       }
                     }}
                   />
-                  <button
+                  <button data-intent="primary"
                     aria-label="Generate reading"
                     onClick={() => handleGenerate()}
                     disabled={isLoading || !inputText.trim() || !settings.geminiApiKey}
-                    className="absolute right-3 bottom-3 p-2 bg-blue-600 text-on-accent rounded-lg disabled:opacity-50 disabled:cursor-not-allowed hover:bg-blue-500 transition-colors"
+                    className="practice-submit"
                   >
                     {isLoading ? <Loader2 className="animate-spin" size={20} /> : <Send size={20} />}
                   </button>
@@ -414,7 +395,7 @@ export default function PracticeReadingPage() {
                 {/* Suggested prompts */}
                 <div className="flex flex-wrap justify-center gap-2 mb-6">
                   {(mode === 'conversation' ? SUGGESTED_CONVERSATION_PROMPTS : SUGGESTED_STORY_PROMPTS).map((prompt: string, i: number) => (
-                    <button
+                    <button data-intent="secondary"
                       key={i}
                       onClick={() => handleGenerate(prompt)}
                       disabled={isLoading || !settings.geminiApiKey}

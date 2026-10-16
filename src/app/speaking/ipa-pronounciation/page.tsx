@@ -30,7 +30,7 @@ export default function IpaPronunciationPage() {
     <div className="min-h-screen bg-background p-4 md:p-8">
       <div className="max-w-2xl mx-auto space-y-8">
         <header className="flex items-center space-x-4 mb-4">
-          <button 
+          <button data-intent="secondary"
             onClick={() => router.back()}
             className="p-2 hover:bg-panel rounded-lg transition-colors"
           >

@@ -5,15 +5,18 @@ Read only the row relevant to the task. Code defines current implementation; doc
 | Question | Read |
 |---|---|
 | Setup, local preview, verification | [development.md](development.md) |
+| Quy trình feature/fix bug, chọn test, tiết kiệm token/context và giữ Git gọn | [Hướng dẫn tiếng Việt](quy-trinh-lam-viec.md) |
 | Boundaries and entry points | [architecture.md](architecture.md) |
 | Browser data, credentials, backup | [data-and-storage.md](data-and-storage.md) |
 | Dictionary, collection, flashcards | [features/vocabulary.md](features/vocabulary.md) |
 | News and generated reading | [features/reading.md](features/reading.md) |
+| Reading upgrade: setup, reader, comprehension, context review (docs ready; app implementation not started) | [Reading START](work/reading-learning-upgrade/START.md), [feature ledger](work/reading-learning-upgrade/tasks.json) |
 | YouTube dictation | [features/listening.md](features/listening.md) |
 | Roleplay, opinions, custom Q&A, IPA | [features/speaking.md](features/speaking.md) |
 | Speaking upgrade: Roleplay + Opinions + Your questions (docs ready, implementation not started) | [Speaking START](work/speaking-learning-upgrade/START.md), [feature ledger](work/speaking-learning-upgrade/tasks.json) |
 | Settings and integrations | [features/settings.md](features/settings.md) |
-| Theme, components, motion | [design/system.md](design/system.md) |
+| Theme, components, motion | [design/system.md](design/system.md), mandatory [CSS ownership](design/css-ownership.md) |
+| UI/UX refresh: brighter Pami palette, plain utilities, objectives and Settings voice selection | [plan](work/ui-ux-refresh-2026-10-16/plan.md), [checkpoint](work/ui-ux-refresh-2026-10-16/progress.md) |
 | Visual references and choices | [design/references.md](design/references.md) |
 | Measurements and budgets | [performance/README.md](performance/README.md) |
 | Skill provenance and activation | [agents.md](agents.md) |

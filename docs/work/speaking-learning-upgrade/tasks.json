@@ -4,8 +4,8 @@
   "feature": "speaking-learning-upgrade",
   "createdDate": "2026-10-16",
   "authorization": {
-    "currentScope": "documentation_only",
-    "implementationAuthorized": false,
+    "currentScope": "Full local Speaking core and requested follow-ups including shared per-message listening/inline translation and Reading-like history mode/level badges; manual/device acceptance afterwards; no push/main change",
+    "implementationAuthorized": true,
     "startCondition": "A subsequent direct user instruction to implement this feature; this document is not authorization.",
     "routineLocalWorkAfterStart": "Proceed within assigned scope without repeated permission requests.",
     "prohibited": [
@@ -15,7 +15,7 @@
       "new provider/spending/audio-retention scope without a decision"
     ]
   },
-  "executionStatus": "docs_ready_awaiting_start",
+  "executionStatus": "local_core_implemented_pending_manual_acceptance",
   "statusRules": {
     "allowed": [
       "pending",
@@ -35,8 +35,8 @@
     {
       "id": "SPK-00",
       "title": "Khóa phạm vi, baseline và quyết định dữ liệu",
-      "status": "pending",
-      "owner": null,
+      "status": "done",
+      "owner": "Codex",
       "dependsOn": [],
       "packet": "tasks/SPK-00.md",
       "contracts": [
@@ -64,14 +64,16 @@
         "AC00-2",
         "AC00-3"
       ],
-      "evidence": [],
-      "note": "Not claimed; implementation not authorized yet."
+      "evidence": [
+        "evidence/SPK-00.json"
+      ],
+      "note": "Baseline/decisions locked; implementation authorization recorded."
     },
     {
       "id": "SPK-01",
       "title": "Sửa chọn chế độ, ý định retry và mục tiêu",
-      "status": "pending",
-      "owner": null,
+      "status": "done",
+      "owner": "Codex",
       "dependsOn": [
         "SPK-00"
       ],
@@ -100,14 +102,17 @@
         "AC01-2",
         "AC01-3"
       ],
-      "evidence": [],
-      "note": "Not claimed; implementation not authorized yet."
+      "evidence": [
+        "evidence/SPK-01.json",
+        "evidence/coaching-polish.json"
+      ],
+      "note": "Explicit mode/retry and valid unique objectives; regressions passed."
     },
     {
       "id": "SPK-02",
       "title": "Dữ liệu phiên, câu hỏi, lần thử và backup tương thích",
-      "status": "pending",
-      "owner": null,
+      "status": "done",
+      "owner": "Codex",
       "dependsOn": [
         "SPK-01"
       ],
@@ -136,14 +141,19 @@
         "AC02-2",
         "AC02-3"
       ],
-      "evidence": [],
-      "note": "Not claimed; implementation not authorized yet."
+      "evidence": [
+        "evidence/SPK-02.json",
+        "evidence/feedback-caret-hints.json",
+        "evidence/compact-history.json",
+        "evidence/coaching-polish.json"
+      ],
+      "note": "Versioned stable questions/attempts/drafts, legacy read, revision conflicts, quota rollback and production backup roundtrip passed."
     },
     {
       "id": "SPK-03",
       "title": "Quản lý request, bản nháp, mic và playback chung",
-      "status": "pending",
-      "owner": null,
+      "status": "done",
+      "owner": "Codex",
       "dependsOn": [
         "SPK-02"
       ],
@@ -173,14 +183,20 @@
         "AC03-2",
         "AC03-3"
       ],
-      "evidence": [],
-      "note": "Not claimed; implementation not authorized yet."
+      "evidence": [
+        "evidence/SPK-03.json",
+        "evidence/feedback-caret-hints.json",
+        "evidence/compact-history.json",
+        "evidence/coaching-polish.json",
+        "evidence/reading-shell.json"
+      ],
+      "note": "Explicit capture, shared selected TTS, cancellation and on-demand feedback jobs; synthetic late event/edit/denied/Escape/navigation tests passed. Physical devices separate."
     },
     {
       "id": "SPK-04",
       "title": "Bố cục và thao tác chung cho ba kiểu bài",
-      "status": "pending",
-      "owner": null,
+      "status": "partial",
+      "owner": "Codex",
       "dependsOn": [
         "SPK-03"
       ],
@@ -197,7 +213,14 @@
         "src/components/roleplay/Sidebar.tsx",
         "src/components/roleplay/MessageBubble.tsx",
         "src/components/roleplay/ObjectivesPanel.tsx",
-        "src/app/speaking/roleplay/page.tsx"
+        "src/app/speaking/roleplay/page.tsx",
+        "src/components/roleplay/SpeakingWorkspace.tsx",
+        "src/components/roleplay/SpeakingChatTurn.tsx",
+        "src/components/roleplay/speaking-workspace.css",
+        "src/hooks/useSpeakingChatViewport.ts",
+        "src/components/roleplay/SpeakingHistory.tsx",
+        "src/app/speaking/history/page.tsx",
+        "src/components/roleplay/SpeakingMessage.tsx"
       ],
       "checks": [
         "UI",
@@ -209,14 +232,22 @@
         "AC04-2",
         "AC04-3"
       ],
-      "evidence": [],
-      "note": "Not claimed; implementation not authorized yet."
+      "evidence": [
+        "evidence/SPK-04.json",
+        "evidence/chat-ui.json",
+        "evidence/feedback-caret-hints.json",
+        "evidence/compact-history.json",
+        "evidence/coaching-polish.json",
+        "evidence/reading-shell.json",
+        "evidence/message-actions-badges.json"
+      ],
+      "note": "User rejected worksheet UI; replaced by two-sided chat with independent transcript, anchored composer, compact context and per-turn feedback. Local verification recorded in chat-ui evidence; physical mobile keyboard acceptance remains manual."
     },
     {
       "id": "SPK-05",
       "title": "Opinions: trả lời, nói lại và thảo luận có hướng dẫn",
-      "status": "pending",
-      "owner": null,
+      "status": "partial",
+      "owner": "Codex",
       "dependsOn": [
         "SPK-04"
       ],
@@ -246,14 +277,19 @@
         "AC05-2",
         "AC05-3"
       ],
-      "evidence": [],
-      "note": "Not claimed; implementation not authorized yet."
+      "evidence": [
+        "evidence/SPK-05.json",
+        "evidence/feedback-caret-hints.json",
+        "evidence/compact-history.json",
+        "evidence/coaching-polish.json"
+      ],
+      "note": "Opinions direct question/retry/follow-up/hints/restore implemented; live pedagogical neutrality/teacher comparison and SPK04 physical gate pending."
     },
     {
       "id": "SPK-06",
       "title": "Your questions: intake, điều hướng, resume và kết buổi",
-      "status": "pending",
-      "owner": null,
+      "status": "partial",
+      "owner": "Codex",
       "dependsOn": [
         "SPK-04",
         "SPK-02"
@@ -284,14 +320,19 @@
         "AC06-2",
         "AC06-3"
       ],
-      "evidence": [],
-      "note": "Not claimed; implementation not authorized yet."
+      "evidence": [
+        "evidence/SPK-06.json",
+        "evidence/feedback-caret-hints.json",
+        "evidence/compact-history.json",
+        "evidence/coaching-polish.json"
+      ],
+      "note": "Questions preview/edit/reorder/merge, local navigation, draft/retry/skip/end/review/backup verified; prerequisite SPK04 physical acceptance pending."
     },
     {
       "id": "SPK-07",
       "title": "Tách phản hồi nhanh khỏi góp ý dài, đo độ trễ",
-      "status": "pending",
-      "owner": null,
+      "status": "partial",
+      "owner": "Codex",
       "dependsOn": [
         "SPK-03",
         "SPK-05",
@@ -325,14 +366,19 @@
         "AC07-2",
         "AC07-3"
       ],
-      "evidence": [],
-      "note": "Not claimed; implementation not authorized yet."
+      "evidence": [
+        "evidence/SPK-07.json",
+        "evidence/feedback-caret-hints.json",
+        "evidence/compact-history.json",
+        "evidence/coaching-polish.json"
+      ],
+      "note": "Lean streamed replies publish text before final metadata; hints and grading separate, selected model preserved. Synthetic matched latency evidence only; live cost/median/p95 still pending."
     },
     {
       "id": "SPK-08",
       "title": "Nhận giọng nói: fallback, VAD và benchmark lựa chọn",
-      "status": "pending",
-      "owner": null,
+      "status": "partial",
+      "owner": "Codex",
       "dependsOn": [
         "SPK-03",
         "SPK-07"
@@ -348,7 +394,11 @@
         "src/services/tts/index.ts",
         "src/components/roleplay/ChatInput.tsx",
         "src/constants/settings.ts",
-        "src/components/settings/SpeakingModeSettings.tsx"
+        "src/components/settings/SpeakingModeSettings.tsx",
+        "src/hooks/usePracticeRecording.ts",
+        "src/components/skills/DiagnosticUI.tsx",
+        "src/components/skills/ExerciseRunner.tsx",
+        "tests/e2e/recording-caret.spec.ts"
       ],
       "checks": [
         "AUDIO",
@@ -360,14 +410,18 @@
         "AC08-2",
         "AC08-3"
       ],
-      "evidence": [],
-      "note": "Not claimed; implementation not authorized yet."
+      "evidence": [
+        "evidence/SPK-08.json",
+        "evidence/compact-history.json",
+        "evidence/coaching-polish.json"
+      ],
+      "note": "Browser typed/review/failure lifecycle verified with synthetic events. No new STT/VAD provider selected; real Vietnamese speech/physical-device benchmark unavailable."
     },
     {
       "id": "SPK-09",
       "title": "Rubric riêng ba mode và chấm âm thanh có căn cứ",
-      "status": "pending",
-      "owner": null,
+      "status": "partial",
+      "owner": "Codex",
       "dependsOn": [
         "SPK-02",
         "SPK-05",
@@ -399,14 +453,19 @@
         "AC09-2",
         "AC09-3"
       ],
-      "evidence": [],
-      "note": "Not claimed; implementation not authorized yet."
+      "evidence": [
+        "evidence/SPK-09.json",
+        "evidence/feedback-caret-hints.json",
+        "evidence/compact-history.json",
+        "evidence/coaching-polish.json"
+      ],
+      "note": "Rubricv3 requires four numeric text scores for intelligible short replies, exact evidence and faithful corrected/one-step-harder examples. No fabricated acoustic/proficiency estimates. Live scorer/teacher validation remains pending."
     },
     {
       "id": "SPK-10",
       "title": "Tổng kết, lịch sử lần thử và ôn câu yếu",
-      "status": "pending",
-      "owner": null,
+      "status": "partial",
+      "owner": "Codex",
       "dependsOn": [
         "SPK-02",
         "SPK-05",
@@ -425,7 +484,11 @@
         "src/components/roleplay/utils.ts",
         "src/types/roleplay.ts",
         "src/lib/backup.ts",
-        "src/components/settings/DataManagement.tsx"
+        "src/components/settings/DataManagement.tsx",
+        "src/lib/speaking-history.ts",
+        "src/components/roleplay/SpeakingHistory.tsx",
+        "tests/speaking-history.test.ts",
+        "tests/e2e/speaking-compact-history.spec.ts"
       ],
       "checks": [
         "PROGRESS",
@@ -438,14 +501,21 @@
         "AC10-2",
         "AC10-3"
       ],
-      "evidence": [],
-      "note": "Not claimed; implementation not authorized yet."
+      "evidence": [
+        "evidence/SPK-10.json",
+        "evidence/feedback-caret-hints.json",
+        "evidence/compact-history.json",
+        "evidence/coaching-polish.json",
+        "evidence/reading-shell.json",
+        "evidence/message-actions-badges.json"
+      ],
+      "note": "Final recap, per-attempt review, searchable paginated archive and locked per-item deletion with stale-tab protection/backup restore implemented; SPK09 live/teacher gate unchanged."
     },
     {
       "id": "SPK-11",
       "title": "Nghiệm thu tích hợp và bàn giao giới hạn thật",
-      "status": "pending",
-      "owner": null,
+      "status": "partial",
+      "owner": "Codex",
       "dependsOn": [
         "SPK-08",
         "SPK-10"
@@ -482,8 +552,14 @@
         "AC11-2",
         "AC11-3"
       ],
-      "evidence": [],
-      "note": "Not claimed; implementation not authorized yet."
+      "evidence": [
+        "evidence/SPK-11.json",
+        "evidence/feedback-caret-hints.json",
+        "evidence/compact-history.json",
+        "evidence/coaching-polish.json",
+        "evidence/reading-shell.json"
+      ],
+      "note": "Integrated local check/build/browser evidence and manual handoff. Live ASR/scorer/device/teacher/performance acceptance explicitly remains open."
     },
     {
       "id": "SPK-X1",
@@ -519,7 +595,7 @@
         "ACX1-3"
       ],
       "evidence": [],
-      "note": "Requires separate explicit realtime assignment."
+      "note": "Optional realtime requires a separate explicit assignment/provider decision."
     }
   ]
 }

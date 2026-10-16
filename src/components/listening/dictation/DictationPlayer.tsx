@@ -52,7 +52,7 @@ export default function DictationPlayer({
       
       <div className="p-4 border-t border-line">
         <div className="flex items-center justify-center gap-4">
-          <button 
+          <button data-intent="ghost" aria-label="Đoạn trước"
             onClick={onPrev} 
             disabled={currentIndex === 0} 
             className="p-2 hover:bg-panel rounded-lg disabled:opacity-50 text-muted hover:text-ink"
@@ -64,7 +64,7 @@ export default function DictationPlayer({
             {currentIndex + 1} / {segments.length}
           </span>
           
-          <button 
+          <button data-intent="ghost" aria-label="Đoạn tiếp theo"
             onClick={onNext} 
             disabled={currentIndex === segments.length - 1} 
             className="p-2 hover:bg-panel rounded-lg disabled:opacity-50 text-muted hover:text-ink"

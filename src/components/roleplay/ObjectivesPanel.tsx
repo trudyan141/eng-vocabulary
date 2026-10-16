@@ -3,6 +3,7 @@
 import { Check, Target, ChevronDown, ChevronUp } from 'lucide-react';
 import { useState } from 'react';
 import { RoleplayObjective } from '@/types/roleplay';
+import { completedObjectives } from '@/lib/speaking-progress';
 
 interface ObjectivesPanelProps {
   objectives: RoleplayObjective[];
@@ -23,7 +24,7 @@ export default function ObjectivesPanel({
   const expanded = onToggleExpand ? isExpanded : localExpanded;
   const toggle = onToggleExpand || (() => setLocalExpanded(!localExpanded));
 
-  const completedCount = completedIds.length;
+  const completedCount = completedObjectives(objectives, completedIds).length;
   // If currentQuestionIndex is provided, use it to calculate progress roughly or just rely on completedIds
   // For Custom Q&A, completedIds might not be used, instead we rely on index? 
   // actually let's stick to completedIds for progress bar consistency, 
@@ -35,7 +36,7 @@ export default function ObjectivesPanel({
   return (
     <div className="bg-panel/60 border border-line/50 rounded-xl overflow-hidden">
       {/* Header - always visible */}
-      <button
+      <button data-intent="secondary"
         onClick={toggle}
         className="w-full px-4 py-3 flex items-center justify-between hover:bg-hover/30 transition-colors"
       >

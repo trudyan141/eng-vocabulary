@@ -1,0 +1,97 @@
+{
+  "id": "speaking-message-actions-badges-2026-10-16",
+  "taskIds": [
+    "SPK-04",
+    "SPK-10"
+  ],
+  "kind": "production-mocked-browser",
+  "result": "pass",
+  "inputs": {
+    "branch": "feat/speaking-learning-upgrade",
+    "head": "6900499c497f5a53ad85138feacafe1a4e6c3dce",
+    "runtime": "Node24.14.1/npm11.11.0; Playwright Chrome",
+    "build": "zbEQT92wl9bjvDzxCfHhR",
+    "mode": "Next16.1.1 Turbopack production",
+    "provider": "synthetic; no real keys/profile/audio",
+    "fixture": "tests/e2e/speaking-audio-finish.spec.ts",
+    "viewports": "390x844 /1280x900 with320/430/768/1280 sweeps; four palettes",
+    "affected": {
+      "src/components/roleplay/SpeakingMessage.tsx": "1411ba4ec5afa487203a52d6a8644a5a7dcee6de60b5d49b5b9b969ca8a9e463",
+      "src/components/roleplay/SpeakingChatTurn.tsx": "f6cb1502716884a62572e6d16aaefd6f356c553e23dad8b8c835eb3c4b8f9fe7",
+      "src/components/roleplay/SpeakingWorkspace.tsx": "833aceb835249c68da08a785fd1a5458c5ace653aa9bb5ecafe40a48f1f08351",
+      "src/components/roleplay/SpeakingHistory.tsx": "3032483a9ff86b5ec3d897e7a7ab9f326583033f20d3e7da8dca8262062a133d",
+      "src/components/roleplay/speaking-workspace.css": "d3d06d2e03f30501db717065e9698d5e6b6359e180085cd07cb2eb1c4c5ca66e",
+      "tests/e2e/speaking-audio-finish.spec.ts": "5110fa6113a6ff55dbfe024c5b9d7ec5c003691d0ed9e06296579461eff50141"
+    },
+    "sourceManifest": ".local/speaking-learning-upgrade/message-actions/inputs.json",
+    "sourceManifestHash": "8f54dac5f464b738a7b226859cd8474c14b73858385e5ca06385703db516f862"
+  },
+  "checks": [
+    {
+      "command": "npm run check",
+      "result": "172unit+6workflow/docs/typecheck/lint passed; chat inputs before history badge-only follow-up"
+    },
+    {
+      "command": "NEXT_DIST_DIR=.next-speaking-message-actions npm run build",
+      "result": "passed final chat+badge build"
+    },
+    {
+      "command": "npm run typecheck; npx eslint scoped changed components and browser fixture",
+      "result": "passed after generated tsconfig includes removed"
+    },
+    {
+      "command": "E2E_BASE_URL=http://127.0.0.1:3124 npm run test:e2e -- tests/e2e/speaking-audio-finish.spec.ts",
+      "result": "24passed desktop/mobile"
+    },
+    {
+      "command": "npm run check:docs; git diff --check",
+      "result": "passed final"
+    }
+  ],
+  "acceptance": [
+    "Three modes share bubble renderer and per-message speech/translation, including learner and opening utterances",
+    "Vietnamese smaller italic directly below original; independent cached show/hide; failure retry and cancelled results ignored",
+    "Question listen/translate/bookmark strip and standalone voice menu removed",
+    "History rail+archive mode badges use3distinct icons; separate icon level badge; keyboard reopening and reload retained",
+    "Audio actual start/cancellation/reduced-motion, end-only grading, draft retention and widths/themes regression"
+  ],
+  "failuresResolved": [
+    "First typecheck/build found setAutoSpeak reference after removing menu; retained original Roleplay auto-read state and reran build/check",
+    "Initial new browser fixture pressed Escape before setup completed, cancelling setup; await composer fixes fixture;8targeted then24final passed"
+  ],
+  "artifacts": {
+    ".local/speaking-learning-upgrade/message-actions/history-mint.png": "d476c177e9da5419d7f20a2188a3581e72baaf7e3bb6c15e09dc292e6e443cdb",
+    ".local/speaking-learning-upgrade/message-actions/Your-questions-desktop.png": "f01b33c054a6d5a4764cfd36f8cec4a706b9bd3ab4c0927f35335593c3b17a89",
+    ".local/speaking-learning-upgrade/message-actions/Opinions-mobile.png": "ed1e4d08ebb9757557610f66646f4bb2b13e81c77728e8c55a4bf9627539175a",
+    ".local/speaking-learning-upgrade/message-actions/history-badges-mobile.png": "a8df09cfa21845c6c4ce66a6280772a30246bd3d073d6c7d35da68c4f5a3e3ed",
+    ".local/speaking-learning-upgrade/message-actions/Roleplay-desktop.png": "43d555f6160717599ffe00a69e50039b8923c5d980b982eb1101181a68b31dd3",
+    ".local/speaking-learning-upgrade/message-actions/Opinions-desktop.png": "cc25fb156bd8f2ec193eaaf40bd30acfa75d64623a124864f757eb1db4e04dff",
+    ".local/speaking-learning-upgrade/message-actions/history-sakura.png": "dcf3db74f0a355764c022442088aa81517368a73ca1f60db4533082f6a76098d",
+    ".local/speaking-learning-upgrade/message-actions/history-sunshine.png": "54da2e46fdf106097d294d35df61b5934f45772b117dbb2221b4343e3e9ad432",
+    ".local/speaking-learning-upgrade/message-actions/Roleplay-mobile.png": "5fac0a0931ecfac3264d5b43420945f48d8a3ab18fccb55b11e6e8f9bf933528",
+    ".local/speaking-learning-upgrade/message-actions/Your-questions-mobile.png": "5dd27d8570bdea597d11382b34de2e08fadb5263c0e988060a2a5b53e82a09a3",
+    ".local/speaking-learning-upgrade/message-actions/history-night.png": "a000e7c081dbf09fe8784d1b3d5cca79db3a13cdd26fa2a45bec8ff7faea64d2",
+    ".local/speaking-learning-upgrade/message-actions/history-badges-desktop.png": "e0ebc675eb16d3e943e12410d5e137ebb85a23bb85d114e42161837f13a4aeac",
+    ".local/speaking-learning-upgrade/message-actions/check-final.log": "8d34ac6fda99d7a5598bc84c96fc31c346387b3c63480f87fea3bd52993dbd9e",
+    ".local/speaking-learning-upgrade/message-actions/typecheck-final.log": "571845314a098627e7779470f4e1fcc65033506a82e9999ece180f71763d5e27",
+    ".local/speaking-learning-upgrade/message-actions/lint-final.log": "5949490ca7140eee98f5218c501f62bbe3500a0dfaeb486750016ded81a6f157",
+    ".local/speaking-learning-upgrade/message-actions/build-delivery.log": "41bdab118ec05b2ac1da4e5d9e8faec0d9f60c4d876025adb4d82fd766071b42",
+    ".local/speaking-learning-upgrade/message-actions/e2e-final.log": "48b2c270581ef0105b477cfcfd0087959b82bb12268b149dae3fee1217678fc0",
+    ".local/speaking-learning-upgrade/message-actions/inputs.json": "8f54dac5f464b738a7b226859cd8474c14b73858385e5ca06385703db516f862",
+    ".local/speaking-learning-upgrade/message-actions/docs-delivery.log": "6a12f3ca267e0daa364d5bbc5744dd682547b63b632437eda1a26e313ae4cab0"
+  },
+  "visualInspection": [
+    "Opinions-mobile.png",
+    "history-badges-desktop.png",
+    "history-night.png"
+  ],
+  "limits": [
+    "Mocked Gemini/TTS/recognition; actual provider translation/voice/microphone/device quality remains manual",
+    "No new storage/API/schema changes; existing stored data untouched",
+    "No full historical worksheet suite claimed; prior removed-control assertions superseded"
+  ],
+  "preview": {
+    "url": "http://127.0.0.1:3124/speaking/roleplay?new=1",
+    "session": 16744
+  }
+}

@@ -66,7 +66,7 @@ export default function ChatInput({
       {/* Suggestions toggle button */}
       {isWaitingForUser && safeSuggestions.length > 0 && (
         <div className="space-y-2">
-          <button
+          <button data-intent="secondary"
             onClick={() => setShowSuggestions(!showSuggestions)}
             className="flex items-center gap-2 text-xs text-muted hover:text-accent transition-colors"
           >
@@ -81,7 +81,7 @@ export default function ChatInput({
               <div className="flex items-center justify-between">
                 <p className="text-xs text-muted">💡 Suggested replies:</p>
                 {onRegenerateSuggestions && (
-                  <button
+                  <button data-intent="secondary"
                     onClick={onRegenerateSuggestions}
                     disabled={isRegenerating}
                     className="flex items-center gap-1 text-xs text-muted hover:text-accent transition-colors disabled:opacity-50"
@@ -93,7 +93,7 @@ export default function ChatInput({
               </div>
               <div className="flex flex-wrap gap-2">
                 {safeSuggestions.map((suggestion, idx) => (
-                  <button
+                  <button data-intent="secondary"
                     key={idx}
                     onClick={() => onSuggestionClick?.(suggestion)}
                     className="px-3 py-1.5 bg-panel/50 hover:bg-blue-500/20 border border-line hover:border-blue-500/50 rounded-full text-sm text-secondary hover:text-ink transition-all text-left"
@@ -109,7 +109,8 @@ export default function ChatInput({
 
       <div className="flex gap-2 items-center">
         <div className="relative flex-shrink-0">
-          <button 
+          <button data-intent="secondary"
+            data-recording={isListening}
             onClick={onToggleListening}
             disabled={!speechSupported}
             className={`px-3 py-3 rounded-xl transition-colors ${
@@ -160,7 +161,7 @@ export default function ChatInput({
           />
         </div>
         
-        <button
+        <button data-intent="primary"
           onClick={onSend}
           aria-label="Send response"
           disabled={!inputText.trim() || isLoading}

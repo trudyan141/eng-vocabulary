@@ -76,14 +76,14 @@ export default function ChatView({
       <div className="sticky top-0 z-40 bg-background/95 backdrop-blur-sm border-b border-line/50">
         <div className="px-4 py-3 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <button
+            <button data-intent="secondary"
               onClick={onNewSession}
               className="p-1 text-muted hover:text-ink transition-colors"
               title="Back to Speaking"
             >
               <ArrowLeft size={20} />
             </button>
-            <button
+            <button data-intent="secondary"
               onClick={onOpenSidebar}
               className="p-1 text-muted hover:text-ink lg:hidden"
             >
@@ -100,7 +100,7 @@ export default function ChatView({
             )}
           </div>
           <div className="flex items-center gap-3">
-            <button
+            <button data-intent="secondary"
               onClick={onToggleAutoSpeak}
               className={`p-2 rounded-lg transition-colors ${
                 autoSpeak 
@@ -111,7 +111,7 @@ export default function ChatView({
             >
               {autoSpeak ? <Volume2 size={18} /> : <VolumeX size={18} />}
             </button>
-            <button
+            <button data-intent="secondary"
               onClick={onNewSession}
               className="flex items-center gap-2 px-3 py-2 bg-panel hover:bg-hover text-secondary hover:text-ink rounded-lg transition-colors text-sm"
             >

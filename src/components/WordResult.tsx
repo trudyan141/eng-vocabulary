@@ -18,6 +18,10 @@ interface WordResultProps {
   usAudioUrl?: string;
   vietnamesePronunciation?: string;
   stressNote?: string;
+  vietnameseMeaning?: string;
+  meaningLoading?: boolean;
+  meaningError?: boolean;
+  onRetryMeaning?: () => void;
   pronunciationLoading?: boolean;
   ttsSettings: TTSSettings;
   onSave: () => void;
@@ -35,6 +39,7 @@ export default function WordResult({
   usAudioUrl,
   vietnamesePronunciation,
   stressNote,
+  vietnameseMeaning, meaningLoading, meaningError, onRetryMeaning,
   pronunciationLoading,
   ttsSettings,
   onSave,
@@ -69,14 +74,20 @@ export default function WordResult({
       <Card>
         <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
           <div className="space-y-3">
-            <h2 className="word-type text-4xl md:text-5xl text-ink">
+            <div className="word-heading-with-ipa"><h2 className="word-type text-4xl md:text-5xl text-ink">
               {entry.word}
             </h2>
+              {(ukIpa || usIpa || entry.phonetic) && <span className="word-heading-ipa">{ukIpa || usIpa || entry.phonetic}</span>}
+            </div>
             
+            <div className="word-meaning" aria-live="polite">
+              {vietnameseMeaning ? <p><span className="text-xs text-muted block">Nghĩa tiếng Việt</span>{vietnameseMeaning}</p> : meaningLoading ? <p className="text-sm text-muted">Đang tải nghĩa tiếng Việt…</p> : null}
+              {meaningError && <p className="text-sm text-muted">{vietnameseMeaning ? 'Chưa lưu được nghĩa vào bộ sưu tập.' : 'Chưa tải được nghĩa tiếng Việt.'} <button data-intent="ghost" type="button" className="text-action" onClick={onRetryMeaning}>Thử lại</button></p>}
+            </div>
             {/* IPA Pronunciation Section */}
             <div className="flex flex-wrap gap-3">
               {/* UK Pronunciation */}
-              <div className="flex items-center gap-2 bg-accent-soft px-3 py-2 rounded-lg">
+              <div className="flex items-center gap-2">
                 <span className="text-accent font-medium text-sm">🇬🇧 UK</span>
                 {ukIpa && (
                   <span className="text-secondary text-sm font-mono">{ukIpa}</span>
@@ -91,8 +102,8 @@ export default function WordResult({
               </div>
 
               {/* US Pronunciation */}
-              <div className="flex items-center gap-2 bg-red-900/20 px-3 py-2 rounded-lg">
-                <span className="text-danger font-medium text-sm">🇺🇸 US</span>
+              <div className="flex items-center gap-2">
+                <span className="text-secondary font-medium text-sm">🇺🇸 US</span>
                 {usIpa && (
                   <span className="text-secondary text-sm font-mono">{usIpa}</span>
                 )}
@@ -108,14 +119,14 @@ export default function WordResult({
 
             {/* Vietnamese Pronunciation */}
             {pronunciationLoading ? (
-              <div className="bg-accent-soft border border-blue-500/30 rounded-xl p-3 animate-pulse">
+              <div className="word-pronunciation animate-pulse">
                 <div className="flex items-center gap-2">
                   <div className="w-4 h-4 border-2 border-blue-400 border-t-transparent rounded-full animate-spin"></div>
                   <span className="text-accent font-medium text-sm">🇻🇳 Finding pronunciation...</span>
                 </div>
               </div>
             ) : vietnamesePronunciation ? (
-              <div className="bg-gradient-to-r from-blue-900/30 to-teal-900/30 border border-blue-500/30 rounded-xl p-3">
+              <div className="word-pronunciation">
                 <div className="flex items-center gap-2 mb-1">
                   <span className="text-accent font-medium text-sm">🇻🇳 Vietnamese Pronunciation</span>
                 </div>
@@ -130,7 +141,7 @@ export default function WordResult({
                 <p className="text-xs text-muted mt-2">*Approximate only</p>
               </div>
             ) : (
-              <div className="bg-panel/30 border border-line/30 rounded-xl p-3">
+              <div className="word-pronunciation">
                 <p className="text-xs text-muted">
                   💡 Add Gemini API key in Settings for Vietnamese pronunciation
                 </p>

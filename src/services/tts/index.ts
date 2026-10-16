@@ -1,3 +1,4 @@
+import { publishAudioPlayback, getAudioPlayback } from './playback-state';
 // Unified TTS Module
 import { TTSProvider, VoiceConfig, Voice, TTSSettings } from '@/types';
 import { getCachedAudio, cacheAudio } from '@/services/storage';
@@ -23,7 +24,7 @@ let currentAudio: HTMLAudioElement | null = null;
 let playbackEpoch = 0;
 let cancelPlayback: (() => void) | null = null;
 const cancelled = () => new DOMException('Audio playback cancelled', 'AbortError');
-export const isAudioCancellation = (error: unknown) => error instanceof Error && error.name === 'AbortError';
+export const isAudioCancellation = (error: unknown) => !!error && typeof error === 'object' && 'name' in error && error.name === 'AbortError';
 function ensureCurrent(epoch: number): void { if (epoch !== playbackEpoch) throw cancelled(); }
 let globalVolume: number = 1.0; // Track volume globally
 
@@ -109,6 +110,7 @@ async function playBlobWithWebAudio(blob: Blob, volume: number = 1.0, epoch = pl
     };
     
     try {
+      publishAudioPlayback('playing', getAudioPlayback().resource);
       source.start(0);
     } catch (error) {
       reject(error);
@@ -120,6 +122,7 @@ async function playBlobWithWebAudio(blob: Blob, volume: number = 1.0, epoch = pl
 const SILENT_WAV = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABGDZGF0YQQAAAAAAA==';
 
 export function stopCurrentAudio(): void {
+  publishAudioPlayback('idle');
   playbackEpoch++;
   cancelPlayback?.();
   cancelPlayback = null;
@@ -139,6 +142,7 @@ export function stopCurrentAudio(): void {
 }
 
 export function pauseCurrentAudio(): void {
+  publishAudioPlayback('idle');
   if (currentAudio) {
     currentAudio.pause();
   }
@@ -256,14 +260,21 @@ async function playEdgeChunks(text: string, config: VoiceConfig, audio: HTMLAudi
   }
 }
 
-export async function speakSentence(
+export async function speakSentence(text: string, settings: TTSSettings, voiceConfig?: VoiceConfig, onStart?: () => void, allowFallback = false): Promise<void> {
+  stopCurrentAudio();
+  const epoch = playbackEpoch;
+  publishAudioPlayback('loading', text);
+  try { await speakSentenceImpl(text, settings, voiceConfig, () => { if(epoch === playbackEpoch) { publishAudioPlayback('playing', text); onStart?.(); } }, allowFallback); }
+  finally { if(epoch === playbackEpoch) publishAudioPlayback('idle'); }
+}
+
+async function speakSentenceImpl(
   text: string,
   settings: TTSSettings,
   voiceConfig?: VoiceConfig,
   onStart?: () => void,
   allowFallback = false
 ): Promise<void> {
-  stopCurrentAudio();
   const epoch = playbackEpoch;
   const provider = settings.provider;
   
@@ -373,7 +384,10 @@ export async function speakSentence(
 export async function playURL(url: string, onStart?: () => void): Promise<void> {
   if (!url) return;
   stopCurrentAudio();
-  return playSource(url, undefined, false, onStart);
+  const epoch = playbackEpoch;
+  publishAudioPlayback('loading', url);
+  try { await playSource(url, undefined, false, () => { if(epoch === playbackEpoch){publishAudioPlayback('playing', url);onStart?.();} }); }
+  finally {if(epoch === playbackEpoch)publishAudioPlayback('idle');}
 }
 
 // Alias for backward compatibility if needed, though we just renamed the main function
@@ -433,6 +447,7 @@ export async function speakWithEdgeTTS(
   
   stopCurrentAudio();
   const epoch = playbackEpoch;
+  publishAudioPlayback('loading', text);
   
   // Stop any currently playing Web Audio
   if (currentSource) {
@@ -459,6 +474,7 @@ export async function speakWithEdgeTTS(
     // Fallback to browser TTS
     console.log('[speakWithEdgeTTS] Falling back to browser TTS');
     browserTTS.setVolume(volume);
-    await browserTTS.speak(text, { voiceId, speed, volume });
+    await browserTTS.speak(text, { voiceId, speed, volume }, () => {if(epoch === playbackEpoch)publishAudioPlayback('playing',text)});
   }
+ finally {if(epoch === playbackEpoch)publishAudioPlayback('idle');}
 }

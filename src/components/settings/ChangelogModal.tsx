@@ -19,7 +19,7 @@ export default function ChangelogModal({ onClose }: ChangelogModalProps) {
       >
         <div className="sticky top-0 bg-surface border-b border-line px-6 py-4 flex items-center justify-between">
           <h2 className="text-xl font-bold text-ink">Changelog</h2>
-          <button
+          <button data-intent="secondary"
             onClick={onClose}
             aria-label="Close changelog"
             className="p-1 text-muted hover:text-ink transition-colors"

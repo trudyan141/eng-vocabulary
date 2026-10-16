@@ -76,13 +76,13 @@ export function useFlashcards() {
   }, []);
 
   useEffect(() => {
-    initializeWeights();
+    void initializeWeights(); // Initialization owns loading/error state.
   }, [initializeWeights]);
 
   // Update when words change
   useEffect(() => {
     if (words.length > 0 && cardWeights.length === 0) {
-      initializeWeights();
+      void initializeWeights(); // Initialization owns loading/error state.
     }
   }, [words.length, cardWeights.length, initializeWeights]);
 
@@ -137,7 +137,7 @@ export function useFlashcards() {
   const refresh = () => {
     setLoading(true);
     setReviewCount(0);
-    initializeWeights();
+    void initializeWeights(); // Initialization owns loading/error state.
   };
 
   return {

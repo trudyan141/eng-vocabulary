@@ -228,11 +228,11 @@ export default function Flashcard({
         </div>
       </div>
 
-      <button type="button" className="club-button secondary w-full" aria-pressed={flipped} onClick={handleFlip}>{flipped?'Xem mặt từ vựng':'Lật thẻ · xem nghĩa'}</button>
+      <button data-intent="secondary" type="button" className="club-button secondary w-full" aria-pressed={flipped} onClick={handleFlip}>{flipped?'Xem mặt từ vựng':'Lật thẻ · xem nghĩa'}</button>
       {/* Review Buttons - Always visible */}
       <div className="grid grid-cols-4 gap-2">
         {ratings.map((rating) => (
-          <button
+          <button data-intent={rating===0?'danger':rating===1?'warning':rating===2?'success':'secondary'}
             key={rating}
             onClick={(e) => handleReview(e, rating)}
             className={`${ratingConfig[rating].bg} border-2 py-3 px-2 rounded-xl transition-all flex flex-col items-center shadow-lg hover:scale-105 active:scale-95`}

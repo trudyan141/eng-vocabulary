@@ -23,6 +23,10 @@ test('hello with sparse assessment stays usable, reloads and handles malformed A
   await page.route('**/api/roleplay', route => {
     const action = route.request().postDataJSON().action;
     if (action === 'generateScenario') return route.fulfill({ json: { scenario, aiMessage: 'Hi! What is your name?', suggestions: [] } });
+    return route.fulfill({status:400,json:{error:'Unexpected legacy action'}});
+  });
+  await page.route('**/api/speaking-coach', route => {
+    if(route.request().postDataJSON().action==='feedback')return route.fulfill({status:503,json:{error:'Synthetic feedback unavailable'}});
     turns++;
     return route.fulfill({ json: turns === 1
       ? { aiMessage: 'Hello! Nice to meet you.', suggestions: null, assessment: { estimatedCEFR: 'A1', strengths: null } }
@@ -33,18 +37,19 @@ test('hello with sparse assessment stays usable, reloads and handles malformed A
   await page.getByLabel('Speaking scenario or questions').fill('Greeting practice B1');
   await page.getByRole('button', { name: 'Start speaking practice', exact: true }).click();
   await expect(page.getByText('Hi! What is your name?', { exact: true })).toBeVisible();
-  await page.getByTitle('Auto-speak ON').click();
+  await expect(page.locator('.sp-audio-menu')).toHaveCount(0);
   await page.getByLabel('Your speaking response').fill('hello');
   await page.getByRole('button', { name: 'Send response', exact: true }).click();
   await expect(page.getByText('Hello! Nice to meet you.', { exact: true })).toBeVisible();
-  await expect(page.getByRole('button', { name: /Assessment/ })).toBeVisible();
+  await expect(page.locator('.sp-feedback')).toHaveCount(0);
+  await expect(page.locator('.sp-lesson')).toHaveAttribute('data-save-state','saved');
   await page.reload();
   await expect(page.getByText('Hello! Nice to meet you.', { exact: true })).toBeVisible();
-  await page.getByRole('button', { name: /Assessment/ }).click();
+  await expect(page.locator('.sp-feedback')).toHaveCount(0);
   await page.getByLabel('Your speaking response').fill('hello again');
   await page.getByRole('button', { name: 'Send response', exact: true }).click();
   await expect(page.getByText('Phản hồi AI chưa đúng định dạng.', { exact: false })).toBeVisible();
   await expect(page.getByLabel('Your speaking response')).toBeEnabled();
   expect(crashes).toEqual([]);
-  await page.screenshot({ path: `.local/roleplay-client-crash/${test.info().project.name}.png` });
+  await page.screenshot({ path: `.local/speaking-learning-upgrade/crash-${test.info().project.name}.png` });
 });

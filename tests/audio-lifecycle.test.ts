@@ -1,6 +1,7 @@
 import 'fake-indexeddb/auto';
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
+import { getAudioPlayback } from '../src/services/tts/playback-state';
 import { playURL, speakSentence, stopCurrentAudio } from '../src/services/tts';
 
 class MockAudio {
@@ -206,4 +207,12 @@ test('Edge playback remains usable when the optional cache write fails', async (
     MockAudio.instances[0].onended!();await speech;
     assert.equal(utterances, 0);
   } finally { stopCurrentAudio();globalThis.fetch = oldFetch;IDBObjectStore.prototype.put = oldPut; }
+});
+
+test('shared playback distinguishes provider wait from actual sound and ignores late cancellation',async()=>{
+ const first=playURL('https://example.test/status-one.mp3');const rejected=assert.rejects(first,{name:'AbortError'});
+ assert.equal(getAudioPlayback().phase,'loading');
+ (MockAudio.instances.at(-1) as unknown as {onplaying:()=>void}).onplaying();assert.equal(getAudioPlayback().phase,'playing');
+ const second=playURL('https://example.test/status-two.mp3');await rejected;assert.equal(getAudioPlayback().phase,'loading');assert.equal(getAudioPlayback().resource,'https://example.test/status-two.mp3');
+ MockAudio.instances.at(-1)!.onended!();await second;assert.equal(getAudioPlayback().phase,'idle');
 });

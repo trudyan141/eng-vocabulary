@@ -36,9 +36,13 @@ export function getWordSuggestionsDebounced(
 ): () => void {
   const controller = new AbortController();
   if (prefix.length < 2) { callback([]); return () => controller.abort(); }
-  const timer = setTimeout(async () => {
-    const suggestions = await getWordSuggestions(prefix, controller.signal);
-    if (!controller.signal.aborted) callback(suggestions);
+  const timer = setTimeout(() => {
+    void getWordSuggestions(prefix, controller.signal).then((suggestions) => {
+      if (!controller.signal.aborted) callback(suggestions);
+    }).catch(() => {
+      // Timers cannot observe a returned Promise; never leak callback/request data.
+      if (!controller.signal.aborted) console.error('Could not deliver word suggestions');
+    });
   }, delay);
   return () => { clearTimeout(timer); controller.abort(); };
 }
