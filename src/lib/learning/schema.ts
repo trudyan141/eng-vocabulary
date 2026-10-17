@@ -1,3 +1,4 @@
+import {validShadowPolicy,validShadowAnswer,validShadowCheckpoint,validShadowCue} from '@/lib/shadowing/validation';
 import { EXERCISE_TYPES, LEVELS, type Content, type Exercise, type Item, type CEFRLevel, type RecordBase, type Profile, type StoreMap, type SkillStore, STORES, type SkillsBackup } from './types';
 export const object = (v: unknown): v is Record<string,unknown> => !!v && typeof v==='object' && !Array.isArray(v);
 export const text = (v: unknown, max=20000): v is string => typeof v==='string' && v.trim().length>0 && v.length<=max;
@@ -9,6 +10,8 @@ export function assertBase(v:unknown): asserts v is RecordBase {requireValue(obj
 export function assertExercise(v:unknown): asserts v is Exercise {
  assertBase(v);const e=v as unknown as Record<string,unknown>;
  requireValue(EXERCISE_TYPES.includes(e.type as Exercise['type'])&&level(e.difficulty)&&finite(e.minutes,1,60)&&Number.isInteger(e.specVersion)&&finite(e.specVersion,1,100)&&text(e.title,300)&&text(e.topic,500)&&strings(e.words,20)&&strings(e.wordIds,20)&&text(e.profileRevisionId,300),'Invalid exercise specification');
+ if(e.shadowing!==undefined)requireValue(e.type==='shadow_master'&&validShadowPolicy(e.shadowing),'Invalid shadowing policy');
+ if(e.generationMode!==undefined)requireValue(e.type==='shadow_master'&&['ai','curated','local-media'].includes(String(e.generationMode)),'Invalid generation mode');
  requireValue(e.assessmentSlot===undefined||typeof e.assessmentSlot==='boolean','Invalid assessment slot');
  requireValue(['gist','detail','connected','context'].includes(String(e.target)),'Invalid target');
  for(const key of ['roadmapId','revisionId','dayId'])requireValue(e[key]===null||text(e[key],300),'Invalid exercise scope');
@@ -20,17 +23,21 @@ function assertItem(v:unknown): asserts v is Item {
  else if(v.kind==='choice')requireValue(strings(v.options,8)&&v.options.length>=2&&Number.isInteger(v.correctIndex)&&finite(v.correctIndex,0,v.options.length-1)&&text(v.explanation,3000),'Invalid choice answer');
  else if(v.kind==='speech')requireValue(strings(v.targetWords,20)&&strings(v.forbiddenWords,20)&&text(v.rubric,3000)&&(v.roundSeconds===null||finite(v.roundSeconds,30,600)),'Invalid speech task');
  else throw new Error('Unknown item kind');
+ if(v.shadowing!==undefined)requireValue(v.kind==='speech'&&validShadowCue(v.shadowing,String(v.script)),'Invalid shadowing cues');
 }
 export function assertContent(v:unknown,e?:Exercise): asserts v is Content {
  assertBase(v);const c=v as unknown as Record<string,unknown>;
- requireValue(text(c.exerciseId,300)&&finite(c.specVersion,1,100)&&EXERCISE_TYPES.includes(c.type as Content['type'])&&level(c.difficulty)&&['curated','ai'].includes(String(c.source))&&text(c.model,150)&&text(c.promptVersion,100)&&text(c.title,300)&&Array.isArray(c.items)&&c.items.length>=1&&c.items.length<=20,'Invalid lesson content');
+ requireValue(text(c.exerciseId,300)&&finite(c.specVersion,1,100)&&EXERCISE_TYPES.includes(c.type as Content['type'])&&level(c.difficulty)&&['curated','ai','local-media'].includes(String(c.source))&&text(c.model,150)&&text(c.promptVersion,100)&&text(c.title,300)&&Array.isArray(c.items)&&c.items.length>=1&&c.items.length<=20,'Invalid lesson content');
+ if(c.source==='local-media')requireValue(c.type==='shadow_master'&&object(c.media)&&c.media.version===1&&text(c.media.fingerprint,100)&&text(c.media.name,300)&&text(c.media.mime,100)&&finite(c.media.size,1,100*1024*1024),'Invalid local media reference');
  c.items.forEach(assertItem);requireValue(new Set(c.items.map(i=>i.id)).size===c.items.length,'Duplicate item ID');
  const expected=['shadow_master','speaking_sprint_432','vocab_activator','forbidden_word'].includes(String(c.type))?'speech':['speed_listener','vocab_in_context'].includes(String(c.type))?'choice':'text';
  requireValue(c.items.every(i=>i.kind===expected),'Renderer/content mismatch');
  requireValue(c.items.every(i=>!!i.script.trim()),'Missing audio script');
+ if(c.source==='local-media')requireValue(c.items.every(i=>finite((i as unknown as Record<string,unknown>).mediaStart)&&finite((i as unknown as Record<string,unknown>).mediaEnd)&&Number((i as unknown as Record<string,unknown>).mediaEnd)>Number((i as unknown as Record<string,unknown>).mediaStart)),'Invalid media timing');
  if(c.type==='speaking_sprint_432')requireValue(c.items.length===3&&c.items.every((i,n)=>i.kind==='speech'&&i.roundSeconds===[240,180,120][n]),'Sprint needs three 4/3/2-minute rounds');
  if(c.type==='forbidden_word')requireValue(c.items.every(i=>i.kind==='speech'&&i.forbiddenWords.length>0),'Missing forbidden words');
  if(c.type==='vocab_activator')requireValue(c.items.every(i=>i.kind==='speech'&&i.targetWords.length>0),'Missing target words');
+ if(e?.shadowing)requireValue(c.items.every(i=>i.kind==='speech'&&i.shadowing!==undefined),'Missing shadowing cues');
  if(e)requireValue(c.exerciseId===e.id&&c.type===e.type&&c.specVersion===e.specVersion&&c.difficulty===e.difficulty&&c.id===`${e.id}:v${e.specVersion}`,'Stale or mismatched content identity');
 }
 export function assertProfile(v:unknown): asserts v is Profile {assertBase(v);const p=v as unknown as Record<string,unknown>;requireValue((p.listening===null||level(p.listening))&&(p.speaking===null||level(p.speaking))&&level(p.targetListening)&&level(p.targetSpeaking)&&object(p.subscores)&&object(p.acoustic)&&['diagnostic','legacy','practice'].includes(String(p.source)),'Invalid profile')}
@@ -40,6 +47,9 @@ export function assertStored<K extends SkillStore>(store:K,v:unknown): asserts v
  if(store==='skillRoadmaps')requireValue(text(r.activeRevisionId)&&text(r.profileRevisionId)&&level(r.targetListening)&&level(r.targetSpeaking),'Invalid roadmap');
  if(store==='skillRoadmapRevisions')requireValue(text(r.roadmapId)&&text(r.profileRevisionId)&&Array.isArray(r.days)&&r.days.length===56&&r.days.every(d=>object(d)&&text(d.id)&&finite(d.week,1,8)&&finite(d.number,1,56)&&strings(d.exerciseIds,4)&&d.exerciseIds.length===4),'Invalid 56-day revision');
  if(['skillAttempts','skillCheckpoints'].includes(store))requireValue(text(r.exerciseId)&&text(r.contentKey)&&Array.isArray(r.answers)&&r.answers.length<=20&&r.answers.every(a=>object(a)&&text(a.itemId)&&typeof a.text==='string'&&a.text.length<=20000&&['correct','incorrect','submitted','skipped'].includes(String(a.status))&&(a.score===null||finite(a.score,0,100))&&finite(a.activeMs)),'Invalid answer evidence');
+ if(['skillAttempts','skillCheckpoints'].includes(store))for(const a of r.answers as Record<string,unknown>[])if(a.shadowing!==undefined)requireValue(validShadowAnswer(a.shadowing,String(a.itemId)),'Invalid shadowing evidence');
+ if(store==='skillCheckpoints'&&r.shadowing!==undefined)requireValue(validShadowCheckpoint(r.shadowing),'Invalid shadowing checkpoint');
+ if(store==='skillRoadmapRevisions'&&r.shadowingReview!==undefined)requireValue(object(r.shadowingReview)&&strings(r.shadowingReview.reviewedAttemptIds,5000)&&['echo','text','audio'].includes(String(r.shadowingReview.support))&&finite(r.shadowingReview.lengthScale,0.5,1.5),'Invalid shadowing adaptation');
  if(store==='skillAttempts')requireValue(['completed','incomplete'].includes(String(r.status))&&finite(r.activeMs)&&(r.score===null||finite(r.score,0,100))&&text(r.timezone),'Invalid attempt');
  if(store==='skillCheckpoints')requireValue(text(r.attemptId)&&finite(r.cursor,0,20)&&typeof r.draft==='string'&&r.draft.length<=20000&&finite(r.epoch)&&finite(r.activeMs)&&typeof r.completed==='boolean'&&strings(r.hints,100),'Invalid checkpoint');
  if(store==='skillActivity')requireValue(text(r.attemptId)&&text(r.exerciseId)&&r.type==='completion'&&finite(r.activeMs)&&text(r.timezone),'Invalid activity');

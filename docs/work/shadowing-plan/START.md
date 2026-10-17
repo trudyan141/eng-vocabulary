@@ -1,6 +1,6 @@
 # Codex bắt đầu ở đây · Shadowing
 
-**Ủy quyền hiện tại: chuẩn bị toàn bộ tài liệu, chưa code.** Người dùng đã đồng ý hướng sản phẩm: shadowing theo chủ đề và cá nhân hóa trong lộ trình sau test. Không suy ra rằng bộ tài liệu này cho phép bắt đầu implementation; chỉ bắt đầu khi người dùng giao triển khai. Không tạo chat mới hoặc gửi prompt sang chat khác trong bước chuẩn bị.
+**Ủy quyền hiện tại: người dùng đã giao triển khai toàn plan local ngày 17/10/2026.** Người dùng đã đồng ý hướng sản phẩm: shadowing theo chủ đề và cá nhân hóa trong lộ trình sau test. Thực hiện local theo ledger; live/device/teacher acceptance có trạng thái riêng. Không tự tạo chat hay giao agent khác.
 
 ## Bắt đầu / tiếp tục
 

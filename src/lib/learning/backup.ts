@@ -28,10 +28,12 @@ export async function mergeSkills(incoming:SkillsBackup){
  const days=new Map<string,string>();
  function rewrite(s:SkillStore,row:unknown):Record<string,unknown>{
   const r=structuredClone(row) as Record<string,unknown>;r.id=map(s,r.id);
+  if(object(r.shadowingReview)&&Array.isArray(r.shadowingReview.reviewedAttemptIds))r.shadowingReview.reviewedAttemptIds=r.shadowingReview.reviewedAttemptIds.map(id=>map('skillAttempts',id));
   if('roadmapId'in r)r.roadmapId=map('skillRoadmaps',r.roadmapId);
   if('revisionId'in r)r.revisionId=map('skillRoadmapRevisions',r.revisionId);
   if('profileRevisionId'in r)r.profileRevisionId=map('skillProfiles',r.profileRevisionId);
   if('assessmentId'in r)r.assessmentId=map('skillAssessments',r.assessmentId);
+  if(object(r.shadowing)&&r.shadowing.policyVersion==='shadowing-policy-1'){r.shadowing.profileId=map('skillProfiles',r.shadowing.profileId);if(Array.isArray(r.shadowing.evidenceIds))r.shadowing.evidenceIds=r.shadowing.evidenceIds.map(id=>map('skillAssessments',id));}
   if('profileId'in r)r.profileId=map('skillProfiles',r.profileId);
   if('activeRevisionId'in r)r.activeRevisionId=map('skillRoadmapRevisions',r.activeRevisionId);
   if('priorRevisionId'in r)r.priorRevisionId=map('skillRoadmapRevisions',r.priorRevisionId);

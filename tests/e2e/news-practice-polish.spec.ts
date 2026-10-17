@@ -6,7 +6,7 @@ for(const width of [320,390,430,768,1280])test(`illustrated practice puts all ni
   await page.goto('/practice');await expect(page.locator('html')).toHaveAttribute('data-theme',mode==='Dark'?'dark':'light');await expect(page.locator('html')).toHaveAttribute('data-palette',label==='night'?'sunshine':label);
   await expect(page.getByLabel('Mức luyện Listening')).toBeEnabled();await expect(page.locator('.practice-activity')).toHaveCount(9);await expect(page.locator('.practice-activity-art .pami-sprite')).toHaveCount(9);
   await page.getByLabel('Mức luyện Listening').selectOption('C1');await page.getByLabel('Mức luyện Speaking').selectOption('A2');
-  await expect(page.locator('a[href*="type=connected_speech"]')).toHaveAttribute('href',/level=C1/);await expect(page.locator('a[href*="type=shadow_master"]')).toHaveAttribute('href',/level=A2/);
+  await expect(page.locator('a[href*="type=connected_speech"]')).toHaveAttribute('href',/level=C1/);await expect(page.locator('a[href*="/speaking/shadowing"]')).toHaveAttribute('href',/level=A2/);
   expect(await page.locator('.practice-discover').evaluate(el=>{const a=document.querySelector('.practice-activity-grid:last-of-type')!;return !!(a.compareDocumentPosition(el)&Node.DOCUMENT_POSITION_FOLLOWING)})).toBe(true);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
   await page.getByText('Chọn mức nào để luyện vừa sức?',{exact:true}).click();await expect(page.getByText('Chọn mức nghe hiểu phần lớn ý chính',{exact:false})).toBeVisible();

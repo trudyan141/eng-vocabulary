@@ -1,6 +1,6 @@
 # Shadowing theo chủ đề · kế hoạch đề xuất
 
-Ngày nghiên cứu: 17/10/2026. Người dùng đã đồng ý hướng sản phẩm và yêu cầu chuẩn bị docs cho toàn plan; **chưa giao code**. Điểm triển khai/tiếp tục hiện tại: [START.md](START.md) → [progress.md](progress.md) → [tasks.json](tasks.json). Nguồn khảo sát: [findings.md](findings.md).
+Ngày nghiên cứu: 17/10/2026. Người dùng đã đồng ý hướng sản phẩm và yêu cầu chuẩn bị docs cho toàn plan; **đã giao triển khai toàn plan local**. Điểm triển khai/tiếp tục hiện tại: [START.md](START.md) → [progress.md](progress.md) → [tasks.json](tasks.json). Nguồn khảo sát: [findings.md](findings.md).
 
 Bản này lưu thiết kế và lý do ban đầu. Contracts/task cards được liên kết từ START là nguồn yêu cầu thực thi hiện tại, chia MVP và các mở rộng thành13task; không cần đọc lại toàn bộ research mỗi lần tiếp tục.
 

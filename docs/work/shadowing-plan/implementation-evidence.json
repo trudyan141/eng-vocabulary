@@ -1,0 +1,195 @@
+{
+  "date": "2026-10-17",
+  "baseline": {
+    "branch": "main",
+    "head": "62eef1f171f3ae03c7fd077da1aca2d6eb64e897",
+    "initialDirty": false
+  },
+  "status": "local_verified; external acceptance pending",
+  "runtime": "Node24.14.1 / npm11.11.0 / Playwright Chromium mobile+desktop projects",
+  "checks": {
+    "foundation": {
+      "acceptance": [
+        "SH-A01",
+        "SH-A02",
+        "SH-A03",
+        "SH-A04",
+        "SH-A05",
+        "SH-A06",
+        "SH-A09",
+        "SH-A13"
+      ],
+      "kind": "synthetic-local",
+      "command": "node --import tsx --test tests/shadowing-*.test.ts",
+      "exit": 0,
+      "passed": 20,
+      "log": ".local/shadowing/targeted-final.log"
+    },
+    "integration": {
+      "command": "npm run check",
+      "exit": 0,
+      "tests": 322,
+      "passed": 320,
+      "skipped": 2,
+      "failed": 0,
+      "includes": [
+        "docs/workflow",
+        "CSS ownership",
+        "TypeScript",
+        "unit/integration",
+        "ESLint"
+      ],
+      "log": ".local/shadowing/accepted-check.log"
+    },
+    "production": {
+      "command": "NEXT_DIST_DIR=.next-shadowing npm run build -- --webpack",
+      "exit": 0,
+      "buildId": "vfyz2veOgGQb3LqNvAzmx",
+      "log": ".local/shadowing/final-build-accepted-inputs.log",
+      "server": "owned preview 127.0.0.1:3225 on this build; no live service calls"
+    },
+    "browser": {
+      "acceptance": [
+        "SH-A01",
+        "SH-A03",
+        "SH-A04",
+        "SH-A05",
+        "SH-A06",
+        "SH-A07",
+        "SH-A08",
+        "SH-A10",
+        "SH-A11",
+        "SH-A12",
+        "SH-A13"
+      ],
+      "command": "E2E_BASE_URL=http://127.0.0.1:3225 npx playwright test tests/e2e/{shadowing,learning,audio-practice-pami,audio}.spec.ts --reporter=list",
+      "initialRun": {
+        "passed": 56,
+        "failed": 3,
+        "skipped": 1,
+        "log": ".local/shadowing/release-browser.log"
+      },
+      "recovery": {
+        "command": "npx playwright test tests/e2e/shadowing.spec.ts tests/e2e/learning.spec.ts --grep \"newly created|dictation_pro:\" --reporter=list",
+        "passed": 4,
+        "failed": 0,
+        "exit": 0,
+        "log": ".local/shadowing/browser-recovery.log"
+      },
+      "interpretation": "All 59 non-skipped cases passed across final-input run and focused recovery. Recovery changed only fixture synchronization after Next and expected saved exercise title, no runtime source change. This is not a single all-green suite run.",
+      "fixtures": "Isolated Playwright mobile/desktop Chromium contexts, synthetic PCM WAV/MediaRecorder/WebSpeech, original generated WAV+SRT, mocked Gemini boundary; no private learner DB/API calls.",
+      "ui": "Widths320/390/430/768/1280, four themes; options and inner listen/echo/shadow/compare controls at CSS zoom200% with scroll/hit testing; screenshots visually inspected."
+    },
+    "sharedRegression": {
+      "command": "npx playwright test tests/e2e/{recording-caret,speaking-audio-finish,dictation-generated,news-practice-polish}.spec.ts --grep \"training:|intro is first|shared speech status|playback:|illustrated practice\" --reporter=list",
+      "passed": 13,
+      "skipped": 5,
+      "failed": 0,
+      "exit": 0,
+      "log": ".local/shadowing/shared-regressions.log",
+      "coverage": "ASR caret; Roleplay opening/cancel/status; Dictation playback/cleanup; practice hub four themes and five widths."
+    }
+  },
+  "foundation": {
+    "acceptance": [
+      "SH-A01",
+      "SH-A02",
+      "SH-A03",
+      "SH-A04",
+      "SH-A05",
+      "SH-A06",
+      "SH-A09",
+      "SH-A13"
+    ],
+    "kind": "synthetic-local",
+    "command": "node --import tsx --test tests/shadowing-*.test.ts",
+    "exit": 0,
+    "passed": 20,
+    "log": ".local/shadowing/targeted-final.log"
+  },
+  "inputHashes": {
+    "next.config.ts": "b36473cd64e34ad6cc738cc6421cdbca9dc40b5e9cc893e61f75e0895406260b",
+    "package-lock.json": "c36d664581b2429ee9a2b348f193bb0f4e2e7da1247328919364c8110e41f114",
+    "package.json": "e1f1d201950db8d49c7fa3a916faa8429d675169389c1fce919c41260cd9b4cb",
+    "playwright.config.ts": "7000274b5ed449a7f83c8c3a00a72ca6d2df376df101d4b05451b2a507c3998f",
+    "src/app/api/shadowing/assess/route.ts": "e5a6c9d0fda3166bc05b00e866bb5d2d4ca43bea9c71b947926c30e61c91a7e2",
+    "src/app/api/skills/generate/route.ts": "150730e946192a54e659fd01e2246f3eb0e3d6c502c126d1deae809c5a1f764f",
+    "src/app/skills/roadmap/page.tsx": "ecca010d351c4c78483e9bbacaa99339bfc2a8361f6ca3af35b68accdcaf2430",
+    "src/app/speaking/page.tsx": "1338e744ac25e371570c2e7c532caff31e925d8054df53d3326e7ff8167865e4",
+    "src/app/speaking/shadowing/page.tsx": "7e8d6a2ff75ee1de12154fb06171b6d3e0c9675ebcd4d208de44bc656008f922",
+    "src/components/shadowing/ShadowAttemptHistory.tsx": "a8a4f365ce13ef24b4a04523a2df2256603a4617632e095b69699376e72be20e",
+    "src/components/shadowing/ShadowHistory.tsx": "5bc6f185c6c6d73ea599da07decdb6e0f26b75f5ad5969c0230bc35dc4f967f3",
+    "src/components/shadowing/ShadowLessonView.tsx": "d508be2c27175740bedc1c3c25cc97e2d13c90ef7a493399868f3bdbb6dc7760",
+    "src/components/shadowing/ShadowRecommendation.tsx": "4389ce7471bb408fe9994cb54737debc947472ac207fe09bc5368e1971d9891d",
+    "src/components/shadowing/ShadowReviewPrompt.tsx": "f26ada5bda2ea8a6347ca941585990c5bb2b8796b693f3698f4e4b0e324f8fc5",
+    "src/components/shadowing/ShadowWorkspace.tsx": "739c6af103fbd1a40dca5ea69387ab2d84e3a92c09b04ad50aacf7dc071b0d6e",
+    "src/components/shadowing/shadowing.css": "1808fc153f0d8a4c1ff6b86bb0a607f9be7ab642a316cdada9e15c8cea35bb47",
+    "src/components/skills/DiagnosticUI.tsx": "b14adbc5a2d130d525a31b44769fe4d7a4f7a7f3edbcf1e39c5a6b6bef7022c2",
+    "src/components/skills/ExerciseRunner.tsx": "21162826263ce93cb50340830d0ceddeabda409c1bce9059f511cf68a0d68cd3",
+    "src/components/skills/PracticeLevels.tsx": "8317ca86633f38a79ae4237014c7cb0b4af9f8c2a51a745a8982d97e35177757",
+    "src/hooks/useShadowLesson.ts": "5fbdc80f1756e2547268449b719f9ede03975244f9e5cc32ae8f52e4ca8f6815",
+    "src/lib/cloud/activity-timeline.ts": "9ef1519a68ac4e632a910067a81b9c75251790d9172e678b865b00742fead12a",
+    "src/lib/learning/backup.ts": "011064555073ad478af7b32e14780a4a54adeddf66f35450e5b78a0703a09498",
+    "src/lib/learning/content-schema.ts": "fb1b039287f8bb4eeffb8daaa96a7ed836558803191bc2e9fbcfb471199c2f57",
+    "src/lib/learning/curated.ts": "e466c5b804bb0d5d5b89bdd447fdd821a0f98fceef21dd50007a8a51dc4d6681",
+    "src/lib/learning/curriculum.ts": "f0cf1b59f2f5d5585ba9baf82e4e3e84c78711e09e3b21105c889a06e44e7b27",
+    "src/lib/learning/provider.server.ts": "5413e857b9265b49c20df7dfaf877bfe8411248cd606b3356b291a858a197169",
+    "src/lib/learning/repository.ts": "78f6d4ee8d89e156042c229a4a0f6deb257d41f86285e839abac044fa8271e54",
+    "src/lib/learning/schema.ts": "8ef3eef7e4cb6ea9d9e23c8620e4f97bcdfa23ceeae9879eb76e0c286a1ec635",
+    "src/lib/learning/types.ts": "15322f6672586b98bbd8de987ca11d82cbde8e3dcc21dfc22d682f3006aacab9",
+    "src/lib/shadowing/audio-assessment.ts": "be2dd7d1698485417eeafa450defb420ba09bcddf8af20f2ff5afa51a0d45d19",
+    "src/lib/shadowing/audio-controller.ts": "ad3a907f085383c0421e2687197dab7818ad38f6c92e8e62badfc17552a6c969",
+    "src/lib/shadowing/media.ts": "9c0f1ec060d9f70913fcfcf9579c8b5284f8b2d170aefec2828c6432cd85c042",
+    "src/lib/shadowing/policy.ts": "9c8a707345c90b31a2bb2d6915865339e8559f25039a1ed2b62fe0b183b7c2ec",
+    "src/lib/shadowing/repository.ts": "3f26ac66f31520fe03d18a7fc81370d8d0ffa1972a60e6fa2fd376e8ffd62938",
+    "src/lib/shadowing/types.ts": "7a9302690d9b8351815f59523a03df4bd3f0a5a22feee1d05802bed5a9018bb9",
+    "src/lib/shadowing/validation.ts": "7b0b2d27182bda1c555d83b57cdd1dce1a60e880d61f5d4e3d46cf69f21b4663",
+    "tests/e2e/audio-practice-pami.spec.ts": "af9a3038397bb0d9c4af20e9f3381a8f0a289d628080c67df6dbab37834c5bbb",
+    "tests/e2e/audio.spec.ts": "f3ed588540a605331f8560a62bffd9b0e6ea924f3d455a4a1f959d8e86a042b6",
+    "tests/e2e/learning.spec.ts": "e06cf8389f3e7a0a787aa99b26ff0179a7dba4aa6d9d775b153feea47c7751e8",
+    "tests/e2e/news-practice-polish.spec.ts": "8d2406fe430b92f6d1d33d86a1cef5ffc2034754309952cacf9a4ea097697bf4",
+    "tests/e2e/recording-caret.spec.ts": "1a3d72caf1978c093247ed23bbe2e877b6d91942117301abdb59ece6d610d6c6",
+    "tests/e2e/shadowing.spec.ts": "0975d67dd3da9ee56f91d66718a00de18d81f7637e72bd902a76820a89e5ccbc",
+    "tests/shadowing-audio.test.ts": "391696da25d12027d4c942f7018dd72973326a7d76e051412111e51a970b2bf3",
+    "tests/shadowing-media.test.ts": "c8ef78cb9d9fd1ef8fbf5df0e918c12d445ec60b281dfc0a4613fc0ec1237ce6",
+    "tests/shadowing-policy.test.ts": "9a3d583772943fb0f096fd9134f007d67b24c38a623f3ee48ad080c888440366",
+    "tests/shadowing-provider.test.ts": "931eae5b60a071cd8972c29799501d85062d33b16fa68bd4d30515d1df6e384f",
+    "tests/shadowing-storage.test.ts": "42caf077b0e6c016577fbb39365cb39c4ebc7078d4547dee63e426985c23115d",
+    "tsconfig.json": "5cb514c6f9893cdb419351563bfba533622d49a1eb7bb2103ef6b0b4d5f34a7e"
+  },
+  "buildInputs": "Runtime source frozen for final build/check/browser; only test synchronization/expected-label fixes and documentation changed afterwards. Next-added .next-shadowing type includes removed from tsconfig before final handoff typecheck; original includes preserved.",
+  "artifacts": [
+    ".local/shadowing/compare-mobile.png",
+    ".local/shadowing/summary-desktop.png",
+    ".local/shadowing/inner-reachable-mobile.png",
+    ".local/shadowing/inner-reachable-desktop.png",
+    ".local/shadowing/design-detector.json"
+  ],
+  "limitations": [
+    "Physical iOS Safari/Android Chrome mic, simultaneous speaker playback/echo, codec and audible quality not exercised.",
+    "Selected live TTS, live topic generation, live Gemini audio feedback and teacher/listener comparison remain pending in tasks.json.",
+    "Qualitative Gemini feedback is not a calibrated pronunciation score. Acoustic metrics remain null; self-reports never become objective measurements.",
+    "Browser resynthesis freezes reference configuration but cannot guarantee byte-identical audio; unresolved old browser voices report unavailable.",
+    "Local media bytes do not sync and must be reselected by fingerprint. Recording backup/cloud rules preserve local-only Blob handling.",
+    "CSS zoom and desktop Chromium emulation are not physical device/browser accessibility acceptance."
+  ],
+  "handoffChecks": {
+    "typecheck": {
+      "log": ".local/shadowing/handoff-typecheck.log",
+      "exit": 0
+    },
+    "testLint": {
+      "log": ".local/shadowing/handoff-lint.log",
+      "exit": 0
+    },
+    "docs": {
+      "log": ".local/shadowing/handoff-docs.log",
+      "exit": 0
+    },
+    "diffWhitespace": {
+      "command": "git diff --check",
+      "exit": 0
+    }
+  },
+  "localOnly": "No commit/push/deploy/merge/reset, no delegation, no dependency additions or lock regeneration."
+}

@@ -1,3 +1,4 @@
+import type {ShadowPolicy,ShadowAnswer,ShadowCheckpoint,ShadowCue,LocalMediaReference} from '@/lib/shadowing/types';
 import type {ActiveInterval} from './active-time';
 import type { CEFRLevel, ExerciseType } from '@/types/skills';
 export type { CEFRLevel, ExerciseType };
@@ -14,19 +15,19 @@ export interface Profile extends RecordBase {
 }
 export interface Roadmap extends RecordBase { activeRevisionId: string; targetListening: CEFRLevel; targetSpeaking: CEFRLevel; profileRevisionId: string }
 export interface Day { id: string; week: number; number: number; title: string; exerciseIds: string[]; review: boolean }
-export interface Revision extends RecordBase { roadmapId: string; profileRevisionId: string; priorRevisionId: string | null; reason: string; days: Day[] }
+export interface Revision extends RecordBase { shadowingReview?: { reviewedAttemptIds: string[]; support: 'echo'|'text'|'audio'; lengthScale: number }; roadmapId: string; profileRevisionId: string; priorRevisionId: string | null; reason: string; days: Day[] }
 export interface Exercise extends RecordBase {
  roadmapId: string | null; revisionId: string | null; dayId: string | null; profileRevisionId: string;
- assessmentSlot?: boolean; type: ExerciseType; difficulty: CEFRLevel; minutes: number; title: string; target: Subskill; wordIds: string[]; words: string[]; specVersion: number; topic: string;
+ shadowing?: ShadowPolicy; generationMode?: 'ai'|'curated'|'local-media'; assessmentSlot?: boolean; type: ExerciseType; difficulty: CEFRLevel; minutes: number; title: string; target: Subskill; wordIds: string[]; words: string[]; specVersion: number; topic: string;
 }
 export interface TextItem { kind: 'text'; id: string; prompt: string; script: string; answer: string; alternatives: string[]; explanation: string; chunks?: string[] }
 export interface ChoiceItem { kind: 'choice'; id: string; prompt: string; script: string; options: string[]; correctIndex: number; explanation: string }
-export interface SpeechItem { kind: 'speech'; id: string; prompt: string; script: string; targetWords: string[]; forbiddenWords: string[]; roundSeconds: number | null; rubric: string }
+export interface SpeechItem { shadowing?: ShadowCue; mediaStart?: number; mediaEnd?: number; kind: 'speech'; id: string; prompt: string; script: string; targetWords: string[]; forbiddenWords: string[]; roundSeconds: number | null; rubric: string }
 export type Item = TextItem | ChoiceItem | SpeechItem;
-export interface Content extends RecordBase { exerciseId: string; specVersion: number; type: ExerciseType; difficulty: CEFRLevel; source: 'curated' | 'ai'; model: string; promptVersion: string; title: string; items: Item[] }
-export interface Answer { itemId: string; text: string; choice: number | null; status: 'correct' | 'incorrect' | 'submitted' | 'skipped'; score: number | null; explanation: string; assisted: boolean; activeMs: number; recording?: Blob; recordedMs?: number; contextWords?: string[]; evaluationSource?: 'local' | 'ai' | 'unscored'; rubricVersion?: string }
+export interface Content extends RecordBase { exerciseId: string; specVersion: number; type: ExerciseType; difficulty: CEFRLevel; source: 'curated' | 'ai' | 'local-media'; media?: LocalMediaReference; model: string; promptVersion: string; title: string; items: Item[] }
+export interface Answer { shadowing?: ShadowAnswer; itemId: string; text: string; choice: number | null; status: 'correct' | 'incorrect' | 'submitted' | 'skipped'; score: number | null; explanation: string; assisted: boolean; activeMs: number; recording?: Blob; recordedMs?: number; contextWords?: string[]; evaluationSource?: 'local' | 'ai' | 'unscored'; rubricVersion?: string }
 export interface Attempt extends RecordBase { exerciseId: string; contentKey: string; roadmapId: string | null; revisionId: string | null; dayId: string | null; answers: Answer[]; status: 'completed' | 'incomplete'; score: number | null; activeMs: number; activeIntervals?: ActiveInterval[]; timezone: string }
-export interface Checkpoint extends RecordBase { exerciseId: string; contentKey: string; attemptId: string; cursor: number; draft: string; choice: number | null; answers: Answer[]; activeMs: number; epoch: number; completed: boolean; roundMs?: number; activeIntervals?: ActiveInterval[]; hints: string[] }
+export interface Checkpoint extends RecordBase { shadowing?: ShadowCheckpoint; exerciseId: string; contentKey: string; attemptId: string; cursor: number; draft: string; choice: number | null; answers: Answer[]; activeMs: number; epoch: number; completed: boolean; roundMs?: number; activeIntervals?: ActiveInterval[]; hints: string[] }
 export type JobError = 'missing_key'|'invalid_key'|'permission'|'model'|'configuration'|'quota'|'timeout'|'cancelled'|'network'|'provider'|'invalid_content'|'stale_revision'|'storage';
 export interface Generation extends RecordBase { exerciseId: string; specVersion: number; profileRevisionId: string; state: 'running'|'ready'|'failed'|'cancelled'; epoch: number; owner: string; leaseUntil: number; contentKey: string | null; error: JobError | null; retryAfter: number | null }
 export interface Activity extends RecordBase { attemptId: string; exerciseId: string; roadmapId: string | null; revisionId: string | null; dayId: string | null; activeMs: number; timezone: string; activeIntervals?: ActiveInterval[]; type: 'completion' }
@@ -38,4 +39,4 @@ export type SkillStore = keyof StoreMap;
 export type SkillsBackup = { [K in SkillStore]: StoreMap[K][] };
 export const contentKey = (e: Pick<Exercise,'id'|'specVersion'>) => `${e.id}:v${e.specVersion}`;
 export const base = (id = crypto.randomUUID()): RecordBase => ({id,schemaVersion:1,createdAt:Date.now(),updatedAt:Date.now()});
-export const TYPE_NAMES: Record<ExerciseType,string> = {speed_listener:'Nghe ý chính',connected_speech:'Nghe rõ những từ nối',dictation_pro:'Nghe và chép từng đoạn',vocab_in_context:'Từ trong câu chuyện',shadow_master:'Nói theo nhịp tự nhiên',speaking_sprint_432:'Thử thách nói 4–3–2',vocab_activator:'Chủ động dùng từ',forbidden_word:'Diễn đạt theo cách khác',sentence_builder:'Ghép câu có ý nghĩa'};
+export const TYPE_NAMES: Record<ExerciseType,string> = {speed_listener:'Nghe ý chính',connected_speech:'Nghe rõ những từ nối',dictation_pro:'Nghe và chép từng đoạn',vocab_in_context:'Từ trong câu chuyện',shadow_master:'Shadowing · Nói theo mẫu',speaking_sprint_432:'Thử thách nói 4–3–2',vocab_activator:'Chủ động dùng từ',forbidden_word:'Diễn đạt theo cách khác',sentence_builder:'Ghép câu có ý nghĩa'};

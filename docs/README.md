@@ -19,7 +19,7 @@ Read only the row relevant to the task. Code defines current implementation; doc
 | Dictation tạo bài theo CEFR, nghe–chép, nháp/tổng kết/luyện lại | [Implementation START](work/dictation-generated-practice/START.md), [checkpoint](work/dictation-generated-practice/progress.md) |
 | Roleplay, opinions, custom Q&A, IPA | [features/speaking.md](features/speaking.md) |
 | Speaking upgrade: Roleplay + Opinions + Your questions (workspace/schema2 implemented locally; live/device acceptance separate) | [Current contract](features/speaking.md), [Speaking START](work/speaking-learning-upgrade/START.md), [feature ledger](work/speaking-learning-upgrade/tasks.json) |
-| Shadowing theo chủ đề + cá nhân hóa từ assessment trong lộ trình — implementation packet, docs only/chưa code | [Shadowing START](work/shadowing-plan/START.md), [checkpoint](work/shadowing-plan/progress.md), [feature ledger](work/shadowing-plan/tasks.json) |
+| Shadowing theo chủ đề + cá nhân hóa từ assessment trong lộ trình — local implementation / acceptance | [Shadowing START](work/shadowing-plan/START.md), [checkpoint](work/shadowing-plan/progress.md), [feature ledger](work/shadowing-plan/tasks.json) |
 | Settings and integrations | [features/settings.md](features/settings.md) |
 | Theme, components, motion | [design/system.md](design/system.md), mandatory [CSS ownership](design/css-ownership.md) |
 | UI/UX refresh: brighter Pami palette, plain utilities, objectives and Settings voice selection | [plan](work/ui-ux-refresh-2026-10-16/plan.md), [checkpoint](work/ui-ux-refresh-2026-10-16/progress.md) |

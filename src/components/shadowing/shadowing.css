@@ -1,0 +1,44 @@
+@layer app-components {
+ .shadow-workspace { width: 100%; max-width: 900px; min-width: 0; margin-inline: auto; padding: 12px 20px 36px; }
+ .shadow-intro { max-width: 640px; margin: 12px 0 28px; }
+ .shadow-intro > svg { color: var(--accent); margin-bottom: 12px; }
+ .shadow-intro h1, .shadow-lesson-heading h1, .shadow-summary h1 { font-size: clamp(24px, 4vw, 34px); line-height: 1.25; overflow-wrap: anywhere; margin-bottom: 12px; }
+ .shadow-intro p { color: var(--muted); line-height: 1.7; }
+ .shadow-setup { display: grid; gap: 12px; margin-bottom: 32px; }
+ .shadow-workspace input, .shadow-workspace select { min-width: 0; max-width: 100%; }
+ .shadow-setup textarea { min-width: 0; max-width: 100%; width: 100%; resize: vertical; min-height: 100px; border: 1px solid var(--line); border-radius: 16px; padding: 14px; color: var(--foreground); background: var(--surface); }
+ .shadow-setup-actions { display: flex; align-items: end; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+ .shadow-setup-actions label, .shadow-compare label { display: grid; gap: 8px; }
+ .shadow-workspace > section, .shadow-workspace > .shadow-plain { margin-block: 24px; }
+ .shadow-plain { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 0; color: var(--accent); background: transparent; border: 0; border-radius: 0; box-shadow: none; text-align: left; white-space: normal; }
+ .shadow-lesson-heading { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+ .shadow-lesson-heading > div { min-width: 0; }
+ .shadow-lesson-heading > button { display: grid; place-items: center; flex-shrink: 0; width: 44px; height: 44px; padding: 0; }
+ .shadow-policy { color: var(--muted); font-size: 14px; line-height: 1.65; margin-block: 12px; }
+ .shadow-steps { display: flex; flex-wrap: wrap; gap: 8px 18px; list-style: none; padding: 12px 0; margin: 0 0 16px; color: var(--muted); font-size: 14px; }
+ .shadow-steps [aria-current="step"] { color: var(--accent); font-weight: 800; text-decoration: underline; text-underline-offset: 6px; }
+ .shadow-model { padding: clamp(16px, 4vw, 28px); background: var(--surface); border: 1px solid var(--line); border-radius: 20px; margin-bottom: 18px; }
+ .shadow-focus { color: var(--muted); font-size: 14px; margin-bottom: 14px; }
+ .shadow-script { font-size: clamp(21px, 4vw, 30px); line-height: 1.65; overflow-wrap: anywhere; }
+ .shadow-audio-state { color: var(--muted); font-size: 14px; margin-block: 16px; }
+ .shadow-primary-actions { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+ .shadow-compare { display: grid; gap: 14px; margin-block: 24px; }
+ .shadow-take { display: flex; align-items: center; gap: 10px; padding-block: 8px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+ .shadow-take p { flex-basis: 100%; min-width: 0; overflow-wrap: anywhere; }
+ .shadow-take > span { overflow-wrap: anywhere; flex: 1; min-width: 100px; }
+ .shadow-take > button { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; }
+ .shadow-summary { display: grid; gap: 20px; padding-block: 24px; }
+ .shadow-summary > svg { color: var(--accent); }
+ .shadow-history-list { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; list-style: none; padding: 0; margin-block: 12px; }
+ .shadow-history-list li { border-bottom: 1px solid var(--line); }
+ .shadow-history-list button { display: flex; flex-direction: column; gap: 8px; width: 100%; padding: 16px 0; white-space: normal; text-align: left; color: var(--foreground); }
+ .shadow-history-list strong { overflow-wrap: anywhere; }
+ .shadow-history-list span { font-size: 13px; color: var(--muted); }
+ .shadow-media { display: grid; gap: 12px; margin-block: 16px; }
+ .shadow-media video { width: 100%; max-height: 240px; object-fit: contain; border-radius: 12px; background: var(--surface); }
+ @media (max-width: 430px) {
+  .shadow-workspace { padding-inline: 8px; }
+  .shadow-primary-actions { align-items: stretch; flex-direction: column; }
+  .shadow-primary-actions > .club-button { width: 100%; }
+ }
+}

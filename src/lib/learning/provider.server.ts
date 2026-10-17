@@ -28,14 +28,14 @@ export async function providerError(response:Response,model=''):Promise<Learning
  return new LearningError('provider','Dịch vụ AI chưa sẵn sàng. Thử lại sau.',502);
 }
 /** REST schema format checked against official GenerateContent docs 2026-10-15. */
-export async function generateJSON(prompt:string,key:string,signal:AbortSignal,schema:Record<string,unknown>,timeout=45000,model='',systemInstruction?:string,maxOutputTokens=10000,fastReasoning=false):Promise<unknown>{
+export async function generateJSON(prompt:string,key:string,signal:AbortSignal,schema:Record<string,unknown>,timeout=45000,model='',systemInstruction?:string,maxOutputTokens=10000,fastReasoning=false,inlineAudio?:{mimeType:string;data:string}):Promise<unknown>{
  if(!key.trim())throw new LearningError('missing_key','Chưa có Gemini key. Thêm key trong Cài đặt hoặc dùng bài biên soạn.',401);
  if(!isTextGenerationModel(model))throw new LearningError('configuration','Chọn model Gemini trong Cài đặt trước khi dùng AI.',422);
  const bounded=AbortSignal.any([signal,AbortSignal.timeout(timeout)]);
  let legacyFormat=true;
  for(let attempt=0;attempt<2;attempt++){
   try{
-   const response=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},signal:bounded,body:JSON.stringify({...(systemInstruction?{systemInstruction:{parts:[{text:systemInstruction}]}}:{}),contents:[{role:'user',parts:[{text:prompt}]}],generationConfig:{...(fastReasoning?lowLatencyThinking(model):{}),...(!modernSamplingModel(model)?{temperature:.55}:{}),maxOutputTokens,...(legacyFormat?{responseMimeType:'application/json',responseJsonSchema:schema}:{responseFormat:{text:{mimeType:'application/json',schema}}})}})});
+   const response=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},signal:bounded,body:JSON.stringify({...(systemInstruction?{systemInstruction:{parts:[{text:systemInstruction}]}}:{}),contents:[{role:'user',parts:[{text:prompt},...(inlineAudio?[{inlineData:inlineAudio}]:[])]}],generationConfig:{...(fastReasoning?lowLatencyThinking(model):{}),...(!modernSamplingModel(model)?{temperature:.55}:{}),maxOutputTokens,...(legacyFormat?{responseMimeType:'application/json',responseJsonSchema:schema}:{responseFormat:{text:{mimeType:'application/json',schema}}})}})});
    if(response.status===400&&attempt===0){
      const data:unknown=await response.clone().json().catch(()=>null);
      const message=object(data)&&object(data.error)&&typeof data.error.message==='string'?data.error.message:'';

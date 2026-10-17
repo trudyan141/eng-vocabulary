@@ -1,3 +1,5 @@
+import {currentScope,assertScopeWritable} from '@/lib/cloud/scope';
+import {hasShadowEvidence} from '@/lib/shadowing/validation';
 import { learningStorage } from '@/lib/cloud/storage';
 import { getDB, type LearningSchema } from '@/services/storage';
 import type {IDBPDatabase} from 'idb';
@@ -6,7 +8,7 @@ import {base,STORES,type SkillStore,type StoreMap,type Profile,type Roadmap,type
 export async function learningDB(){return await getDB() as unknown as IDBPDatabase<LearningSchema>}
 export async function getRecord<K extends SkillStore>(store:K,id:string):Promise<StoreMap[K]|undefined>{return (await learningDB()).get(store,id)}
 export async function allRecords<K extends SkillStore>(store:K):Promise<StoreMap[K][]> {return (await learningDB()).getAll(store) as Promise<StoreMap[K][]>}
-export async function putRecord<K extends SkillStore>(store:K,row:StoreMap[K]){assertStored(store,row);await(await learningDB()).put(store,row);return row}
+export async function putRecord<K extends SkillStore>(store:K,row:StoreMap[K],expectedScope=currentScope()){assertStored(store,row);const db=await learningDB();assertScopeWritable(expectedScope);await db.put(store,row);return row}
 export async function latestProfile(){await migrateLegacy();return (await allRecords('skillProfiles')).sort((a,b)=>b.createdAt-a.createdAt)[0]}
 export async function latestRoadmap(){return (await allRecords('skillRoadmaps')).sort((a,b)=>b.updatedAt-a.updatedAt)[0]}
 export async function migrateLegacy(){
@@ -27,17 +29,17 @@ export async function createCourse(profile:Profile,roadmap:Roadmap,revision:Revi
  const db=await learningDB(),tx=db.transaction(['skillProfiles','skillRoadmaps','skillRoadmapRevisions','skillExercises'],'readwrite');
  await tx.objectStore('skillProfiles').put(profile);await tx.objectStore('skillRoadmaps').put(roadmap);await tx.objectStore('skillRoadmapRevisions').put(revision);for(const e of exercises)await tx.objectStore('skillExercises').put(e);await tx.done;
 }
-export async function saveCheckpoint(c:Checkpoint){
- assertStored('skillCheckpoints',c);const db=await learningDB(),tx=db.transaction('skillCheckpoints','readwrite'),store=tx.objectStore('skillCheckpoints');const old=await store.get(c.id);
+export async function saveCheckpoint(c:Checkpoint,expectedScope=currentScope()){
+ assertStored('skillCheckpoints',c);const db=await learningDB();assertScopeWritable(expectedScope);const tx=db.transaction('skillCheckpoints','readwrite'),store=tx.objectStore('skillCheckpoints');const old=await store.get(c.id);
  if(old&&(old.epoch!==c.epoch||old.completed&&!c.completed)){await tx.done;throw new Error('Bài học đã đổi ở tab khác. Tải lại để giữ tiến độ mới nhất.')}
  const next={...c,epoch:c.epoch+1,updatedAt:Date.now()};await store.put(next);await tx.done;return next;
 }
-export async function commitAttempt(attempt:Attempt,checkpoint:Checkpoint){
+export async function commitAttempt(attempt:Attempt,checkpoint:Checkpoint,expectedScope=currentScope()){
  assertStored('skillAttempts',attempt);assertStored('skillCheckpoints',checkpoint);
- const db=await learningDB(),tx=db.transaction(['skillAttempts','skillActivity','skillCheckpoints','skillContents','skillExercises'],'readwrite');
+ const db=await learningDB();assertScopeWritable(expectedScope);const tx=db.transaction(['skillAttempts','skillActivity','skillCheckpoints','skillContents','skillExercises'],'readwrite');
  const old=await tx.objectStore('skillAttempts').get(attempt.id);if(old){await tx.done;return old}
  const content=await tx.objectStore('skillContents').get(attempt.contentKey),spec=await tx.objectStore('skillExercises').get(attempt.exerciseId),saved=await tx.objectStore('skillCheckpoints').get(checkpoint.id);
- const invalid=!content||!spec||content.exerciseId!==attempt.exerciseId||checkpoint.attemptId!==attempt.id||checkpoint.contentKey!==attempt.contentKey||attempt.answers.length!==content.items.length||new Set(attempt.answers.map(a=>a.itemId)).size!==content.items.length||attempt.answers.some(a=>!content.items.some(i=>i.id===a.itemId)||(a.status!=='skipped'&&!a.text.trim()&&a.choice===null))||saved&&saved.epoch!==checkpoint.epoch;
+ const invalid=!content||!spec||content.exerciseId!==attempt.exerciseId||checkpoint.attemptId!==attempt.id||checkpoint.contentKey!==attempt.contentKey||attempt.answers.length!==content.items.length||new Set(attempt.answers.map(a=>a.itemId)).size!==content.items.length||attempt.answers.some(a=>!content.items.some(i=>i.id===a.itemId)||(a.status!=='skipped'&&!a.text.trim()&&a.choice===null&&!(spec?.type==='shadow_master'&&hasShadowEvidence(a.shadowing,a.itemId))))||saved&&saved.epoch!==checkpoint.epoch;
  if(invalid){await tx.done;throw new Error('Cannot save incomplete, stale or mismatched exercise evidence.')}
  assertContent(content,spec);await tx.objectStore('skillAttempts').put(attempt);
  await tx.objectStore('skillActivity').put({...base(`complete:${attempt.id}`),attemptId:attempt.id,exerciseId:attempt.exerciseId,roadmapId:attempt.roadmapId,revisionId:attempt.revisionId,dayId:attempt.dayId,activeMs:attempt.activeMs,activeIntervals:attempt.activeIntervals,timezone:attempt.timezone,type:'completion'});
@@ -46,10 +48,10 @@ export async function commitAttempt(attempt:Attempt,checkpoint:Checkpoint){
 export async function exportSkills():Promise<SkillsBackup>{const db=await learningDB(),tx=db.transaction(STORES,'readonly');const out={} as SkillsBackup;for(const s of STORES)(out[s] as StoreMap[typeof s][])=await tx.objectStore(s).getAll();await tx.done;return out}
 
 /** Explicit restart is one CAS transaction; completed attempt evidence is retained. */
-export async function restartCheckpoint(c:Checkpoint){
- const db=await learningDB(),tx=db.transaction('skillCheckpoints','readwrite'),store=tx.objectStore('skillCheckpoints'),old=await store.get(c.id);
+export async function restartCheckpoint(c:Checkpoint,expectedScope=currentScope()){
+ const db=await learningDB();assertScopeWritable(expectedScope);const tx=db.transaction('skillCheckpoints','readwrite'),store=tx.objectStore('skillCheckpoints'),old=await store.get(c.id);
  if(!old||!old.completed||old.epoch!==c.epoch){await tx.done;throw new Error('Phiên đã thay đổi. Tải lại trước khi luyện lại.')}
- const next:Checkpoint={...old,attemptId:crypto.randomUUID(),cursor:0,draft:'',choice:null,answers:[],activeMs:0,roundMs:0,activeIntervals:[],completed:false,hints:[],epoch:old.epoch+1,updatedAt:Date.now()};await store.put(next);await tx.done;return next;
+ const next:Checkpoint={...old,attemptId:crypto.randomUUID(),cursor:0,draft:'',choice:null,answers:[],shadowing:undefined,activeMs:0,roundMs:0,activeIntervals:[],completed:false,hints:[],epoch:old.epoch+1,updatedAt:Date.now()};await store.put(next);await tx.done;return next;
 }
 
 export async function completedExerciseIds(){const [attempts,assessments]=await Promise.all([allRecords('skillAttempts'),allRecords('skillAssessments')]);return new Set([...attempts.map(a=>a.exerciseId),...assessments.filter(a=>a.state==='finalized'&&a.replacementExerciseId).map(a=>a.replacementExerciseId!)])}

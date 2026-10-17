@@ -7,7 +7,7 @@ async function fakeCapture(page:Page){await page.addInitScript(()=>{
 async function emit(page:Page,words:string){await page.evaluate(words=>{(window as unknown as {syntheticRecordingRecognition:{onresult:(e:unknown)=>void}}).syntheticRecordingRecognition.onresult({results:[[{transcript:words}]]})},words)}
 for(const area of ['training','diagnostic'])test(`${area}: recording inserts at caret, replaces interim/selection and reanchors without suffix loss`,async({page})=>{
  await fakeCapture(page);
- if(area==='training')await page.goto('/skills/training?type=shadow_master&level=A1');else{
+ if(area==='training')await page.goto('/skills/training?type=vocab_activator&level=A1');else{
   await page.goto('/skills/assessment');await expect(page.getByText('Chuẩn bị góc học',{exact:true})).toBeVisible();
   await page.evaluate(async()=>{const db=await new Promise<IDBDatabase>((resolve,reject)=>{const r=indexedDB.open('vocabulary-app');r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)});await new Promise<void>((resolve,reject)=>{const t=db.transaction('skillAssessments','readwrite');t.objectStore('skillAssessments').put({id:'synthetic-caret-assessment',schemaVersion:1,createdAt:1,updatedAt:1,state:'draft',step:'speaking',bankVersion:'original-diagnostic-1',algorithmVersion:'coverage-band-1',startLevel:'B1',responses:[],currentItemId:null,speakingDraft:'',speakingFeedback:null,speakingLevel:null,profileId:null});t.oncomplete=()=>resolve();t.onerror=()=>reject(t.error)});db.close()});await page.goto('/skills/assessment/speaking?assessmentId=synthetic-caret-assessment');
  }

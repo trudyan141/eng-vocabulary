@@ -22,7 +22,7 @@
 
 ## Commands và fixtures
 
-Node24/npm theo repo, không regen lock. Chọn test thật ở thời điểm làm; `tests/shadowing-*.test.ts` và `tests/e2e/shadowing-*.spec.ts` là tên đề xuất, **chưa tồn tại**. Unit chạy dạng `node --import tsx --test <affected-files>`; targeted ESLint/typecheck theo thay đổi; `npm run check:css` bắt buộc cho UI/CSS và `npm run check` theo CSS ownership/integration khi applicable.
+Node24/npm theo repo, không regen lock. Chọn test thật ở thời điểm làm; Implementation hiện có `tests/shadowing-*.test.ts` và `tests/e2e/shadowing.spec.ts`; evidence cuối ở `implementation-evidence.json`. Unit chạy dạng `node --import tsx --test <affected-files>`; targeted ESLint/typecheck theo thay đổi; `npm run check:css` bắt buộc cho UI/CSS và `npm run check` theo CSS ownership/integration khi applicable.
 
 Mỗi nhóm source/config/schema/fixtures/callers có hash trước khi gắn evidence. Reuse nếu tất cả input còn khớp; hash HEAD không đủ ở dirty checkout. Không mở lại toàn bộ unit/browser suites sau chỉnh docs nếu behavior không đổi.
 

@@ -4,9 +4,9 @@
   "entry": "START.md",
   "checkpoint": "progress.md",
   "authorization": {
-    "mode": "docs_only",
-    "implementationAuthorized": false,
-    "note": "User requested implementation-ready docs on 2026-10-17, explicitly no code yet.",
+    "mode": "implementation",
+    "implementationAuthorized": true,
+    "note": "User authorized full local implementation according to plan/docs on 2026-10-17; no push/deploy/merge/data reset or delegation.",
     "delegationAuthorized": false
   },
   "statusDefinitions": {
@@ -53,8 +53,8 @@
       "id": "SHD-00",
       "title": "Rebaseline và kiểm chứng khả năng audio",
       "phase": "foundation",
-      "status": "pending",
-      "owner": null,
+      "status": "local_verified",
+      "owner": "current-chat",
       "dependencies": [],
       "card": "tasks/SHD-00.md",
       "reads": [
@@ -72,15 +72,19 @@
         "SH-A03",
         "SH-A04"
       ],
-      "evidence": [],
-      "remaining": []
+      "evidence": [
+        "implementation-evidence.json#checks"
+      ],
+      "remaining": [
+        "Applicable physical device/live provider/teacher acceptance remains pending in externalChecks; local mocks do not satisfy it."
+      ]
     },
     {
       "id": "SHD-01",
       "title": "Schema, identity và policy cá nhân hóa",
       "phase": "foundation",
-      "status": "pending",
-      "owner": null,
+      "status": "local_verified",
+      "owner": "current-chat",
       "dependencies": [
         "SHD-00"
       ],
@@ -103,15 +107,17 @@
         "SH-A02",
         "SH-A06"
       ],
-      "evidence": [],
+      "evidence": [
+        "implementation-evidence.json#checks"
+      ],
       "remaining": []
     },
     {
       "id": "SHD-02",
       "title": "Tạo bài theo chủ đề và sample A1–C2",
       "phase": "foundation",
-      "status": "pending",
-      "owner": null,
+      "status": "local_verified",
+      "owner": "current-chat",
       "dependencies": [
         "SHD-01"
       ],
@@ -132,15 +138,17 @@
       "acceptance": [
         "SH-A02"
       ],
-      "evidence": [],
+      "evidence": [
+        "implementation-evidence.json#checks"
+      ],
       "remaining": []
     },
     {
       "id": "SHD-03",
       "title": "Controller phát mẫu và thu đồng thời",
       "phase": "foundation",
-      "status": "pending",
-      "owner": null,
+      "status": "local_verified",
+      "owner": "current-chat",
       "dependencies": [
         "SHD-00",
         "SHD-01"
@@ -164,15 +172,19 @@
         "SH-A03",
         "SH-A04"
       ],
-      "evidence": [],
-      "remaining": []
+      "evidence": [
+        "implementation-evidence.json#checks"
+      ],
+      "remaining": [
+        "Applicable physical device/live provider/teacher acceptance remains pending in externalChecks; local mocks do not satisfy it."
+      ]
     },
     {
       "id": "SHD-04",
       "title": "Persistence, backup và sync evidence",
       "phase": "mvp",
-      "status": "pending",
-      "owner": null,
+      "status": "local_verified",
+      "owner": "current-chat",
       "dependencies": [
         "SHD-01",
         "SHD-03"
@@ -193,15 +205,17 @@
         "SH-A05",
         "SH-A09"
       ],
-      "evidence": [],
+      "evidence": [
+        "implementation-evidence.json#checks"
+      ],
       "remaining": []
     },
     {
       "id": "SHD-05",
       "title": "Workspace Shadowing và các lối vào",
       "phase": "mvp",
-      "status": "pending",
-      "owner": null,
+      "status": "local_verified",
+      "owner": "current-chat",
       "dependencies": [
         "SHD-02",
         "SHD-03",
@@ -233,15 +247,19 @@
         "SH-A04",
         "SH-A08"
       ],
-      "evidence": [],
-      "remaining": []
+      "evidence": [
+        "implementation-evidence.json#checks"
+      ],
+      "remaining": [
+        "Applicable physical device/live provider/teacher acceptance remains pending in externalChecks; local mocks do not satisfy it."
+      ]
     },
     {
       "id": "SHD-06",
       "title": "Assessment → policy → ngày học → thích nghi",
       "phase": "mvp",
-      "status": "pending",
-      "owner": null,
+      "status": "local_verified",
+      "owner": "current-chat",
       "dependencies": [
         "SHD-01",
         "SHD-02",
@@ -266,15 +284,17 @@
         "SH-A01",
         "SH-A06"
       ],
-      "evidence": [],
+      "evidence": [
+        "implementation-evidence.json#checks"
+      ],
       "remaining": []
     },
     {
       "id": "SHD-07",
       "title": "History, progress và khả năng khôi phục",
       "phase": "mvp",
-      "status": "pending",
-      "owner": null,
+      "status": "local_verified",
+      "owner": "current-chat",
       "dependencies": [
         "SHD-04",
         "SHD-05",
@@ -300,15 +320,17 @@
         "SH-A08",
         "SH-A09"
       ],
-      "evidence": [],
+      "evidence": [
+        "implementation-evidence.json#checks"
+      ],
       "remaining": []
     },
     {
       "id": "SHD-08",
       "title": "Nghiệm thu MVP tích hợp",
       "phase": "mvp",
-      "status": "pending",
-      "owner": null,
+      "status": "local_verified",
+      "owner": "current-chat",
       "dependencies": [
         "SHD-05",
         "SHD-06",
@@ -337,15 +359,19 @@
         "SH-A09",
         "SH-A10"
       ],
-      "evidence": [],
-      "remaining": []
+      "evidence": [
+        "implementation-evidence.json#checks"
+      ],
+      "remaining": [
+        "Applicable physical device/live provider/teacher acceptance remains pending in externalChecks; local mocks do not satisfy it."
+      ]
     },
     {
       "id": "SHD-09",
       "title": "Ôn đoạn khó và retell tùy chọn",
       "phase": "extension",
-      "status": "pending",
-      "owner": null,
+      "status": "local_verified",
+      "owner": "current-chat",
       "dependencies": [
         "SHD-08"
       ],
@@ -366,15 +392,17 @@
       "acceptance": [
         "SH-A11"
       ],
-      "evidence": [],
+      "evidence": [
+        "implementation-evidence.json#checks"
+      ],
       "remaining": []
     },
     {
       "id": "SHD-10",
       "title": "Media người thật, timing và A–B",
       "phase": "extension",
-      "status": "pending",
-      "owner": null,
+      "status": "local_verified",
+      "owner": "current-chat",
       "dependencies": [
         "SHD-08"
       ],
@@ -397,15 +425,19 @@
       "acceptance": [
         "SH-A12"
       ],
-      "evidence": [],
-      "remaining": []
+      "evidence": [
+        "implementation-evidence.json#checks"
+      ],
+      "remaining": [
+        "Applicable physical device/live provider/teacher acceptance remains pending in externalChecks; local mocks do not satisfy it."
+      ]
     },
     {
       "id": "SHD-11",
       "title": "Audio assessment tùy chọn với evidence thật",
       "phase": "extension",
-      "status": "pending",
-      "owner": null,
+      "status": "local_verified",
+      "owner": "current-chat",
       "dependencies": [
         "SHD-08"
       ],
@@ -424,15 +456,19 @@
       "acceptance": [
         "SH-A13"
       ],
-      "evidence": [],
-      "remaining": []
+      "evidence": [
+        "implementation-evidence.json#checks"
+      ],
+      "remaining": [
+        "Applicable physical device/live provider/teacher acceptance remains pending in externalChecks; local mocks do not satisfy it."
+      ]
     },
     {
       "id": "SHD-12",
       "title": "Nghiệm thu toàn plan và bàn giao",
       "phase": "final",
-      "status": "pending",
-      "owner": null,
+      "status": "local_verified",
+      "owner": "current-chat",
       "dependencies": [
         "SHD-09",
         "SHD-10",
@@ -460,8 +496,12 @@
         "SH-A12",
         "SH-A13"
       ],
-      "evidence": [],
-      "remaining": []
+      "evidence": [
+        "implementation-evidence.json#checks"
+      ],
+      "remaining": [
+        "Applicable physical device/live provider/teacher acceptance remains pending in externalChecks; local mocks do not satisfy it."
+      ]
     }
   ]
 }

@@ -754,6 +754,38 @@
         "reduced-motion"
       ],
       "evidencePolicy": "Attach route+state-specific evidence to owner task; no independent status here. For dynamic routes choose real catalogue values."
+    },
+    {
+      "route": "/speaking/shadowing",
+      "source": "src/app/speaking/shadowing/page.tsx",
+      "ownerTask": "W4-SPEAK",
+      "dynamic": false,
+      "journey": "SHD: topic or curated → listen/echo/shadow → compare → commit/reload; assessment→roadmap; local media and consented audio feedback",
+      "requiredStates": [
+        "setup",
+        "loading",
+        "error",
+        "denied-mic",
+        "legacy-link",
+        "compare",
+        "summary",
+        "history",
+        "mobile",
+        "desktop",
+        "zoom200"
+      ],
+      "visualChecks": [
+        "320",
+        "390",
+        "430",
+        "768",
+        "desktop",
+        "palettes",
+        "dark/system",
+        "reduced-motion"
+      ],
+      "evidencePolicy": "Feature implementation/acceptance tracked in docs/work/shadowing-plan/tasks.json; no status change to rebuild owner.",
+      "note": "Implementation tracked separately in docs/work/shadowing-plan/tasks.json; route mapping is not acceptance evidence."
     }
   ]
 }

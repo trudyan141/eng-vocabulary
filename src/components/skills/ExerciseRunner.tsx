@@ -1,4 +1,6 @@
 'use client';
+import dynamic from 'next/dynamic';
+const ShadowWorkspace=dynamic(()=>import('@/components/shadowing/ShadowWorkspace'));
 import Popup from '@/components/ui/Popup';
 import DictationTips from '@/components/practice/DictationTips';
 import {shuffleSentenceChunks} from '@/lib/learning/sentence-chunks';
@@ -6,7 +8,13 @@ import {mergeIntervals,type ActiveInterval} from '@/lib/learning/active-time';
 import {useState,useEffect,useRef,useCallback} from 'react';import Link from 'next/link';import {useSearchParams} from 'next/navigation';import {Check,RotateCcw,Mic,Square,Lightbulb} from 'lucide-react';
 import {useSettings} from '@/hooks/useSettings';import {usePracticeRecording} from '@/hooks/usePracticeRecording';import {getRecord,restartCheckpoint,saveCheckpoint,commitAttempt,completedExerciseIds} from '@/lib/learning/repository';import {standalone,exerciseHref,currentCourse} from '@/lib/learning/curriculum';import {withDeadline} from '@/lib/http';import LessonLoading from './LessonLoading';import ListeningFeedback from './ListeningFeedback';import {ensureContent,type GenerationStage} from '@/lib/learning/generation';import {assertContent,object,finite,text,level} from '@/lib/learning/schema';import {base,EXERCISE_TYPES,TYPE_NAMES,type CEFRLevel,type Exercise,type Content,type Checkpoint,type Answer,type Attempt} from '@/lib/learning/types';import {gradeLocal} from '@/lib/learning/grade';import {skillsRequest} from '@/lib/learning/client';import {LearningError as ProviderError} from '@/lib/learning/errors';import {LearningError} from './LearningUI';import AudioPlayer,{type LessonPlaybackHandle} from './AudioPlayer';import {PamiSignal} from '@/components/manga/FloatingPami';import ChibiMascot,{type MascotMood} from '@/components/manga/ChibiMascot';import {kawaiiSound} from '@/components/manga/KawaiiSound';
 interface Session{exercise:Exercise;content:Content;checkpoint:Checkpoint}
-export default function ExerciseRunner(){const params=useSearchParams();return <SessionRunner key={params.toString()}/>;}
+export default function ExerciseRunner(){
+ const params=useSearchParams(),key=params.toString();const [resolved,setResolved]=useState<{key:string;shadow:boolean}|null>(null);
+ useEffect(()=>{let active=true;const id=new URLSearchParams(key).get('exerciseId');if(!id)return;void getRecord('skillExercises',id).then(e=>{if(active)setResolved({key,shadow:e?.type==='shadow_master'})}).catch(()=>{if(active)setResolved({key,shadow:false})});return()=>{active=false}},[key]);
+ if(!params.has('exerciseId'))return params.get('type')==='shadow_master'?<ShadowWorkspace/>:<SessionRunner key={key}/>;
+ if(!resolved||resolved.key!==key)return <p role="status">Đang mở bài luyện…</p>;
+ return resolved.shadow?<ShadowWorkspace/>:<SessionRunner key={key}/>;
+}
 function SessionRunner(){
  const params=useSearchParams(),key=params.toString(),{settings,loading:settingsLoading}=useSettings();const [session,setSession]=useState<Session|null>(null),[loading,setLoading]=useState(true),[status,setStatus]=useState('Đang mở bài học…'),[error,setError]=useState(''),[draft,setDraft]=useState(''),[choice,setChoice]=useState<number|null>(null),[feedback,setFeedback]=useState<Answer|null>(null),[busy,setBusy]=useState(false),[saved,setSaved]=useState(true),[complete,setComplete]=useState<Attempt|null>(null),[next,setNext]=useState<Exercise|null>(null),[retry,setRetry]=useState(0),[curated,setCurated]=useState(false),[hint,setHint]=useState(false),[tipsOpen,setTipsOpen]=useState(false),[playing,setPlaying]=useState(false),[activeMs,setActiveMs]=useState(0),[roundMs,setRoundMs]=useState(0),[reminder,setReminder]=useState(false),[unscored,setUnscored]=useState(false),[recordingURL,setRecordingURL]=useState(''),[loadStage,setLoadStage]=useState<GenerationStage>('opening');
  const sessionRef=useRef<Session|null>(null),draftRef=useRef(''),choiceRef=useRef<number|null>(null),queue=useRef<Promise<unknown>>(Promise.resolve()),saveTimer=useRef<ReturnType<typeof setTimeout>|null>(null),activeRef=useRef(0),baselineActive=useRef(0),itemStartActive=useRef(0),lastAction=useRef(0),intervals=useRef<ActiveInterval[]>([]),roundStart=useRef(0),roundRef=useRef(0),abort=useRef<AbortController|null>(null),alive=useRef(false),graded=useRef<Answer|null>(null);

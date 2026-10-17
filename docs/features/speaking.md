@@ -21,3 +21,13 @@ Speaking chat uses one shared bubble for Roleplay, Opinions and Your questions. 
 All three chat modes automatically read the newly generated opening and every new AI reply using the selected Settings TTS voice/speed. Roleplay reads its context before the opening. Restoring/reloading history does not replay old messages; subsequent new replies still speak. Manual speakers remain available for replay or recovery if playback is blocked. Stop/Escape, mic start, hidden tab and navigation cancel audio; cancelled or stale generation must not start late speech.
 
 Autoread fix and current evidence: [checkpoint](../work/speaking-autoread-workflow/progress.md).
+
+## Shadowing · local implementation 17/10/2026
+
+Entry `/speaking/shadowing` and the existing `shadow_master` training links use one Shadowing workspace. Topic generation and explicit level-aware curated samples lead through listen, echo (repeat after the sample), concurrent sample+raw capture, comparison and summary. Raw capture has no ASR dependency. Recorded/self-reported/retell evidence stays distinct, pronunciation/fluency/prosody remain null; completion is unscored and does not mean pronunciation mastery.
+
+History opens individual saved sessions read-only, including their retained recordings after a restart. Per-take reference replay uses the recorded voice/model/rate configuration; an unresolved legacy browser voice is reported as unavailable instead of silently substituted. Browser resynthesis cannot guarantee an immutable audio asset.
+
+Settings controls voice/model; the learner may hide the script, change rate, mark difficult sentences, retry or download a local recording. Optional retell stores separate evidence. Local audio/video with SRT/VTT uses validated sentence timing and A–B, requires source re-selection after reload, and never uploads media implicitly. Optional raw-audio feedback sends only the selected recording/reference to the selected Gemini model after explicit per-request consent; this is qualitative guidance with nullable metrics, not a calibrated pronunciation score.
+
+Implementation, contracts and input-matched evidence: [Shadowing START](../work/shadowing-plan/START.md), [checkpoint](../work/shadowing-plan/progress.md). Mocked audio/browser results do not prove a physical device or live model.

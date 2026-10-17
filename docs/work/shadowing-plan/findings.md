@@ -53,3 +53,9 @@ Các skill ngoài chỉ là nguồn ý tưởng, chưa đủ lý do cài thêm. 
 Yêu cầu bổ sung của người dùng: bài shadowing phải theo lộ trình riêng sau assessment. Đã đọc thêm `docs/features/assessment.md`, `roadmap.md`, `src/lib/learning/diagnostic.ts`, `curriculum.ts` và caller `DiagnosticUI.tsx`. `finalizeDiagnostic()` lưu Listening/subscores và Speaking estimate, acoustic null; results cho bắt đầu course hoặc áp dụng revision vào phần chưa học. Curriculum đã luân phiên shadow/sprint ở block15phút, ngày28/56 thay bằng assessment; mức shadow hiện chỉ dựa Speaking. Plan bổ sung policy dùng cả Listening/Speaking, độ phủ subscore, hỗ trợ/tự phản hồi và immutable spec, không giả định đã có đánh giá âm học.
 
 Nâng cấp mục hiện có thành workflow shadowing có chủ đề là phù hợp. Tái dùng shell, model/voice settings và storage; xây controller audio và schema evidence riêng. MVP cần chạy tốt mà không có dịch vụ chấm phát âm trả phí. Chất liệu người thật, alignment và chấm âm học là ba mở rộng riêng, không coi chúng đã có chỉ vì app dùng AI/TTS.
+
+## Quyết định implementation 17/10/2026
+
+Core giữ IDB v6, existing Skills stores/repository; fields cộng thêm thay vì database/runner storage mới. Giới hạn take:120s,5MiB,5takes/câu,25MiB/buổi; tail1.5s là mặc định cần kiểm chứng thiết bị. Signal energy chỉ lọc im lặng thô. Browser TTS chỉ có sentence start/end; Auto voice được ghi unresolved thay vì nhận là đã xác định giọng trên mọi thiết bị. Media thật dùng phụ đề SRT/VTT và currentTime/A–B, không tạo word timestamps bằng LLM.
+
+Dùng existing Gemini model/key cho nhận xét audio **định tính** qua boundary assessment hiện có, sau opt-in. [Tài liệu chính thức audio understanding](https://ai.google.dev/gemini-api/docs/audio) cho phép inline audio parts; không chứng minh pronunciation calibration. Không có provider mới, điểm acoustic vẫn null. Live key/device/teacher không dùng để nghiệm thu tự động.

@@ -21,3 +21,6 @@ After 3 completed valid daily sessions, review last up-to 10 scorable objective 
 Suggestion is visible and user accepts before changing upcoming work. Create new revision for unstarted specs only; current/completed content and attempts stay attached to prior revision. Retest can propose a new revision but does not silently replace active plan/targets. No automatic regenerate of all weeks; changed metadata still totals60planned minutes/day and covers56 days.
 
 Proof: fresh empty profile, exact-event replay, timezone midnight/DST boundaries, assisted/skipped denominators, two genuine snapshots, badge evidence/dedupe, insufficient-data hold, adaptation bounded shift and interrupted exercise preserved. Display model output as suggestion, never a guaranteed B2 result.
+
+## Shadowing evidence · 17/10/2026
+Shadowing uses existing Skills attempt/activity identities and interval union. Self-reported, recorded, skipped and optional retell evidence remain labeled; unscored shadowing is excluded from objective accuracy. Timeline labels new shadow evidence as Shadowing, with the original exercise deep link. Cursor-paged Shadowing history reads at most five displayed exercise records per page and refreshes after new sessions. Suggestion batches retain source attempt IDs; repeating a completion or import does not add another event.

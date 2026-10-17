@@ -1,6 +1,6 @@
 # Phần tiếp theo để hoàn thiện toàn plan
 
-Các task này đứng sau nghiệm thu MVP local, không bị xóa khỏi scope khi chỉ giao triển khai core. Triển khai theo phạm vi người dùng giao; bộ docs này chưa cấp lệnh code hay mở dịch vụ/chi phí mới.
+Các task này đứng sau nghiệm thu MVP local, không bị xóa khỏi scope khi chỉ giao triển khai core. User đã giao triển khai local toàn plan ngày17/10/2026; trạng thái hiện tại ở START/checkpoint/tasks.json. Không mở dịch vụ trả phí mới; nhận xét audio dùng Gemini đã cấu hình với consent từng lần.
 
 ## SHD-09 · Ôn đoạn khó và chuyển sang tự nói
 

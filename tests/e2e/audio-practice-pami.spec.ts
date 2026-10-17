@@ -33,10 +33,10 @@ test('audio waits for real start, uses selected voice/default1.0 and restarts cl
 test('practice labels and explicit levels separate speaking from listening',async({page})=>{
  await page.goto('/practice');await expect(page.getByLabel('Mức luyện Listening')).toBeEnabled();
  await page.getByLabel('Mức luyện Listening').selectOption('B2');await page.getByLabel('Mức luyện Speaking').selectOption('A1');
- const listening=page.locator('a[href*="type=connected_speech"]'),speaking=page.locator('a[href*="type=shadow_master"]');
+ const listening=page.locator('a[href*="type=connected_speech"]'),speaking=page.locator('a[href*="/speaking/shadowing"]');
  await expect(listening).toHaveAttribute('href',/level=B2/);await expect(speaking).toHaveAttribute('href',/level=A1/);
- await speaking.click();await expect(page.getByText('Mức luyện:',{exact:false})).toContainText('A1');
- await expect(page.locator('[data-exercise-type]')).toHaveAttribute('data-exercise-type','shadow_master');
+ await speaking.click();await expect(page.getByLabel('Mức luyện Shadowing',{exact:true})).toHaveValue('A1');
+ await expect(page.getByRole('heading',{name:'Shadowing · Nói theo mẫu'})).toBeVisible();
  await page.goto('/practice');await page.screenshot({path:'.local/audio-practice-pami/practice-levels.png',fullPage:true});
 });
 test('masked key and model diagnostics save and reach generation without exposing key in page text',async({page})=>{
@@ -48,7 +48,7 @@ test('masked key and model diagnostics save and reach generation without exposin
  const input=page.getByLabel('Gemini API key', {exact:true});await input.fill('synthetic-fixture-key');await expect(input).toHaveAttribute('type','password');
  await page.getByRole('button',{name:'Kiểm tra key & tải model',exact:true}).click();await expect(page.getByRole('status').filter({hasText:'Key truy cập được model.'})).toBeVisible();
  await page.getByLabel('Model Gemini',{exact:true}).fill('gemini-fixture');await page.getByRole('button',{name:'Thử model',exact:true}).click();await expect(page.getByRole('status').filter({hasText:'Đã thử thành công model fixture.'})).toBeVisible();
- await page.getByRole('button',{name:'Save Gemini Key',exact:true}).click();await page.reload();
+ await page.getByRole('button',{name:'Save Gemini Key',exact:true}).click();await expect(page.getByText('Gemini API key saved',{exact:true})).toBeVisible();await page.reload();
  await expect(input).toHaveValue('synthetic-fixture-key');await expect(page.getByLabel('Model Gemini',{exact:true})).toHaveValue('gemini-fixture');
  await page.route('**/api/skills/generate',async route=>{expect(route.request().headers()['x-gemini-model']).toBe('gemini-fixture');await route.fulfill({status:404,json:{error:{code:'model',message:'Model này chưa được key hỗ trợ.'}}})});
  await page.goto('/skills/training?type=connected_speech&level=B1');await expect(page.locator('.club-error')).toContainText('Model này chưa được key hỗ trợ.');
