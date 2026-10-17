@@ -19,6 +19,14 @@ const nextConfig: NextConfig = {
       }
     ],
   },
+  outputFileTracingExcludes: {
+    '*': [
+      './docs/**/*',
+      './tests/**/*',
+      './scripts/**/*',
+      './.local/**/*',
+    ],
+  },
   async headers() {
     return [
       {
