@@ -1,0 +1,39 @@
+{
+  "head": "0a859fe",
+  "runtime": "Node 24.14.1 / npm 11.11.0 / Playwright Chrome",
+  "build": "beNwQ7k5l0sBbV14yatdB",
+  "mode": "production webpack",
+  "files": {
+    "src/components/cloud/AppProgress.tsx": "d15fb342262ac08c7d5089cce34a6bf6fb41cb4278d1cb0361dd13bb792c4948",
+    "src/components/cloud/ActivityTimeline.tsx": "cbece9f750ddd1cc52adf32a379f0cb0709b6ee01213fa1ff301af7a93783465",
+    "src/components/cloud/CloudProvider.tsx": "1435cc192f8b4c2f12f3711c9b81f9753c362b9cbeb16617f50e682ce29b13a5",
+    "src/components/cloud/cloud-learning.css": "1edca1e2e46e5bbc198bb277d10b243607cea4390cec09581e2fed091d1edac0",
+    "src/lib/cloud/sync-scheduler.ts": "e839ac04e75ce4f884934e32c94f05c661803be178f9001f1df78196871032cd",
+    "src/lib/cloud/sync.ts": "4577d9759d2b81f18cbf6be299ef2d800732656dfa458c96d4aa85ee7eefda65",
+    "src/services/tts/browser.ts": "184c349b8c0110a60193841a702c378007f7f7f715bc3fa7e660146f6f4c219d",
+    "src/services/tts/index.ts": "ce3b8bb608c2114c56c88a78c74d087ac39090b6fb4d1de6399a6b6d7f3577f2",
+    "src/hooks/useTTS.ts": "308777c6abde8bc99da2f7d3a7d2eb4b9a4657ce33b80ac46be2144ea4e903d5",
+    "src/components/skills/AudioPlayer.tsx": "bbb91bd886c300ca0e7b2b74cd5a4d5084030d72874a921fc9923ca4daccc0bb",
+    "src/components/ui/LessonAudioPlayer.tsx": "2960dffa8e4952862ceebe72dc9042b7283a6fec5493ac59302c3e6eab7b0edb",
+    "tests/browser-voices.test.ts": "1ab71d68317cf2fcbd1def2405c2ebaf47ad1b886170de34ad04c3592513e1f2",
+    "tests/cloud-sync-scheduler.test.ts": "113c9f49580f9d33eab0f8b3ffa06cfefb2843baeca447dd342e50ff189b91e9",
+    "tests/e2e/progress-sync-audio.spec.ts": "1298d96d7265db62107b04abed1c4bd72f8b2d3a473955c7835c2bb99087fa73",
+    "package-lock.json": "c36d664581b2429ee9a2b348f193bb0f4e2e7da1247328919364c8110e41f114",
+    "next.config.ts": "b36473cd64e34ad6cc738cc6421cdbca9dc40b5e9cc893e61f75e0895406260b",
+    "tsconfig.json": "5cb514c6f9893cdb419351563bfba533622d49a1eb7bb2103ef6b0b4d5f34a7e"
+  },
+  "checks": {
+    "npm run check": "exit 0: 290 pass, 2 skipped; docs/CSS/types/lint pass",
+    "focused": "35/35 pass: audio lifecycle/browser voices/cloud sync/progress/scheduler",
+    "final browser voices": "7/7 pass including additional stale-timer regression",
+    "production browser": "4/4 audio/cadence (original run); final timeline with long titles + zoom 2/2 pass",
+    "final CSS/types/lint/docs": "pass; final source change limited to timeline anchor, production build/types/lint and timeline regression passed"
+  },
+  "artifacts": ".local/progress-sync-audio/",
+  "limits": [
+    "Synthetic isolated data and mocked speech/cloud; no real account or learner data accessed",
+    "Device Samantha playback not confirmed; paused-engine resume and missing-start recovery verified with synthetic events",
+    "200% CSS zoom proxy, desktop Chrome emulation, no physical device",
+    "Public deployed URL could not be retrieved by web tool; changes are local only"
+  ]
+}

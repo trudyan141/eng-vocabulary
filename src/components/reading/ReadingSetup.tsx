@@ -7,6 +7,7 @@ import {DEFAULT_READING_SPEC,DEFAULT_READING_PREFERENCES,parseReadingSpec,specCo
 import {LEVELS,type ReadingSpec} from '@/lib/reading/types';
 import {curatedReadings} from '@/lib/reading/curated';
 import Button from '@/components/ui/Button';
+import PracticeSampleCards from '@/components/practice/PracticeSampleCards';
 import {joinPracticePrompt,splitPracticePrompt} from '@/lib/practice-prompt';
 
 interface Props {
@@ -59,6 +60,6 @@ export default function ReadingSetup({busy,cooldown=false,phase,error,onGenerate
   {busy&&<p role="status" className="reading-state">{phase||'Đang chuẩn bị…'} <Button type="button" variant="ghost" onClick={onCancel}>Hủy</Button></p>}
   {(error||localError)&&<p role="alert" className="reading-state">{localError||error}</p>}
   {canRecover&&<Button type="button" variant="secondary" onClick={onRecover} disabled={busy}>Lưu lại bài đã tạo</Button>}
-  <section className="reading-sample-section" aria-label="Bài mẫu"><h2>Đọc thử ngay</h2><p>Hai bài ngắn có sẵn câu hỏi, không cần AI.</p><div className="reading-samples">{curatedReadings().map(s=><Button type="button" key={s.id} variant="ghost" disabled={busy} onClick={()=>onSample(s.id)}><span><strong>{s.title}</strong><small>Bài mẫu · {s.cefrLevel} · khoảng 3 phút</small></span><ArrowRight size={18} aria-hidden="true"/></Button>)}</div></section>
+  <section className="reading-sample-section" aria-label="Bài mẫu"><h2>Đọc thử ngay</h2><p>Hai bài ngắn có sẵn câu hỏi, không cần AI.</p><PracticeSampleCards samples={curatedReadings().map(s => ({id:s.id,title:s.title,detail:`Bài mẫu · ${s.cefrLevel} · khoảng 3 phút`}))} disabled={busy} onSelect={onSample}/></section>
  </section>;
 }

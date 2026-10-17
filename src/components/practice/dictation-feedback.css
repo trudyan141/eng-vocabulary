@@ -1,0 +1,9 @@
+@layer app-components {
+  .practice-dictation-tips { display: grid; gap: 16px; max-width: 440px; min-width: 0; }
+  .practice-dictation-tips p { font-size: 14px; line-height: 1.65; color: var(--muted); overflow-wrap: anywhere; }
+  .practice-dictation-tips>button { justify-self: end; }
+
+  .dictation-alignment { font-size: 20px; font-weight: 700; display: flex; flex-wrap: wrap; gap: 6px; line-height: 1.75; margin-top: 8px; overflow-wrap: anywhere; }
+  .dictation-alignment [data-word-status=correct],.dictation-alignment [data-word-status=hint] { color: var(--success); }
+  .dictation-alignment [data-word-status=hidden] { color: var(--foreground); }
+}

@@ -1,0 +1,30 @@
+{
+  "head": "0a859fed24f8cbb370c359e77792fbe2208c26e1",
+  "runtime": "v24.14.1",
+  "npm": "11.11.0",
+  "build": {
+    "id": "vca4sJqKb6hD1sYY-ciCe",
+    "mode": "production webpack",
+    "directory": ".next-sentence-builder"
+  },
+  "fixture": "isolated A2 curated sentence builder, cached reversed chunks",
+  "files": {
+    "src/lib/learning/sentence-chunks.ts": "c2b2ffca1c82af1d6d4f39a46bf2004314327fb237ee181596057bd90782efa0",
+    "src/lib/learning/curated.ts": "f72c41e37325d6f8358bf7e3473794ef8e221d55ed613c973e36d7b4a0689cc3",
+    "src/components/skills/ExerciseRunner.tsx": "d74e813ee365779c9cc14740427068e4ca6ef47c8ef9ddfe9ba29060094f4263",
+    "src/lib/learning/grade.ts": "dde8dd3f2f16b40c3be75b91c12c275c2db7358b05bdeb268223c9550daba708",
+    "src/lib/learning/types.ts": "c5ab5064c67d2f04b879ce44643ea750118a6fe287655233048c811731048432",
+    "src/lib/learning/schema.ts": "02583f81ff89cce855e7fd0f7d7a90dfa591d4970969e762d820df62c968766a",
+    "src/lib/learning/repository.ts": "3e30c67645ad6b9a2215f6ea8458114aeb9dbf055e1b238835dd8533deca1f7b",
+    "src/lib/learning/generation.ts": "39a4de268f43d936e3b0b3a2fc5e09f9ca58bfd2fdadba1d431ef3a5d748ee0e",
+    "src/services/storage.ts": "c1859833491b772be9d15c48f4f9c6774820c77147d740bb92329a384dd3ab6f",
+    "src/lib/learning/curriculum.ts": "17b1ac1f647bc1bdf88c5552e09da6f45634d55ae75274e59d6dd0208c5b731a",
+    "tests/sentence-builder.test.ts": "0add2a11b7243848d4fdb7accfe2733812b352e29ff93041a188cb5a01b91f6d",
+    "tests/e2e/sentence-builder-shuffle.spec.ts": "2a6927e9ecc5cfeaa6031885cdb7a2f6a91a8b575777f65fc084ee71b4843f71",
+    "next.config.ts": "b36473cd64e34ad6cc738cc6421cdbca9dc40b5e9cc893e61f75e0895406260b",
+    "playwright.config.ts": "7000274b5ed449a7f83c8c3a00a72ca6d2df376df101d4b05451b2a507c3998f",
+    "tsconfig.json": "5cb514c6f9893cdb419351563bfba533622d49a1eb7bb2103ef6b0b4d5f34a7e",
+    "package-lock.json": "c36d664581b2429ee9a2b348f193bb0f4e2e7da1247328919364c8110e41f114"
+  },
+  "browser": "Google Chrome 155.0.8059.84, Playwright desktop 1280x900 / mobile 390x844"
+}

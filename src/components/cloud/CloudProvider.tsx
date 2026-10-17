@@ -4,6 +4,7 @@ import Image from 'next/image';
 import {getRawDB} from '@/services/storage';
 import {initializeCloudStorage,flushLearningStorage,reloadProjection} from '@/lib/cloud/storage';
 import {currentScope,setScopeForInitialization,freezeScope,SCOPE_KEY} from '@/lib/cloud/scope';
+import {createSyncScheduler,REMOTE_SYNC_INTERVAL} from '@/lib/cloud/sync-scheduler';
 import {cloudConfigured} from '@/lib/cloud/auth-browser';
 import {syncNow,syncCounts,type SyncStatus} from '@/lib/cloud/sync';
 export interface CloudUser {id:string;email?:string;name?:string;avatarUrl?:string}
@@ -34,14 +35,18 @@ export default function CloudProvider({children}:{children:ReactNode}){
   if(active.current)setReady(true);
  }catch(e){if(active.current)setError(e instanceof Error?e.message:'Chưa mở được dữ liệu. Dữ liệu cũ vẫn được giữ.')}};
  void initialize();
- const change=()=>{if(!hydration.current)return;if(timer)clearTimeout(timer);timer=setTimeout(()=>{void syncCounts().then(counts=>{if(active.current)setStatus(s=>({...s,...counts}))});if(currentScope().startsWith('user:'))void sync()},2000)};
+ const scheduler=createSyncScheduler(async(pull)=>{
+  const counts=await syncCounts();
+  if(pull||counts.pending)await sync();
+ },()=>hydration.current&&!document.hidden&&navigator.onLine&&currentScope().startsWith('user:'));
+ const change=()=>{if(!hydration.current)return;if(timer)clearTimeout(timer);timer=setTimeout(()=>{void syncCounts().then(counts=>{if(active.current)setStatus(s=>({...s,...counts}))})},500);scheduler.schedule()};
  const storage=(e:StorageEvent)=>{if(e.key===SCOPE_KEY&&e.newValue!==currentScope()){freezeScope();window.location.reload()}};
- const foreground=()=>{if(!document.hidden)change()};
+ const foreground=()=>{if(!document.hidden){change();scheduler.schedule(true)}};
  const channel=typeof BroadcastChannel!=='undefined'?new BroadcastChannel('coach-learning-storage'):null;if(channel)channel.onmessage=()=>{void reloadProjection().then(()=>{window.dispatchEvent(new Event('storage'));change()})};
- const poll=setInterval(()=>{if(!document.hidden&&currentScope().startsWith('user:'))void sync()},30000);
+ const poll=setInterval(()=>{scheduler.schedule(true)},REMOTE_SYNC_INTERVAL);
  const saveError=()=>setStatus(s=>({...s,phase:'error',error:'Chưa lưu được thay đổi trên thiết bị. Giữ bài đang mở và thử lưu lại.'}));
  window.addEventListener('cloud-local-change',change);window.addEventListener('cloud-storage-error',saveError);window.addEventListener('online',change);window.addEventListener('storage',storage);document.addEventListener('visibilitychange',foreground);
- return()=>{active.current=false;clearInterval(poll);channel?.close();if(timer)clearTimeout(timer);void flushLearningStorage().catch(()=>{});window.removeEventListener('cloud-local-change',change);window.removeEventListener('cloud-storage-error',saveError);window.removeEventListener('online',change);window.removeEventListener('storage',storage);document.removeEventListener('visibilitychange',foreground)};
+ return()=>{active.current=false;scheduler.stop();clearInterval(poll);channel?.close();if(timer)clearTimeout(timer);void flushLearningStorage().catch(()=>{});window.removeEventListener('cloud-local-change',change);window.removeEventListener('cloud-storage-error',saveError);window.removeEventListener('online',change);window.removeEventListener('storage',storage);document.removeEventListener('visibilitychange',foreground)};
  // The provider initializes once before any learning child can read an account's storage.
  },[]);
  if(error)return <main className="club-page"><h1>Chưa mở được góc học</h1><p role="alert">{error}</p><button data-intent="secondary" className="club-button" onClick={()=>location.reload()}>Thử mở lại</button></main>;

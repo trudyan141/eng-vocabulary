@@ -80,25 +80,14 @@
   .lesson-loading .club-button {
     margin-top: 20px;
   }
-  .listening-feedback-tokens {
-    display: flex;
-    gap: 7px 9px;
-    flex-wrap: wrap;
-    margin: 14px 0;
-    font-size: 18px;
-    line-height: 1.8;
-    overflow-wrap: anywhere;
-  }
-  .listening-feedback-tokens .matched {
-    color: var(--success);
-    text-decoration: underline;
-    text-underline-offset: 5px;
-  }
-  .listening-feedback-tokens .masked {
-    font-family: ui-monospace,monospace;
-    color: var(--muted);
-    letter-spacing: 1px;
-  }
+  .lesson-dictation-panel { margin-top: 20px; padding: clamp(16px,3vw,24px); border: 1px solid var(--line); border-radius: 24px; background: var(--surface); min-width: 0; }
+  .lesson-dictation-panel .club-form-row { margin-block: 20px 12px; }
+  .lesson-dictation-panel textarea { min-height: 144px; resize: vertical; line-height: 1.65; }
+  .lesson-dictation-actions { margin-top: 16px; gap: 20px; }
+  .lesson-hint-action { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 4px; background: transparent; color: var(--secondary); border: 0; box-shadow: none; font-weight: 700; }
+  .lesson-tips-trigger { margin-top: 12px; color: var(--accent); }
+  .lesson-hint-action:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  .lesson-hint-action:disabled { opacity: .5; cursor: not-allowed; }
   .lesson-reveal {
     border: 2px dashed var(--line-strong);
     background: var(--panel);

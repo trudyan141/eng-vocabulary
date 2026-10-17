@@ -1,3 +1,4 @@
+import type {TimelineRow} from '@/lib/cloud/activity-timeline';
 import {normalizedTerm} from '@/lib/reading/blocks';
 import { scopedDatabase } from '@/lib/cloud/database';
 import { initializeCloudStorage, resetCloudStorageForTests } from '@/lib/cloud/storage';
@@ -13,7 +14,8 @@ export interface VocabularyDB extends DBSchema, LearningSchema {
   events: {key:string;value:import('@/lib/cloud/practice').StudyEvent};
   practice: {key:string;value:import('@/lib/cloud/practice').PracticeDraft};
   news: {key:string;value:{id:string;url:string;title:string;content:string;contentHash:string;updatedAt:number;read:boolean;bookmark:number}};
-  cloudEntities: {key:string;value:CloudEntity;indexes:{'by-scope':string;'by-scope-kind':[string,string]}};
+  cloudEntities: {key:string;value:CloudEntity;indexes:{'by-scope':string;'by-scope-kind':[string,string];'by-scope-updated':[string,number]}};
+  progressActivities: {key:string;value:TimelineRow;indexes:{'by-entity':string;'by-scope-at':[string,number,string];'by-scope-feature-at':[string,string,number,string]}};
   cloudOutbox: {key:string;value:CloudMutation;indexes:{'by-scope':string}};
   cloudConflicts: {key:string;value:CloudConflict;indexes:{'by-scope':string}};
   cloudMeta: {key:string;value:CloudMeta};
@@ -41,7 +43,7 @@ export interface VocabularyDB extends DBSchema, LearningSchema {
 }
 
 const DB_NAME = 'vocabulary-app';
-const DB_VERSION = 5;
+const DB_VERSION = 6;
 
 let dbInstance: IDBPDatabase<VocabularyDB> | null = null;
 let opening: Promise<IDBPDatabase<VocabularyDB>> | null = null;
@@ -55,6 +57,8 @@ export async function getRawDB(): Promise<IDBPDatabase<VocabularyDB>> {
   upgrade(db,_oldVersion,_newVersion,transaction) {
    for(const name of ['cloudEntities','cloudOutbox','cloudConflicts'] as const){if(!db.objectStoreNames.contains(name))db.createObjectStore(name,{keyPath:'id'});const store=transaction.objectStore(name);if(!store.indexNames.contains('by-scope'))store.createIndex('by-scope','scope')}
    const cloudStore=transaction.objectStore('cloudEntities');if(!cloudStore.indexNames.contains('by-scope-kind'))cloudStore.createIndex('by-scope-kind',['scope','kind']);
+   if(!cloudStore.indexNames.contains('by-scope-updated'))cloudStore.createIndex('by-scope-updated',['scope','updatedAt']);
+   if(!db.objectStoreNames.contains('progressActivities')){const store=db.createObjectStore('progressActivities',{keyPath:'id'});store.createIndex('by-entity','entityId');store.createIndex('by-scope-at',['scope','at','id']);store.createIndex('by-scope-feature-at',['scope','feature','at','id'])}
    for(const name of ['events','practice','news'] as const)if(!db.objectStoreNames.contains(name))db.createObjectStore(name,{keyPath:'id'});
    if(!db.objectStoreNames.contains('cloudMeta'))db.createObjectStore('cloudMeta',{keyPath:'id'});
    if(!db.objectStoreNames.contains('words')){const s=db.createObjectStore('words',{keyPath:'id'});s.createIndex('by-word','word');s.createIndex('by-date','createdAt')}

@@ -42,3 +42,9 @@ export function nearestDictationFeedback(grade: DictationGrade): { text: string;
     return { text: '*'.repeat(Math.max(1, Array.from(word.word).length)), status: 'hidden' as const };
   });
 }
+
+/** Select an explicitly accepted alternative using the fewest corrections. */
+export function closestDictationGrade(response:string,answer:string,alternatives:string[]=[]):DictationGrade {
+ const grades=[answer,...alternatives].map(expected=>gradeDictation(response,expected));
+ return grades.reduce((best,next)=>next.words.filter(word=>word.status!=='correct').length<best.words.filter(word=>word.status!=='correct').length?next:best);
+}

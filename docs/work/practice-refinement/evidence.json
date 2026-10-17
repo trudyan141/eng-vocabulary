@@ -1,0 +1,80 @@
+{
+  "head": "0a859fe",
+  "runtime": "Node 24.14.1 / npm 11.11.0 / Chrome 155.0.8059.84",
+  "build": "KCk8glB0uW34qbo6oDUtd",
+  "mode": "Next.js production webpack",
+  "origin": "http://127.0.0.1:3130",
+  "files": {
+    "src/services/storage.ts": "c1859833491b772be9d15c48f4f9c6774820c77147d740bb92329a384dd3ab6f",
+    "src/lib/cloud/activity-timeline.ts": "170541b15a6ae2d8f79fba5f67c740419569d624856d880988f74a3bbea7b198",
+    "src/components/cloud/AppProgress.tsx": "5fbf43c8e149df5263860e100c7ca3449cbd4940d36f28eb9313b31ae8c9478e",
+    "src/components/cloud/ActivityTimeline.tsx": "2f5014b1679d73eb11b7926d0ca0c2f4ecdc6adb59ef37eaf955b2859ab2416a",
+    "src/components/cloud/cloud-learning.css": "5ad85d266c34d6a8ee62c31675186cbf08516cabab5ed5d5ac77f0a0db30f911",
+    "src/lib/cloud/sync.ts": "dd113f3657c201f8c9bc05290d9ab9f930ec4f9670f2a172b1545024084a46b3",
+    "src/lib/cloud/sync-scheduler.ts": "e839ac04e75ce4f884934e32c94f05c661803be178f9001f1df78196871032cd",
+    "src/services/tts/browser.ts": "7655c43435dbf85369c6ccd4afced53c6f47d7047c7f56df0bf90aae751311e3",
+    "src/services/tts/index.ts": "ce3b8bb608c2114c56c88a78c74d087ac39090b6fb4d1de6399a6b6d7f3577f2",
+    "src/hooks/useTTS.ts": "3de54db50f1e9fd0e71133bff9d7950cd14d29298c0ff96e46564debf48d4726",
+    "src/components/skills/AudioPlayer.tsx": "e7d7d519ac3f69eeca5f7764ca8ee123c7b63ddfcae9c0d25f8bee7b7459f4dd",
+    "src/components/skills/ExerciseRunner.tsx": "d48fee198c43375446c36e67df7482b672b41ebf341dffdfa5638c3e8a0f34eb",
+    "src/components/skills/ListeningFeedback.tsx": "ea45a78c61d34a8dafb16c7fcc0e617e26d2ddbbd58fdd67355bb3e7f67bce57",
+    "src/components/skills/lesson-feedback.css": "25cda4a8a85bebc5051cf5c27eadf882f06225050d24c13a2a197e415a906250",
+    "src/components/practice/DictationFeedback.tsx": "2d14345ca5e1cb3994f6888cc3aa6b5fca9a1c1444907303414488aaba698344",
+    "src/components/practice/DictationTips.tsx": "725e5c2221964cf83cb1ac4ea73421716dbb3483d7200749d0fc1d483c2c6491",
+    "src/components/practice/dictation-feedback.css": "9bdfde99c8fbacb40ffff1be0d95a4717dee2a26503ca2224a6b87aa6db3720e",
+    "src/components/listening/dictation/DictationLesson.tsx": "e51b386935da4fc035d7cc5fa62df75af17afe7dac9009de7c46a94bcc131148",
+    "src/components/listening/dictation/dictation-learning.css": "df888cafd4580bbac34799bc3990eba69ed8afcbd9755527dfc776f98468813f",
+    "src/components/ui/AudioPlaybackStatus.tsx": "462f8a66e0aa58613ad9607e8618de3589bb28c91a5870a647c5de531a6953bd",
+    "src/app/globals.css": "ab0be03dd437ecbaab808baea5e66cf54a080ee5b8d340a12eda5585a193395e",
+    "src/lib/dictation/grading.ts": "7b6843b3d26bb5f8ce695ce993743c103d7fad6972d522c42539b58f181a41d9",
+    "src/lib/learning/grade.ts": "222ed87064c6a68d8a6a507d662c4322f91906ca1f7bae442c629f92e32995b2",
+    "src/lib/learning/curated.ts": "f72c41e37325d6f8358bf7e3473794ef8e221d55ed613c973e36d7b4a0689cc3",
+    "src/lib/learning/sentence-chunks.ts": "c2b2ffca1c82af1d6d4f39a46bf2004314327fb237ee181596057bd90782efa0",
+    "tests/activity-timeline.test.ts": "909757bdda3000a5bda92201a25e6aa5ad22044633e6d61cb60b60bc5989935f",
+    "tests/browser-voices.test.ts": "1599839797ef05777c2ce40581cd067316894345d0309432e0581c6d85595c8c",
+    "tests/listening-feedback.test.ts": "bf4f2fba07ebdb8def7dc7e5a39143ff5483e4c0787925d6c6069057447e9d76",
+    "tests/e2e/progress-sync-audio.spec.ts": "d5a0f977e9208076bc4250d126f9404d807ba5eaf1a640edcddff1c5975eb428",
+    "tests/e2e/skills-dictation-parity.spec.ts": "a12419065c7bc92d67b4ef0fe226ba47fd11beb0215d108e8e8bc21e3b0744cc",
+    "tests/e2e/learning.spec.ts": "9d2a6aa5c6cc0429a8ce7cccd58b32a897b64c4d50a3d6634094dd1018f30de4",
+    "tests/e2e/cloud-index-upgrade.spec.ts": "e5c02b7a79ded238fbfef316283ea8da4370e6003f96df60bd852893af9b928a",
+    "tests/e2e/dictation-generated.spec.ts": "18eb6ca35e58d5878f1ce256874142b66996576ba403450dc23306b4259c1d29",
+    "package-lock.json": "c36d664581b2429ee9a2b348f193bb0f4e2e7da1247328919364c8110e41f114",
+    "next.config.ts": "b36473cd64e34ad6cc738cc6421cdbca9dc40b5e9cc893e61f75e0895406260b",
+    "tsconfig.json": "5cb514c6f9893cdb419351563bfba533622d49a1eb7bb2103ef6b0b4d5f34a7e"
+  },
+  "commands": {
+    "npm run check": "exit 0; 300 tests pass, 2 skipped; docs/CSS/typecheck/lint pass",
+    "npm run build -- --webpack": "exit 0 with NEXT_DIST_DIR=.next-practice-refinement",
+    "production browser": "38/38 pass: five-row DB pagination/filter/reset; nine Skills types; keyboard/no pause/no skip; schema preservation; mocked timeout/retry/cancel and sync cadence",
+    "Daily Dictation affected callers": "6/6 pass: sequential correction/draft/help/review resume, inner popup/theme/long/zoom geometry, playback/shortcuts/rate/cancel/hidden/failure",
+    "real native engine": "headful Chrome, isolated guest, automatic voice; two observed start/end rounds; native-result.json",
+    "final typecheck/docs/lint": "exit 0 after fixture typing/scoped persistence updates",
+    "visual": "desktop/mobile correction and shared tips inspected; mobile timeline and Skills screenshots inspected; source affected files unchanged since build"
+  },
+  "native": {
+    "browser": "155.0.8059.84",
+    "mode": "real native engine, automatic voice, isolated guest",
+    "catalogue": {
+      "count": 0,
+      "samantha": false
+    },
+    "rounds": [
+      {
+        "start": true,
+        "end": true
+      },
+      {
+        "start": true,
+        "end": true
+      }
+    ]
+  },
+  "artifacts": ".local/practice-refinement/",
+  "limits": [
+    "Samantha is not enumerated on this test host; no Samantha-specific or physical speaker audibility claim",
+    "Mobile and CSS zoom 200% are Chrome emulation, not physical device/native browser zoom",
+    "Cloud/provider failures use synthetic isolated mocks; no learner data or real account accessed",
+    "Concurrent unrelated AccountSettings source changed after build and is preserved, outside task build acceptance",
+    "Daily Dictation stale fixtures were adapted to card accessible text and scoped IDB; final optional typing changes do not alter tested expectations"
+  ]
+}

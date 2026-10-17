@@ -2,9 +2,10 @@
 import LessonAudioPlayer from '@/components/ui/LessonAudioPlayer';
 import { useTTS } from '@/hooks/useTTS';
 import { useSettings } from '@/hooks/useSettings';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useImperativeHandle, type Ref } from 'react';
 
-export default function AudioPlayer({script,onPlaying}:{script:string;onPlaying?:(playing:boolean)=>void}) {
+export interface LessonPlaybackHandle {replay:()=>void}
+export default function AudioPlayer({script,onPlaying,ref}:{script:string;onPlaying?:(playing:boolean)=>void;ref?:Ref<LessonPlaybackHandle>}) {
   const {settings,loading:settingsLoading}=useSettings();
   const {playing:ttsPlaying,loading,error,speak,stop}=useTTS();
   const [rate,setRate]=useState(1),[notice,setNotice]=useState('Bấm nghe để phát câu mẫu.');
@@ -19,6 +20,7 @@ export default function AudioPlayer({script,onPlaying}:{script:string;onPlaying?
       if(ticket===sequence.current)setNotice('Đã dừng. Bấm nghe để nghe lại.');
     });
   };
+  useImperativeHandle(ref,()=>({replay:()=>play(rate)}));
   return <LessonAudioPlayer phase={playing?'playing':pending?'loading':'idle'} voice={settings.tts.selectedVoice} provider={settings.tts.provider} rate={rate} rates={[.8,1,1.25]} disabled={settingsLoading}
     status={error || (pending?'Đang chuẩn bị giọng đọc…':playing?'Đang phát câu mẫu…':notice)}
     onToggle={()=>{if(playing||pending){sequence.current++;stop();setNotice('Đã dừng. Bấm nghe để nghe lại.')}else play(rate)}}

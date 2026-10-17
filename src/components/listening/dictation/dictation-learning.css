@@ -20,11 +20,6 @@
   .dictation-muted a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
   .dictation-samples { margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--line); }
   .dictation-samples h2 { font-size: 18px; font-weight: 700; margin-bottom: 6px; }
-  .dictation-sample-list { display: grid; margin-top: 8px; }
-  .dictation-sample-list>button { display: flex; justify-content: space-between; gap: 16px; padding: 12px 4px; text-align: left; white-space: normal; border-bottom: 1px solid var(--line); border-radius: 0; }
-  .dictation-sample-list>button>span { display: grid; gap: 3px; }
-  .dictation-sample-list strong { color: var(--foreground); font-size: 15px; font-weight: 700; }
-  .dictation-sample-list small { color: var(--muted); font-size: 12px; font-weight: 500; }
   .dictation-options { display: grid; gap: 16px; max-width: 440px; min-width: 0; }
   .dictation-options label { display: grid; gap: 8px; font-weight: 600; }
   .dictation-options p { font-size: 14px; line-height: 1.65; color: var(--muted); overflow-wrap: anywhere; }
@@ -38,9 +33,6 @@
   .dictation-lesson-toolbar button[data-intent],.dictation-sentence-nav button[data-intent] { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 8px; color: var(--accent); border: 0; box-shadow: none; background: transparent; }
   .dictation-sentence-nav { display: flex; align-items: center; gap: 4px; }
   .dictation-answer-label { font-weight: 600; font-size: 14px; }
-  .dictation-alignment { font-size: 20px; font-weight: 700; display: flex; flex-wrap: wrap; gap: 6px; line-height: 1.75; margin-top: 8px; overflow-wrap: anywhere; }
-  .dictation-alignment [data-word-status=correct],.dictation-alignment [data-word-status=hint] { color: var(--success); }
-  .dictation-alignment [data-word-status=hidden] { color: var(--foreground); }
   .dictation-translation { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px; font-size: 15px; line-height: 1.7; overflow-wrap: anywhere; }
   .dictation-secondary { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; font-size: 13px; color: var(--muted); }
   .dictation-secondary>span { flex-basis: 100%; font-size: 12px; }

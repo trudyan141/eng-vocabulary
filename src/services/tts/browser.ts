@@ -68,22 +68,42 @@ export function speak(text: string, config?: VoiceConfig, onStart?: () => void, 
     const utterance = new SpeechSynthesisUtterance(processedText);
     currentUtterance = utterance;
     const controller = new AbortController();
-    const cancel = () => { controller.abort(); reject(new DOMException('Speech cancelled', 'AbortError')); };
+    let startupTimer: ReturnType<typeof setTimeout> | undefined;
+    let settled = false;
+    const finish = (error?: Error) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(startupTimer);
+      utterance.onstart = null;
+      utterance.onend = null;
+      utterance.onerror = null;
+      if (currentUtterance === utterance) currentUtterance = null;
+      if (cancelPending === cancel) cancelPending = null;
+      controller.abort();
+      if (error) reject(error); else resolve();
+    };
+    const cancel = () => finish(new DOMException('Speech cancelled', 'AbortError'));
     cancelPending = cancel;
     const start = (voices: SpeechSynthesisVoice[]) => {
       if (controller.signal.aborted || currentUtterance !== utterance) return;
       const requested = config?.voiceId;
       const voice = requested ? findBrowserVoice(voices, requested) : rankBrowserVoices(voices)[0];
       if (requested && !voice && strictVoice) {
-        currentUtterance = null;
-        if (cancelPending === cancel) cancelPending = null;
-        reject(new Error('Giọng đã chọn không có trên thiết bị. Chọn lại trong Settings.'));
+        finish(new Error('Giọng đã chọn không có trên thiết bị. Chọn lại trong Settings.'));
         return;
       }
       const chosen = voice || rankBrowserVoices(voices)[0];
       if (chosen) utterance.voice = chosen;
       utterance.lang = chosen?.lang || 'en-US';
-      synthesis.speak(utterance);
+      startupTimer = setTimeout(() => {
+        if (currentUtterance !== utterance || settled) return;
+        finish(new Error('Giọng đọc chưa bắt đầu sau 8 giây. Thử lại hoặc chọn giọng khác trong Cài đặt.'));
+        synthesis.cancel();
+      }, 8000);
+      try {
+        if (synthesis.paused) synthesis.resume();
+        synthesis.speak(utterance);
+      } catch (error) { finish(error instanceof Error ? error : new Error('Chưa khởi động được giọng đọc.')); }
     };
 
     // Optimized settings for natural speech
@@ -92,37 +112,30 @@ export function speak(text: string, config?: VoiceConfig, onStart?: () => void, 
     utterance.pitch = config?.pitch || 1.0;  // Keep neutral pitch
     utterance.volume = config?.volume !== undefined ? config.volume : 1; // Support volume control
 
-    utterance.onstart = () => { if (currentUtterance === utterance) onStart?.(); };
-    utterance.onend = () => {
-      if (currentUtterance === utterance) currentUtterance = null;
-      if (cancelPending === cancel) cancelPending = null;
-      resolve();
+    utterance.onstart = () => {
+      if (currentUtterance !== utterance || settled) return;
+      clearTimeout(startupTimer);
+      onStart?.();
     };
-    utterance.onerror = (event) => {
-      if (currentUtterance === utterance) currentUtterance = null;
-      if (cancelPending === cancel) cancelPending = null;
-      if (event.error === 'canceled' || event.error === 'interrupted') {
-        reject(new DOMException('Speech cancelled', 'AbortError'));
-      } else {
-        reject(new Error(`Speech synthesis error: ${event.error}`));
-      }
-    };
+    utterance.onend = () => finish();
+    utterance.onerror = (event) => finish(
+      event.error === 'canceled' || event.error === 'interrupted'
+        ? new DOMException('Speech cancelled', 'AbortError')
+        : new Error(`Speech synthesis error: ${event.error}`)
+    );
 
     const available = synthesis.getVoices();
     if (available.length || typeof synthesis.addEventListener !== 'function') start(available);
-    else void loadDeviceVoices(synthesis, controller.signal).then(start).catch(error => {
-      if (currentUtterance === utterance) currentUtterance = null;
-      if (cancelPending === cancel) cancelPending = null;
-      reject(error);
-    });
+    else void loadDeviceVoices(synthesis, controller.signal).then(start).catch(finish);
   });
 }
 
 export function cancel(): void {
+  const owned = !!(cancelPending || currentUtterance);
   cancelPending?.();
   cancelPending = null;
   const synthesis = getSynth();
-  if (synthesis) {
+  if (synthesis && owned) {
     synthesis.cancel();
   }
   currentUtterance = null;

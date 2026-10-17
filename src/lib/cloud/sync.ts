@@ -66,7 +66,7 @@ export async function adoptGuest(){
   if(source.kind==='practice'&&key.startsWith('writing:')){const remapped=wordMap.get(key.slice(8));if(remapped){key=`writing:${remapped}`;value={...value as object,id:key}}}
   const id=entityId(scope,source.kind,key),old=await tx.objectStore('cloudEntities').get(id);
   if(old){if(source.kind==='words'||source.kind==='flashcards')continue;if(JSON.stringify(cloudValue(old.value))!==JSON.stringify(value))await tx.objectStore('cloudConflicts').put({id,scope,entityId:id,kind:source.kind,key,local:value,remote:cloudValue(old.value),remoteRevision:old.revision,remoteDeleted:old.deleted,createdAt:Date.now()});continue}
-  const next:CloudEntity={...source,id,scope,key,value,revision:0,localVersion:1};await tx.objectStore('cloudEntities').put(next);await tx.objectStore('cloudOutbox').put({id:crypto.randomUUID(),scope,entityId:id,kind:source.kind,key,value,deleted:source.deleted,baseRevision:0,localVersion:1});
+  const next:CloudEntity={...source,id,scope,key,value,revision:0,localVersion:1,updatedAt:Date.now()};await tx.objectStore('cloudEntities').put(next);await tx.objectStore('cloudOutbox').put({id:crypto.randomUUID(),scope,entityId:id,kind:source.kind,key,value,deleted:source.deleted,baseRevision:0,localVersion:1});
  }
  await tx.objectStore('cloudMeta').put({id:`adopt:${scope}`,value:true});await tx.done;await pruneSavedNews(db,scope);await reloadProjection(db);
 }

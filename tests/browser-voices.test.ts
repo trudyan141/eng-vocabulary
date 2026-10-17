@@ -67,3 +67,50 @@ test('explicit legacy selection remains honored and missing selection does not s
   await assert.rejects(browser.speak('Missing selection sample', { voiceId: 'Missing voice' }, undefined, true), /Settings/);
   assert.equal(calls, 1);
 });
+
+test('a silent speech engine rejects startup instead of staying pending forever', {timeout: 1000}, async t => {
+  voices = [standard] as SpeechSynthesisVoice[];
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const speech = browser.speak('Silent engine fixture');
+  const rejected = assert.rejects(speech, /khởi động|bắt đầu/i);
+  t.mock.timers.tick(8000);
+  await rejected;
+  assert.equal(last.onstart, null);
+});
+
+test('a paused speech engine resumes; starting clears the startup deadline', async t => {
+  voices = [standard] as SpeechSynthesisVoice[];
+  let resumed = 0;
+  Object.assign(synthesis, { paused: true, resume: () => { resumed++; } });
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  let started = 0;
+  const speech = browser.speak('Paused engine fixture', undefined, () => started++);
+  assert.equal(resumed, 1);
+  last.onstart?.(new Event('start') as SpeechSynthesisEvent);
+  t.mock.timers.tick(9000);
+  assert.equal(started, 1);
+  last.onend?.(new Event('end') as SpeechSynthesisEvent);
+  await speech;
+  Object.assign(synthesis, { paused: false });
+});
+
+test('cancelled startup timer and late events cannot stop the next utterance',async t=>{
+ voices=[standard] as SpeechSynthesisVoice[];
+ t.mock.timers.enable({apis:['setTimeout']});
+ let starts=0;
+ const old=browser.speak('Old fixture',undefined,()=>starts++);
+ const aborted=assert.rejects(old,{name:'AbortError'});
+ const lateStart=last.onstart;
+ t.mock.timers.tick(7999);browser.cancel();await aborted;
+ const next=browser.speak('New fixture',undefined,()=>starts++);
+ lateStart?.call(last,new Event('start') as SpeechSynthesisEvent);assert.equal(starts,0);
+ t.mock.timers.tick(1);last.onstart?.(new Event('start') as SpeechSynthesisEvent);assert.equal(starts,1);
+ last.onend?.(new Event('end') as SpeechSynthesisEvent);await next;
+});
+
+test('idle cleanup never cancels the native engine; one owned request is cancelled only once',async t=>{
+ voices=[standard] as SpeechSynthesisVoice[];let cancels=0;t.mock.method(synthesis,'cancel',()=>{cancels++});
+ browser.cancel();browser.cancel();assert.equal(cancels,0);
+ const speech=browser.speak('Native cancellation fixture');const aborted=assert.rejects(speech,{name:'AbortError'});
+ browser.cancel();browser.cancel();await aborted;assert.equal(cancels,1);
+});

@@ -1,0 +1,161 @@
+{
+  "task": "shadowing-plan",
+  "date": "2026-10-17",
+  "kind": "docs-only-and-source-inspection",
+  "branch": "main",
+  "head": "0a859fed24f8cbb370c359e77792fbe2208c26e1",
+  "runtime": {
+    "node": "24.14.1",
+    "npm": "11.11.0"
+  },
+  "checks": [
+    {
+      "command": "npm run check:docs",
+      "result": "pass",
+      "activeDocs": 219,
+      "workflowErrors": 0,
+      "testsPassed": 6,
+      "testsFailed": 0
+    },
+    {
+      "command": "git diff --check",
+      "result": "pass"
+    }
+  ],
+  "build": null,
+  "fixture": null,
+  "files": {
+    "src/components/skills/ExerciseRunner.tsx": "10a82f9318a3c6bf6f82d444aa9dc93966e2886ce2eea6f7d999204366ee2fc9",
+    "src/hooks/usePracticeRecording.ts": "db7e2f68ed69ca29b40277de0025597a5e6d8e495da93663f1517fa70b67ddc3",
+    "src/hooks/useTTS.ts": "3de54db50f1e9fd0e71133bff9d7950cd14d29298c0ff96e46564debf48d4726",
+    "src/components/skills/AudioPlayer.tsx": "bbb91bd886c300ca0e7b2b74cd5a4d5084030d72874a921fc9923ca4daccc0bb",
+    "src/lib/learning/curriculum.ts": "17b1ac1f647bc1bdf88c5552e09da6f45634d55ae75274e59d6dd0208c5b731a",
+    "src/lib/learning/types.ts": "c5ab5064c67d2f04b879ce44643ea750118a6fe287655233048c811731048432",
+    "src/lib/learning/schema.ts": "02583f81ff89cce855e7fd0f7d7a90dfa591d4970969e762d820df62c968766a",
+    "src/lib/learning/content-schema.ts": "6834cc9522cfdd1d280616eb26c24b85cc518958b7a33c289721cdfbf9595240",
+    "src/services/tts/index.ts": "ce3b8bb608c2114c56c88a78c74d087ac39090b6fb4d1de6399a6b6d7f3577f2",
+    "src/app/api/skills/exercise/route.ts": "0feba524e342e6a776dd46db530f3c4fd62335e08b9da2e08395deec8f2a1c54",
+    "src/lib/learning/backup.ts": "56859189a0637ec2178924359d9bc275e78175b92f337e6cacb58c2fcf8fc4d9",
+    "src/lib/cloud/types.ts": "d7b106027dd62d2fa4245bb1dea2d680657959358332ffefbea3445408945426",
+    "docs/work/shadowing-plan/task_plan.md": "e3108016058614b91d65e4096cabb2c199663fa7a60e9ad413c895d726ad48df",
+    "docs/work/shadowing-plan/findings.md": "7d4a4fec8d7fc68ffe58b9005daba652c3db8296435247427644d90b3afaddd2",
+    "docs/work/shadowing-plan/progress.md": "8efea9ff733f4d68ceaa623f1a715bcc48aa09ea08be7a761079c2ccb7fad03a"
+  },
+  "limits": [
+    "Only task documentation added; no runtime implementation or runtime tests.",
+    "Source inspection is not a browser/live-provider/device result.",
+    "Existing dirty work preserved; concurrent sentence-builder runner/curated changes inspected.",
+    "Public abstracts/README/SKILL.md are references, not executed or installed.",
+    "Recheck related source and checkpoint hashes before implementation."
+  ],
+  "roadmapAmendment": {
+    "date": "2026-10-17",
+    "scope": "Docs only: personalized shadowing after diagnostic, mandatory MVP roadmap integration.",
+    "checks": {
+      "checkDocs": "pass",
+      "activeDocs": 219,
+      "workflowTestsPassed": 6,
+      "workflowTestsFailed": 0,
+      "diffCheck": "pass",
+      "taskWhitespace": "pass"
+    },
+    "files": {
+      "docs/features/assessment.md": "1cb7d74437550d39e054e8337be0631594e7bd7b8cf0f40ba640809fbc94b23d",
+      "docs/features/roadmap.md": "729601feb375a47cbfe66bee46d4970f9826724e112434f673f46333c2a9b7e0",
+      "src/lib/learning/diagnostic.ts": "8f61254f69fe03129121aa94030cc697f1fedec0e771724f318aa50cc0f9df4f",
+      "src/lib/learning/curriculum.ts": "17b1ac1f647bc1bdf88c5552e09da6f45634d55ae75274e59d6dd0208c5b731a",
+      "src/components/skills/DiagnosticUI.tsx": "16d01489e7ffc88a3d84a8ea34911f86484be4b257bf0560bbf7c5b20f53ff5b",
+      "docs/work/shadowing-plan/task_plan.md": "d360220e05f6ffdfe6fe3638d30438d3d68dd7e1f142cc8909050fa3c4694c44",
+      "docs/work/shadowing-plan/findings.md": "0ce6f48ad0b4a36770a576b824612c35963c4bf0f24e777c95c539461dfd661d",
+      "docs/work/shadowing-plan/progress.md": "7de090a0d3cbd1074c6325dd5e1c5102a6aedd5ad6468e490b6fe1eba1e141fc"
+    },
+    "limits": [
+      "No application implementation or runtime acceptance.",
+      "Original source inspection hashes describe the initial research snapshot; unrelated dirty work has changed since.",
+      "Personalization thresholds are proposed product heuristics, not calibrated diagnostic claims."
+    ]
+  },
+  "implementationPacketPreparation": {
+    "date": "2026-10-17",
+    "kind": "docs-only",
+    "runtime": {
+      "node": "v24.14.1",
+      "npm": "11.11.0"
+    },
+    "checks": {
+      "docs": {
+        "exit": 0,
+        "activeDocs": 243,
+        "workflowPass": 6,
+        "workflowFail": 0
+      },
+      "finalProgressLinks": "Validated 243 active docs and shared skill metadata. Root instructions: 3144 characters (not an exact token count).",
+      "packet": {
+        "tasks": 13,
+        "cycles": 0,
+        "missingCardsReadsSources": 0,
+        "acceptanceIds": [
+          "SH-A01",
+          "SH-A02",
+          "SH-A03",
+          "SH-A04",
+          "SH-A05",
+          "SH-A06",
+          "SH-A07",
+          "SH-A08",
+          "SH-A09",
+          "SH-A10",
+          "SH-A11",
+          "SH-A12",
+          "SH-A13"
+        ],
+        "firstReadyWhenAuthorized": [
+          "SHD-00"
+        ],
+        "implementationTasksClaimed": 0,
+        "authorization": "docs_only"
+      },
+      "gitDiffCheck": "pass",
+      "taskWhitespace": "pass",
+      "logIgnored": true
+    },
+    "files": {
+      "docs/work/shadowing-plan/HANDOFF.md": "6c19eef8d18fe676bd595b38f4a03b107e39dc4f2f449b53e960feb0414068a5",
+      "docs/work/shadowing-plan/START.md": "70ed7b582199e784355781542594c37361ca555ba5c60c8fecd8babaeaa03b08",
+      "docs/work/shadowing-plan/audio-ui-contract.md": "0b7de438307ba1023d601a931ee844d6318d211ba937d4898cfaadb2baa407be",
+      "docs/work/shadowing-plan/data-contract.md": "3ce17905c21c499c3a5d857a465ab6c9a0fcece90a03b121fe433edd002ca23f",
+      "docs/work/shadowing-plan/extensions.md": "b5d6213fa4ccb0a4ee18f1cfc9a9c0d01a7b9c7b22a23cc2fb28bc9597c7b837",
+      "docs/work/shadowing-plan/findings.md": "0ce6f48ad0b4a36770a576b824612c35963c4bf0f24e777c95c539461dfd661d",
+      "docs/work/shadowing-plan/personalization.md": "f22aa1128a9d9c70ecb31f0b82cd3858f1bbc8028b637cea61ab67981ec2c512",
+      "docs/work/shadowing-plan/preparation-snapshot.json": "7695a812282bb21325255fe8ce209ab4f035fe0fbfbe2f11e77b2f6919d0d314",
+      "docs/work/shadowing-plan/progress.md": "8a2cc938265998b8f818ffc361b777599eb4ac08a332885c98446c0a7cb955c2",
+      "docs/work/shadowing-plan/scope.md": "395b5a32daf9c1a45b0e5dc299d63ad3b269a017c11635dd5b6881a21ba1a963",
+      "docs/work/shadowing-plan/task_plan.md": "59fa07af969b728ac28987f24c198e3b1b09a66d345d0ce2a81e5f23535997e8",
+      "docs/work/shadowing-plan/tasks.json": "df9c443291ed9a95dad6ad3ca24185851302c7416aedc8a7029dd1b7ba9eea7a",
+      "docs/work/shadowing-plan/tasks/SHD-00.md": "652b8a431e2cbc6863cfa2245bf87eb4255534536ccb3e34b7550a7177c32d97",
+      "docs/work/shadowing-plan/tasks/SHD-01.md": "a185dd5006c2a0aed585331905ee5ced21037968e94150bc646f4a25071ab9c1",
+      "docs/work/shadowing-plan/tasks/SHD-02.md": "87b8c860363f10b0590ae2ceec10d9b2d2ca2047a7dff38e926b8e4c23cdba06",
+      "docs/work/shadowing-plan/tasks/SHD-03.md": "b1cd98083233e5d2def0fbdbf1de08066736b8f2cfa008d8c8d3abac16266e2c",
+      "docs/work/shadowing-plan/tasks/SHD-04.md": "0049c1a78677d0de8e6d2827bcdae3c2a1afd32f1a4296fb7862ecfaec2e607b",
+      "docs/work/shadowing-plan/tasks/SHD-05.md": "a2e5d27552b6d5242492b2ddb3c914d1b5cfa04728ded1b8591ce9010da257d9",
+      "docs/work/shadowing-plan/tasks/SHD-06.md": "e511b2d70b864af6c17a5ec2581d601acbdd6a4db31ec70ae7b6f2bf46b7436d",
+      "docs/work/shadowing-plan/tasks/SHD-07.md": "65a014d4d5c8b6964d48b8930d2a484eaa0ef54f59bcd93ce8530b4f6eede91c",
+      "docs/work/shadowing-plan/tasks/SHD-08.md": "b9be8403ba845cce4b7f4ac5c9307f1a67ad078eafd61f747b6456936cb840ef",
+      "docs/work/shadowing-plan/tasks/SHD-09.md": "c19a3f2680d3b9d279ae158f37c95f44537145bc253588cd25f05a43648ca5e6",
+      "docs/work/shadowing-plan/tasks/SHD-10.md": "282da14016c8c9d27089afa545d06a0dafdee15295d9a85ccc6153f83885d457",
+      "docs/work/shadowing-plan/tasks/SHD-11.md": "75d814678906000fa6b5f5a6d95ccadfea023cf6de1da4287ea28a9305564e8a",
+      "docs/work/shadowing-plan/tasks/SHD-12.md": "43de1cd7e5614f373442469885e38a62ecdf780e1b24cdab90897f4e9b9d6622",
+      "docs/work/shadowing-plan/validation.md": "cac62b067636f017bf4d84d7645450b76285a8635943b118d5ee795f34b3864c",
+      "docs/README.md": "543f5860250541932ef94eb9f070a2ab21b25d75931abdd06e122a0983d88f2f"
+    },
+    "artifacts": [
+      ".local/shadowing-plan-preparation/check-docs.log",
+      ".local/shadowing-plan-preparation/packet-check.json"
+    ],
+    "limits": [
+      "Only docs/README.md and docs/work/shadowing-plan/ authored in this preparation turn.",
+      "Existing and concurrent source/test/contract changes are preserved; snapshot hashes are not runtime acceptance.",
+      "No Shadowing implementation task started; no app build/browser/live/device/scorer checks."
+    ]
+  }
+}

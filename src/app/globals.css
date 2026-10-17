@@ -1910,14 +1910,11 @@
   }
   .lesson-controls {
     display: flex;
-    justify-content: space-between;
+    justify-content: flex-start;
     align-items: center;
     gap: 12px;
     flex-wrap: wrap;
     margin-top: 20px;
-  }
-  .lesson-controls .club-button:last-child {
-    margin-left: auto;
   }
   .lesson-buddy {
     display: flex;

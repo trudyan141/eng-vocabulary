@@ -255,8 +255,6 @@ export default function AccountSettings(){
    </div>
   </Popup>
 
-  {(error||cloud?.status.error)&&<p role="alert" className="club-error">{error||cloud?.status.error}</p>}
-
   <Popup open={popup==='adopt'} onClose={()=>setPopup(null)} title="So sánh & Gộp dữ liệu khách">
    {previewLoading?(
     <p className="club-note">Đang đối chiếu dữ liệu máy khách với tài khoản…</p>

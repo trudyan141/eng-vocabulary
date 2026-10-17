@@ -1,0 +1,9 @@
+# Shadowing · checkpoint hiện tại
+
+- Mục tiêu: bộ docs để Codex triển khai **toàn plan**, gồm luyện topic, test→policy→lộ trình, thu/so sánh, lịch sử/progress và các mở rộng. Người dùng yêu cầu 17/10/2026: **chưa code**; authorization của ledger vẫn docs_only.
+- Checkout: `main` / `0a859fed24f8cbb370c359e77792fbe2208c26e1`, dirty work có sẵn/concurrent practice-refinement, sample cards, progress-sync-audio, sentence-builder-shuffle, origin-port-fix. Giữ mọi diff source/test/docs của chúng; không branch/reset/commit/push/deploy hay dữ liệu học thật.
+- Đầu vào: [START](START.md) → [tasks.json](tasks.json) → card đang chọn. Ledger Shadowing là nguồn status/owner/dependencies/evidence duy nhất của feature; không dùng router/ledger rebuild cho SHD.
+- Đã chuẩn bị: scope, data, audio/UI, personalization, extensions, validation,13task cards và prompt [HANDOFF](HANDOFF.md). MVP bắt buộc có lộ trình; task09…11 bao trọn phần sau MVP, task12 nghiệm thu toàn plan. Không tạo điểm phát âm từ transcript, không coi echo là shadow, không coi fixture là live/device.
+- Rebaseline quan trọng: source runner/audio đã thay đổi sau khảo sát; Skills player có replay handle, runner đang có Dictation parity và sentence shuffle. [Snapshot](preparation-snapshot.json) lưu hashes tham khảo, không chứng minh runtime. SHD-00 đọc lại source/callers/checkpoint các task chạm cùng vùng trước code.
+- Evidence chuẩn bị: docs/link pass, workflow6/6, JSON/DAG13task/13acceptance IDs/routing pass, diff/whitespace pass; [evidence.json](evidence.json) ghi hashes/runtime/limits. Không có implementation/build/browser/live/device acceptance của Shadowing.
+- Bước tiếp: khi người dùng giao triển khai, ghi đúng authorization vào ledger, claim SHD-00, kiểm tra Git/dirty diff rồi spike playback+raw capture bằng fixtures tổng hợp. Nếu chỉ đọc/chuẩn bị thêm docs thì không claim implementation task.

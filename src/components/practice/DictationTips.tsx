@@ -1,0 +1,4 @@
+import './dictation-feedback.css';
+export default function DictationTips({onClose}:{onClose:()=>void}){
+ return <div className="practice-dictation-tips"><p>Nghe câu, tự viết lại rồi kiểm tra. Phản hồi chỉ gợi ý một từ sai gần nhất; sửa từ đó rồi kiểm tra tiếp. Các từ phía sau được che. Xem transcript hoặc dịch được ghi là có hỗ trợ. Hoàn thành từng câu để tiếp tục; không có bỏ qua hoặc nhảy câu.</p><p><kbd>Ctrl/Cmd + Enter</kbd> để nghe lại ngay khi đang gõ. <kbd>Enter</kbd> kiểm tra, <kbd>Shift + Enter</kbd> xuống dòng. Escape dừng âm thanh.</p><p>Không phân biệt hoa/thường hoặc dấu câu. Chấp nhận các dạng rõ nghĩa như “I’m / I am”, “don’t / do not”. Giữ nguyên tên riêng, dạng viết số/chữ và cách diễn đạt đã nghe; không thay từ đồng nghĩa.</p><button type="button" className="club-button" data-intent="primary" onClick={onClose}>Đã hiểu</button></div>;
+}

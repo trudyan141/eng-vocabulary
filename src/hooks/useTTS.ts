@@ -44,7 +44,7 @@ export function useTTS() {
         if (request === epoch.current) { setLoading(null); setPlaying(trackingId); }
       }, false);
     } catch (error) {
-      if (!isAudioCancellation(error) && request === epoch.current) setError('Chưa phát được giọng đọc. Kiểm tra giọng đã chọn trong Cài đặt rồi thử lại.');
+      if (!isAudioCancellation(error) && request === epoch.current) setError(settings.provider==='browser'&&error instanceof Error?error.message:'Chưa phát được giọng đọc. Kiểm tra giọng đã chọn trong Cài đặt rồi thử lại.');
     } finally {
       if (request === epoch.current) { activeId.current=null; setPlaying(null); setLoading(null); document.documentElement.dataset.audioBusy='false'; }
     }

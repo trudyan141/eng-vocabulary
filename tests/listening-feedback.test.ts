@@ -1,18 +1,28 @@
-import {test} from 'node:test';import assert from 'node:assert/strict';
-import {maskedListeningAnswer} from '../src/lib/learning/listening-feedback';
-const visible=(a:string,r:string,alternatives:string[]=[])=>maskedListeningAnswer(a,r,alternatives).map(t=>t.text).join(' ');
-test('only exact matching words are revealed; wrong and missing words are stars',()=>{
- assert.equal(visible('Living in a bustling neighborhood keeps me curious.','living in a Postling neighbourhood'),'living in a **** **** **** **** ****');
- assert.equal(visible('We can learn together.','We learn together'),'we **** learn together');
- assert.equal(visible('We can learn together.','We really can learn together'),'we can learn together');
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {closestDictationGrade,nearestDictationFeedback} from '../src/lib/dictation/grading';
+const visible=(answer:string,response:string,alternatives:string[]=[])=>nearestDictationFeedback(closestDictationGrade(response,answer,alternatives));
+test('Skills and Dictation show only the nearest correction after the correct prefix',()=>{
+ const result=visible('Living in a bustling neighbourhood keeps me curious.','living in a Postling neighbourhood');
+ assert.deepEqual(result.slice(0,4),[{text:'living',status:'correct'},{text:'in',status:'correct'},{text:'a',status:'correct'},{text:'bustling',status:'hint'}]);
+ assert(result.slice(4).every(token=>token.status==='hidden'));assert(!result.slice(4).some(token=>token.text==='neighbourhood'));
 });
-test('repeated words and out-of-order words cannot fabricate full correctness',()=>{
- assert.equal(visible('The cat and the cat sleep.','the cat sleep'),'the cat **** **** **** sleep');
- assert.equal(maskedListeningAnswer('one two three','three two one').filter(t=>t.correct).length,1);
- assert.equal(visible('Useful learning.','wrong words'),'**** ****');
+test('after the correction is typed the next missing word becomes the hint',()=>{
+ const result=visible('We can learn together.','We can learn');assert.deepEqual(result.at(-1),{text:'together',status:'hint'});
+ assert.equal(closestDictationGrade("I'm ready.",'I am ready.').correct,true);
+ assert.equal(closestDictationGrade('Hello world!','Hello, WORLD.').correct,true);
+ assert.equal(closestDictationGrade('We feel happy today.','We are happy today.',['We feel happy today.']).correct,true);
 });
-test('normalization and accepted variants use the closest valid answer without spoiler text',()=>{
- assert.equal(visible('Hello, WORLD!','hello world'),'hello world');
- assert.equal(visible('We are happy today.','We feel happy',['We feel happy today.']),'we feel happy ****');
- assert(!JSON.stringify(maskedListeningAnswer('A secret answer','A other')).includes('secret'));
+test('extra words cannot turn into a correct answer; alternative selection keeps the nearest correction',()=>{
+ assert.equal(closestDictationGrade('We really can learn together','We can learn together').correct,false);
+ const result=visible('We are happy today.','We feel happy',['We feel happy today.']);assert.equal(result.filter(t=>t.status==='hint').length,1);assert.equal(result.at(-1)?.text,'today');
+});
+
+test('listening grading agrees with the shown correction for contractions and alternatives',async()=>{
+ const {gradeLocal}=await import('../src/lib/learning/grade');
+ const item={kind:'text' as const,id:'fixture',prompt:'Listen',script:'I am ready.',answer:'I am ready.',alternatives:['We are ready.'],explanation:'Fixture'};
+ assert.equal(gradeLocal(item,"I'm ready.",null,false,0,true).status,'correct');
+ assert.equal(gradeLocal(item,"We're ready.",null,true,0,true).assisted,true);
+ assert.equal(gradeLocal(item,'I really am ready.',null,false,0,true).status,'incorrect');
+ assert.equal(gradeLocal(item,"I'm ready.",null,false,0).status,'incorrect');
 });

@@ -3,8 +3,9 @@ import { learningStorage } from '@/lib/cloud/storage';
 
 import { useState, type FormEvent } from 'react';
 import Link from 'next/link';
-import { ArrowRight, Headphones, Loader2, Send, Youtube } from 'lucide-react';
+import { Headphones, Loader2, Send, Youtube } from 'lucide-react';
 import Button from '@/components/ui/Button';
+import PracticeSampleCards from '@/components/practice/PracticeSampleCards';
 import {joinPracticePrompt,splitPracticePrompt} from '@/lib/practice-prompt';
 import { DEFAULT_SENTENCES, DICTATION_LEVELS, parseDictationSpec } from '@/lib/dictation/schema';
 import { DICTATION_SAMPLES } from '@/lib/dictation/samples';
@@ -45,7 +46,7 @@ export default function DictationSetup({ busy, error, hasKey, hasTranscriptKey, 
     {busy && <p className="practice-notice" role="status">{tab === 'youtube' ? 'Đang tải phụ đề…' : 'Đang tạo và lưu bài…'} <button type="button" data-intent="ghost" onClick={onCancel}>Hủy</button></p>}
     {error && <p className="practice-notice" role="alert">{error}</p>}
     {canRecover && <p><Button type="button" variant="secondary" disabled={busy} onClick={onRecover}>Lưu lại bài đã tạo</Button></p>}
-    {tab === 'youtube' ? <><div className="practice-examples"><h2>Chọn thử một video</h2><div className="practice-examples-list">{[{ title: 'Master the Art of Wild Whistling', url: 'https://www.youtube.com/watch?v=1543c87HRjo' }, { title: 'The Art of Balancing Stones', url: 'https://www.youtube.com/watch?v=UqU19dR0bFE' }].map(example => <button type="button" data-intent="ghost" key={example.url} disabled={busy} onClick={() => setUrl(example.url)}>{example.title}</button>)}</div></div>{!hasTranscriptKey && <p className="practice-notice">Không lấy được phụ đề tự động? Thêm Supadata key trong <Link href="/settings#supadata-settings">Cài đặt</Link>. Video đã lưu vẫn mở được từ lịch sử.</p>}</> : <section className="dictation-samples"><h2>Luyện thử ngay</h2><p className="dictation-muted">Hai bài mẫu có sẵn; giọng đọc dùng theo Cài đặt.</p><div className="dictation-sample-list">{DICTATION_SAMPLES.map(s => <Button type="button" variant="ghost" key={s.id} aria-label={`${s.title} · ${s.level} · ${s.sentences.length} câu`} disabled={busy} onClick={() => onSample(s.id)}><span><strong>{s.title}</strong><small>{s.level} · {s.sentences.length} câu</small></span><ArrowRight size={18} aria-hidden="true"/></Button>)}</div></section>}
+    {tab === 'youtube' ? <><div className="practice-examples"><h2>Chọn thử một video</h2><div className="practice-examples-list">{[{ title: 'Master the Art of Wild Whistling', url: 'https://www.youtube.com/watch?v=1543c87HRjo' }, { title: 'The Art of Balancing Stones', url: 'https://www.youtube.com/watch?v=UqU19dR0bFE' }].map(example => <button type="button" data-intent="ghost" key={example.url} disabled={busy} onClick={() => setUrl(example.url)}>{example.title}</button>)}</div></div>{!hasTranscriptKey && <p className="practice-notice">Không lấy được phụ đề tự động? Thêm Supadata key trong <Link href="/settings#supadata-settings">Cài đặt</Link>. Video đã lưu vẫn mở được từ lịch sử.</p>}</> : <section className="dictation-samples"><h2>Luyện thử ngay</h2><p className="dictation-muted">Hai bài mẫu có sẵn; giọng đọc dùng theo Cài đặt.</p><PracticeSampleCards samples={DICTATION_SAMPLES.map(s => ({ id: s.id, title: s.title, detail: `${s.level} · ${s.sentences.length} câu` }))} disabled={busy} onSelect={onSample}/></section>}
 
   </section>;
 }

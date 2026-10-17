@@ -1,0 +1,467 @@
+{
+  "schemaVersion": 1,
+  "feature": "shadowing",
+  "entry": "START.md",
+  "checkpoint": "progress.md",
+  "authorization": {
+    "mode": "docs_only",
+    "implementationAuthorized": false,
+    "note": "User requested implementation-ready docs on 2026-10-17, explicitly no code yet.",
+    "delegationAuthorized": false
+  },
+  "statusDefinitions": {
+    "pending": "Chưa bắt đầu",
+    "in_progress": "Đang triển khai",
+    "local_verified": "Implementation + required local evidence pass; downstream may proceed",
+    "accepted": "Local + applicable external acceptance verified",
+    "blocked": "Named unresolved dependency or external condition"
+  },
+  "externalChecks": [
+    {
+      "id": "physical-ios-safari",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "physical-android-chrome",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "live-selected-tts",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "live-generation",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "live-acoustic-provider",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "teacher-listener-comparison",
+      "status": "pending",
+      "evidence": []
+    }
+  ],
+  "tasks": [
+    {
+      "id": "SHD-00",
+      "title": "Rebaseline và kiểm chứng khả năng audio",
+      "phase": "foundation",
+      "status": "pending",
+      "owner": null,
+      "dependencies": [],
+      "card": "tasks/SHD-00.md",
+      "reads": [
+        "scope.md",
+        "audio-ui-contract.md"
+      ],
+      "sourcePaths": [
+        "src/hooks/usePracticeRecording.ts",
+        "src/hooks/useTTS.ts",
+        "src/components/skills/AudioPlayer.tsx",
+        "src/services/tts/index.ts"
+      ],
+      "plannedPaths": [],
+      "acceptance": [
+        "SH-A03",
+        "SH-A04"
+      ],
+      "evidence": [],
+      "remaining": []
+    },
+    {
+      "id": "SHD-01",
+      "title": "Schema, identity và policy cá nhân hóa",
+      "phase": "foundation",
+      "status": "pending",
+      "owner": null,
+      "dependencies": [
+        "SHD-00"
+      ],
+      "card": "tasks/SHD-01.md",
+      "reads": [
+        "data-contract.md",
+        "personalization.md"
+      ],
+      "sourcePaths": [
+        "src/lib/learning/types.ts",
+        "src/lib/learning/schema.ts",
+        "src/lib/learning/curriculum.ts",
+        "src/lib/learning/diagnostic.ts"
+      ],
+      "plannedPaths": [
+        "src/lib/shadowing/"
+      ],
+      "acceptance": [
+        "SH-A01",
+        "SH-A02",
+        "SH-A06"
+      ],
+      "evidence": [],
+      "remaining": []
+    },
+    {
+      "id": "SHD-02",
+      "title": "Tạo bài theo chủ đề và sample A1–C2",
+      "phase": "foundation",
+      "status": "pending",
+      "owner": null,
+      "dependencies": [
+        "SHD-01"
+      ],
+      "card": "tasks/SHD-02.md",
+      "reads": [
+        "scope.md",
+        "data-contract.md"
+      ],
+      "sourcePaths": [
+        "src/lib/learning/content-schema.ts",
+        "src/lib/learning/generation.ts",
+        "src/lib/learning/curated.ts",
+        "src/app/api/skills/generate/route.ts",
+        "src/lib/learning/client.ts",
+        "src/lib/learning/provider.server.ts"
+      ],
+      "plannedPaths": [],
+      "acceptance": [
+        "SH-A02"
+      ],
+      "evidence": [],
+      "remaining": []
+    },
+    {
+      "id": "SHD-03",
+      "title": "Controller phát mẫu và thu đồng thời",
+      "phase": "foundation",
+      "status": "pending",
+      "owner": null,
+      "dependencies": [
+        "SHD-00",
+        "SHD-01"
+      ],
+      "card": "tasks/SHD-03.md",
+      "reads": [
+        "audio-ui-contract.md",
+        "data-contract.md"
+      ],
+      "sourcePaths": [
+        "src/hooks/usePracticeRecording.ts",
+        "src/hooks/useTTS.ts",
+        "src/services/tts/index.ts",
+        "src/services/recordingFeedback.ts",
+        "src/services/tts/playback-state.ts"
+      ],
+      "plannedPaths": [
+        "src/lib/shadowing/audio-controller.ts"
+      ],
+      "acceptance": [
+        "SH-A03",
+        "SH-A04"
+      ],
+      "evidence": [],
+      "remaining": []
+    },
+    {
+      "id": "SHD-04",
+      "title": "Persistence, backup và sync evidence",
+      "phase": "mvp",
+      "status": "pending",
+      "owner": null,
+      "dependencies": [
+        "SHD-01",
+        "SHD-03"
+      ],
+      "card": "tasks/SHD-04.md",
+      "reads": [
+        "data-contract.md"
+      ],
+      "sourcePaths": [
+        "src/lib/learning/repository.ts",
+        "src/lib/learning/backup.ts",
+        "src/lib/backup.ts",
+        "src/lib/cloud/types.ts",
+        "src/services/storage.ts"
+      ],
+      "plannedPaths": [],
+      "acceptance": [
+        "SH-A05",
+        "SH-A09"
+      ],
+      "evidence": [],
+      "remaining": []
+    },
+    {
+      "id": "SHD-05",
+      "title": "Workspace Shadowing và các lối vào",
+      "phase": "mvp",
+      "status": "pending",
+      "owner": null,
+      "dependencies": [
+        "SHD-02",
+        "SHD-03",
+        "SHD-04"
+      ],
+      "card": "tasks/SHD-05.md",
+      "reads": [
+        "audio-ui-contract.md",
+        "scope.md"
+      ],
+      "sourcePaths": [
+        "src/app/practice/page.tsx",
+        "src/components/skills/PracticeLevels.tsx",
+        "src/components/skills/ExerciseRunner.tsx",
+        "src/app/skills/training/page.tsx",
+        "src/app/speaking/page.tsx",
+        "src/components/practice/PracticeWorkspace.tsx",
+        "src/components/ui/LessonAudioPlayer.tsx",
+        "src/components/ui/Popup.tsx",
+        "src/components/ui/Switch.tsx"
+      ],
+      "plannedPaths": [
+        "src/app/speaking/shadowing/page.tsx",
+        "src/components/shadowing/"
+      ],
+      "acceptance": [
+        "SH-A01",
+        "SH-A03",
+        "SH-A04",
+        "SH-A08"
+      ],
+      "evidence": [],
+      "remaining": []
+    },
+    {
+      "id": "SHD-06",
+      "title": "Assessment → policy → ngày học → thích nghi",
+      "phase": "mvp",
+      "status": "pending",
+      "owner": null,
+      "dependencies": [
+        "SHD-01",
+        "SHD-02",
+        "SHD-04",
+        "SHD-05"
+      ],
+      "card": "tasks/SHD-06.md",
+      "reads": [
+        "personalization.md",
+        "data-contract.md"
+      ],
+      "sourcePaths": [
+        "src/components/skills/DiagnosticUI.tsx",
+        "src/components/skills/LearningUI.tsx",
+        "src/lib/learning/diagnostic.ts",
+        "src/lib/learning/curriculum.ts",
+        "src/lib/learning/progress.ts",
+        "src/app/api/skills/roadmap/route.ts"
+      ],
+      "plannedPaths": [],
+      "acceptance": [
+        "SH-A01",
+        "SH-A06"
+      ],
+      "evidence": [],
+      "remaining": []
+    },
+    {
+      "id": "SHD-07",
+      "title": "History, progress và khả năng khôi phục",
+      "phase": "mvp",
+      "status": "pending",
+      "owner": null,
+      "dependencies": [
+        "SHD-04",
+        "SHD-05",
+        "SHD-06"
+      ],
+      "card": "tasks/SHD-07.md",
+      "reads": [
+        "data-contract.md",
+        "audio-ui-contract.md",
+        "personalization.md"
+      ],
+      "sourcePaths": [
+        "src/components/practice/PracticeHistory.tsx",
+        "src/components/practice/HistoryControls.tsx",
+        "src/components/cloud/AppProgress.tsx",
+        "src/lib/cloud/progress.ts",
+        "src/lib/cloud/activity-timeline.ts",
+        "src/lib/learning/progress.ts"
+      ],
+      "plannedPaths": [],
+      "acceptance": [
+        "SH-A07",
+        "SH-A08",
+        "SH-A09"
+      ],
+      "evidence": [],
+      "remaining": []
+    },
+    {
+      "id": "SHD-08",
+      "title": "Nghiệm thu MVP tích hợp",
+      "phase": "mvp",
+      "status": "pending",
+      "owner": null,
+      "dependencies": [
+        "SHD-05",
+        "SHD-06",
+        "SHD-07"
+      ],
+      "card": "tasks/SHD-08.md",
+      "reads": [
+        "validation.md",
+        "scope.md"
+      ],
+      "sourcePaths": [
+        "src/components/skills/ExerciseRunner.tsx",
+        "src/hooks/useTTS.ts",
+        "src/lib/learning/repository.ts"
+      ],
+      "plannedPaths": [],
+      "acceptance": [
+        "SH-A01",
+        "SH-A02",
+        "SH-A03",
+        "SH-A04",
+        "SH-A05",
+        "SH-A06",
+        "SH-A07",
+        "SH-A08",
+        "SH-A09",
+        "SH-A10"
+      ],
+      "evidence": [],
+      "remaining": []
+    },
+    {
+      "id": "SHD-09",
+      "title": "Ôn đoạn khó và retell tùy chọn",
+      "phase": "extension",
+      "status": "pending",
+      "owner": null,
+      "dependencies": [
+        "SHD-08"
+      ],
+      "card": "tasks/SHD-09.md",
+      "reads": [
+        "extensions.md",
+        "personalization.md",
+        "data-contract.md"
+      ],
+      "sourcePaths": [
+        "src/lib/learning/curriculum.ts",
+        "src/lib/learning/progress.ts",
+        "src/lib/speaking-learning.ts"
+      ],
+      "plannedPaths": [
+        "src/components/shadowing/"
+      ],
+      "acceptance": [
+        "SH-A11"
+      ],
+      "evidence": [],
+      "remaining": []
+    },
+    {
+      "id": "SHD-10",
+      "title": "Media người thật, timing và A–B",
+      "phase": "extension",
+      "status": "pending",
+      "owner": null,
+      "dependencies": [
+        "SHD-08"
+      ],
+      "card": "tasks/SHD-10.md",
+      "reads": [
+        "extensions.md",
+        "audio-ui-contract.md",
+        "data-contract.md"
+      ],
+      "sourcePaths": [
+        "src/lib/learning/types.ts",
+        "src/lib/learning/schema.ts",
+        "src/lib/learning/backup.ts",
+        "src/lib/cloud/types.ts"
+      ],
+      "plannedPaths": [
+        "src/lib/shadowing/media.ts",
+        "src/components/shadowing/"
+      ],
+      "acceptance": [
+        "SH-A12"
+      ],
+      "evidence": [],
+      "remaining": []
+    },
+    {
+      "id": "SHD-11",
+      "title": "Audio assessment tùy chọn với evidence thật",
+      "phase": "extension",
+      "status": "pending",
+      "owner": null,
+      "dependencies": [
+        "SHD-08"
+      ],
+      "card": "tasks/SHD-11.md",
+      "reads": [
+        "extensions.md",
+        "data-contract.md"
+      ],
+      "sourcePaths": [
+        "src/lib/speaking-audio-assessment.ts",
+        "src/services/recordingFeedback.ts"
+      ],
+      "plannedPaths": [
+        "src/lib/shadowing/audio-assessment.ts"
+      ],
+      "acceptance": [
+        "SH-A13"
+      ],
+      "evidence": [],
+      "remaining": []
+    },
+    {
+      "id": "SHD-12",
+      "title": "Nghiệm thu toàn plan và bàn giao",
+      "phase": "final",
+      "status": "pending",
+      "owner": null,
+      "dependencies": [
+        "SHD-09",
+        "SHD-10",
+        "SHD-11"
+      ],
+      "card": "tasks/SHD-12.md",
+      "reads": [
+        "validation.md",
+        "scope.md"
+      ],
+      "sourcePaths": [],
+      "plannedPaths": [],
+      "acceptance": [
+        "SH-A01",
+        "SH-A02",
+        "SH-A03",
+        "SH-A04",
+        "SH-A05",
+        "SH-A06",
+        "SH-A07",
+        "SH-A08",
+        "SH-A09",
+        "SH-A10",
+        "SH-A11",
+        "SH-A12",
+        "SH-A13"
+      ],
+      "evidence": [],
+      "remaining": []
+    }
+  ]
+}

@@ -23,6 +23,6 @@ export default function AudioPlaybackStatus() {
     return () => {observer.disconnect();window.removeEventListener('learning-stop-audio',stopCurrentAudio);window.removeEventListener('keydown',key);document.removeEventListener('visibilitychange',hidden)};
   },[]);
   // The practice reader already owns visible play/pause/stop controls. Avoid a duplicate floating surface over its navigation.
-  if (state.phase === 'idle' || pathname === '/reading/practice-reading' || pathname === '/listening/daily-dictation') return null;
+  if (state.phase === 'idle' || pathname === '/reading/practice-reading' || pathname === '/listening/daily-dictation' || pathname === '/skills/training') return null;
   return <div className="audio-playback-status" data-phase={state.phase}><span role="status">{state.phase === 'loading' ? <Loader2 size={18} className="audio-loading"/> : <Volume2 size={18} className="audio-speaking"/>}{state.phase === 'loading' ? 'Đang chuẩn bị giọng đọc…' : 'Đang đọc…'}</span><button type="button" data-intent="ghost" aria-label="Dừng giọng đọc" title="Dừng giọng đọc" onClick={stopCurrentAudio}><Square size={16}/></button></div>;
 }

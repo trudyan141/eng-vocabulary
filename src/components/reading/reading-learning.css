@@ -25,11 +25,6 @@
  .reading-sample-section {margin-top:28px;padding-top:20px;border-top:1px solid var(--line);}
  .reading-sample-section h2 {font-size:18px;font-weight:800;margin:0 0 4px;}
  .reading-sample-section>p {font-size:14px;color:var(--muted);margin:0 0 12px;}
- .reading-samples {display:grid;gap:0;}
- .reading-samples>button {text-align:left;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 4px;border-radius:0;border-bottom:1px solid var(--line);white-space:normal;}
- .reading-samples>button>span {display:grid;gap:3px;}
- .reading-samples strong {font-size:15px;color:var(--foreground);font-weight:700;}
- .reading-samples small {font-size:12px;color:var(--muted);font-weight:500;}
  .reading-setup-footer {max-width:720px;padding:0 24px 24px;margin:0 auto;}
  .reading-learning {width:100%;min-width:0;max-width:1200px;margin-inline:auto;padding:8px 8px 32px;}
  .reading-learning-header {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line);margin-bottom:16px;}
