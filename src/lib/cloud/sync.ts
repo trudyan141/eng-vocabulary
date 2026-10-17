@@ -1,4 +1,6 @@
 import {mergeConcurrentEntity} from './merge';
+import {pruneSavedNews} from './news-retention';
+import {countLearningResources} from './resource-count';
 import {normalizedTerm} from '@/lib/reading/blocks';
 import {notifyRemoteChange} from './notifications';
 import {getRawDB} from '@/services/storage';
@@ -47,6 +49,7 @@ async function run():Promise<SyncStatus>{const scope=currentScope();try{
    await tx.objectStore('cloudEntities').put({id,scope,kind:change.kind,key:change.key,value,deleted:change.deleted,revision:change.revision,localVersion:(old?.localVersion||0)+1,updatedAt:Date.now()});
   }await tx.objectStore('cloudMeta').put({id:`cursor:${scope}`,value:batch.cursor});await tx.done;}catch(error){try{tx.abort()}catch{}await tx.done.catch(()=>{});throw error}if(!batch.hasMore)break;
  }
+ await pruneSavedNews(db,scope);
  await db.put('cloudMeta',{id:`lastSync:${scope}`,value:Date.now()});await reloadProjection(db);notifyRemoteChange();const counts=await syncCounts();return {phase:counts.pending?'idle':'synced',...counts,error:''};
  }catch(e){return {phase:'error',...await syncCounts(),error:e instanceof Error?e.message:'Chưa đồng bộ được.'}}}
 export async function adoptGuest(){
@@ -65,13 +68,13 @@ export async function adoptGuest(){
   if(old){if(source.kind==='words'||source.kind==='flashcards')continue;if(JSON.stringify(cloudValue(old.value))!==JSON.stringify(value))await tx.objectStore('cloudConflicts').put({id,scope,entityId:id,kind:source.kind,key,local:value,remote:cloudValue(old.value),remoteRevision:old.revision,remoteDeleted:old.deleted,createdAt:Date.now()});continue}
   const next:CloudEntity={...source,id,scope,key,value,revision:0,localVersion:1};await tx.objectStore('cloudEntities').put(next);await tx.objectStore('cloudOutbox').put({id:crypto.randomUUID(),scope,entityId:id,kind:source.kind,key,value,deleted:source.deleted,baseRevision:0,localVersion:1});
  }
- await tx.objectStore('cloudMeta').put({id:`adopt:${scope}`,value:true});await tx.done;await reloadProjection(db);
+ await tx.objectStore('cloudMeta').put({id:`adopt:${scope}`,value:true});await tx.done;await pruneSavedNews(db,scope);await reloadProjection(db);
 }
 export async function resolveConflict(id:string,choice:'local'|'remote'){
  const db=await getRawDB(),scope=currentScope(),tx=db.transaction(['cloudEntities','cloudConflicts','cloudOutbox'],'readwrite');const c=await tx.objectStore('cloudConflicts').get(id);if(!c||c.scope!==scope)throw Error('Không tìm thấy bản xung đột của tài khoản này.');assertScopeWritable(scope);const old=await tx.objectStore('cloudEntities').get(id);
  // Retain both snapshots as a separate recovery record before choosing the active branch.
  await tx.objectStore('cloudEntities').put({id:entityId(scope,'recovery',`${id}:${Date.now()}`),scope,kind:'recovery',key:id,value:c,deleted:false,revision:0,localVersion:1,updatedAt:Date.now()});
- const value=choice==='remote'?c.remote:c.local;const deleted=choice==='remote'?c.remoteDeleted:old?.deleted||false;const row:CloudEntity={id,scope,kind:c.kind,key:c.key,value,deleted,revision:c.remoteRevision,localVersion:(old?.localVersion||0)+1,updatedAt:Date.now()};await tx.objectStore('cloudEntities').put(row);for(const job of await tx.objectStore('cloudOutbox').index('by-scope').getAll(scope))if(job.entityId===id)await tx.objectStore('cloudOutbox').delete(job.id);if(choice==='local')await tx.objectStore('cloudOutbox').put({id:crypto.randomUUID(),scope,entityId:id,kind:row.kind,key:row.key,value:cloudValue(value),deleted,baseRevision:row.revision,localVersion:row.localVersion});await tx.objectStore('cloudConflicts').delete(id);await tx.done;await reloadProjection(db);
+ const value=choice==='remote'?c.remote:c.local;const deleted=choice==='remote'?c.remoteDeleted:old?.deleted||false;const row:CloudEntity={id,scope,kind:c.kind,key:c.key,value,deleted,revision:c.remoteRevision,localVersion:(old?.localVersion||0)+1,updatedAt:Date.now()};await tx.objectStore('cloudEntities').put(row);for(const job of await tx.objectStore('cloudOutbox').index('by-scope').getAll(scope))if(job.entityId===id)await tx.objectStore('cloudOutbox').delete(job.id);if(choice==='local')await tx.objectStore('cloudOutbox').put({id:crypto.randomUUID(),scope,entityId:id,kind:row.kind,key:row.key,value:cloudValue(value),deleted,baseRevision:row.revision,localVersion:row.localVersion});await tx.objectStore('cloudConflicts').delete(id);await tx.done;await pruneSavedNews(db,scope);await reloadProjection(db);
 }
 export interface AdoptPreview {
  guestWords: number;
@@ -99,7 +102,7 @@ export async function getScopeStats(targetScope?: string): Promise<ScopeStats> {
  return {
   words: active.filter(r => r.kind === 'words').length,
   cards: active.filter(r => r.kind === 'flashcards').length,
-  lessons: active.filter(r => r.kind !== 'words' && r.kind !== 'flashcards' && !localOnly(r.kind, r.key) && r.kind !== 'recovery').length,
+  lessons: countLearningResources(entities),
  };
 }
 export async function getGuestAdoptionPreview(): Promise<AdoptPreview> {

@@ -1,0 +1,46 @@
+{
+  "date": "2026-10-17",
+  "head": "35a9408050856fe5f8a919b2b0a0257b7a23c28c",
+  "runtime": "Node24.14.1/npm11.11.0; Playwright Chrome desktop/mobile emulation",
+  "build": "ksW2FkbTg4ViVWRu0Lb5F",
+  "files": {
+    "src/components/settings/AvailableVoices.tsx": "c65ef4a1cb8792cd3f7eb417394506ac34616c6dfa0667b4471a339cb9920295",
+    "src/components/settings/DeviceVoiceDiagnostics.tsx": "c41db8cc23f297d23e8da46a9a154224675473d730eba4d1c746594459883cf8",
+    "src/hooks/useSettings.ts": "b213704021a39943cd137d3eb6d0d0d3038b4cfed9782d4a16c187387428e971",
+    "src/lib/browser-voice-events.ts": "16211d85c3276197118c64055581cda9565d9d9e46acb881610b9e488c7c6d36",
+    "src/services/tts/browser.ts": "70f3f3356a09f15b703d3500d7bd45b70f169bd15f056247b3eb7ec63782d64a",
+    "src/lib/browser-voices.ts": "e739051ce081c3ada791e1f71669363eb27742b3b343e6d089ec40cd7204154c",
+    "src/components/ui/Popup.tsx": "1d9abd7828d13c6d3699b97d249cd87b69f16d7b26b8fed23a60376deb6e05c3",
+    "src/components/ui/popup.css": "0390c717596b93393b6e5201ea7b8daaffef19fbe0dd73f94e5b2c942240f49e",
+    "tests/browser-voice-events.test.ts": "5b1eaa5e77f7b2d8ffb9638530c6f3314338e48882ee434472a7a4f4b73169a1",
+    "tests/browser-voices.test.ts": "cd018340a4514da990be44a8ddf178d226a9e90bf76b4e1ecc5175a384f851e6",
+    "tests/e2e/device-voice-diagnostics.spec.ts": "276e9ab35f8f82a741df86aed15067368bf5bd00c9e5412b6da09dcbfbf772ba",
+    "package-lock.json": "c36d664581b2429ee9a2b348f193bb0f4e2e7da1247328919364c8110e41f114",
+    "tsconfig.json": "5cb514c6f9893cdb419351563bfba533622d49a1eb7bb2103ef6b0b4d5f34a7e"
+  },
+  "checks": {
+    "npm run check": "pass: docs/CSS/typecheck; 286 passed, 2 skipped; lint (before final defensive Promise wrapper; changed file scoped lint/typecheck repeated)",
+    "npm run build": "pass production Turbopack, final wrapper included",
+    "playwright test tests/e2e/device-voice-diagnostics.spec.ts": "4 passed: raw catalogue/late Ava, focus restore, selection, empty/error/retry; 320/390/430/768/1280 and Sunshine/Sakura/Mint/Night; enlarged root text plus 640x450 viewport",
+    "final scoped eslint and docs check": "pass"
+  },
+  "red": "Synthetic getVoices synchronous error initially crashed popup on mobile/desktop; caught through Promise boundary; final E2E4/4 passed.",
+  "artifacts": [
+    ".local/ios-device-voices/popup-mobile.png",
+    ".local/ios-device-voices/popup-desktop.png"
+  ],
+  "limits": [
+    "No physical iPhone/installed Ava execution",
+    "Browser catalogue is synthetic, no proof of unlocking hidden iOS voices",
+    "Root font enlargement is not physical Safari pinch zoom",
+    "No deploy, native bridge or real learner data touched"
+  ],
+  "sources": [
+    "https://bugs.webkit.org/show_bug.cgi?id=290497",
+    "https://firefox-source-docs.mozilla.org/overview/ios.html",
+    "https://chromium.googlesource.com/chromium/src/ios/+/ff9c4a4297916848552f480d2dd739be7ae05096/web/",
+    "https://developer.mozilla.org/en-US/docs/Glossary/Microsoft_Edge",
+    "https://developer.apple.com/documentation/avfaudio/avspeechsynthesisvoicequality",
+    "https://support.apple.com/en-ie/guide/iphone/iph96b214f0/ios"
+  ]
+}

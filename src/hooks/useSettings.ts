@@ -3,6 +3,7 @@
 import { useCallback, useContext, useEffect, useState } from 'react';
 import type { TTSSettings, Voice } from '@/types';
 import { SettingsContext } from '@/components/SettingsProvider';
+import { watchDeviceVoices } from '@/lib/browser-voice-events';
 
 // Normal learning screens read preferences without downloading voice catalogues.
 export function useSettings(options: { voices?: boolean } = {}) {
@@ -31,6 +32,10 @@ export function useSettings(options: { voices?: boolean } = {}) {
     void load();
     return () => { active = false; };
   }, [options.voices, loading, provider, elevenLabsApiKey, murfApiKey, refresh]);
+  useEffect(() => {
+    if (!options.voices || loading || provider !== 'browser') return;
+    return watchDeviceVoices(window.speechSynthesis, document, () => setRefresh(value => value + 1));
+  }, [options.voices, loading, provider]);
   const updateTTSSettings = useCallback((patch: Partial<TTSSettings>) =>
     updateSettings({ tts: patch }), [updateSettings]);
   return { settings, loading, updateSettings, updateTTSSettings, voices, loadingVoices,

@@ -1,0 +1,37 @@
+{
+  "date": "2026-10-17",
+  "head": "35a9408050856fe5f8a919b2b0a0257b7a23c28c",
+  "runtime": "Node 24.14.1 / npm 11.11.0",
+  "fixture": "fake-indexeddb isolated synthetic articles/activity; mocked cloud fetch",
+  "files": {
+    "src/lib/cloud/news-retention.ts": "3563d9dae7cbd02d86dffce2bd0007ad2efc1650df4c8d720a3717027b87df7c",
+    "src/lib/cloud/resource-count.ts": "244bf9daa3d5eb8a0df3eeecc65281dda0e48623abaa03c015528c8faa3abab2",
+    "src/lib/cloud/database.ts": "d6d8e7ca3541b8f3209c0067b203dbe8a8cf46818918ceecb0bbdea32abd7570",
+    "src/lib/cloud/storage.ts": "51ffba04efc692bd0fb9afbe636f3c2b3d0c741d5f022d15bb817136608e1864",
+    "src/lib/cloud/sync.ts": "4577d9759d2b81f18cbf6be299ef2d800732656dfa458c96d4aa85ee7eefda65",
+    "src/components/reading/NewsLearningReader.tsx": "e66fb7a7a65a0626534358ae49a0919dedfa00cc08c37d49c47b2b66ffcf12df",
+    "src/components/cloud/CloudProvider.tsx": "0bdb5bb930dffbc463cfbf78a8c4b101ba13187a5dc100b9a9b5d300bcce2892",
+    "src/components/cloud/AccountSettings.tsx": "3b4ccd5c04d90b3569cce7b3e78099e04a1404fe0ae7678f7554c35f42eaa0ae",
+    "src/services/storage.ts": "ffa1531bcfe9d49c23210d2b596a23b42825c0e76597e2ddb14ef8d167ed46ac",
+    "src/lib/cloud/types.ts": "d7b106027dd62d2fa4245bb1dea2d680657959358332ffefbea3445408945426",
+    "tests/news-retention.test.ts": "5dad6e327b893d7cfb29be69afbb2cf26794002dc8e815119217bd6bd9a9f91e",
+    "tests/resource-count.test.ts": "1bfca38a3d6732f5bbf57e2d6e29901966adb0cf7a8fd9a60a79d86911b48c88",
+    "tests/cloud-storage.test.ts": "f92901750994707ea18f1a06c18bab7bfe03d4a0ecf077bb80b8a28abfafda93",
+    "tests/cloud-sync.test.ts": "f7bd99dc5768aa8d6b4428618228704e959b7053ab18925dda3ce68c2c86faef",
+    "package-lock.json": "c36d664581b2429ee9a2b348f193bb0f4e2e7da1247328919364c8110e41f114"
+  },
+  "checks": {
+    "tsx --test tests/resource-count.test.ts tests/news-retention.test.ts tests/cloud-storage.test.ts tests/cloud-sync.test.ts": "28 passed, 0 failed",
+    "npm run typecheck": "pass",
+    "npm run check:docs": "pass (6 workflow tests)",
+    "eslint changed cloud source and new tests": "pass",
+    "git diff --check": "pass"
+  },
+  "red": "Before fix: retention regressions failed (51/52 > 50 and missing atomic eviction failure); initial runtime Node23.11.0. One count-test failure was an impossible duplicate-identity fixture, corrected.",
+  "limits": [
+    "No live account database inspected or modified",
+    "No live Supabase/device/browser acceptance",
+    "No deployment; local branch only"
+  ],
+  "logs": ".local/news-retention-50/"
+}

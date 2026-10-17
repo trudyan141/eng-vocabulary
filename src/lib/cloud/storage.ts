@@ -1,4 +1,5 @@
 import {notifyLocalCommit} from './notifications';
+import {pruneSavedNews} from './news-retention';
 import type {IDBPDatabase} from 'idb';
 import type {VocabularyDB} from '@/services/storage';
 import {getRawDB} from '@/services/storage';
@@ -31,7 +32,7 @@ export function initializeCloudStorage(db:IDBPDatabase<VocabularyDB>):Promise<vo
   for(const [key,text] of Object.entries(local)){let value:unknown;try{value=JSON.parse(text)}catch{value={legacyRaw:text}}await tx.objectStore('cloudEntities').put({id:entityId(scope,'local',key),scope,kind:'local',key,value,revision:0,deleted:false,localVersion:1,updatedAt:Date.now()})}
   await tx.objectStore('cloudMeta').put({id:marker,value:true});await tx.done;
  }
- await reloadProjection(db);ready=true;
+ await pruneSavedNews(db,scope);await reloadProjection(db);ready=true;
  })().catch(e=>{initialized=null;throw e});return initialized;
 }
 export async function reloadProjection(db?:IDBPDatabase<VocabularyDB>){const raw=db||await getRawDB();const rows=await raw.getAllFromIndex('cloudEntities','by-scope-kind',[currentScope(),'local']);const edits=new Map<string,string|undefined>();for(const key of new Set([...cache.keys(),...committed.keys()]))if(cache.get(key)!==committed.get(key))edits.set(key,cache.get(key));const oldVersions=new Map(versions);cache=new Map(rows.filter(r=>!r.deleted).map(r=>[r.key,JSON.stringify(r.value)]));committed=new Map(cache);versions=new Map(rows.map(r=>[r.key,r.localVersion]));for(const [key,value] of edits){if(value===undefined)cache.delete(key);else cache.set(key,value);versions.set(key,oldVersions.get(key)||0)}}
