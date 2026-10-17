@@ -3,6 +3,7 @@ import {useStudyActivity} from '@/hooks/useStudyActivity';
 import { learningStorage } from '@/lib/cloud/storage';
 
 import Switch from '@/components/ui/Switch';
+import CaptureReview, { CaptureStatus } from '@/components/speaking/CaptureReview';
 import { useCallback, useEffect, useEffectEvent, useRef, useState, useLayoutEffect, useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -65,7 +66,7 @@ export default function SpeakingWorkspace() {
     const controllers = useRef(new Map<string, AbortController>()), audioRun = useRef(0), mounted = useRef(true);
     const entrySpeech = useRef<{ id: string; operation: number } | null>(null);
     const draftCallback = useCallback((text: string, raw: string, caret: number) => { speechCaret.current = caret; original.current = raw; setSource('speech'); update(s => ({ ...s, learning: { ...s.learning, questions: s.learning.questions.map(q => q.id === s.learning.currentQuestionId ? { ...q, draft: text, draftOriginal: raw, draftSource: 'speech' } : q) } })); }, [update]);
-    const capture = useSpeakingCapture(draftCallback);
+    const capture = useSpeakingCapture(draftCallback, answerRef);
     const captureStop = capture.stop;
     const stopAudio = useCallback(() => { audioRun.current++; stopCurrentAudio(); }, []);
     const cancel = useCallback(() => {
@@ -147,6 +148,8 @@ export default function SpeakingWorkspace() {
         return () => observer.disconnect();
     }, [captureStop, stopAudio]);
     const activeSessionId = session?.id;
+    const captureClear = capture.clear, activeQuestionId = session?.learning.currentQuestionId;
+    useEffect(() => { captureClear(); }, [activeSessionId, activeQuestionId, captureClear]);
     useEffect(() => {
         if (activeSessionId)
             window.dispatchEvent(new Event('resize'));
@@ -265,7 +268,7 @@ export default function SpeakingWorkspace() {
     };
     const payload = (s: SpeakingSession, a?: SpeakingAttempt) => ({ speakingType: s.speakingType, mode: s.mode, targetLevel: s.targetLevel,
         replyTo: ((a ? s.messages.slice(0, s.messages.findIndex(m => m.id === a.id)) : s.messages).filter(m => m.role === 'ai').at(-1)?.content || (a ? s.learning.questions.find(q => q.id === a.questionId)!.text : currentQuestion(s).text)), question: a ? s.learning.questions.find(q => q.id === a.questionId)!.text : currentQuestion(s).text, answer: a?.text || '', scenario: s.scenario, completedObjectiveIds:s.completedObjectiveIds,
-        history: s.messages.slice(-8).map(m => ({ role: m.role, content: m.content })) });
+        source: a?.source || 'typed', transcriptEdited: !!a && a.source === 'speech' && a.text !== a.originalText, history: (a ? s.messages.slice(0, Math.max(0, s.messages.findIndex(m => m.id === a.id))) : s.messages).slice(-8).map(m => ({ role: m.role, content: m.content })) });
     const runAssessment = async (attempt: SpeakingAttempt) => {
         const s = current.current;
         if (!s || s.id !== attempt.sessionId)
@@ -347,43 +350,40 @@ export default function SpeakingWorkspace() {
         }
     };
     const submit = async () => {
+        const initial = current.current;
+        if (!initial || busy || sending.current || initial.isCompleted || capture.phase === 'preparing') return;
+        if (!currentQuestion(initial).draft.trim() && !capture.active) return;
+        sending.current = true; setBusy(true); setError('');
+        const token = operation.current, questionId = currentQuestion(initial).id, wasActive = capture.active;
+        const finalized = await capture.finish();
         const s = current.current;
-        if (!s || busy || sending.current || s.isCompleted)
-            return;
+        if (token !== operation.current || !s || s.id !== initial.id || currentQuestion(s).id !== questionId) return;
         const text = currentQuestion(s).draft.trim();
-        if (!text)
-            return;
-        captureStop();
+        if (!text || wasActive && (finalized.phase !== 'ready' || !!finalized.rawText && (finalized.report?.recognition !== 'final' || finalized.report?.prefixRevised))) {
+            setError(text ? 'Bản chữ chưa chốt chắc chắn. Kiểm tra lại rồi bấm Gửi để xác nhận.' : 'Chưa có bản chữ. Nghe lại hoặc nhập câu trả lời trước khi gửi.');
+            sending.current = false; setBusy(false); return;
+        }
         stopAudio();
-        setError('');
         if (isEndConversationCommand(text)) {
             update(v => ({...v,learning:{...v.learning,questions:v.learning.questions.map(q=>q.id===v.learning.currentQuestionId?{...q,draft:''}:q)}}));
-            finishSession(); return;
+            sending.current = false; setBusy(false); finishSession(); return;
         }
-        sending.current = true;
-        setBusy(true);
-        const token = operation.current;
         const q = currentQuestion(s);
         update(v => addAttempt(v, text, q.draftSource || source, q.draftOriginal || text));
-        setSource('typed');
-        original.current = '';
+        setSource('typed'); original.current = '';
         const a = current.current!.learning.attempts.at(-1)!;
         if (!await persist()) {
             setError('Chưa lưu được câu trả lời. Giữ trang này, kiểm tra lưu trữ rồi thử lưu lại.');
             update(v => patchAttempt(v, a.id, { replyStatus: 'unavailable' }));
-            sending.current = false;
-            setBusy(false);
-            return;
+            sending.current = false; setBusy(false); return;
         }
-        if (token !== operation.current || current.current?.id !== s.id)
-            return;
+        if (token !== operation.current || current.current?.id !== s.id) return;
         void reply(a);
     };
-    // Opt-in auto-send is local to this lesson and is cancelled by every navigation/audio action.
+    // Auto-send stays opt-in. A stopped text stream alone is not evidence of acoustic silence.
     useEffect(() => {
-        if (!autoSend || !capture.listening || !session || !currentQuestion(session).draft.trim())
-            return;
-        const timer = setTimeout(() => { captureStop(); void submit(); }, Math.max(2000, settings.roleplay?.silenceDuration || 2000));
+        if (!autoSend || capture.phase !== 'ready' || capture.report?.recognition !== 'final' || capture.report.prefixRevised || !!capture.error || !session || !currentQuestion(session).draft.trim()) return;
+        const timer = setTimeout(() => { void submit(); }, Math.max(2000, settings.roleplay?.silenceDuration || 2000));
         return () => clearTimeout(timer);
     });
     const hints = async () => {
@@ -530,15 +530,15 @@ export default function SpeakingWorkspace() {
                     }
                 }}/></div>
         {hintBusy && <span className="sp-hint-loading" role="status">Đang lấy gợi ý…</span>}
-        {(capture.status || !capture.supported) && <p role="status" className="sp-capture-status sp-note">{capture.supported ? capture.status : 'Trình duyệt chưa hỗ trợ nhận giọng nói. Hãy nhập câu trả lời.'}</p>}
-        <div className="sp-send-actions"><button data-intent="secondary" className="record-control" data-recording={capture.listening} aria-label={capture.listening ? 'Dừng mic' : 'Nói bằng mic'} title={capture.listening ? 'Dừng mic' : 'Nói bằng mic'} disabled={!capture.supported || busy} aria-pressed={capture.listening} onClick={() => {
+        <CaptureStatus {...capture} className="sp-capture-status"/>
+        <div className="sp-composer-tools"><CaptureReview audio={capture.audio} report={capture.report} rawText={capture.rawText} text={question!.draft} phase={capture.phase} processing={capture.processing} setProcessing={capture.setProcessing}/></div><div className="sp-send-actions"><button data-intent="secondary" className="record-control" data-recording={capture.listening} aria-label={capture.listening ? 'Dừng mic' : 'Nói bằng mic'} title={capture.listening ? 'Dừng mic' : 'Nói bằng mic'} disabled={!capture.supported || busy || capture.phase === 'preparing' || capture.finalizing} aria-pressed={capture.listening} onClick={() => {
                     stopAudio();
                     if (capture.listening)
-                        capture.stop(true);
+                        void capture.finish(true);
                     else
                         void capture.start(question!.draft, answerRef.current?.selectionStart ?? question!.draft.length, answerRef.current?.selectionEnd ?? question!.draft.length);
-                }}>{capture.listening ? <Square size={20}/> : <Mic size={20}/>}</button><button data-intent={busy?"warning":"primary"} className="sp-primary" aria-label={busy?"Hủy phản hồi":"Send response"} title={busy?"Hủy phản hồi":"Gửi câu trả lời"} disabled={!busy&&(!question!.draft.trim()||saveState==='conflict')} onClick={()=>busy?cancel():void submit()}>{busy?<Square size={19}/>:<Send size={19}/>}<span>{busy?'Hủy phản hồi':'Gửi'}</span></button></div>
-        {settings.roleplay?.autoSubmit && <div className="sp-note"><Switch label="Tự gửi sau im lặng trong buổi này" checked={autoSend} onCheckedChange={setAutoSend}>Tự gửi sau im lặng (tối thiểu 2 giây)</Switch></div>}
+                }}>{capture.listening ? <Square size={20}/> : <Mic size={20}/>}</button><button data-intent={busy?"warning":"primary"} className="sp-primary" aria-label={busy?"Hủy phản hồi":"Send response"} title={busy?"Hủy phản hồi":"Gửi câu trả lời"} disabled={!busy&&((!question!.draft.trim()&&!capture.active)||capture.phase==='preparing'||saveState==='conflict')} onClick={()=>busy?cancel():void submit()}>{busy?<Square size={19}/>:<Send size={19}/>}<span>{busy?'Hủy phản hồi':'Gửi'}</span></button></div>
+        {settings.roleplay?.autoSubmit && <div className="sp-note"><Switch label="Tự gửi sau khi trình duyệt chốt lời nói trong buổi này" checked={autoSend} onCheckedChange={setAutoSend}>Tự gửi khi trình duyệt kết thúc lượt nói</Switch></div>}
       </div>}
 
     </section>}

@@ -1,0 +1,236 @@
+{
+  "id": "speaking-recognition-stages-1-3-local",
+  "status": "implemented-local-ready-for-user-test",
+  "date": "2026-10-18",
+  "head": "f499005e598748a4beed4b4e8cf43a18797cb2d5",
+  "branch": "plan/speaking-recognition-accuracy-2026-10-17",
+  "scope": [
+    "shared capture/finalization/cancellation/caret",
+    "native bounded signal measurements and local review",
+    "current-turn and task-specific text feedback with existing models"
+  ],
+  "unchanged": [
+    "package dependencies and lock",
+    "database version/schema",
+    "selected models/providers",
+    "end-only chat grading and call frequency"
+  ],
+  "inputs": {
+    "runtime": {
+      "node": "24.14.1",
+      "npm": "11.11.0",
+      "browser": "Google Chrome 155.0.8059.84",
+      "browserKind": "headless Chrome; mobile viewport is emulation"
+    },
+    "build": {
+      "id": "JGjkw5DZdoqcJzkZ7DKVr",
+      "mode": "Next16.1.1 production webpack",
+      "dist": ".next-speaking-capture",
+      "log": ".local/speaking-recognition-accuracy/build-viewport.log",
+      "note": "Next generated types includes removed after build; final clean tsconfig typecheck passed."
+    },
+    "sourceTreeSha256": "48296f43a3181ad2e1ebba145a4a5beffd831385cc1017d00b2eef80663927bb",
+    "files": {
+      "next.config.ts": "53f563c6952387419e586b758d7c36a26af9683d8f6df6886a21707845998bbd",
+      "package-lock.json": "31a0e48f79899979612ee55a069caa38e2ec06965d02ca0921c85ebb67f3bb8e",
+      "package.json": "47f052b63d083084df9db443c7f5440e4a75dc802946a89d05ab487ec6dea504",
+      "playwright.config.ts": "7000274b5ed449a7f83c8c3a00a72ca6d2df376df101d4b05451b2a507c3998f",
+      "src/app/api/skills/exercise/route.ts": "881750cd1b864c517bd7dc077b3d111b9cd4bb9b482b4682883784c886c972eb",
+      "src/app/api/speaking-coach/route.ts": "ac7f4936f51aabe2612c7d099c2cbaa4a182065a8c0adfd9689a83b3141948c1",
+      "src/app/globals.css": "ab0be03dd437ecbaab808baea5e66cf54a080ee5b8d340a12eda5585a193395e",
+      "src/components/roleplay/SpeakingFeedback.tsx": "bae2484fdb5546cd9aac86e484c6047c618fbe569689994cc7c2978aa9e95494",
+      "src/components/roleplay/SpeakingWorkspace.tsx": "296f48ff57c4574835fa5c1d4be7488ff7f36f78e8dfd2082bbfa71040269058",
+      "src/components/roleplay/speaking-workspace.css": "246ebc51078ede8dece450612ebaf1a746b9dc724199752526fed8a51227bf75",
+      "src/components/shadowing/ShadowLessonView.tsx": "c34e5cf8c2246c0c5414159e993e9cbb30419f6c8a8e7436a8e468bfc9689743",
+      "src/components/skills/DiagnosticUI.tsx": "a2f0aba29e76dbc06776e287566cd18858c19c9a65aa30e94f7255298d7d9467",
+      "src/components/skills/ExerciseRunner.tsx": "63220b1b3e9ce5e504a50643c6f89099f1df6ac095889318bc8f2925ae6865b7",
+      "src/components/speaking/CaptureReview.tsx": "9bbaa9a95fb4f88ab6f314fb8d1d9b09d9951b3a80c20310b97d8df69dc0ba34",
+      "src/components/speaking/IPAPracticeModal.tsx": "87448eb9a3de0cafc1f3c68b9924347410b48c9df5c9f75505196bdf33b8af25",
+      "src/components/speaking/capture-review.css": "0abb459dab9742c0e92a62f886da05e31e4ab3b202c912387c6dc5c523f6a263",
+      "src/components/ui/IconAction.tsx": "6063622eee39d6054942a33f15cb43646a71f97faed0a27b3c82835716c475a3",
+      "src/components/ui/Popup.tsx": "705b72781a5d2c0c47fc16145f29f167204333361431763c78113dc10fad72dd",
+      "src/components/ui/Switch.tsx": "95b690081f8204fa6dce2ae0ee9429d130a78a8232ddd674a62cfd22d6eff882",
+      "src/components/ui/popup.css": "12e75e28462827c6ba155618d01273f092ee09a98fe1acc71880b2e4d24ec771",
+      "src/hooks/useDialogFocus.ts": "d0350f5f204f9c766845f2788fff79d2b09091364a4773154545bceac845cc1d",
+      "src/hooks/useMicrophoneCapture.ts": "638aab61122b952123ed0d057e109238a99f9e58434a39dac942a0e85f933f73",
+      "src/hooks/usePracticeRecording.ts": "97cf5b3093bb1f13475ec6cf850de70beeba8d580965ab761bc53b4a7bae5a3d",
+      "src/hooks/useSpeakingCapture.ts": "0d41bcb47b5da3ce2671545e5d709a8c3d1625629a88e7fa7dbfbcc45fda2798",
+      "src/lib/capture-quality.ts": "57cbf07570653fb5886a56aa575868728076f17dc0c0bc9c818ecbd041576cbd",
+      "src/lib/ipa-word-match.ts": "8cf92d499dee4c6c5172577aae59ecd084458c39ba961f95056a33dfe46597ca",
+      "src/lib/microphone-recording.ts": "dbece0c83c17f0befa58a2351bee8d2071362c1912d3710fd3c34f95940322e6",
+      "src/lib/shadowing/audio-controller.ts": "fdf3fd768d21f8295b1a0751ac7ce6d66df7e03e1422bfbb9729fc8e82dab454",
+      "src/lib/speaking-dictation.ts": "50e787783a0d11b7d701947268f39d7c228280dfb72a0f75cffe12f954cecaf9",
+      "src/lib/speech-capture.ts": "afc374ef22ed356ef3c4b7c9d4cc1ee6a6d4e75741d3ee67bd26281c232c6958",
+      "tests/button-intents.test.ts": "0dac35336c4680d12273c28ebd130cdc33152e7b079c0cfdf6aff475cdaacd55",
+      "tests/e2e/capture-stages.spec.ts": "56d12e4a835821bc3aced1119df34ad00fc744145a6c89736f5c970f6690e51b",
+      "tests/e2e/edge-audio-fixture.ts": "3875689c5b91aea816f87a4e333af713b358e0a9616a9afe18dbf77ec60a2356",
+      "tests/e2e/recording-caret.spec.ts": "02a14bd104bee40f425916df3fb7af10cce8878f8d7f0ad6d0680aba925a3c62",
+      "tests/e2e/shadowing.spec.ts": "be00e4059f72da871cf48db3b3fa43ccf7141b29098cc825a10fc658758c1db5",
+      "tests/e2e/speaking-fixture.ts": "b991e12d138f8fe102c3f2d0f7c984ba8633019497dae9192cc28f2dedd9a4d3",
+      "tests/ipa-word-match.test.ts": "e5671f82c9313fe9e063eca76a34b8dad4edbd562166010cf7955e8f4b232069",
+      "tests/microphone-recording.test.ts": "3bd007ea8e61211b55b046c3028cca020daf11c713c024ada247ff3686552a76",
+      "tests/speaking-coach-api.test.ts": "dccc8177e10d3f3a1fc5f630c38ea89abe11b13def56327c1d5d2e7263f49a4b",
+      "tests/speech-capture.test.ts": "143e25ccc09f5e442f563f7129f8e3ac9e97419a06442805f7d13238ff065790",
+      "tsconfig.json": "5cb514c6f9893cdb419351563bfba533622d49a1eb7bb2103ef6b0b4d5f34a7e"
+    }
+  },
+  "checks": [
+    {
+      "command": "npm run check",
+      "phase": "integration checkpoint before final ASR-interruption/UI deltas",
+      "result": "pass",
+      "tests": 349,
+      "passed": 347,
+      "skipped": 2,
+      "log": ".local/speaking-recognition-accuracy/check-latest.log",
+      "reuseLimit": "Not a claim that the full command ran at final hashes; changed regions covered by final scoped checks below."
+    },
+    {
+      "command": "npx tsx --test tests/speech-capture.test.ts tests/microphone-recording.test.ts tests/ipa-word-match.test.ts tests/speaking-dictation.test.ts tests/speaking-coach-api.test.ts tests/button-intents.test.ts",
+      "result": "pass",
+      "passed": 26,
+      "log": ".local/speaking-recognition-accuracy/unit-accepted.log"
+    },
+    {
+      "command": "npm run typecheck",
+      "result": "pass",
+      "log": ".local/speaking-recognition-accuracy/typecheck-accepted.log"
+    },
+    {
+      "command": "npm run lint (integration) + npx eslint changed source/tests (incremental)",
+      "result": "pass",
+      "logs": [
+        ".local/speaking-recognition-accuracy/check-latest.log",
+        ".local/speaking-recognition-accuracy/lint-release.log",
+        ".local/speaking-recognition-accuracy/lint-ui-final.log",
+        ".local/speaking-recognition-accuracy/lint-handoff.log",
+        ".local/speaking-recognition-accuracy/lint-accepted.log"
+      ]
+    },
+    {
+      "command": "npm run check:css",
+      "result": "pass",
+      "rules": 1391,
+      "declarations": 5267,
+      "log": ".local/speaking-recognition-accuracy/css-accepted.log"
+    },
+    {
+      "command": "NEXT_DIST_DIR=.next-speaking-capture npm run build -- --webpack",
+      "result": "pass",
+      "log": ".local/speaking-recognition-accuracy/build-viewport.log"
+    },
+    {
+      "command": "E2E_BASE_URL=http://127.0.0.1:3137 npx playwright test tests/e2e/capture-stages.spec.ts tests/e2e/recording-caret.spec.ts tests/e2e/audio.spec.ts tests/e2e/shadowing.spec.ts tests/e2e/device-voice-diagnostics.spec.ts",
+      "result": "pass",
+      "passed": 56,
+      "failed": 0,
+      "log": ".local/speaking-recognition-accuracy/e2e-accepted.log",
+      "artifacts": ".local/speaking-recognition-accuracy/report-accepted",
+      "fixtures": "Isolated synthetic IndexedDB/browser ASR/mic/MediaRecorder; selected API responses mocked. Capture-stage replay uses valid synthetic 5sec silent PCM, not actual recording codec/timeline. Shadow analyser fixture provides known signal, not human speech."
+    },
+    {
+      "command": "npm run check:docs",
+      "result": "pass",
+      "log": ".local/speaking-recognition-accuracy/docs-accepted.log"
+    },
+    {
+      "command": "git diff HEAD --check; git check-ignore .local/... .next-speaking-capture/...",
+      "result": "pass"
+    },
+    {
+      "command": "impeccable detect --json changed UI targets (once)",
+      "result": "2 existing warnings",
+      "log": ".local/speaking-recognition-accuracy/design-detect.json",
+      "details": "Two border-left accent rules already existed in speaking-workspace.css at baseline HEAD; not introduced or changed here. No new design warnings in new capture/IPA UI. Shared viewport adjustment subsequently verified by production UI tests."
+    }
+  ],
+  "regressions": {
+    "baselineCaptureAudit": "docs/work/speaking-recognition-accuracy/evidence/capture-audit.json",
+    "redLogs": [
+      ".local/speaking-recognition-accuracy/baseline-regression.log",
+      ".local/speaking-recognition-accuracy/feedback-red.log",
+      ".local/speaking-recognition-accuracy/service-error-red.log"
+    ],
+    "resolved": [
+      "late ASR finals discarded on normal Stop",
+      "revised prefix loses new suffix after caret move",
+      "send/check/submit takes stale pre-final snapshot",
+      "ASR service interruption mislabeled as final",
+      "recorder inactive before queued final bytes",
+      "review trigger overlaps composer at320px zoom200",
+      "native Popup exceeds visible mobile viewport at zoom200"
+    ],
+    "testFixtureCorrections": [
+      "assessment canonical cloudEntities envelope",
+      "IPA exact sit button instead of visit",
+      "Shadow fake stream analyser supplies synthetic signal; browser codec/physical evidence still unverified"
+    ]
+  },
+  "visualAcceptance": {
+    "widths": [
+      320,
+      390,
+      430,
+      768,
+      1280
+    ],
+    "palettes": [
+      "sunshine",
+      "sakura",
+      "mint",
+      "night"
+    ],
+    "zoom": [
+      1,
+      2
+    ],
+    "states": [
+      "preparing",
+      "recording",
+      "finalizing",
+      "ready",
+      "permission-denied",
+      "no-ASR",
+      "timeout",
+      "ASR-network-error",
+      "long-draft",
+      "nested-popup",
+      "keyboard-viewport-height420"
+    ],
+    "focus": "Escape closes top Popup and restores trigger; controls scroll/hit tested",
+    "screenshots": [
+      ".local/speaking-recognition-accuracy/review-390-mobile.png",
+      ".local/speaking-recognition-accuracy/review-1280-desktop.png",
+      ".local/speaking-recognition-accuracy/ipa-review-mobile.png",
+      ".local/speaking-recognition-accuracy/ipa-review-desktop.png",
+      ".local/speaking-recognition-accuracy/skills-review-mobile.png",
+      ".local/speaking-recognition-accuracy/keyboard-review-mobile.png",
+      ".local/speaking-recognition-accuracy/long-timeout-mobile.png"
+    ]
+  },
+  "preview": {
+    "url": "http://127.0.0.1:3137/speaking/roleplay",
+    "log": ".local/speaking-recognition-accuracy/preview-viewport.log",
+    "leftRunningForUser": true,
+    "buildId": "JGjkw5DZdoqcJzkZ7DKVr",
+    "note": "Loopback only; a physical phone needs an existing secure-context URL. Different origin/port has separate local storage."
+  },
+  "limits": [
+    "No physical microphone, Safari/iPhone or Android test; no measured recognition accuracy improvement.",
+    "No actual codec compatibility, CPU/RAM/heat/crash/PWA proof on mobile.",
+    "No live Gemini grading quality or phoneme/fluency calibration; API/E2E are synthetic.",
+    "Signals are not speech/source detection; audio may include noise or model playback.",
+    "Browser ASR may use independent vendor streams/services; local constraints do not guarantee ASR preprocessing.",
+    "No new model/runtime/WASM AI/dependency/provider, paid plan switch, automatic extra grading call, DB reset or migration. Stage4+ deferred.",
+    "Existing external Git staging preserved; no commit/push/deploy/merge/reset."
+  ],
+  "artifactSha256": {
+    ".local/speaking-recognition-accuracy/unit-accepted.log": "6e90177e29356726842ad09f8f50076e60b8b4b25c439ae0cc64a4c5b06dae8f",
+    ".local/speaking-recognition-accuracy/typecheck-accepted.log": "571845314a098627e7779470f4e1fcc65033506a82e9999ece180f71763d5e27",
+    ".local/speaking-recognition-accuracy/lint-accepted.log": "5949490ca7140eee98f5218c501f62bbe3500a0dfaeb486750016ded81a6f157",
+    ".local/speaking-recognition-accuracy/css-accepted.log": "a4fa98072bf899404992490d262785f3c63a35e87ff3f932df20b437e1589f70",
+    ".local/speaking-recognition-accuracy/build-viewport.log": "e8d9a65a4d25955c602f4d9893160e672dac9879cb9e17d6e7800603f60c24a5",
+    ".local/speaking-recognition-accuracy/e2e-accepted.log": "8cee49838aef8ab4aeae1938e47916fab5714d91d6727a859ca3aaa7b8b55e2a",
+    ".local/speaking-recognition-accuracy/docs-accepted.log": "8c34b5729918e703fe06cbb90b0d1fe3d8134f1faf9a421eed8dc8ef5e925b09"
+  }
+}

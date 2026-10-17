@@ -42,3 +42,16 @@ test('selected model translates quoted questions, rejects source echoes and perm
 test('one-step practice upgrades preserve a separate complexity label and malformed jumps fail',async()=>{
  const old=globalThis.fetch,result=feedback();globalThis.fetch=async()=>Response.json({candidates:[{content:{parts:[{text:JSON.stringify(result)}]}}]});try{let response=await POST(request('feedback'));assert.equal(response.status,200);const f=(await response.json()).feedback;assert.equal(f.upgrade.toLevel,'A2');assert.equal(f.estimatedCEFR,undefined);result.upgrade.toLevel='C1';response=await POST(request('feedback'));assert.equal(response.status,422)}finally{globalThis.fetch=old}
 });
+
+test('feedback grades the current AI turn and treats edited ASR as confirmed text, not acoustic evidence', async () => {
+ const old=globalThis.fetch; let prompt=''; let calls=0;
+ const result=feedback();result.criteria=result.criteria.map(c=>({...c,evidence:'Water'}));
+ globalThis.fetch=async(_,i)=>{calls++;prompt=JSON.parse(String(i?.body)).contents[0].parts[0].text;return Response.json({candidates:[{content:{parts:[{text:JSON.stringify(result)}]}}]})};
+ try{
+  const r=await POST(request('feedback',{speakingType:'roleplay',question:'Order a restaurant meal',replyTo:'What would you like to drink?',answer:'Water, please.',source:'speech',transcriptEdited:true}));
+  assert.equal(r.status,200);assert.equal(calls,1);
+  assert.match(prompt,/"assessmentQuestion":"What would you like to drink\?"/);
+  assert.match(prompt,/recognition errors/);assert.match(prompt,/confirmed text/);
+  assert.equal((await r.json()).feedback.acoustic.score,null);
+ }finally{globalThis.fetch=old}
+});

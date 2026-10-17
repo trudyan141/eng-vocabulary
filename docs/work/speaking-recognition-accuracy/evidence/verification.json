@@ -1,0 +1,82 @@
+{
+  "task": "speaking-recognition-accuracy",
+  "head": "f499005e598748a4beed4b4e8cf43a18797cb2d5",
+  "branch": "plan/speaking-recognition-accuracy-2026-10-17",
+  "change_scope": "Documentation/research only; application source unchanged.",
+  "source_sha256": {
+    "src/hooks/useSpeakingCapture.ts": "131360e680a8bf612915de4aca902b636eda7740726fbd9bddd1c056d4e9a12e",
+    "src/hooks/usePracticeRecording.ts": "db7e2f68ed69ca29b40277de0025597a5e6d8e495da93663f1517fa70b67ddc3",
+    "src/hooks/useSpeechInput.ts": "80287409bda5ff4eb274a83acc85b0fe8bacb4e80069699bcb5525c79e1deee2",
+    "src/components/roleplay/SpeakingWorkspace.tsx": "0d866f08974ca92d63d0fe6e3f5550b25f884ad7e243d24e3fe62ab7c9a99c69",
+    "src/components/speaking/IPAPracticeModal.tsx": "3dded3f6639b31311caade08b6e353cdaa18c1052836356812f890afbfceeaee",
+    "src/components/skills/DiagnosticUI.tsx": "b14adbc5a2d130d525a31b44769fe4d7a4f7a7f3edbcf1e39c5a6b6bef7022c2",
+    "src/components/skills/ExerciseRunner.tsx": "21162826263ce93cb50340830d0ceddeabda409c1bce9059f511cf68a0d68cd3",
+    "src/lib/speaking-dictation.ts": "a8330970a7145d4b1506aabe819b1ca814d26787ac8398c318ba905eaf2c0848",
+    "src/lib/speaking-learning.ts": "2a1f634bdb1b3d16c4e2bc0324aff026c72af873021c1c18eef88177751322a6",
+    "src/lib/speaking-audio-assessment.ts": "e6786d506601377de3b04e2e02e8e274a83e2d9d7a68b4a663aab01aacb4bf64",
+    "src/lib/shadowing/audio-controller.ts": "ad3a907f085383c0421e2687197dab7818ad38f6c92e8e62badfc17552a6c969",
+    "src/lib/shadowing/audio-assessment.ts": "be2dd7d1698485417eeafa450defb420ba09bcddf8af20f2ff5afa51a0d45d19",
+    "src/app/api/speaking-coach/route.ts": "118d52bd1e9234c7e1c5bb8498a6902bd46cadd0df818070f64ce3adc64f8e9b",
+    "src/app/api/shadowing/assess/route.ts": "e5a6c9d0fda3166bc05b00e866bb5d2d4ca43bea9c71b947926c30e61c91a7e2",
+    "src/app/api/skills/exercise/route.ts": "0feba524e342e6a776dd46db530f3c4fd62335e08b9da2e08395deec8f2a1c54",
+    "src/app/api/skills/assess/route.ts": "820de277193bc87022b42b8cd3c3bd017d28e43668dcebd14134bf216e50869e",
+    "docs/features/speaking.md": "1f567cde62034ad7e6b3822e2cb415779a81eb63ef0cc3b1bd9008717eb41f60",
+    "docs/data-and-storage.md": "a7377c7304e86be30506fbba997ff747b20defd396ef6bf68eb35147edee8fb9",
+    "docs/work/speaking-recognition-accuracy/plan.md": "d958e62e99341991a988588ecb68d3f92db097da5e2903c5cb2617d6f7abd9ad",
+    "docs/work/speaking-recognition-accuracy/findings.md": "e8dc7d5121e8c3775b59e8015762deacde4a0d0212d89e6067977ac82ad54e6f",
+    "docs/work/speaking-recognition-accuracy/evidence/research.json": "d70bd7600a7536afd2f45253d15c942a94f6b682f64c50b95dcf34fc276004db",
+    "docs/work/speaking-recognition-accuracy/evidence/capture-audit.json": "78369be65cb6309fe67e2442e4e74f963e3165f85bc70ca4968fbbcd7edf4978",
+    "docs/README.md": "368b9138244f4f12219fffdd51414c054b28b2108abae9c77b5f1d5df5dfa12d",
+    ".local/speaking-recognition-accuracy/audit.cjs": "7dfa9246ee0cdf326b618ac21ffd6a4e974b21cdeea46ce06270b0748ff9377d",
+    "docs/work/speaking-recognition-accuracy/progress.md": "de49231a6d4409b02372b7336dbe3218ab2b0151631064ae7a7b950ca736c399"
+  },
+  "checks": {
+    "synthetic_capture_audit": {
+      "exit_code": 0,
+      "assertions": 2,
+      "runtime": "v24.14.1",
+      "command": "node .local/speaking-recognition-accuracy/audit.cjs",
+      "reuse_note": "Application source/helper and synthetic script hashes match; audit reused for documentation-only stage-scope revision."
+    },
+    "docs": {
+      "command": "npm run check:docs",
+      "exit_code": 0,
+      "active_docs": 256,
+      "workflow_errors": 0,
+      "workflow_tests_passed": 6,
+      "workflow_tests_failed": 0,
+      "log": ".local/speaking-recognition-accuracy/check-docs-stages-1-3.log",
+      "log_sha256": "ccd1fdd91399ce9674eee876efe76b8db6511d67bf5d83313e20cd8502f8f648"
+    },
+    "hygiene": {
+      "git_diff_check": 0,
+      "application_source_and_package_diff": 0,
+      "main_unchanged": true,
+      "task_json_parsing": "passed",
+      "new_files_whitespace": "passed",
+      "audit_and_logs_ignored": true
+    },
+    "mobile_resource_review": {
+      "model_binary_downloaded": false,
+      "runtime_or_dependency_installed": false,
+      "kind": "Public asset metadata and official docs only",
+      "device_memory_or_crash_tested": false
+    },
+    "plan_scope_review": {
+      "required_policy_assertions": 4,
+      "passed": 4,
+      "implementation_changed": false,
+      "new_model_installed_or_executed": false
+    }
+  },
+  "limits": [
+    "No physical microphone, live-provider, model inference, latency, accuracy or teacher calibration measured.",
+    "No model/dependency/skill installation, external publication, migration or user audio access."
+  ],
+  "runtime": {
+    "node": "v24.14.1",
+    "npm": "11.11.0",
+    "node_bin": "/Users/trunglk/.nvm/versions/node/v24.14.1/bin/node"
+  },
+  "user_preference": "Stages 1\u20133: existing code/tools/currently selected feedback models only, on mobile and desktop; stability, measure/iterate, task-specific feedback. No new models, runtimes or model benchmarks. Consider models from stage 4+ only after initial acceptance."
+}

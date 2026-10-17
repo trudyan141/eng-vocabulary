@@ -23,7 +23,8 @@ The order is declared once, before Tailwind import in globals.css. All authored 
 | src/components/listening/dictation/dictation-learning.css | Generated Dictation setup, sentence controls, hint/alignment, picker, summary and transcript workspace layout; source modifier only for shared lesson grid |
 | src/components/ui/LessonAudioPlayer.tsx + globals.css lesson-player rules | Shared visual lesson audio surface for Skills and Dictation; callers retain playback ownership |
 | src/app/reading/today-news/news-sources.css | News toolbar spacing, source items, selection and destructive source actions |
-| src/components/ui/popup.css | Shared native dialog popup for settings/tips, focus-safe overlay geometry and scrolling |
+| src/components/ui/popup.css | Shared native dialog popup for settings/tips, visible-viewport overlay geometry, zoom/keyboard bounds and scrolling |
+| src/components/speaking/capture-review.css | Shared local recording review/measurements/status and IPA practice content; shared Popup and Switch keep their owners |
 | src/components/reading/reading-learning.css | Reading setup selectors, learning views, shared ArticleReader typography custom properties, assistance/quiz/review surfaces |
 | src/components/manga/floating-pami.css | All floating Pami geometry, menus, bubbles and gestures; shared archive visibility state prevents history action occlusion |
 | src/components/feature-link.css | Illustrated feature links |

@@ -1,0 +1,11 @@
+{
+  "kind": "synthetic-hook-audit",
+  "runtime": "v24.14.1",
+  "cases": 2,
+  "passed": 2,
+  "findings": [
+    "Current stop uses abort and removes the result handler; a final arriving after stop cannot update the interim draft.",
+    "After reanchor, an ASR revision of the consumed prefix is discarded by the startsWith guard."
+  ],
+  "limits": "Actual hook transpiled with React and browser ports stubbed. Confirms these event sequences only; no physical mic, browser engine accuracy or production render measured."
+}

@@ -1,30 +1,9 @@
 'use client';
-import {recordingStartCue,recordingStopCue} from '@/services/recordingFeedback';
-import {useState,useRef,useCallback,useEffect,useLayoutEffect,type RefObject} from 'react';import {insertDictation} from '@/lib/speaking-dictation';import type {SpeechRecognition} from '@/components/roleplay/utils';
-/** Audio stays local; browser speech recognition may use the browser vendor's service. */
-export function usePracticeRecording(onTranscript:(text:string)=>void,inputRef?:RefObject<HTMLTextAreaElement|null>){
- const anchor=useRef({base:'',start:0,end:0,consumed:''}),heard=useRef(''),caret=useRef<number|null>(null);
- useLayoutEffect(()=>{if(caret.current!==null&&inputRef?.current){inputRef.current.setSelectionRange(caret.current,caret.current);caret.current=null}});
- const [recording,setRecording]=useState(false),[audio,setAudio]=useState<Blob|null>(null),[duration,setDuration]=useState(0),[error,setError]=useState('');
- const recorder=useRef<MediaRecorder|null>(null),recognition=useRef<SpeechRecognition|null>(null),stream=useRef<MediaStream|null>(null),chunks=useRef<Blob[]>([]),started=useRef(0),epoch=useRef(0),alive=useRef(true),deadline=useRef<ReturnType<typeof setTimeout>|null>(null),callback=useRef(onTranscript);
- useEffect(()=>{callback.current=onTranscript},[onTranscript]);
- const stop=useCallback((announce=false)=>{const wasActive=recorder.current?.state!=='inactive'&&!!recorder.current;epoch.current++;if(deadline.current)clearTimeout(deadline.current);if(recorder.current&&recorder.current.state!=='inactive')recorder.current.stop();stream.current?.getTracks().forEach(t=>t.stop());stream.current=null;recognition.current?.stop();recognition.current=null;if(alive.current){setRecording(false);if(wasActive&&started.current){setDuration(Math.min(600000,Math.max(0,performance.now()-started.current)));started.current=0} }if(announce&&wasActive)recordingStopCue()},[]);
- useEffect(()=>{alive.current=true;const hidden=()=>{if(document.hidden)stop()};const key=(e:KeyboardEvent)=>{if(e.key==='Escape')stop()};const stopOnSignal=()=>stop();window.addEventListener('learning-stop-audio',stopOnSignal);document.addEventListener('visibilitychange',hidden);document.addEventListener('keydown',key);return()=>{alive.current=false;stop();window.removeEventListener('learning-stop-audio',stopOnSignal);document.removeEventListener('visibilitychange',hidden);document.removeEventListener('keydown',key)}},[stop]);
- useEffect(()=>{
-  const reanchor=(e:Event)=>{const el=inputRef?.current;if(!el||e.target!==el||!recognition.current)return;if(e instanceof KeyboardEvent&&!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End'].includes(e.key))return;anchor.current={base:el.value,start:el.selectionStart,end:el.selectionEnd,consumed:heard.current}};
-  const edit=(e:Event)=>{if(e.target===inputRef?.current&&recognition.current)stop()};
-  document.addEventListener('pointerup',reanchor);document.addEventListener('keyup',reanchor);document.addEventListener('input',edit);
-  return()=>{document.removeEventListener('pointerup',reanchor);document.removeEventListener('keyup',reanchor);document.removeEventListener('input',edit)};
- },[inputRef,stop]);
- const start=useCallback(async()=>{
-  const el=inputRef?.current;const base=el?.value||'';anchor.current={base,start:el?.selectionStart??base.length,end:el?.selectionEnd??base.length,consumed:''};heard.current='';
-  const token=++epoch.current;setError('');setAudio(null);setDuration(0);
-  try{if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)throw new Error('Thiết bị chưa hỗ trợ ghi âm. Bạn vẫn có thể luyện bằng cách gõ.');const media=await navigator.mediaDevices.getUserMedia({audio:true});if(token!==epoch.current||!alive.current){media.getTracks().forEach(t=>t.stop());return}await recordingStartCue();if(token!==epoch.current||!alive.current){media.getTracks().forEach(t=>t.stop());return}stream.current=media;chunks.current=[];const rec=new MediaRecorder(media);recorder.current=rec;
-   rec.ondataavailable=e=>{if(e.data.size)chunks.current.push(e.data)};rec.onstop=()=>{if(alive.current&&recorder.current===rec){setAudio(new Blob(chunks.current,{type:rec.mimeType||'audio/webm'}));setRecording(false)}media.getTracks().forEach(t=>t.stop())};rec.onerror=()=>{if(alive.current)setError('Không ghi âm được. Chuyển sang gõ hoặc thử lại.');stop()};rec.start(500);started.current=performance.now();setRecording(true);
-   const API=window.SpeechRecognition||window.webkitSpeechRecognition;if(API){const recognitionInstance=new API();recognitionInstance.lang='en-US';recognitionInstance.continuous=true;recognitionInstance.interimResults=true;recognitionInstance.onresult=e=>{if(!alive.current||recognition.current!==recognitionInstance)return;heard.current=Array.from({length:e.results.length},(_,i)=>e.results[i][0].transcript).join(' ').trim();const a=anchor.current;if(a.consumed&&!heard.current.startsWith(a.consumed))return;const words=heard.current.slice(a.consumed.length).trim();if(!words)return;const result=insertDictation(a.base,a.start,a.end,words);caret.current=result.caret;callback.current(result.text)};recognitionInstance.onerror=()=>{if(alive.current)setError('Ghi âm vẫn được giữ; nhận dạng chữ chưa sẵn sàng. Bạn có thể tự gõ transcript.')};recognition.current=recognitionInstance;try{recognitionInstance.start()}catch{setError('Bạn có thể nghe lại bản ghi và tự gõ transcript.')}}else setError('Bạn có thể nghe lại bản ghi và tự gõ transcript.');
-   deadline.current=setTimeout(()=>stop(),600000);
-  }catch(e){stream.current?.getTracks().forEach(t=>t.stop());stream.current=null;if(alive.current){setRecording(false);setError(e instanceof Error&&e.name==='NotAllowedError'?'Bạn chưa cho phép micro. Bạn vẫn có thể luyện bằng cách gõ.':e instanceof Error?e.message:'Không mở được micro.')}}
- },[stop,inputRef]);
- const clear=useCallback(()=>{stop();recorder.current=null;chunks.current=[];started.current=0;setAudio(null);setDuration(0);setError('')},[stop]);
- return{recording,audio,duration,error,start,stop,clear};
+import type { RefObject } from 'react';
+import { useMicrophoneCapture } from './useMicrophoneCapture';
+/** Shared bounded local recording; normal stop keeps final recognition/chunks, cancellation never submits. */
+export function usePracticeRecording(onTranscript: (text: string) => void, inputRef?: RefObject<HTMLTextAreaElement | null>) {
+    const capture = useMicrophoneCapture(text => onTranscript(text), { inputRef, maxDurationMs: 600_000 });
+    return { ...capture, recording: capture.active, stop: capture.finish,
+        duration: capture.report?.durationMs || 0, error: capture.error || capture.warning };
 }

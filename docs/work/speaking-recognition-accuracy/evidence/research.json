@@ -1,0 +1,181 @@
+{
+  "checked_on_user_date": "2026-10-17",
+  "fetched_at_utc": "2026-10-17T16:02:49.984030+00:00",
+  "scope": "Public metadata only; no dependencies installed or models executed. Stars are a popularity snapshot, not accuracy evidence.",
+  "repos": [
+    {
+      "repo": "huggingface/transformers.js",
+      "url": "https://github.com/huggingface/transformers.js",
+      "stars": 16349,
+      "license": "Apache-2.0",
+      "archived": false,
+      "pushed_at": "2026-10-15T06:39:00Z",
+      "default_branch": "main"
+    },
+    {
+      "repo": "ggml-org/whisper.cpp",
+      "url": "https://github.com/ggml-org/whisper.cpp",
+      "stars": 54449,
+      "license": "MIT",
+      "archived": false,
+      "pushed_at": "2026-10-12T05:01:56Z",
+      "default_branch": "master"
+    },
+    {
+      "repo": "SYSTRAN/faster-whisper",
+      "url": "https://github.com/SYSTRAN/faster-whisper",
+      "stars": 25915,
+      "license": "MIT",
+      "archived": false,
+      "pushed_at": "2026-10-16T11:12:55Z",
+      "default_branch": "master"
+    },
+    {
+      "repo": "snakers4/silero-vad",
+      "url": "https://github.com/snakers4/silero-vad",
+      "stars": 10455,
+      "license": "MIT",
+      "archived": false,
+      "pushed_at": "2026-09-29T10:20:28Z",
+      "default_branch": "master"
+    },
+    {
+      "repo": "ricky0123/vad",
+      "url": "https://github.com/ricky0123/vad",
+      "stars": 2068,
+      "license": "NOASSERTION",
+      "archived": false,
+      "pushed_at": "2026-09-12T18:53:24Z",
+      "default_branch": "master"
+    },
+    {
+      "repo": "k2-fsa/sherpa-onnx",
+      "url": "https://github.com/k2-fsa/sherpa-onnx",
+      "stars": 15332,
+      "license": "Apache-2.0",
+      "archived": false,
+      "pushed_at": "2026-10-17T04:40:41Z",
+      "default_branch": "master"
+    },
+    {
+      "repo": "YuanGongND/gopt",
+      "url": "https://github.com/YuanGongND/gopt",
+      "stars": 233,
+      "license": "BSD-3-Clause",
+      "archived": false,
+      "pushed_at": "2023-02-13T19:21:45Z",
+      "default_branch": "master"
+    },
+    {
+      "repo": "Halleck45/OpenPronounce",
+      "url": "https://github.com/Halleck45/OpenPronounce",
+      "stars": 133,
+      "license": "MIT",
+      "archived": false,
+      "pushed_at": "2026-08-15T16:47:51Z",
+      "default_branch": "main"
+    },
+    {
+      "repo": "ggml-org/llama.cpp",
+      "url": "https://github.com/ggml-org/llama.cpp",
+      "stars": 131487,
+      "license": "MIT",
+      "archived": false,
+      "pushed_at": "2026-10-17T16:00:10Z",
+      "default_branch": "master"
+    },
+    {
+      "repo": "huggingface/skills",
+      "url": "https://github.com/huggingface/skills",
+      "stars": 11177,
+      "license": "Apache-2.0",
+      "archived": false,
+      "pushed_at": "2026-10-08T15:30:08Z",
+      "default_branch": "main"
+    },
+    {
+      "repo": "anthropics/skills",
+      "url": "https://github.com/anthropics/skills",
+      "stars": 181723,
+      "license": null,
+      "archived": false,
+      "pushed_at": "2026-10-09T18:45:52Z",
+      "default_branch": "main"
+    }
+  ],
+  "models": [
+    {
+      "model": "Xenova/whisper-base.en",
+      "url": "https://huggingface.co/Xenova/whisper-base.en",
+      "revision": "95bf40a508535962c6483ead40270b2e32267508",
+      "license": "apache-2.0",
+      "library": "transformers.js",
+      "gated": false
+    },
+    {
+      "model": "Xenova/whisper-small.en",
+      "url": "https://huggingface.co/Xenova/whisper-small.en",
+      "revision": "fa16a75f5d91e83ecb6a2ccb690f14d91ef00ca4",
+      "license": "apache-2.0",
+      "library": "transformers.js",
+      "gated": false
+    },
+    {
+      "model": "onnx-community/whisper-base.en",
+      "url": "https://huggingface.co/onnx-community/whisper-base.en",
+      "revision": "51eefc0af78b103839eda9e7e4f4186acc6517fe",
+      "license": null,
+      "library": "transformers.js",
+      "gated": false
+    },
+    {
+      "model": "Qwen/Qwen3-4B",
+      "url": "https://huggingface.co/Qwen/Qwen3-4B",
+      "revision": "1cfa9a7208912126459214e8b04321603b3df60c",
+      "license": "apache-2.0",
+      "library": "transformers",
+      "gated": false
+    },
+    {
+      "model": "onnx-community/Qwen3-1.7B-ONNX",
+      "url": "https://huggingface.co/onnx-community/Qwen3-1.7B-ONNX",
+      "revision": "3231b522c6e703b2f9b3cd8ea27426a1289a02f2",
+      "license": null,
+      "library": "transformers.js",
+      "gated": false
+    },
+    {
+      "model": "Qwen/Qwen3-1.7B",
+      "url": "https://huggingface.co/Qwen/Qwen3-1.7B",
+      "revision": "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
+      "license": "apache-2.0",
+      "library": "transformers",
+      "gated": false
+    }
+  ],
+  "user_preference": "Stages 1\u20133 use only existing capture/recognition and currently selected feedback models on mobile and desktop. No new models, AI runtimes, services or model benchmarks. Model research/trials deferred to stage 4+ after acceptance.",
+  "mobile_resource_metadata": {
+    "checked_on_user_date": "2026-10-17",
+    "method": "Read public Hugging Face tree API metadata using curl; no model binaries downloaded.",
+    "limits": "Only two quantized ONNX weight files, not full download size or measured runtime memory. main URLs are a snapshot; pin revision before implementation.",
+    "models": [
+      {
+        "model": "Xenova/whisper-base.en",
+        "source_url": "https://huggingface.co/api/models/Xenova/whisper-base.en/tree/main/onnx?expand=false",
+        "encoder_model_quantized_bytes": 23200856,
+        "decoder_model_merged_quantized_bytes": 53707027,
+        "sum_bytes": 76907883,
+        "sum_mib": 73.3
+      },
+      {
+        "model": "Xenova/whisper-small.en",
+        "source_url": "https://huggingface.co/api/models/Xenova/whisper-small.en/tree/main/onnx?expand=false",
+        "encoder_model_quantized_bytes": 92324819,
+        "decoder_model_merged_quantized_bytes": 156780181,
+        "sum_bytes": 249105000,
+        "sum_mib": 237.6
+      }
+    ],
+    "decision": "No new model/runtime/WASM AI on mobile or desktop in stages 1\u20133. Existing Web Speech plus stable capture, quality measurement and task-specific feedback first. Prior metadata retained as reference for stage 4+ only."
+  }
+}

@@ -1,6 +1,11 @@
 import {test,expect,type Page} from '@playwright/test';
 import {selectEdgeVoice,wav as speechWav} from './edge-audio-fixture';
 async function audioFixture(page:Page,denied=false){await page.addInitScript(denied=>{
+ const NativeAudioContext=window.AudioContext;
+ if(NativeAudioContext)Object.defineProperty(window,'AudioContext',{configurable:true,value:class extends NativeAudioContext{
+  createMediaStreamSource(){return this.createGain() as unknown as MediaStreamAudioSourceNode;}
+  createAnalyser(){const a=super.createAnalyser();a.getFloatTimeDomainData=(values:Float32Array)=>{values.fill(0.1)};return a;}
+ }});
  const lab={starts:0,stops:0,voices:0};Object.defineProperty(window,'__shadowLab',{value:lab});
  const timers:number[]=[];
  Object.defineProperty(window,'SpeechSynthesisUtterance',{configurable:true,value:class {text:string;rate=1;pitch=1;volume=1;voice:unknown=null;lang='en-US';onstart:((e:Event)=>void)|null=null;onend:((e:Event)=>void)|null=null;onerror:((e:Event)=>void)|null=null;constructor(text:string){this.text=text}}});

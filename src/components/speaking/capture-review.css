@@ -1,0 +1,24 @@
+@layer app-components {
+    .capture-review-trigger { display: inline-flex; align-items: center; justify-content: center; gap: 0.375rem; min-height: 44px; padding: 0.375rem 0.625rem; flex-shrink: 0; color: var(--muted); }
+    .capture-status { margin-block: 0.375rem; font-size: 0.875rem; color: var(--muted); overflow-wrap: anywhere; }
+    .capture-review { display: grid; gap: 1rem; min-width: 0; overflow-wrap: anywhere; }
+    .capture-review audio { width: 100%; min-width: 0; }
+    .capture-review p { margin: 0; }
+    .capture-review h3 { margin-block: 0 0.375rem; font-size: 1rem; }
+    .capture-measurements { display: grid; gap: 0.625rem; margin: 0; }
+    .capture-measurements > div { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; justify-content: space-between; }
+    .capture-measurements dt { color: var(--muted); }
+    .capture-measurements dd { margin: 0; font-variant-numeric: tabular-nums; }
+    .capture-limitation { color: var(--muted); font-size: 0.875rem; }
+    .capture-measurements-download { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 44px; padding: 0.625rem 0.875rem; }
+    .capture-transcripts { display: grid; gap: 0.5rem; }
+    .capture-processing { display: grid; gap: 0.5rem; }
+    .capture-processing p { font-size: 0.875rem; color: var(--muted); }
+    .ipa-practice { display: grid; gap: 1rem; min-width: 0; text-align: center; overflow-wrap: anywhere; }
+    .ipa-practice-word { margin: 0; font-size: clamp(1.75rem, 7vw, 2.5rem); }
+    .ipa-practice-phonetics { color: var(--muted); font-size: 1.25rem; margin: 0; }
+    .ipa-practice-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; justify-content: center; }
+    .ipa-practice-actions button { min-height: 44px; padding: 0.625rem 1rem; display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; }
+    .ipa-practice-result { display: grid; gap: 0.5rem; padding-block: 0.75rem; }
+    .ipa-practice-result strong { font-size: 1.5rem; }
+}

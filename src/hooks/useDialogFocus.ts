@@ -10,6 +10,9 @@ export function useDialogFocus(ref: RefObject<HTMLElement | null>, onClose: () =
     const selector = 'button:not(:disabled), a[href], input:not(:disabled), textarea:not(:disabled), select, [tabindex="0"]';
     const frame = requestAnimationFrame(() => ref.current?.querySelector<HTMLElement>(selector)?.focus());
     const keydown = (event: KeyboardEvent) => {
+      // A nested native Popup is portalled outside its parent; only the top dialog owns keys.
+      const topDialog = [...document.querySelectorAll('dialog[open]')].at(-1);
+      if (topDialog && topDialog !== ref.current && !ref.current?.contains(topDialog)) return;
       if (event.key === 'Escape') { event.preventDefault(); close.current(); }
       if (event.key !== 'Tab' || !ref.current) return;
       const nodes = [...ref.current.querySelectorAll<HTMLElement>(selector)].filter(node => node.getClientRects().length);
