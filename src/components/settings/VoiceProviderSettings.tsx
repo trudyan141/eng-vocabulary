@@ -1,4 +1,5 @@
 import { TTSProvider, AppSettings } from '@/types';
+import { DEFAULT_EDGE_VOICE } from '@/lib/edge-voices';
 import Card, { CardHeader, CardTitle, CardContent } from '@/components/ui/Card';
 import Button from '@/components/ui/Button';
 import { Volume2, ExternalLink, Check } from 'lucide-react';
@@ -86,7 +87,7 @@ export default function VoiceProviderSettings({
 
   const handleProviderChange = async (provider: TTSProvider) => {
     stopCurrentAudio();
-    try { await updateTTSSettings({ provider, selectedVoice: undefined }); toast.success('Đã đổi nguồn giọng đọc'); }
+    try { await updateTTSSettings({ provider, selectedVoice: provider === 'edge' ? DEFAULT_EDGE_VOICE : undefined }); toast.success('Đã đổi nguồn giọng đọc'); }
     catch { toast.error('Chưa lưu được nguồn giọng đọc. Thử lại.'); }
   };
 

@@ -3,7 +3,7 @@ import {useStudyActivity} from '@/hooks/useStudyActivity';
 import { learningStorage } from '@/lib/cloud/storage';
 
 import Switch from '@/components/ui/Switch';
-import { useCallback, useEffect, useRef, useState, useLayoutEffect, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useEffectEvent, useRef, useState, useLayoutEffect, useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Mic, Send, Square, ArrowLeft, MessagesSquare, MessageCircle, Lightbulb, RefreshCw, History, X, List, Users } from 'lucide-react';
@@ -63,12 +63,14 @@ export default function SpeakingWorkspace() {
     }>({});
     const operation = useRef(0), sending = useRef(false);
     const controllers = useRef(new Map<string, AbortController>()), audioRun = useRef(0), mounted = useRef(true);
+    const entrySpeech = useRef<{ id: string; operation: number } | null>(null);
     const draftCallback = useCallback((text: string, raw: string, caret: number) => { speechCaret.current = caret; original.current = raw; setSource('speech'); update(s => ({ ...s, learning: { ...s.learning, questions: s.learning.questions.map(q => q.id === s.learning.currentQuestionId ? { ...q, draft: text, draftOriginal: raw, draftSource: 'speech' } : q) } })); }, [update]);
     const capture = useSpeakingCapture(draftCallback);
     const captureStop = capture.stop;
     const stopAudio = useCallback(() => { audioRun.current++; stopCurrentAudio(); }, []);
     const cancel = useCallback(() => {
         operation.current++;
+        entrySpeech.current = null;
         sending.current = false;
         setAutoSend(false);
         for (const c of controllers.current.values())
@@ -92,6 +94,7 @@ export default function SpeakingWorkspace() {
             if (!active) return;
             if (saved) {
                 const interrupted = saved.learning.attempts.some(a => a.replyStatus === 'pending' || a.feedbackStatus === 'pending');
+                entrySpeech.current = { id: saved.id, operation: operation.current };
                 select({ ...saved, learning: { ...saved.learning, attempts: saved.learning.attempts.map(a => ({ ...a, replyStatus: a.replyStatus === 'pending' ? 'unavailable' : a.replyStatus, feedbackStatus: a.feedbackStatus === 'pending' ? 'unavailable' : a.feedbackStatus })) } });
                 if (interrupted)
                     setError('Buổi trước bị gián đoạn. Các câu đã lưu vẫn còn; có thể thử phản hồi/chấm lại.');
@@ -192,6 +195,20 @@ export default function SpeakingWorkspace() {
                 setError('Chưa phát được giọng đã chọn. Kiểm tra giọng trong Cài đặt hoặc tiếp tục đọc bản chữ.');
         }
     };
+    const readEntry = useEffectEvent(() => {
+        const pending = entrySpeech.current;
+        const active = current.current;
+        if (!pending || !active || pending.id !== active.id) return;
+        entrySpeech.current = null;
+        if (pending.operation !== operation.current || !mounted.current || active.isCompleted || document.hidden) return;
+        const text = active.speakingType === 'roleplay'
+            ? active.messages.filter(message => message.role === 'ai').at(-1)?.content
+            : currentQuestion(active)?.text;
+        if (text?.trim()) void play(text);
+    });
+    useEffect(() => {
+        if (!settingsLoading && activeSessionId) readEntry();
+    }, [settingsLoading, activeSessionId]);
     const install = async (next: SpeakingSession) => {
         const q = currentQuestion(next);
         q.hints = next.suggestions;
@@ -412,8 +429,9 @@ export default function SpeakingWorkspace() {
     };
     const openHistory=async(id:string)=>{
         cancel();const token=operation.current;
-        if(!await persist())return;
-        try{const saved=await activateSpeaking(id);if(token!==operation.current)return;
+        if(!await persist()||token!==operation.current||!mounted.current)return;
+        try{const saved=await activateSpeaking(id);if(token!==operation.current||!mounted.current)return;
+            entrySpeech.current={id:saved.id,operation:token};
             select({...saved,learning:{...saved.learning,attempts:saved.learning.attempts.map(a=>({...a,replyStatus:a.replyStatus==='pending'?'unavailable':a.replyStatus,feedbackStatus:a.feedbackStatus==='pending'?'unavailable':a.feedbackStatus}))}});
             setHistoryOpen(false);setShowHints(false);setError('');setSource('typed');original.current='';
             window.history.replaceState(null,'',`/speaking/roleplay?session=${encodeURIComponent(id)}`);

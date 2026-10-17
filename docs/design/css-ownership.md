@@ -27,6 +27,7 @@ The order is declared once, before Tailwind import in globals.css. All authored 
 | src/components/reading/reading-learning.css | Reading setup selectors, learning views, shared ArticleReader typography custom properties, assistance/quiz/review surfaces |
 | src/components/manga/floating-pami.css | All floating Pami geometry, menus, bubbles and gestures; shared archive visibility state prevents history action occlusion |
 | src/components/feature-link.css | Illustrated feature links |
+| src/components/example-sentence.css | Shared vocabulary example row: centered speaker/copy, wrapping and spacing |
 | src/app/practice/practice.css | Practice hub |
 | src/components/shadowing/shadowing.css | Shadowing setup, lesson/compare, media and cursor history layout; shared shell/player/Popup/Switch retain original owners |
 | src/components/skills/assessment.css | Assessment hero modifiers, scoped with `.club-hero.assessment-hero` |

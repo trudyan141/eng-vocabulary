@@ -3,6 +3,7 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   distDir: process.env.NEXT_DIST_DIR || ".next",
   devIndicators: false, // Keep development chrome from covering the mobile learning dock.
+  serverExternalPackages: ['ws'], // Keep Node's optional WebSocket bindings out of the server bundle.
   images: {
     remotePatterns: [
       {

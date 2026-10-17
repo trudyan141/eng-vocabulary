@@ -20,24 +20,16 @@ export default function Flashcard({
   onReview,
 }: FlashcardProps) {
   const [flipped, setFlipped] = useState(false);
-  const { speak, playUrl, isPlaying, isLoading } = useTTS();
+  const { speak, isPlaying, isLoading } = useTTS();
 
   const handlePlayUK = async (e?: React.MouseEvent) => {
     e?.stopPropagation();
-    if (word.ukAudioUrl) {
-      await playUrl(word.ukAudioUrl, 'uk');
-    } else {
-      await speak(word.word, ttsSettings, 'uk');
-    }
+    await speak(word.word, ttsSettings, 'uk');
   };
 
   const handlePlayUS = async (e?: React.MouseEvent) => {
     e?.stopPropagation();
-    if (word.usAudioUrl) {
-      await playUrl(word.usAudioUrl, 'us');
-    } else {
-      await speak(word.word, ttsSettings, 'us');
-    }
+    await speak(word.word, ttsSettings, 'us');
   };
 
   const handlePlayExample = async (e: React.MouseEvent, exampleId: string, text: string) => {

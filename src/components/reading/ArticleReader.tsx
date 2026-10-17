@@ -18,7 +18,7 @@ import { useParagraphTranslation } from '@/hooks/useParagraphTranslation';
 import WordItem from './article/WordItem';
 import { Loader2, PlayCircle, PauseCircle } from 'lucide-react';
 import { getSettings, getWordByText } from '@/services/storage';
-import { speakSentence, isAudioCancellation, stopCurrentAudio, setTTSVolume, playURL, pauseCurrentAudio, resumeCurrentAudio, createSpeakerVoiceMap, speakConversationLine } from '@/services/tts';
+import { speakSentence, isAudioCancellation, stopCurrentAudio, setTTSVolume, pauseCurrentAudio, resumeCurrentAudio } from '@/services/tts';
 import { AppSettings } from '@/types';
 import { lookupWord, extractPhonetics, extractExamplesFromEntry } from '@/services/dictionary';
 import { translateToVietnamese, translateWordToVietnamese, translateBatch } from '@/services/translation';
@@ -205,15 +205,6 @@ export default function ArticleReader({
   const paragraphsRef = useRef<string[]>([]);
   const displayIndexMapRef = useRef<number[]>([]); // Maps TTS index -> display index
   const ttsIndexMapRef = useRef<Map<number, number>>(new Map()); // Reverse: display index -> TTS index
-  // Create speaker voice map for conversation mode (memoized)
-  const speakerVoiceMap = useMemo(() => {
-    if (mode !== 'conversation' || !conversationLines) return new Map();
-    const uniqueSpeakers = Array.from(
-      new Map(conversationLines.map(line => [line.speaker, { name: line.speaker, gender: line.gender }])).values()
-    );
-    return createSpeakerVoiceMap(uniqueSpeakers);
-  }, [mode, conversationLines]);
-  
   // Create speaker color map (memoized)
   const speakerColorMap = useMemo(() => {
     if (mode !== 'conversation' || !conversationLines) return new Map<string, string>();
@@ -362,7 +353,7 @@ export default function ArticleReader({
       setTtsSettings(settings);
     } catch {
       settings = ttsSettings;
-      if (!settings && mode !== 'conversation') return; // Only require settings for story mode
+      if (!settings) return;
     }
     
     const paragraphs=[title,...blocks.filter(block=>block.kind==='paragraph'||block.kind==='line').map(block=>block.text)];
@@ -392,20 +383,7 @@ export default function ArticleReader({
       try {
         const currentVolume = isMuted ? 0 : volume;
         
-        // Use different TTS based on mode
-        if (mode === 'conversation' && conversationLines && idx > 0) {
-          // For conversation lines (idx 0 is title, use normal TTS)
-          const lineIdx = idx - 1;
-          const line = conversationLines[lineIdx];
-          const voiceId = speakerVoiceMap.get(line.speaker) || 'en-US-AvaNeural';
-          
-          await speakConversationLine(text, voiceId, { volume: currentVolume });
-        } else {
-          // For story mode or title, use settings-based TTS
-          if (settings) {
-            await speakSentence(text, settings, { volume: currentVolume });
-          }
-        }
+        if (settings) await speakSentence(text, settings, { volume: currentVolume });
       } catch (err) {
         // A cancelled/failed utterance is not paragraph completion. A newer run owns its UI.
         if (run !== playbackRun.current || !isSpeakingRef.current) return;
@@ -1012,7 +990,11 @@ export default function ArticleReader({
           onQuickLookup={handleQuickLookup}
           onWordLookup={handleWordLookup}
           onSave={handleSave}
-          onPlayAudio={playURL}
+          onPlayWord={() => {
+            void speakSentence(selectedWord, translationSettings.tts).catch(error => {
+              if (!isAudioCancellation(error)) toast.error('Chưa phát được giọng đã chọn. Kiểm tra Cài đặt rồi thử lại.');
+            });
+          }}
         />
       )}
     </div>

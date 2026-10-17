@@ -1,5 +1,7 @@
 # Reading
 
+Synthesized article, story, dialogue and word-detail audio uses the current Settings TTS provider/voice/speed. Dialogue speaker colors remain distinct, while voice choice no longer forces gender-mapped Edge voices. Dictionary audio URLs do not override Settings in word details. See [shared speech audit](../work/shared-settings-speech/progress.md).
+
 Entry points: `/reading`, `/reading/today-news`, `/reading/practice-reading`; `/news` remains compatible.
 
 Practice Reading uses the shared practice workspace: compact theme-aware setup, desktop history on the setup screen, and a history drawer on narrow screens or while reading. History supports accent-insensitive title search, story/conversation, CEFR and progress filters, eight rows per page, reset on no match, explicit open/mark/delete actions and cross-tab refresh. Mobile drawer traps focus, closes with Escape and restores the trigger. The main content has a viewport-bounded scrolling area independent of the history list; long stories and conversations can be scrolled to their final paragraph. Search/filter/pagination controls are shared with Speaking and Dictation; Legacy stories and URLs remain compatible; explicit read marks are independent of audio and comprehension scores. Starting/opening a different story aborts pending generation; stale responses cannot replace the selection. See [UI parity checkpoint](../work/reading-dictation-ui/progress.md).

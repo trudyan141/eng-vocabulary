@@ -1,0 +1,120 @@
+{
+  "date": "2026-10-17",
+  "branch": "main",
+  "head": "8df44e42bc0b44116e736db036a87fedd7c69b4a",
+  "authorization": "Emma default when switching to Edge; automatic bot question audio on entering Speaking Roleplay, Opinions and Your questions.",
+  "preservedWork": "All existing dirty Edge step1/research files; no commit/push/deploy/storage migration/delegation.",
+  "cause": [
+    "Provider switch cleared selectedVoice; client default Ava, API default Aria.",
+    "Freshly generated opening already spoke. Active saved-session entry explicitly restored silently; regression reproduced on production3192 in all3modes."
+  ],
+  "decisions": [
+    "Single shared Emma constant in selector/client/server/cache fallback. Explicit user voice persists; no preference migration.",
+    "After Settings loads, restored active entry reads once: latest Roleplay AI turn or current Opinions/Your questions prompt. Completed session and in-workspace history opening remain silent; no full-transcript replay.",
+    "Entry speech is queued when saved session is selected, waits for Settings, checks operation/mount/session/visibility and is consumed once. Draft saves do not repeat it."
+  ],
+  "runtime": {
+    "node": "24.14.1",
+    "npm": "11.11.0",
+    "next": "16.1.1",
+    "chrome": "155.0.8059.84",
+    "productionBuild": "I5O2QBYcBFuO2t9iswjWl",
+    "preview": "http://127.0.0.1:3192/settings",
+    "ownedPreviewSession": 8610
+  },
+  "hashes": {
+    "src/components/settings/VoiceProviderSettings.tsx": "f2508b83e89f4811ce4f4266632ffc17aa6358d1c7b8f7cf87ae76ff54d0057c",
+    "src/components/roleplay/SpeakingWorkspace.tsx": "3c76bd092aad9b1e91d756928030e1d76352c67f9c0c1c21686193d7e4a3035a",
+    "src/lib/edge-voices.ts": "cb9e88d7ed0b4cf1840ac442e03a37d8163fce5930ae68531e76f571b9e06865",
+    "src/lib/edge-tts.server.ts": "69ba394fe42ce67eb81a9c70f934a9dafb243f7416b562c71c12dcf89574b89e",
+    "src/services/tts/edge.ts": "466a05a4fc7b1bdc2d293e9a642a96e3425c7064f56a943315eda9cab5ba6083",
+    "src/services/tts/index.ts": "22f45513822bfc250c78f851cde643de66cf0e3ad9a22da865bdd44be5ce6cd9",
+    "tests/e2e/edge-tts-flows.spec.ts": "881981a2ee171e915a10676123651a04dbe5c7f91c167886f33672b3ee746dd6",
+    "tests/e2e/speaking-autoread.spec.ts": "3adc6e7375a186825956ad3c5285c6c2f12ab33870bff6cbb4d8a17480e9c049",
+    "tests/e2e/edge-tts-live.spec.ts": "17862c21c057ff712653a8646de0d83b55cc0f9a755fafa9efa2572ed8619ad2",
+    "package.json": "47f052b63d083084df9db443c7f5440e4a75dc802946a89d05ab487ec6dea504",
+    "package-lock.json": "31a0e48f79899979612ee55a069caa38e2ec06965d02ca0921c85ebb67f3bb8e",
+    "next.config.ts": "53f563c6952387419e586b758d7c36a26af9683d8f6df6886a21707845998bbd",
+    "tsconfig.json": "5cb514c6f9893cdb419351563bfba533622d49a1eb7bb2103ef6b0b4d5f34a7e",
+    "tests/e2e/edge-audio-fixture.ts": "3875689c5b91aea816f87a4e333af713b358e0a9616a9afe18dbf77ec60a2356",
+    "tests/e2e/speaking-fixture.ts": "b991e12d138f8fe102c3f2d0f7c984ba8633019497dae9192cc28f2dedd9a4d3"
+  },
+  "checks": [
+    {
+      "command": "E2E_BASE_URL=http://127.0.0.1:3192 npx playwright test tests/e2e/edge-tts-flows.spec.ts --grep \"opening/reply|switching\" --project desktop",
+      "result": "4 failed on original step1 production as expected: active entry no playing; Edge selection empty",
+      "exit": 1,
+      "log": "red.log",
+      "logSha256": "db28ba1456e998261af3233904021d8f4ada5d98198055da68a8d720d99c7665"
+    },
+    {
+      "command": "npx tsx --test tests/edge-tts-provider.test.ts tests/edge-tts-api.test.ts tests/audio-lifecycle.test.ts tests/tts-chunks.test.ts",
+      "result": "25 passed",
+      "exit": 0,
+      "log": "focused.log",
+      "logSha256": "f0f51dd9f1204d17b87efe1241b39358cbdf6169b3174a81e423e8d453b5cb7e"
+    },
+    {
+      "command": "NEXT_DIST_DIR=.next-edge-speaking-default npm run build -- --webpack",
+      "result": "pass, verified production build I5O2QBYcBFuO2t9iswjWl",
+      "exit": 0,
+      "log": "build-final.log",
+      "logSha256": "09712c237bc61b237e707b9454c7ee97dcac3878224dceaac7e38c788f5e99c3"
+    },
+    {
+      "command": "npm run typecheck",
+      "result": "pass; final source restored exactly to this checked implementation",
+      "exit": 0,
+      "log": "typecheck.log",
+      "logSha256": "571845314a098627e7779470f4e1fcc65033506a82e9999ece180f71763d5e27"
+    },
+    {
+      "command": "E2E_BASE_URL=http://127.0.0.1:3192 npx playwright test tests/e2e/edge-tts-flows.spec.ts tests/e2e/speaking-autoread.spec.ts tests/e2e/edge-startup.spec.ts",
+      "result": "24 passed on verified production build; final source restored exactly to this checked implementation",
+      "exit": 0,
+      "log": "green.log",
+      "logSha256": "7009f2cfd9bf212e63320260698886e0df73860f758176d8fde2489c81efd1ff"
+    },
+    {
+      "command": "LIVE_EDGE_TTS=1 E2E_BASE_URL=http://127.0.0.1:3192 npx playwright test tests/e2e/edge-tts-live.spec.ts --grep Speaking --workers=1",
+      "result": "2 passed on verified production build: all3modes each desktop/mobile emulation, newly generated and cached re-entry; synthetic AI, real Edge MP3 playing events",
+      "exit": 0,
+      "log": "live.log",
+      "logSha256": "1dd6eb2d0140f3c00f4085e57f79eb52b7128c303be8ace2ab7dd1d310a90022"
+    },
+    {
+      "command": "npx playwright test tests/e2e/speaking-autoread.spec.ts",
+      "log": "final.log",
+      "result": "12 passed on final served verified build after reverting failed experiment",
+      "exit": 0,
+      "logSha256": "3ecfe73b5b731548b7e97873234b961bd3546185aab28d3b0d27a3335f372ae4"
+    },
+    {
+      "command": "npm run check:docs",
+      "log": "docs.log",
+      "result": "249 active docs, workflow0 errors, 6/6 tests",
+      "exit": 0,
+      "logSha256": "afb3bb0505da3689b861fb925ecba60163102fe90299dd0abec90a1b01e8960c"
+    },
+    {
+      "command": "npx eslint affected source and tests (9 files)",
+      "log": "lint-handoff.log",
+      "result": "passed; final source exactly matches checked implementation",
+      "exit": 0,
+      "logSha256": "5949490ca7140eee98f5218c501f62bbe3500a0dfaeb486750016ded81a6f157"
+    }
+  ],
+  "limits": [
+    "Chrome/mobile emulation, not actual iPhone/Android or the app embedded browser.",
+    "Real Edge speech checked with fixed synthetic fixtures; no actual AI key/content used.",
+    "Browser autoplay policies can still require user interaction; errors and manual replay remain available.",
+    "No voice-ranking claim, new latency benchmark, CSS/layout change or production deployment."
+  ],
+  "resolvedExperiment": {
+    "change": "Captured operation before async restore",
+    "failure": "6 entry assertions failed; startup Settings audio cancellation changed generation during restore",
+    "resolution": "Reverted the 2-line experiment exactly to verified24-browser/live2 build. Failed experiment build MBThesBpTngsaVQiWJWH5 is not served.",
+    "log": "handoff.log"
+  },
+  "audit": "Input hashes/HEAD match; git diff --check passed; generated artifacts ignored; source/docs remain visible. Complete locally."
+}

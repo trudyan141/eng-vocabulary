@@ -26,7 +26,7 @@ interface WordTooltipProps {
   onQuickLookup: () => void;
   onWordLookup: () => void;
   onSave: () => void;
-  onPlayAudio: (url: string) => void;
+  onPlayWord: () => void;
 }
 
 export default function WordTooltip({
@@ -50,7 +50,7 @@ export default function WordTooltip({
   onQuickLookup,
   onWordLookup,
   onSave,
-  onPlayAudio
+  onPlayWord
 }: WordTooltipProps) {
   const tooltipRef = useRef<HTMLDivElement>(null);
   useDialogFocus(tooltipRef, onClose);
@@ -141,16 +141,16 @@ export default function WordTooltip({
                          {phonetics.ukIpa && (
                            <div className="flex items-center gap-2 bg-blue-500/10 rounded-lg px-2 py-1 border border-blue-500/20">
                              <span className="text-accent font-mono text-sm">🇬🇧 {phonetics.ukIpa}</span>
-                             {phonetics.ukAudioUrl && (
-                               <button data-intent="secondary" aria-label="Play British pronunciation" onClick={() => onPlayAudio(phonetics.ukAudioUrl!)} className="text-accent"><Volume2 size={14} /></button>
+                             {phonetics.ukIpa && (
+                               <button data-intent="secondary" aria-label="Play British pronunciation" onClick={onPlayWord} className="text-accent"><Volume2 size={14} /></button>
                              )}
                            </div>
                          )}
                          {phonetics.usIpa && (
                            <div className="flex items-center gap-2 bg-blue-500/10 rounded-lg px-2 py-1 border border-blue-500/20">
                              <span className="text-accent font-mono text-sm">🇺🇸 {phonetics.usIpa}</span>
-                             {phonetics.usAudioUrl && (
-                               <button data-intent="secondary" aria-label="Play American pronunciation" onClick={() => onPlayAudio(phonetics.usAudioUrl!)} className="text-accent"><Volume2 size={14} /></button>
+                             {phonetics.usIpa && (
+                               <button data-intent="secondary" aria-label="Play American pronunciation" onClick={onPlayWord} className="text-accent"><Volume2 size={14} /></button>
                              )}
                            </div>
                          )}

@@ -9,6 +9,8 @@ import * as speechmaTTS from './speechma';
 import * as puterTTS from './puter';
 import * as edgeTTS from './edge';
 import { splitSpeechText } from './chunks';
+import { sanitizeSpeechText } from './speech-text';
+import { DEFAULT_EDGE_VOICE } from '@/lib/edge-voices';
 import type { SpeakerGender } from '@/types/reading';
 
 // Conversation mode voice configuration (Edge TTS specific)
@@ -262,6 +264,8 @@ async function playEdgeChunks(text: string, config: VoiceConfig, audio: HTMLAudi
 
 export async function speakSentence(text: string, settings: TTSSettings, voiceConfig?: VoiceConfig, onStart?: () => void, allowFallback = false): Promise<void> {
   stopCurrentAudio();
+  text = sanitizeSpeechText(text);
+  if (!text) return;
   const epoch = playbackEpoch;
   publishAudioPlayback('loading', text);
   try { await speakSentenceImpl(text, settings, voiceConfig, () => { if(epoch === playbackEpoch) { publishAudioPlayback('playing', text); onStart?.(); } }, allowFallback); }
@@ -283,7 +287,7 @@ async function speakSentenceImpl(
     ...voiceConfig,
     model: provider==='elevenlabs'?settings.elevenLabsModel:provider==='puter'?settings.puterModel:undefined,
     engine: provider==='puter'?settings.puterEngine:undefined,
-    voiceId: voiceConfig?.voiceId || settings.selectedVoice,
+    voiceId: voiceConfig?.voiceId || settings.selectedVoice || (provider === 'edge' ? DEFAULT_EDGE_VOICE : undefined),
     speed: voiceConfig?.speed ?? settings.speed ?? 1.0,
     volume: voiceConfig?.volume ?? globalVolume,
   };

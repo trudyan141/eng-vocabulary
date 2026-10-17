@@ -1,0 +1,105 @@
+{
+  "task": "free-tts-research-2026-10-17",
+  "researchDate": "2026-10-17",
+  "timezone": "Asia/Ho_Chi_Minh",
+  "baseline": {
+    "branch": "main",
+    "head": "8df44e42bc0b44116e736db036a87fedd7c69b4a",
+    "workingTree": "clean"
+  },
+  "scope": "Research and plan only; user accepts servers only if no server/API fees; no implementation or live provider calls.",
+  "dependencyProbe": {
+    "node": "v24.14.1",
+    "package": "@hocgin/edge-tts@1.0.30",
+    "fixture": "synthetic English sentence; fake 3-byte audio; fetch replaced before invocation",
+    "networkCalls": 0,
+    "assertions": 4,
+    "interceptedCalls": [
+      {
+        "host": "bun.hocgin.top",
+        "pathname": "/speak",
+        "method": "POST",
+        "textLength": 26,
+        "hasAbortSignal": false
+      }
+    ],
+    "hashes": {
+      "package.json": "e1f1d201950db8d49c7fa3a916faa8429d675169389c1fce919c41260cd9b4cb",
+      "package-lock.json": "c36d664581b2429ee9a2b348f193bb0f4e2e7da1247328919364c8110e41f114",
+      "src/app/api/tts/edge/route.ts": "6af3879cbd5f3c6fa79c8ae68661bd483fbb9c5d550716079b1f2c0ae9249e79",
+      "src/services/tts/edge.ts": "f3268ab7cc1c7d1aabde97a9913927439569516c63f0aeb690851a77ed24a5e9",
+      "src/services/tts/index.ts": "ce3b8bb608c2114c56c88a78c74d087ac39090b6fb4d1de6399a6b6d7f3577f2",
+      "src/services/tts/chunks.ts": "1d11dec1b22e945cabf4c3ae99a0d96cf671cb98218197b6cafaf79db9eaa5f1",
+      "src/services/tts/browser.ts": "7655c43435dbf85369c6ccd4afced53c6f47d7047c7f56df0bf90aae751311e3",
+      "src/hooks/useDictationPlayback.ts": "bbc86be36852a3f61477cc87dd59d22dcfea87031c920ab80dd6f5425e4dcbe1",
+      "src/components/roleplay/SpeakingWorkspace.tsx": "6f3ac92e99205678ccfbae071f9049170b4ec045200cccedf8edce54c0872069",
+      "node_modules/@hocgin/edge-tts/package.json": "14a9e8696b3e4671385f688c252fadc6b9563d2c793550087bc322625e032bbd",
+      "node_modules/@hocgin/edge-tts/dist/cjs/index.js": "54846ca130d94c0178cd5b9b3c1d2bf6534c889259e27349f302f3b38c5d9501",
+      "node_modules/@hocgin/edge-tts/dist/cjs/tts/edge.js": "a9ca0b4fe9be221b5d9c1446c9d0608fc372fd8274c101815ccab0eb06fc3af7",
+      "node_modules/@hocgin/edge-tts/dist/esm/index.js": "1e9a748719bf8be340fadff7c2da8c98309aed0847709c5c470e80df26295018",
+      "node_modules/@hocgin/edge-tts/dist/esm/tts/edge.js": "ac523f29a33f0fcb3f0284585026c9115665a10ad0993940333d281c32ac8de2",
+      "src/services/storage.ts": "c1859833491b772be9d15c48f4f9c6774820c77147d740bb92329a384dd3ab6f"
+    },
+    "limits": "CommonJS export executed with synthetic fetch. ESM export inspected statically. No live provider, production bundle, device or latency measurement."
+  },
+  "researchSources": [
+    "https://ai.google.dev/gemini-api/docs/pricing",
+    "https://ai.google.dev/gemini-api/docs/speech-generation",
+    "https://ai.google.dev/gemini-api/docs/rate-limits",
+    "https://ai.google.dev/gemini-api/docs/live-api/capabilities",
+    "https://azure.microsoft.com/en-us/pricing/details/speech/",
+    "https://learn.microsoft.com/en-us/azure/ai-services/speech-service/speech-services-quotas-and-limits",
+    "https://learn.microsoft.com/en-us/azure/ai-services/speech-service/how-to-lower-speech-synthesis-latency",
+    "https://learn.microsoft.com/en-us/azure/ai-services/speech-service/speech-synthesis-markup-voice",
+    "https://developers.cloudflare.com/workers-ai/platform/pricing/",
+    "https://developers.cloudflare.com/workers-ai/models/aura-2-en/",
+    "https://developers.cloudflare.com/workers-ai/models/melotts/",
+    "https://raw.githubusercontent.com/hexgrad/kokoro/main/kokoro.js/README.md",
+    "https://huggingface.co/hexgrad/Kokoro-82M",
+    "https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/tree/main/onnx",
+    "https://github.com/KittenML/KittenTTS",
+    "https://github.com/kyutai-labs/pocket-tts",
+    "https://docs.oracle.com/en-us/iaas/Content/FreeTier/freetier_topic-Always_Free_Resources.htm",
+    "https://developer.mozilla.org/en-US/docs/Web/API/SpeechSynthesisUtterance",
+    "https://developer.mozilla.org/en-US/docs/Web/API/SpeechSynthesisVoice/localService",
+    "https://bugs.webkit.org/show_bug.cgi?id=290497",
+    "https://huggingface.co/docs/hub/spaces-overview",
+    "https://huggingface.co/docs/hub/spaces-zerogpu",
+    "https://render.com/docs/free",
+    "https://github.com/supertone-oss-archive/supertonic",
+    "https://github.com/rany2/edge-tts#custom-ssml"
+  ],
+  "documentationValidation": {
+    "status": "passed",
+    "runtime": {
+      "node": "v24.14.1",
+      "npm": "11.11.0"
+    },
+    "commands": [
+      {
+        "command": "npm run check:docs",
+        "exitCode": 0,
+        "result": "245 active docs validated; workflow check errors []; 6/6 workflow tests passed",
+        "log": ".local/free-tts-research-2026-10-17/check-docs.log"
+      },
+      {
+        "command": "git diff --check",
+        "exitCode": 0
+      },
+      {
+        "command": "SHA-256 comparison of audited source/package/dependency files",
+        "exitCode": 0,
+        "result": "15/15 unchanged"
+      }
+    ],
+    "planSha256": "8025a8c8f52badd48aa746afd9cc5cbe817f21f89a3bb4833eec9670e180def8",
+    "limits": "Docs/link/ledger checks and isolated dependency routing probe only; no app build, live latency or audible/device acceptance."
+  },
+  "limitations": [
+    "No current live-provider or end-to-end latency benchmark.",
+    "No model installation, comparative listening or physical device check.",
+    "No access to user credentials, learner data, provider account permissions or actual account quotas.",
+    "Historical 2026-10-15 latency observations are context, not current measurements.",
+    "Free-tier listings do not establish account eligibility or future terms."
+  ]
+}

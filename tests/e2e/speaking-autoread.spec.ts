@@ -33,9 +33,14 @@ for (const mode of ['Roleplay', 'Opinions', 'Your questions']) {
   await saved(page);
   await page.reload();
   await expect(page.getByLabel('Your speaking response')).toBeVisible();
-  expect(await calls(page)).toEqual([]);
+  const entry = mode === 'Roleplay' ? 'May I have your passport?' : 'Why learn English?';
+  await expect.poll(() => calls(page)).toEqual([entry]);
+  await page.getByLabel('Your speaking response').fill('A draft without another automatic reading.');
+  await saved(page);
+  expect(await calls(page)).toEqual([entry]);
+  await page.keyboard.press('Escape');
   await send(page, 'Here is my passport.');
-  await expect.poll(() => calls(page)).toEqual(['May I have your passport?']);
+  await expect.poll(() => calls(page)).toEqual([entry, 'May I have your passport?']);
   await page.getByRole('link', { name: 'Chọn bài luyện', exact: true }).click();
   await expect(page.locator('.audio-playback-status')).toHaveCount(0);
  });

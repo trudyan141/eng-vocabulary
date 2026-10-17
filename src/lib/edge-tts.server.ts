@@ -1,0 +1,133 @@
+import { createHash, randomBytes } from 'node:crypto';
+import WebSocket, { type ClientOptions, type RawData } from 'ws';
+import { DEFAULT_EDGE_VOICE } from './edge-voices';
+
+// Edge Read Aloud's public client token, not a user subscription or stored credential.
+const CLIENT_TOKEN = '6A5AA1D4EAFF4E9FB37E23D68491D6F4';
+const VERSION = '143.0.3650.75';
+const ENDPOINT = 'wss://api.msedgeservices.com/tts/cognitiveservices/websocket/v1';
+const MAX_AUDIO_BYTES = 8 * 1024 * 1024;
+
+export class EdgeSpeechError extends Error {
+  constructor(public readonly code: 'invalid_input' | 'unavailable' | 'timeout' | 'invalid_audio' | 'empty_audio') {
+    super({
+      invalid_input: 'Nội dung hoặc cài đặt giọng Edge chưa hợp lệ.',
+      unavailable: 'Chưa kết nối được giọng Edge. Thử lại sau.',
+      timeout: 'Giọng Edge phản hồi quá lâu. Thử lại sau.',
+      invalid_audio: 'Giọng Edge trả âm thanh chưa hợp lệ. Thử lại.',
+      empty_audio: 'Giọng Edge chưa trả âm thanh. Thử lại.',
+    }[code]);
+    this.name = 'EdgeSpeechError';
+  }
+}
+
+interface EdgeSpeechConfig { voiceId?: string; speed?: number; pitch?: number }
+export interface EdgeSpeechOptions {
+  signal?: AbortSignal;
+  timeoutMs?: number;
+  createSocket?: (url: string, options: ClientOptions) => WebSocket;
+}
+export interface EdgeSpeechResult {
+  audio: Buffer;
+  timings: { connectMs: number; firstAudioMs: number; totalMs: number };
+}
+
+const abortError = () => new DOMException('Speech cancelled.', 'AbortError');
+const signed = (value: number, unit: string) => `${value >= 0 ? '+' : ''}${value}${unit}`;
+const xml = (value: string) => value.replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' }[char]!));
+const buffer = (data: RawData) => Buffer.isBuffer(data) ? data : Array.isArray(data) ? Buffer.concat(data) : Buffer.from(data);
+
+/** One complete clip directly from Microsoft; abort/deadline closes the actual socket. */
+export async function synthesizeEdge(text: string, config: EdgeSpeechConfig = {}, options: EdgeSpeechOptions = {}): Promise<EdgeSpeechResult> {
+  if (options.signal?.aborted) throw abortError();
+  const { voiceId = DEFAULT_EDGE_VOICE, speed = 1, pitch = 1 } = config;
+  if (typeof text !== 'string' || !text.trim() || text.length > 12000 ||
+    typeof voiceId !== 'string' || !/^[a-z]{2,3}-[A-Z]{2}-[A-Za-z]+Neural$/.test(voiceId) ||
+    !Number.isFinite(speed) || speed < 0.5 || speed > 2 || !Number.isFinite(pitch) || pitch < 0.5 || pitch > 2) {
+    throw new EdgeSpeechError('invalid_input');
+  }
+  const rate = signed(Math.round((speed - 1) * 100), '%');
+  const tone = signed(Math.round((pitch - 1) * 50), 'Hz');
+  const ssml = `<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="${voiceId.split('-').slice(0, 2).join('-')}"><voice name="${voiceId}"><prosody rate="${rate}" pitch="${tone}" volume="+0%">${xml(text)}</prosody></voice></speak>`;
+  if (Buffer.byteLength(ssml, 'utf8') > 60000) throw new EdgeSpeechError('invalid_input');
+
+  const started = performance.now();
+  const requestId = randomBytes(16).toString('hex');
+  const seconds = Math.floor(Date.now() / 1000) + 11644473600;
+  const ticks = BigInt(seconds - seconds % 300) * BigInt(10000000);
+  const gec = createHash('sha256').update(`${ticks}${CLIENT_TOKEN}`).digest('hex').toUpperCase();
+  const params = new URLSearchParams({
+    'Ocp-Apim-Subscription-Key': CLIENT_TOKEN, 'Sec-MS-GEC': gec,
+    'Sec-MS-GEC-Version': `1-${VERSION}`, ConnectionId: requestId,
+  });
+  const timeoutMs = options.timeoutMs ?? 15000;
+
+  return new Promise((resolve, reject) => {
+    let socket: WebSocket | undefined;
+    let settled = false, bytes = 0, connectMs = 0;
+    let firstAudioMs: number | undefined;
+    const chunks: Buffer[] = [];
+    const elapsed = () => Math.round(performance.now() - started);
+    const finish = (error?: Error) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      options.signal?.removeEventListener('abort', abort);
+      if (error) {
+        socket?.terminate();
+        reject(error);
+      } else {
+        socket?.close();
+        resolve({ audio: Buffer.concat(chunks, bytes), timings: { connectMs, firstAudioMs: firstAudioMs!, totalMs: elapsed() } });
+      }
+    };
+    const abort = () => finish(abortError());
+    const timer = setTimeout(() => finish(new EdgeSpeechError('timeout')), timeoutMs);
+    try {
+      socket = (options.createSocket ?? ((url, init) => new WebSocket(url, init)))(`${ENDPOINT}?${params}`, {
+        handshakeTimeout: timeoutMs, maxPayload: 1024 * 1024, perMessageDeflate: false,
+        headers: {
+          'User-Agent': `Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/${VERSION.split('.')[0]}.0.0.0 Safari/537.36 Edg/${VERSION.split('.')[0]}.0.0.0`,
+          Origin: 'chrome-extension://jdiccldimpdaibmpdkjnbmckianbfold',
+          'Accept-Language': 'en-US,en;q=0.9',
+          Cookie: `muid=${randomBytes(16).toString('hex').toUpperCase()};`,
+        },
+      });
+      socket.on('error', () => finish(new EdgeSpeechError('unavailable')));
+      socket.on('close', () => finish(new EdgeSpeechError('unavailable')));
+      socket.on('open', () => {
+        if (settled) return;
+        connectMs = elapsed();
+        const audio = { metadataoptions: { sentenceBoundaryEnabled: false, wordBoundaryEnabled: false }, outputFormat: 'audio-24khz-48kbitrate-mono-mp3' };
+        try {
+        socket!.send(`Content-Type:application/json; charset=utf-8\r\nPath:speech.config\r\n\r\n${JSON.stringify({ context: { synthesis: { audio } } })}`);
+        socket!.send(`X-RequestId:${requestId}\r\nContent-Type:application/ssml+xml\r\nPath:ssml\r\n\r\n${ssml}`);
+        } catch { finish(new EdgeSpeechError('unavailable')); }
+      });
+      socket.on('message', (data, isBinary) => {
+        if (settled) return;
+        const frame = buffer(data);
+        if (!isBinary) {
+          const path = /^Path:([^\r\n]+)/m.exec(frame.toString('utf8'))?.[1];
+          if (path === 'turn.end') finish(bytes ? undefined : new EdgeSpeechError('empty_audio'));
+          return;
+        }
+        if (frame.length < 2) { finish(new EdgeSpeechError('invalid_audio')); return; }
+        const length = frame.readUInt16BE(0);
+        if (length > frame.length - 2 || !/^Path:audio\r?$/m.test(frame.subarray(2, length + 2).toString('utf8'))) {
+          finish(new EdgeSpeechError('invalid_audio')); return;
+        }
+        const chunk = frame.subarray(length + 2);
+        if (!chunk.length) return;
+        firstAudioMs ??= elapsed();
+        bytes += chunk.length;
+        if (bytes > MAX_AUDIO_BYTES) { finish(new EdgeSpeechError('invalid_audio')); return; }
+        chunks.push(chunk);
+      });
+      options.signal?.addEventListener('abort', abort, { once: true });
+      if (options.signal?.aborted) abort();
+    } catch {
+      finish(new EdgeSpeechError('unavailable'));
+    }
+  });
+}

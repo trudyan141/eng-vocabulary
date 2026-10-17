@@ -1,78 +1,41 @@
-// Edge TTS API Route - Server-side generation using @hocgin/edge-tts
-import { NextRequest, NextResponse } from 'next/server';
-import { withEdgeSpeak } from '@hocgin/edge-tts';
+import { NextResponse } from 'next/server';
 import { EDGE_VOICES } from '@/lib/edge-voices';
-import { withDeadline } from '@/lib/http';
+import { EdgeSpeechError, synthesizeEdge } from '@/lib/edge-tts.server';
 
-export const runtime = 'nodejs'; // Force Node.js runtime
+export const runtime = 'nodejs';
 
-export async function POST(request: NextRequest) {
-  console.log('[Edge TTS API] Received request');
-  
+export async function POST(request: Request) {
   try {
-    const body = await request.json();
-    const { text, voiceId = 'en-US-AriaNeural', speed = 1.0, pitch = 1.0 } = body;
-
-    console.log('[Edge TTS API] Params:', { textLength: typeof text === 'string' ? text.length : 0, voiceId, speed, pitch });
-
-    if (!text) {
-      return NextResponse.json({ error: 'Text is required' }, { status: 400 });
+    if (request.signal.aborted) throw new DOMException('Speech cancelled.', 'AbortError');
+    let body: unknown;
+    try { body = await request.json(); }
+    catch { return NextResponse.json({ error: 'Nội dung yêu cầu chưa hợp lệ.' }, { status: 400 }); }
+    if (!body || typeof body !== 'object' || Array.isArray(body)) {
+      return NextResponse.json({ error: 'Nội dung yêu cầu chưa hợp lệ.' }, { status: 400 });
     }
-
-    // Convert speed (0.5-2.0) to rate for @hocgin/edge-tts (expects number, not string)
-    // Rate: -100 to +100 (percentage adjustment)
-    const ratePercent = Math.round((speed - 1.0) * 100);
-    
-    // Pitch: -100 to +100 (percentage adjustment)
-    const pitchPercent = Math.round((pitch - 1.0) * 50);
-
-    console.log('[Edge TTS API] Using @hocgin/edge-tts with voice:', voiceId);
-    console.log('[Edge TTS API] Rate:', ratePercent, 'Pitch:', pitchPercent);
-    console.log('[Edge TTS API] Text length:', text.length, 'chars');
-    
-    const startTime = Date.now();
-    
-    // Use @hocgin/edge-tts speak function with timeout
-    const TIMEOUT_MS = 15000; // 15 seconds timeout
-    
-    const speakPromise = withEdgeSpeak({
-      text,
-      voice: voiceId,
-      rate: ratePercent,
-      pitch: pitchPercent,
-      volume: 0,
-    });
-    
-    const audioArrayBuffer = await withDeadline(speakPromise, TIMEOUT_MS, request.signal);
-
-    console.log('[Edge TTS API] Received audio in', Date.now() - startTime, 'ms');
-    
-    if (!audioArrayBuffer || (audioArrayBuffer as ArrayBuffer).byteLength === 0) {
-      console.error('[Edge TTS API] No audio data received');
-      return NextResponse.json({ error: 'No audio data generated' }, { status: 500 });
+    const { text, voiceId, speed, pitch } = body as Record<string, unknown>;
+    if (typeof text !== 'string' || (voiceId !== undefined && typeof voiceId !== 'string') ||
+      (speed !== undefined && typeof speed !== 'number') || (pitch !== undefined && typeof pitch !== 'number')) {
+      return NextResponse.json({ error: 'Nội dung hoặc cài đặt giọng Edge chưa hợp lệ.' }, { status: 400 });
     }
-
-    const audioBuffer = Buffer.from(audioArrayBuffer as ArrayBuffer);
-    console.log('[Edge TTS API] Total audio size:', audioBuffer.length, 'bytes');
-
-    return new NextResponse(audioBuffer, {
-      status: 200,
+    const { audio, timings } = await synthesizeEdge(text, { voiceId, speed, pitch }, { signal: request.signal });
+    return new NextResponse(new Uint8Array(audio), {
       headers: {
         'Content-Type': 'audio/mpeg',
-        'Content-Length': audioBuffer.length.toString(),
+        'Content-Length': String(audio.byteLength),
+        'Cache-Control': 'no-store',
+        // Relative to synthesis start; no text, identifiers or upstream URLs.
+        'Server-Timing': `edge_connect;dur=${timings.connectMs}, edge_first_audio;dur=${timings.firstAudioMs}, edge_complete;dur=${timings.totalMs}`,
       },
     });
-
   } catch (error) {
-    console.error('[Edge TTS API] Request failed');
-    return NextResponse.json(
-      { error: error instanceof Error ? error.message : 'Failed to generate speech' },
-      { status: 500 }
-    );
+    const aborted = request.signal.aborted || (error instanceof Error && error.name === 'AbortError');
+    if (aborted) return NextResponse.json({ error: 'Đã hủy giọng đọc.' }, { status: 499 });
+    const status = error instanceof EdgeSpeechError ? error.code === 'invalid_input' ? 400 : error.code === 'timeout' ? 504 : 502 : 500;
+    return NextResponse.json({ error: error instanceof EdgeSpeechError ? error.message : 'Chưa tạo được giọng Edge. Thử lại sau.' }, { status });
   }
 }
 
-// GET endpoint for voice list - *** FULL Microsoft Neural voices ***
 export async function GET() {
   return NextResponse.json(EDGE_VOICES);
 }

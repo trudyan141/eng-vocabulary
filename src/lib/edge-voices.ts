@@ -1,5 +1,7 @@
 import type { Voice } from '@/types';
 
+export const DEFAULT_EDGE_VOICE = 'en-US-EmmaNeural';
+
 // High-quality English neural voices from Microsoft Edge
 // These match the voices available in Edge Browser's Web Speech API
 export const EDGE_VOICES: Voice[] = [

@@ -1,0 +1,175 @@
+{
+  "date": "2026-10-17",
+  "branch": "main",
+  "head": "8df44e42bc0b44116e736db036a87fedd7c69b4a",
+  "scope": "All active synthesized speech follows Settings; fix vocabulary bypass and shared example-row vertical alignment.",
+  "preserve": "Prior dirty Edge/default/autoread/research work preserved; no publication/delegation or learner data reset.",
+  "runtime": {
+    "node": "24.14.1",
+    "npm": "11.11.0",
+    "next": "16.1.1",
+    "chrome": "155.0.8059.84",
+    "buildId": "T-rKtlthi3X_6d7y6vcI_",
+    "preview": "http://127.0.0.1:3192",
+    "ownedSession": 15695
+  },
+  "hashes": {
+    "src/components/WordResult.tsx": "fc6fcef45f0d2c4aca890cdf0ce9cc7c95a4024cdfb4c2d68b5b546f609a147f",
+    "src/components/Flashcard.tsx": "2c4159de24c25a863d071dc81f38389e2c6ba07cab4c9173363f1030062bfb00",
+    "src/app/vocabulary/my-words/page.tsx": "ab62df9b6c4b5ea720b3f0062ef02e136ff0418a743996de46a0b33d4a8585c3",
+    "src/components/reading/ArticleReader.tsx": "f5c6f45db8bc030d76e07145c9479d7630bc1e189c50d80251f07b04adf81c84",
+    "src/components/reading/article/WordTooltip.tsx": "13655bbae0027a38b040a51ec0ddfef53582d22012071f95c3c3b1137eed1d9c",
+    "src/components/ExampleSentence.tsx": "e31cb1733986c2b5e25030e4a5a0cb51fccd7ff69d32a6f6f6cc3289af30e20f",
+    "src/components/example-sentence.css": "416ec75300a18828ffce65f05e1152398ac428f2e940fc354fa218ffead5e064",
+    "src/components/skills/AudioPlayer.tsx": "1b78f3a4b4fb09a2f0a117181492cdc9f83c7c7e44f1d8206c7d816a73ef6581",
+    "src/components/shadowing/ShadowLessonView.tsx": "10c111a784324496183f027b0c63c887eb5924f7067c82be40c8ab6c63981cbe",
+    "tests/e2e/shared-settings-speech.spec.ts": "14c50a1676128c5468b16f116eaf2d7166811f98b841ebe12e9499d4e4f64840",
+    "tests/e2e/shadowing.spec.ts": "40fc0b16e2e98bf3a02940fd5b58b1a43ff2cceb6786312495f7f956b9d248b8",
+    "src/services/tts/index.ts": "22f45513822bfc250c78f851cde643de66cf0e3ad9a22da865bdd44be5ce6cd9",
+    "src/services/tts/edge.ts": "466a05a4fc7b1bdc2d293e9a642a96e3425c7064f56a943315eda9cab5ba6083",
+    "src/app/api/tts/edge/route.ts": "9678d9e8f530c47bb7bf7178eb2e634e6b92a827770aae111fb5bc49b383f02b",
+    "src/lib/edge-tts.server.ts": "69ba394fe42ce67eb81a9c70f934a9dafb243f7416b562c71c12dcf89574b89e",
+    "next.config.ts": "53f563c6952387419e586b758d7c36a26af9683d8f6df6886a21707845998bbd",
+    "package-lock.json": "31a0e48f79899979612ee55a069caa38e2ec06965d02ca0921c85ebb67f3bb8e",
+    "tsconfig.json": "5cb514c6f9893cdb419351563bfba533622d49a1eb7bb2103ef6b0b4d5f34a7e"
+  },
+  "checks": [
+    {
+      "command": "npm run check",
+      "log": "check.log",
+      "result": "Full check331 passed/2skipped, docs/workflow/CSS/typecheck/full lint passed. It began before final Skills/Shadowing component adjustments and new browser fixtures; final production build, scoped lint/typecheck and affected browser journeys independently verify those current inputs. No unchanged full-suite rerun.",
+      "exit": 0,
+      "logSha256": "523e868aaa6ee7286d038fbf5ae9691155d2c3898b771a5fa09c73adc30bd61b"
+    },
+    {
+      "command": "NEXT_DIST_DIR=.next-shared-settings-speech npm run build -- --webpack",
+      "log": "build.log",
+      "result": "production build passed",
+      "exit": 0,
+      "logSha256": "f253c5bfd525e435e12e0b40a1a5e0e9da65a65879cadb4b766d4998d435c72e"
+    },
+    {
+      "command": "npx playwright test tests/e2e/shared-settings-speech.spec.ts --project desktop",
+      "log": "red.log",
+      "result": "original vocabulary bypass and center alignment failed as expected",
+      "exit": 1,
+      "logSha256": "ebf13364b699edf8e5901c1a7bb73640ad3a11ff963eef5ade9a7a28e487b429"
+    },
+    {
+      "command": "npx playwright test tests/e2e/shared-settings-speech.spec.ts --grep \"dictionary, saved|example\"",
+      "log": "ui-final.log",
+      "result": "6 passed: dictionary/save/collection/flashcards, geometry matrix, loading/error/retry",
+      "exit": 0,
+      "logSha256": "4e2de97686daf6957333e2d5f0aad16b74ab929770c420f831e6000b532c99f8"
+    },
+    {
+      "command": "npx playwright test tests/e2e/shared-settings-speech.spec.ts --grep \"Reading|Skills\"",
+      "log": "integration.log",
+      "result": "6 passed; Reading initial paragraph and Skills configuration",
+      "exit": 0,
+      "logSha256": "fb174260b9f50c9b5a6a7fde58f157b44841fc632464fa0a77c436a18775472e"
+    },
+    {
+      "command": "npx playwright test tests/e2e/shared-settings-speech.spec.ts --grep Reading",
+      "log": "reading.log",
+      "result": "4 passed; extended story/conversation checks include word-detail speaker",
+      "exit": 0,
+      "logSha256": "c8ba897ca62a353913014e353c3086aac4d8ea8e21960f125bcf4a0e756de245"
+    },
+    {
+      "command": "npx playwright test tests/e2e/shadowing.spec.ts --grep \"real new workspace\"",
+      "log": "shadow-reference.log",
+      "result": "2 passed, including archived reference recorded under Browser then replayed via current EdgeEmma speed0.8; learner recording retained",
+      "exit": 0,
+      "logSha256": "5d61a8637467e69961a0b1812d2a989bbc5aec20f189ce0b5ef09f4d7741911a"
+    },
+    {
+      "command": "LIVE_EDGE_TTS=1 npx playwright test tests/e2e/shared-settings-speech.spec.ts --grep \"live vocabulary\" --workers=1",
+      "log": "live.log",
+      "result": "2 passed using real Edge speech for fixed synthetic learn; no live AI",
+      "exit": 0,
+      "logSha256": "df3076ef9a7005eb5ace7b302765ec4ca658c8dd330d21c136329682f1c467db"
+    },
+    {
+      "command": "npx eslint affected source and tests (10 files)",
+      "log": "lint-final.log",
+      "result": "pass",
+      "exit": 0,
+      "logSha256": "5949490ca7140eee98f5218c501f62bbe3500a0dfaeb486750016ded81a6f157"
+    },
+    {
+      "command": "npm run typecheck",
+      "log": "typecheck-final.log",
+      "result": "pass",
+      "exit": 0,
+      "logSha256": "571845314a098627e7779470f4e1fcc65033506a82e9999ece180f71763d5e27"
+    },
+    {
+      "command": "npm run check:docs",
+      "result": "251 active docs, workflow0 errors,6/6 tests",
+      "exit": 0,
+      "log": "docs-handoff.log",
+      "logSha256": "a4a65aab54d9ba91e2bb82970eb85ccd3c7e3557d993ccc3fa726bb2a5c0341b"
+    }
+  ],
+  "liveVocabulary": [
+    {
+      "vocabularyLive": "mobile",
+      "clickToObservedPlayingMs": 1855,
+      "calls": 1,
+      "external": 0
+    },
+    {
+      "vocabularyLive": "desktop",
+      "clickToObservedPlayingMs": 1394,
+      "calls": 1,
+      "external": 0
+    }
+  ],
+  "ui": {
+    "beforeCenterDeltaPx": 10.625,
+    "afterMaxCenterDeltaPx": 1,
+    "widths": [
+      320,
+      390,
+      430,
+      768,
+      1280
+    ],
+    "palettes": [
+      "sunshine",
+      "sakura",
+      "mint",
+      "night"
+    ],
+    "zoomPercent": 200,
+    "reducedMotion": true,
+    "states": [
+      "short",
+      "long",
+      "focus",
+      "loading",
+      "failed synthesis",
+      "retry"
+    ],
+    "screenshots": "Ignored .local/shared-settings-speech/{project}-{palette}-{width}.png; desktop sunshine1280/mobile night390 viewed; later deterministic translation fixture is isolated."
+  },
+  "audit": {
+    "vocabulary": "WordResult/MyWords/Flashcard stop prioritizing dictionary MP3. Word/example calls use Settings and shared cache.",
+    "reading": "All ArticleReader modes and WordTooltip use Settings, no fixed gender Edge voice.",
+    "speaking": "Workspace and IPA reference speech callers already use Settings; unchanged.",
+    "skills": "Initial speed now Settings; explicit lesson rate controls allowed.",
+    "dictation": "Generated TTS follows Settings with visible lesson speed override; original YouTube audio retains source.",
+    "shadowing": "Current samples use Settings and visible lesson rate. Archived text references now use current Settings; original recordings/media retained.",
+    "legacy": "speakWithEdgeTTS/speakConversationLine/createSpeakerVoiceMap remain unused exports, no current UI callers."
+  },
+  "limits": [
+    "Two post-change live vocabulary timings only; no matched external-MP3 latency baseline or universal latency guarantee.",
+    "Mobile is Chrome emulation, not a physical device or embedded-browser acceptance.",
+    "No human listening quality assessment or deploy.",
+    "Original recordings/video and explicit local lesson rates are intentional playback choices.",
+    "Prior archival source metadata retained; re-synthesized text references no longer promise old voice reproduction."
+  ],
+  "artifacts": ".local/shared-settings-speech",
+  "finalAudit": "Source/fixture hashes unchanged, HEAD retained, git diff --check passed, generated output ignored and new CSS/tests/docs visible. Local task complete; preview3192 running."
+}

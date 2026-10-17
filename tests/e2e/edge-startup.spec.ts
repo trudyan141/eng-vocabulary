@@ -1,14 +1,6 @@
 import { test, expect } from '@playwright/test';
 
-// Real HTML audio events with synthetic silent PCM, no live provider or learner data.
-function wav() {
-  const bytes = 8000 * 2 * 5;
-  const buffer = Buffer.alloc(44 + bytes);
-  buffer.write('RIFF');buffer.writeUInt32LE(36 + bytes, 4);buffer.write('WAVEfmt ', 8);
-  buffer.writeUInt32LE(16,16);buffer.writeUInt16LE(1,20);buffer.writeUInt16LE(1,22);
-  buffer.writeUInt32LE(8000,24);buffer.writeUInt32LE(16000,28);buffer.writeUInt16LE(2,32);buffer.writeUInt16LE(16,34);
-  buffer.write('data',36);buffer.writeUInt32LE(bytes,40);return buffer;
-}
+import { selectEdgeVoice, wav } from './edge-audio-fixture';
 
 test('Edge opening plays while the remainder is pending; Escape and navigation prevent late audio', async ({ page }) => {
   const requests: { text: string; voiceId: string; speed: number }[] = [];
@@ -18,15 +10,7 @@ test('Edge opening plays while the remainder is pending; Escape and navigation p
     if (requests.length > 1) await new Promise<void>(resolve => release.push(resolve));
     await route.fulfill({ contentType: 'audio/wav', body: wav() }).catch(() => {});
   });
-  await page.goto('/settings');await expect(page.getByRole('button', { name: 'Light', exact: true })).toBeEnabled();
-  await page.evaluate(async () => {
-    const db = await new Promise<IDBDatabase>((resolve, reject) => { const r = indexedDB.open('vocabulary-app');r.onsuccess = () => resolve(r.result);r.onerror = () => reject(r.error); });
-    await new Promise<void>((resolve, reject) => {
-      const t = db.transaction('settings', 'readwrite');const s = t.objectStore('settings');const r = s.get('app-settings');
-      r.onsuccess = () => s.put({ ...r.result, id: 'app-settings', tts: { provider: 'edge', selectedVoice: 'en-US-EmmaNeural', speed: 1 } });
-      t.oncomplete = () => resolve();t.onerror = () => reject(t.error);
-    });db.close();
-  });
+  await selectEdgeVoice(page);
   await page.goto('/skills/training?type=speed_listener&level=B2');
   await page.getByRole('button', { name: 'Nghe câu mẫu', exact: true }).click();
   await expect(page.locator('.lesson-player')).toHaveAttribute('data-audio-state', 'playing');

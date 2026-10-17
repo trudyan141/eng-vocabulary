@@ -8,7 +8,8 @@ export interface LessonPlaybackHandle {replay:()=>void}
 export default function AudioPlayer({script,onPlaying,ref}:{script:string;onPlaying?:(playing:boolean)=>void;ref?:Ref<LessonPlaybackHandle>}) {
   const {settings,loading:settingsLoading}=useSettings();
   const {playing:ttsPlaying,loading,error,speak,stop}=useTTS();
-  const [rate,setRate]=useState(1),[notice,setNotice]=useState('Bấm nghe để phát câu mẫu.');
+  const [rateOverride,setRate]=useState<number|null>(null),[notice,setNotice]=useState('Bấm nghe để phát câu mẫu.');
+  const rate=rateOverride ?? settings.tts.speed ?? 1;
   const sequence=useRef(0);
   const playing=!!ttsPlaying, pending=!!loading;
   useEffect(()=>{onPlaying?.(playing)},[playing,onPlaying]);
@@ -21,7 +22,7 @@ export default function AudioPlayer({script,onPlaying,ref}:{script:string;onPlay
     });
   };
   useImperativeHandle(ref,()=>({replay:()=>play(rate)}));
-  return <LessonAudioPlayer phase={playing?'playing':pending?'loading':'idle'} voice={settings.tts.selectedVoice} provider={settings.tts.provider} rate={rate} rates={[.8,1,1.25]} disabled={settingsLoading}
+  return <LessonAudioPlayer phase={playing?'playing':pending?'loading':'idle'} voice={settings.tts.selectedVoice} provider={settings.tts.provider} rate={rate} rates={[...new Set([.8,1,1.25,rate])].sort((a,b)=>a-b)} disabled={settingsLoading}
     status={error || (pending?'Đang chuẩn bị giọng đọc…':playing?'Đang phát câu mẫu…':notice)}
     onToggle={()=>{if(playing||pending){sequence.current++;stop();setNotice('Đã dừng. Bấm nghe để nghe lại.')}else play(rate)}}
     onRate={v=>{if(v===rate)return;setRate(v);if(playing||pending)play(v);else setNotice(`Đã chọn tốc độ ${v}×. Bấm nghe để phát.`)}}/>;

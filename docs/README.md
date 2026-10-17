@@ -21,6 +21,7 @@ Read only the row relevant to the task. Code defines current implementation; doc
 | Speaking upgrade: Roleplay + Opinions + Your questions (workspace/schema2 implemented locally; live/device acceptance separate) | [Current contract](features/speaking.md), [Speaking START](work/speaking-learning-upgrade/START.md), [feature ledger](work/speaking-learning-upgrade/tasks.json) |
 | Shadowing theo chủ đề + cá nhân hóa từ assessment trong lộ trình — local implementation / acceptance | [Shadowing START](work/shadowing-plan/START.md), [checkpoint](work/shadowing-plan/progress.md), [feature ledger](work/shadowing-plan/tasks.json) |
 | Settings and integrations | [features/settings.md](features/settings.md) |
+| TTS: đã tối ưu một phần; hướng khác pending — chỉ đọc khi task liên quan | [Ghi chú issue](issues/tts-natural-voice-latency.md) |
 | Theme, components, motion | [design/system.md](design/system.md), mandatory [CSS ownership](design/css-ownership.md) |
 | UI/UX refresh: brighter Pami palette, plain utilities, objectives and Settings voice selection | [plan](work/ui-ux-refresh-2026-10-16/plan.md), [checkpoint](work/ui-ux-refresh-2026-10-16/progress.md) |
 | Visual references and choices | [design/references.md](design/references.md) |

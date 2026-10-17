@@ -4,9 +4,10 @@ import { Loader2, Volume2, Square } from 'lucide-react';
 import { getAudioPlayback, getIdleAudioPlayback, subscribeAudioPlayback } from '@/services/tts/playback-state';
 import { usePathname } from 'next/navigation';
 import { stopCurrentAudio } from '@/services/tts';
+import { sanitizeSpeechText } from '@/services/tts/speech-text';
 export function useAudioPlayback() { return useSyncExternalStore(subscribeAudioPlayback, getAudioPlayback, getIdleAudioPlayback); }
 export function PlaybackIcon({ text, size = 16 }: { text: string; size?: number }) {
-  const state = useAudioPlayback(), active = state.resource === text.replace(/[*#`]/g, '');
+  const state = useAudioPlayback(), active = state.resource === sanitizeSpeechText(text.replace(/[*#`]/g, ''));
   return active && state.phase === 'loading' ? <Loader2 size={size} className="audio-loading" aria-hidden="true"/> : <Volume2 size={size} className={active && state.phase === 'playing' ? 'audio-speaking' : undefined} aria-hidden="true"/>;
 }
 export default function AudioPlaybackStatus() {

@@ -102,11 +102,8 @@ export default function ShadowLessonView({learning,mediaFile,onMediaFile}:{learn
   try{
    const ref:unknown=JSON.parse(take.audioReference);if(!Array.isArray(ref)||ref[0]!==lesson!.content.id||ref[1]!==take.itemId||!['browser','edge','elevenlabs','murf','speechma','puter'].includes(ref[2])||typeof ref[3]!=='string'||![.8,1,1.25].includes(ref[5]))throw new Error('Mẫu của lượt cũ chưa có đủ thông tin giọng. Dùng nút Nghe mẫu hiện tại để luyện lại.');
    const sourceItem=lesson!.content.items.find(i=>i.id===take.itemId) as SpeechItem|undefined;if(!sourceItem)throw new Error('Không tìm thấy câu mẫu của bản thu.');
-   if(ref[3]==='auto-device-unresolved'&&!mediaRef)throw new Error('Giọng Auto của lượt cũ chưa được xác định. Chọn giọng trong Cài đặt rồi luyện một lượt mới.');
-   const config:TTSSettings={...settings.tts,provider:ref[2],selectedVoice:ref[3],speed:ref[5]};
-   if(ref[2]==='elevenlabs')config.elevenLabsModel=typeof ref[4]==='string'?ref[4]:undefined;
-   if(ref[2]==='puter'&&ref[7]!==undefined&&ref[7]!==settings.tts.puterEngine&&ref[7]!==(settings.tts.puterEngine||''))throw new Error('Engine của lượt cũ đã đổi. Chọn lại engine trong Cài đặt để nghe đúng mẫu.');
-   if(ref[2]==='puter')config.puterModel=typeof ref[4]==='string'?ref[4]:undefined;
+   // Resynthesize the saved source text with today's Settings; the learner recording stays original.
+   const config:TTSSettings=settings.tts;
    const t=new ShadowAudioController({capture:openRawCapture,play:async(signal,start)=>{if(mediaRef)await playMedia(signal,start,sourceItem,ref[6]&&typeof ref[6].a==='number'&&typeof ref[6].b==='number'?ref[6]:null,ref[5],false);else await speakSentence(sourceItem.script,config,undefined,start,false)},stopPlayback:()=>{stopCurrentAudio();video.current?.pause()},now:Date.now,tail:waitForTail},p=>{if(alive.current)setPhase(p)});controller.current=t;await t.run(false);
   }catch(e){if(alive.current&&e instanceof Error&&e.name!=='AbortError')setNotice(e.message)}finally{if(alive.current)document.documentElement.dataset.audioBusy='false'}
  }

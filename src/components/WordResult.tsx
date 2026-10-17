@@ -35,8 +35,6 @@ export default function WordResult({
   definitionTranslations = new Map(),
   ukIpa,
   usIpa,
-  ukAudioUrl,
-  usAudioUrl,
   vietnamesePronunciation,
   stressNote,
   vietnameseMeaning, meaningLoading, meaningError, onRetryMeaning,
@@ -46,23 +44,10 @@ export default function WordResult({
   isSaved,
   saving,
 }: WordResultProps) {
-  const { speak, playUrl, isPlaying, isLoading } = useTTS();
+  const { speak, isPlaying, isLoading } = useTTS();
 
-  const handlePlayUK = async () => {
-    if (ukAudioUrl) {
-      await playUrl(ukAudioUrl, 'uk');
-    } else if (ukIpa) {
-      await speak(entry.word, ttsSettings, 'uk');
-    }
-  };
-
-  const handlePlayUS = async () => {
-    if (usAudioUrl) {
-      await playUrl(usAudioUrl, 'us');
-    } else if (usIpa) {
-      await speak(entry.word, ttsSettings, 'us');
-    }
-  };
+  const handlePlayUK = () => speak(entry.word, ttsSettings, 'uk');
+  const handlePlayUS = () => speak(entry.word, ttsSettings, 'us');
 
   const handlePlayExample = async (example: ExampleSentence) => {
     await speak(example.text, ttsSettings, example.id);

@@ -1,0 +1,119 @@
+{
+  "date": "2026-10-17",
+  "branch": "main",
+  "head": "8df44e42bc0b44116e736db036a87fedd7c69b4a",
+  "authorization": "Filter spoken decorative emoji; automatically read active question on sidebar history entry in all3 Speaking modes.",
+  "preserved": "All earlier dirty research/Edge/default/shared speech files, lesson content, metadata and storage schema; no delegation/publication.",
+  "runtime": {
+    "node": "24.14.1",
+    "npm": "11.11.0",
+    "chrome": "155.0.8059.84",
+    "build": "ooJJybTizGVgGBLulDGKB",
+    "preview": "http://127.0.0.1:3192",
+    "ownedSession": 89844
+  },
+  "hashes": {
+    "src/services/tts/speech-text.ts": "31e3ed53df000e6d5875c2f97cc8cf2d50708caf3d4873af11c2f629842a9909",
+    "src/services/tts/index.ts": "726d1e6b9c97376ca2042461485e08fd2ad53ad6a4f94f3e09763a75143198ac",
+    "src/components/ui/AudioPlaybackStatus.tsx": "09ac3e55780f6f55a7a3a73d51b3f07eb8c31cce9617910a3dbeeb3d0b684f90",
+    "src/components/roleplay/SpeakingWorkspace.tsx": "0d866f08974ca92d63d0fe6e3f5550b25f884ad7e243d24e3fe62ab7c9a99c69",
+    "tests/speech-text.test.ts": "62dd10545a19c07d1342f250bb78be2cc5b58554ff08800f78e46e810b1f171c",
+    "tests/e2e/speaking-speech-history.spec.ts": "d9151b90d44ccfeefdc26976dc26dd6bc1f48e47999ada5149a632428c268eae",
+    "tests/e2e/speaking-autoread.spec.ts": "3adc6e7375a186825956ad3c5285c6c2f12ab33870bff6cbb4d8a17480e9c049",
+    "tests/e2e/edge-tts-flows.spec.ts": "881981a2ee171e915a10676123651a04dbe5c7f91c167886f33672b3ee746dd6",
+    "tests/e2e/speaking-fixture.ts": "b991e12d138f8fe102c3f2d0f7c984ba8633019497dae9192cc28f2dedd9a4d3",
+    "tests/e2e/edge-audio-fixture.ts": "3875689c5b91aea816f87a4e333af713b358e0a9616a9afe18dbf77ec60a2356",
+    "src/services/speakingStorage.ts": "8f12f026efb919a937514da908a2c2f77dcb8f0fd67cca9ff5133840d640d14f",
+    "src/services/tts/browser.ts": "7655c43435dbf85369c6ccd4afced53c6f47d7047c7f56df0bf90aae751311e3",
+    "src/services/tts/edge.ts": "466a05a4fc7b1bdc2d293e9a642a96e3425c7064f56a943315eda9cab5ba6083",
+    "package-lock.json": "31a0e48f79899979612ee55a069caa38e2ec06965d02ca0921c85ebb67f3bb8e",
+    "next.config.ts": "53f563c6952387419e586b758d7c36a26af9683d8f6df6886a21707845998bbd",
+    "tsconfig.json": "5cb514c6f9893cdb419351563bfba533622d49a1eb7bb2103ef6b0b4d5f34a7e"
+  },
+  "cause": [
+    "Speaking stripped markdown but sent 💬 unchanged to TTS, which could pronounce its Unicode name.",
+    "History activation selected data but did not queue entrySpeech. Sidebar exists only on setup with session null, so selecting even the same saved session changes active id; no extra effect nonce is needed."
+  ],
+  "changes": [
+    "Shared sanitizeSpeechText runs before cache/chunks/provider. Remove pictographs, modifiers, flag sequences, variation selectors, joiners/tags; preserve numeric keycap values, punctuation, accents and paragraph rhythm. Plain scripts retain exact spacing/cache identity. Emoji-only synthesis is skipped. Display/storage unchanged.",
+    "PlaybackIcon compares sanitized resource; no mismatched loading/playing identity.",
+    "openHistory queues once after activation with current operation token, guards persist/activation for stale/unmounted work; existing readiness/visibility/completion gate reads current question or latest Roleplay AI turn."
+  ],
+  "checks": [
+    {
+      "command": "Production regression: new test --project desktop --grep \"Your questions\"",
+      "log": "red.log",
+      "result": "2 expected failures: emoji remained in utterance; history selection did not add speech",
+      "exit": 1,
+      "logSha256": "5b26e575616993784a71be5c3470002aa1723e43d49dc578ce9c02547088f29f"
+    },
+    {
+      "command": "npx tsx --test tests/speech-text.test.ts tests/audio-lifecycle.test.ts tests/tts-chunks.test.ts",
+      "log": "unit-verified.log",
+      "result": "16 passed,0 failed",
+      "exit": 0,
+      "logSha256": "85a936474a5c3ee90678b4f94beb45966d4bcad7ba1d06df2f364d8335e6f3fe"
+    },
+    {
+      "command": "NEXT_DIST_DIR=.next-speaking-speech-filter-history npm run build -- --webpack",
+      "log": "build-final.log",
+      "result": "production compiled/typechecked/prerendered successfully",
+      "exit": 0,
+      "logSha256": "875a6c60e1a2822c71a7e58b74bc40b51609609ce30947a287de2bbc07aa7bce"
+    },
+    {
+      "command": "E2E_BASE_URL=http://127.0.0.1:3192 npx playwright test tests/e2e/speaking-speech-history.spec.ts tests/e2e/speaking-autoread.spec.ts tests/e2e/edge-tts-flows.spec.ts",
+      "log": "green.log",
+      "result": "36 passed,6 fixture failures (context selector, score helper for zero attempts, missing fake aiMessage), corrected and rerun below",
+      "exit": 1,
+      "logSha256": "1d9ee41752c88cf22da21eb72e5aa7f415ef1c673949b9036ed1848feb325b8c"
+    },
+    {
+      "command": "E2E_BASE_URL=http://127.0.0.1:3192 npx playwright test tests/e2e/speaking-speech-history.spec.ts --grep \"Roleplay never|completed history|rapid history\"",
+      "log": "verified.log",
+      "result": "6 passed; final distinct browser coverage42/42 across desktop/mobile Chrome emulation",
+      "exit": 0,
+      "logSha256": "0e3de2517513ba6b8f6cae7f79e5e062e0900b644e39a3a447e876e475d95d21"
+    },
+    {
+      "command": "npx eslint affected source and fixtures (6 files)",
+      "log": "lint-verified.log",
+      "result": "passed",
+      "exit": 0,
+      "logSha256": "5949490ca7140eee98f5218c501f62bbe3500a0dfaeb486750016ded81a6f157"
+    },
+    {
+      "command": "npm run typecheck",
+      "log": "typecheck-verified.log",
+      "result": "passed",
+      "exit": 0,
+      "logSha256": "571845314a098627e7779470f4e1fcc65033506a82e9999ece180f71763d5e27"
+    },
+    {
+      "command": "npm run check:docs",
+      "log": "docs.log",
+      "result": "docs validated, workflow0 errors,6/6 tests passed",
+      "exit": 0,
+      "logSha256": "7e3aceba7bdb3be7684b076eb18afe9644aa916a7a6db37ededac01ee9e5bcdc"
+    }
+  ],
+  "resolvedFailures": [
+    "First helper version trimmed all plain scripts; lifecycle test detected exact trailing-space change. Added clean-input fast path;16 tests pass.",
+    "Test fixtures initially selected context paragraph instead of AI paragraph, required a score on a zero-attempt completion, and omitted required aiMessage. Corrected fixtures only,6 reruns pass."
+  ],
+  "coverage": [
+    "Auto/manual decorative questions in all3modes; real browser speech shim captures exact utterance.",
+    "Edge payload excludes 💬, same cleaned cache reused, visible emoji and playing icon retained.",
+    "Sidebar open/reopen in all3modes, draft changes no extra read, subsequent new reply continues.",
+    "Web Lock held during activation: Escape cancels; two rapid selections only read final chosen session.",
+    "Completed history silent; old reload/new reply/hidden tab/late generation/Edge settings and Dictation retained."
+  ],
+  "limits": [
+    "Mock browser/provider assertions for this change; no new live Edge latency, audible-quality or physical-device claim. Prior live Edge evidence is historical.",
+    "Emoji retained in saved/displayed content; only synthesized input/resource/cache identity changes.",
+    "No CSS/layout changes or new storage schema.",
+    "Provider responses and real learner data/credentials were not logged."
+  ],
+  "artifacts": ".local/speaking-speech-filter-history",
+  "finalAudit": "All current source/test hashes match; HEAD retained; diff whitespace clean; artifacts ignored, new source/tests/checkpoint visible. Preview3192 final build remains running. Authorized local task complete."
+}

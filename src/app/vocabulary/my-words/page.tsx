@@ -26,7 +26,7 @@ export default function MyWordsPage() {
   const router = useRouter();
   const { words, loading, removeWord, refresh } = useWords();
   const { settings } = useSettings();
-  const { speak, playUrl, isPlaying, isLoading } = useTTS();
+  const { speak, isPlaying, isLoading } = useTTS();
   const [filter,setFilter]=useState(''),[page,setPage]=useState(0);
   const filteredWords=useMemo(()=>words.filter(w=>w.word.toLocaleLowerCase().includes(filter.trim().toLocaleLowerCase())),[words,filter]);
   const pageCount=Math.max(1,Math.ceil(filteredWords.length/40)),currentPage=Math.min(page,pageCount-1),visibleWords=filteredWords.slice(currentPage*40,currentPage*40+40);
@@ -92,21 +92,8 @@ export default function MyWordsPage() {
   }, [words]);
   const displayScores = { ...persistedScores, ...wordScores };
 
-  const handlePlayUK = async (word: SavedWord) => {
-    if (word.ukAudioUrl) {
-      await playUrl(word.ukAudioUrl, `${word.id}-uk`);
-    } else {
-      await speak(word.word, settings.tts, `${word.id}-uk`);
-    }
-  };
-
-  const handlePlayUS = async (word: SavedWord) => {
-    if (word.usAudioUrl) {
-      await playUrl(word.usAudioUrl, `${word.id}-us`);
-    } else {
-      await speak(word.word, settings.tts, `${word.id}-us`);
-    }
-  };
+  const handlePlayUK = (word: SavedWord) => speak(word.word, settings.tts, `${word.id}-uk`);
+  const handlePlayUS = (word: SavedWord) => speak(word.word, settings.tts, `${word.id}-us`);
 
   const handlePlayExample = async (wordId: string, exampleId: string, text: string) => {
     await speak(text, settings.tts, `${wordId}-${exampleId}`);

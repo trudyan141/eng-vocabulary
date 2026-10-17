@@ -1,0 +1,146 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { once } from 'node:events';
+import WebSocket, { WebSocketServer } from 'ws';
+import { synthesizeEdge, type EdgeSpeechOptions } from '../src/lib/edge-tts.server';
+
+async function server(run: (url: string, wss: WebSocketServer) => Promise<void>) {
+  const wss = new WebSocketServer({ host: '127.0.0.1', port: 0 });
+  await once(wss, 'listening');
+  try {
+    const address = wss.address();
+    assert.ok(address && typeof address !== 'string');
+    await run(`ws://127.0.0.1:${address.port}`, wss);
+  } finally {
+    for (const client of wss.clients) client.terminate();
+    await new Promise<void>(resolve => wss.close(() => resolve()));
+  }
+}
+const audioFrame = (audio: Buffer, headers = 'Path:audio\r\nContent-Type:audio/mpeg\r\n') => {
+  const head = Buffer.from(headers), size = Buffer.alloc(2);
+  size.writeUInt16BE(head.length);
+  return Buffer.concat([size, head, audio]);
+};
+const end = 'Path:turn.end\r\n\r\n';
+const fixture = 'A synthetic sentence with <tags> & punctuation.';
+const settings = { voiceId: 'en-US-EmmaNeural', speed: 0.8, pitch: 1.1 };
+
+test('direct Edge preserves voice/rate/pitch/text, connects only to Microsoft and collects complete audio', async () => {
+  await server(async (url, wss) => {
+    const messages: string[] = [];
+    wss.on('connection', socket => socket.on('message', data => {
+      messages.push(data.toString());
+      if (!data.toString().includes('Path:ssml')) return;
+      socket.send(audioFrame(Buffer.from([1, 2])));
+      socket.send(audioFrame(Buffer.from([3, 4])));
+      socket.send(end);
+    }));
+    const result = await synthesizeEdge(fixture, settings, {
+      createSocket: (target, options) => {
+        const upstream = new URL(target);
+        assert.equal(upstream.hostname, 'api.msedgeservices.com');
+        assert.equal(upstream.pathname, '/tts/cognitiveservices/websocket/v1');
+        assert.equal(upstream.searchParams.get('Sec-MS-GEC-Version'), '1-143.0.3650.75');
+        assert.match(upstream.searchParams.get('Sec-MS-GEC')!, /^[A-F0-9]{64}$/);
+        assert.match(String(options.headers?.['User-Agent']), /Edg\//);
+        return new WebSocket(url);
+      },
+    });
+    assert.deepEqual(result.audio, Buffer.from([1, 2, 3, 4]));
+    assert.equal(messages.length, 2);
+    assert.match(messages[0], /audio-24khz-48kbitrate-mono-mp3/);
+    assert.match(messages[1], /name="en-US-EmmaNeural"/);
+    assert.match(messages[1], /rate="-20%"/);
+    assert.match(messages[1], /pitch="\+5Hz"/);
+    assert.match(messages[1], /A synthetic sentence with &lt;tags&gt; &amp; punctuation\./);
+    assert.ok(result.timings.connectMs <= result.timings.firstAudioMs);
+    assert.ok(result.timings.firstAudioMs <= result.timings.totalMs);
+  });
+});
+
+test('a binary frame without turn.end is never accepted as a successful clip', async () => {
+  await server(async (url, wss) => {
+    wss.on('connection', socket => socket.on('message', data => {
+      if (data.toString().includes('Path:ssml')) { socket.send(audioFrame(Buffer.from([1]))); socket.close(); }
+    }));
+    await assert.rejects(synthesizeEdge(fixture, settings, { createSocket: () => new WebSocket(url) }), { code: 'unavailable' });
+  });
+});
+
+test('empty or malformed upstream audio fails closed without exposing server frames', async () => {
+  for (const payload of [Buffer.from([0]), Buffer.from([0xff, 0xff]), audioFrame(Buffer.from([1]), 'Path:private-fixture\r\n')]) {
+    await server(async (url, wss) => {
+      wss.on('connection', socket => socket.on('message', data => {
+        if (data.toString().includes('Path:ssml')) socket.send(payload);
+      }));
+      await assert.rejects(synthesizeEdge(fixture, settings, { createSocket: () => new WebSocket(url) }), error => {
+        assert.ok(error instanceof Error);
+        assert.equal((error as Error & { code: string }).code, 'invalid_audio');
+        assert.ok(!error.message.includes('private-fixture'));
+        return true;
+      });
+    });
+  }
+  await server(async (url, wss) => {
+    wss.on('connection', socket => socket.on('message', data => { if (data.toString().includes('Path:ssml')) socket.send(end); }));
+    await assert.rejects(synthesizeEdge(fixture, settings, { createSocket: () => new WebSocket(url) }), { code: 'empty_audio' });
+  });
+});
+
+test('cancellation closes the actual upstream socket before or after the first audio frame', async () => {
+  for (const sendAudio of [false, true]) await server(async (url, wss) => {
+    const controller = new AbortController();
+    let closed: Promise<unknown> | undefined;
+    wss.on('connection', socket => {
+      closed = once(socket, 'close');
+      socket.on('message', data => {
+        if (!data.toString().includes('Path:ssml')) return;
+        if (sendAudio) socket.send(audioFrame(Buffer.from([1])));
+        controller.abort();
+      });
+    });
+    const result = synthesizeEdge(fixture, settings, { signal: controller.signal, createSocket: () => new WebSocket(url) });
+    await assert.rejects(result, { name: 'AbortError' });
+    await closed;
+  });
+  const controller = new AbortController(); controller.abort();
+  await assert.rejects(synthesizeEdge(fixture, settings, { signal: controller.signal, createSocket: () => { throw Error('must not connect'); } }), { name: 'AbortError' });
+});
+
+test('deadline bounds an open silent socket and closes it', async () => {
+  await server(async (url, wss) => {
+    let closed: Promise<unknown> | undefined;
+    wss.on('connection', socket => { closed = once(socket, 'close'); });
+    await assert.rejects(synthesizeEdge(fixture, settings, { timeoutMs: 50, createSocket: () => new WebSocket(url) }), { code: 'timeout' });
+    await closed;
+  });
+});
+
+test('a rejected handshake has a safe error and no proxy retry', async () => {
+  await server(async (url, wss) => {
+    let calls = 0;
+    wss.on('headers', (_headers, request) => { request.socket.destroy(); });
+    await assert.rejects(synthesizeEdge(fixture, settings, { createSocket: () => { calls++; return new WebSocket(url); } }), { code: 'unavailable' });
+    assert.equal(calls, 1);
+  });
+});
+
+test('invalid text, voice, rate and oversized escaped input are rejected before connecting', async () => {
+  const options: EdgeSpeechOptions = { createSocket: () => { throw Error('must not connect'); } };
+  for (const [text, config] of [
+    ['', settings], ['   ', settings], ['x'.repeat(12001), settings], ["'".repeat(12000), settings],
+    [fixture, { ...settings, voiceId: 'en-US-EmmaNeural" />' }],
+    [fixture, { ...settings, speed: NaN }], [fixture, { ...settings, speed: 0 }],
+    [fixture, { ...settings, pitch: Infinity }],
+  ] as const) await assert.rejects(synthesizeEdge(text, config, options), { code: 'invalid_input' });
+});
+
+test('a socket send failure is contained and never escapes as an uncaught server exception', async () => {
+  await server(async (url) => {
+    await assert.rejects(synthesizeEdge(fixture, settings, { timeoutMs: 100, createSocket: () => {
+      const socket = new WebSocket(url);
+      socket.send = () => { throw Error('private-send-fixture'); };
+      return socket;
+    } }), { code: 'unavailable' });
+  });
+});

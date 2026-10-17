@@ -1,0 +1,24 @@
+@layer app-components {
+  .example-sentence {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    padding: .75rem;
+    border-radius: .75rem;
+    background: color-mix(in srgb, var(--panel) 30%, transparent);
+    transition: background-color .15s;
+  }
+  .example-sentence:hover {
+    background: color-mix(in srgb, var(--panel) 50%, transparent);
+  }
+  .example-sentence-copy {
+    flex: 1;
+    min-width: 0;
+    display: grid;
+    gap: .25rem;
+    overflow-wrap: anywhere;
+  }
+  .example-sentence-copy p {
+    margin: 0;
+  }
+}

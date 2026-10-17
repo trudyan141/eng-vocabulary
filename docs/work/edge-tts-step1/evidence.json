@@ -1,0 +1,727 @@
+{
+  "date": "2026-10-17",
+  "scope": "Local optimization and live remeasurement of existing Edge TTS; no deploy/commit/data migration.",
+  "baseline": {
+    "branch": "main",
+    "head": "8df44e42bc0b44116e736db036a87fedd7c69b4a",
+    "preexisting": [
+      "docs/README.md",
+      "docs/work/free-tts-research-2026-10-17/"
+    ]
+  },
+  "runtime": {
+    "node": "24.14.1",
+    "npm": "11.11.0",
+    "next": "16.1.1",
+    "ws": "8.22.0",
+    "chrome": "155.0.8059.84",
+    "buildMode": "webpack production",
+    "buildId": "xkKixrNzW-3MqN9fYerWJ",
+    "preview": "http://127.0.0.1:3192",
+    "previewSession": 39637
+  },
+  "affectedInputHashes": {
+    "src/lib/edge-tts.server.ts": "28ead158f0fa5820decc89e95e54ede54f311eed9faac7919e4782ea5b45d412",
+    "src/app/api/tts/edge/route.ts": "9678d9e8f530c47bb7bf7178eb2e634e6b92a827770aae111fb5bc49b383f02b",
+    "next.config.ts": "53f563c6952387419e586b758d7c36a26af9683d8f6df6886a21707845998bbd",
+    "package.json": "47f052b63d083084df9db443c7f5440e4a75dc802946a89d05ab487ec6dea504",
+    "package-lock.json": "31a0e48f79899979612ee55a069caa38e2ec06965d02ca0921c85ebb67f3bb8e",
+    "scripts/benchmark-edge-tts.ts": "dd6857022dcd3c4bd37529b1e5033c3698d49db18f2bc694ce35eb83981883fd",
+    "tests/edge-tts-provider.test.ts": "fd00eedcf8c2c48078d951ed72e1dfc79e75aa778014a4f055ad4622bca251b9",
+    "tests/edge-tts-api.test.ts": "94667de14efece2182a69b472ddd10e43ee6e88189acc7223b29af831d123f30",
+    "tests/e2e/edge-startup.spec.ts": "a0d16bfb2de4b2c4fd7695529a855df6df2d9777510aedc370575c061461416a",
+    "tests/e2e/edge-audio-fixture.ts": "3875689c5b91aea816f87a4e333af713b358e0a9616a9afe18dbf77ec60a2356",
+    "tests/e2e/edge-tts-flows.spec.ts": "34534ce28d609995d9671d5fba392dd4abd78dbe27c4160464dafe7b24ebb224",
+    "tests/e2e/edge-tts-live.spec.ts": "cb31cf99f0614b26a70ce63abcca88c630d472c2d8a2c17891da6d91f6ef664a"
+  },
+  "unchangedCallerAndFixtureHashes": {
+    "src/services/tts/edge.ts": "f3268ab7cc1c7d1aabde97a9913927439569516c63f0aeb690851a77ed24a5e9",
+    "src/services/tts/index.ts": "ce3b8bb608c2114c56c88a78c74d087ac39090b6fb4d1de6399a6b6d7f3577f2",
+    "src/services/tts/chunks.ts": "1d11dec1b22e945cabf4c3ae99a0d96cf671cb98218197b6cafaf79db9eaa5f1",
+    "src/hooks/useSettings.ts": "b213704021a39943cd137d3eb6d0d0d3038b4cfed9782d4a16c187387428e971",
+    "src/hooks/useDictationPlayback.ts": "bbc86be36852a3f61477cc87dd59d22dcfea87031c920ab80dd6f5425e4dcbe1",
+    "src/components/roleplay/SpeakingWorkspace.tsx": "6f3ac92e99205678ccfbae071f9049170b4ec045200cccedf8edce54c0872069",
+    "src/lib/edge-voices.ts": "c79924cfa69854a388ffb25eecd7bb66330087a13feb9a022ebfa6e12b8750bf",
+    "tests/audio-lifecycle.test.ts": "1a21440a6f0b03157878abb8bce8e10d412956f3883e66f5d4a2e09fbdc3b261",
+    "tests/tts-chunks.test.ts": "1904d50c5a8cd14c7b5ae9ec0d43f397043dfdca369d359eb5250f728e5f5f02",
+    "playwright.config.ts": "7000274b5ed449a7f83c8c3a00a72ca6d2df376df101d4b05451b2a507c3998f",
+    "tsconfig.json": "5cb514c6f9893cdb419351563bfba533622d49a1eb7bb2103ef6b0b4d5f34a7e"
+  },
+  "checks": [
+    {
+      "command": "npx tsx --test tests/edge-tts-provider.test.ts tests/edge-tts-api.test.ts tests/audio-lifecycle.test.ts tests/tts-chunks.test.ts",
+      "result": "25 passed, 0 failed",
+      "exit": 0,
+      "log": "final-focused-tests.log",
+      "logSha256": "6fcfab08877a5a57429677e7f7639399c4e26937b9d812e1a4875f1b3eafe7b5"
+    },
+    {
+      "command": "npm run typecheck",
+      "result": "passed",
+      "exit": 0,
+      "log": "typecheck-final.log",
+      "logSha256": "571845314a098627e7779470f4e1fcc65033506a82e9999ece180f71763d5e27"
+    },
+    {
+      "command": "npx eslint src/lib/edge-tts.server.ts src/app/api/tts/edge/route.ts scripts/benchmark-edge-tts.ts tests/edge-tts-api.test.ts tests/edge-tts-provider.test.ts tests/e2e/edge-startup.spec.ts tests/e2e/edge-audio-fixture.ts tests/e2e/edge-tts-flows.spec.ts tests/e2e/edge-tts-live.spec.ts next.config.ts",
+      "result": "passed",
+      "exit": 0,
+      "log": "lint-handoff.log",
+      "logSha256": "5949490ca7140eee98f5218c501f62bbe3500a0dfaeb486750016ded81a6f157"
+    },
+    {
+      "command": "NEXT_DIST_DIR=.next-edge-tts-step1 npm run build -- --webpack",
+      "result": "compiled, typechecked, prerendered successfully",
+      "exit": 0,
+      "log": "build-final.log",
+      "logSha256": "c4997c1cea3e89d27da22de5014e67ede8048c289f5416b70abf9977f50aaff7"
+    },
+    {
+      "command": "E2E_BASE_URL=http://127.0.0.1:3192 npx playwright test tests/e2e/edge-startup.spec.ts tests/e2e/edge-tts-flows.spec.ts",
+      "result": "8 passed; 2 Dictation failed due strict duplicate error-text locator, then corrected and rerun below",
+      "exit": 1,
+      "log": "e2e-verified.log",
+      "logSha256": "e674505c9319f136bd94253563dc9416ac7c6c4b711032d9a6047bcd16a10a42"
+    },
+    {
+      "command": "E2E_BASE_URL=http://127.0.0.1:3192 npx playwright test tests/e2e/edge-tts-flows.spec.ts --grep Dictation",
+      "result": "2 passed, 0 failed; final coverage total10 cases",
+      "exit": 0,
+      "log": "e2e-dictation.log",
+      "logSha256": "f9f3c8d3a2dc00bbce67339fb2b24a6dd8078bff3144440f957903652eca16a2"
+    },
+    {
+      "command": "LIVE_EDGE_TTS=1 E2E_BASE_URL=http://127.0.0.1:3192 npx playwright test tests/e2e/edge-tts-live.spec.ts --workers=1",
+      "result": "2 passed; 3 fresh contexts per project, six real calls and six cached replays",
+      "exit": 0,
+      "log": "live-browser-verified.log",
+      "logSha256": "76b96fa1c20280d3b7f5df2fab366e177f0bbddb714475dcacdf5bde861d242d"
+    },
+    {
+      "command": "npm run bench:edge-tts -- --mode compare --runs 3 --output .local/edge-tts-step1/paired.json",
+      "result": "direct9/9; legacy8/9 and one timeout; exit1 intentionally reports provider failure",
+      "exit": 1,
+      "log": "paired.log",
+      "logSha256": "a57a7b4dcdc09fd9be35246c52bad150a4ff1a948d472af843bcf7c790230d68"
+    },
+    {
+      "command": "npm run bench:edge-tts -- --mode api --url http://127.0.0.1:3192 --runs 3 --output .local/edge-tts-step1/production-api-final.json",
+      "result": "9/9 succeeded",
+      "exit": 0,
+      "log": "production-api-final.log",
+      "logSha256": "755dfe0d6fac0c8fa35b844ad18aeac59d20ff342c5ac51c81858db31ec60e5a"
+    },
+    {
+      "command": "npm run check:docs",
+      "exit": 0,
+      "result": "248 active docs, workflow0 errors, 6/6 tests",
+      "log": "docs-handoff.log",
+      "logSha256": "d7677a6e8b3dad6a68aad8c0ab89680d1f5499c583d0ab586028c06b1cf368a1"
+    },
+    {
+      "command": "git diff --check; git check-ignore; compare final input hashes and HEAD",
+      "exit": 0,
+      "result": "No whitespace errors; generated outputs ignored, new source/evidence not ignored; affected inputs unchanged since recorded checks; HEAD preserved"
+    }
+  ],
+  "pairedComparison": {
+    "raw": {
+      "runtime": "v24.14.1",
+      "mode": "compare",
+      "runs": 3,
+      "voice": "en-US-EmmaNeural",
+      "speed": 1,
+      "pitch": 1,
+      "deadlineMs": 15000,
+      "fixtureHashes": {
+        "reply-short": "878a83d229300b31d1574991ab76105f048c2c917722ad71d42cfe5cb405c60e",
+        "listening-opening": "f7a8a6d0d79bf037b46beefd45f282d60676a567ff4babbdc2cc45d8ed079ec3",
+        "listening-long": "b7450115cf9f7b311aece54746223fc518cb173798aeb4a90d0fc922bfeb845b"
+      },
+      "limits": "Live synthetic requests. Provider completion is not audible browser startup. No cache or physical device measurement. Small sample; no p95 or universal speedup claim.",
+      "rows": [
+        {
+          "round": 1,
+          "fixture": "reply-short",
+          "chars": 87,
+          "transport": "legacy-proxy",
+          "result": "ok",
+          "totalMs": 13717,
+          "bytes": 33696,
+          "headersMs": 13714,
+          "status": 200,
+          "serverTiming": null
+        },
+        {
+          "round": 1,
+          "fixture": "reply-short",
+          "chars": 87,
+          "transport": "direct",
+          "result": "ok",
+          "totalMs": 1288,
+          "bytes": 33696,
+          "connectMs": 466,
+          "firstAudioMs": 701
+        },
+        {
+          "round": 1,
+          "fixture": "listening-opening",
+          "chars": 205,
+          "transport": "legacy-proxy",
+          "result": "ok",
+          "totalMs": 6986,
+          "bytes": 71856,
+          "headersMs": 6688,
+          "status": 200,
+          "serverTiming": null
+        },
+        {
+          "round": 1,
+          "fixture": "listening-opening",
+          "chars": 205,
+          "transport": "direct",
+          "result": "ok",
+          "totalMs": 1171,
+          "bytes": 71856,
+          "connectMs": 440,
+          "firstAudioMs": 721
+        },
+        {
+          "round": 1,
+          "fixture": "listening-long",
+          "chars": 590,
+          "transport": "legacy-proxy",
+          "result": "ok",
+          "totalMs": 5848,
+          "bytes": 204192,
+          "headersMs": 4575,
+          "status": 200,
+          "serverTiming": null
+        },
+        {
+          "round": 1,
+          "fixture": "listening-long",
+          "chars": 590,
+          "transport": "direct",
+          "result": "ok",
+          "totalMs": 820,
+          "bytes": 204192,
+          "connectMs": 370,
+          "firstAudioMs": 559
+        },
+        {
+          "round": 2,
+          "fixture": "reply-short",
+          "chars": 87,
+          "transport": "direct",
+          "result": "ok",
+          "totalMs": 456,
+          "bytes": 33696,
+          "connectMs": 202,
+          "firstAudioMs": 345
+        },
+        {
+          "round": 2,
+          "fixture": "reply-short",
+          "chars": 87,
+          "transport": "legacy-proxy",
+          "result": "ok",
+          "totalMs": 2038,
+          "bytes": 33696,
+          "headersMs": 2037,
+          "status": 200,
+          "serverTiming": null
+        },
+        {
+          "round": 2,
+          "fixture": "listening-opening",
+          "chars": 205,
+          "transport": "direct",
+          "result": "ok",
+          "totalMs": 775,
+          "bytes": 71856,
+          "connectMs": 401,
+          "firstAudioMs": 586
+        },
+        {
+          "round": 2,
+          "fixture": "listening-opening",
+          "chars": 205,
+          "transport": "legacy-proxy",
+          "result": "ok",
+          "totalMs": 10022,
+          "bytes": 71856,
+          "headersMs": 10021,
+          "status": 200,
+          "serverTiming": null
+        },
+        {
+          "round": 2,
+          "fixture": "listening-long",
+          "chars": 590,
+          "transport": "direct",
+          "result": "ok",
+          "totalMs": 969,
+          "bytes": 204192,
+          "connectMs": 476,
+          "firstAudioMs": 682
+        },
+        {
+          "round": 2,
+          "fixture": "listening-long",
+          "chars": 590,
+          "transport": "legacy-proxy",
+          "result": "ok",
+          "totalMs": 3676,
+          "bytes": 204192,
+          "headersMs": 3668,
+          "status": 200,
+          "serverTiming": null
+        },
+        {
+          "round": 3,
+          "fixture": "reply-short",
+          "chars": 87,
+          "transport": "legacy-proxy",
+          "result": "ok",
+          "totalMs": 2182,
+          "bytes": 33696,
+          "headersMs": 2181,
+          "status": 200,
+          "serverTiming": null
+        },
+        {
+          "round": 3,
+          "fixture": "reply-short",
+          "chars": 87,
+          "transport": "direct",
+          "result": "ok",
+          "totalMs": 620,
+          "bytes": 33696,
+          "connectMs": 415,
+          "firstAudioMs": 543
+        },
+        {
+          "round": 3,
+          "fixture": "listening-opening",
+          "chars": 205,
+          "transport": "legacy-proxy",
+          "result": "ok",
+          "totalMs": 2957,
+          "bytes": 71856,
+          "headersMs": 2953,
+          "status": 200,
+          "serverTiming": null
+        },
+        {
+          "round": 3,
+          "fixture": "listening-opening",
+          "chars": 205,
+          "transport": "direct",
+          "result": "ok",
+          "totalMs": 1139,
+          "bytes": 71856,
+          "connectMs": 409,
+          "firstAudioMs": 632
+        },
+        {
+          "round": 3,
+          "fixture": "listening-long",
+          "chars": 590,
+          "transport": "legacy-proxy",
+          "result": "timeout",
+          "totalMs": 15008,
+          "bytes": 0,
+          "headersMs": 6131,
+          "status": 200,
+          "serverTiming": null
+        },
+        {
+          "round": 3,
+          "fixture": "listening-long",
+          "chars": 590,
+          "transport": "direct",
+          "result": "ok",
+          "totalMs": 927,
+          "bytes": 204192,
+          "connectMs": 418,
+          "firstAudioMs": 561
+        }
+      ]
+    },
+    "summary": [
+      {
+        "fixture": "reply-short",
+        "transport": "legacy-proxy",
+        "attempts": 3,
+        "success": 3,
+        "timeouts": 0,
+        "successfulMedianMs": 2182,
+        "successfulRangeMs": [
+          2038,
+          13717
+        ],
+        "firstAudioMedianMs": null
+      },
+      {
+        "fixture": "reply-short",
+        "transport": "direct",
+        "attempts": 3,
+        "success": 3,
+        "timeouts": 0,
+        "successfulMedianMs": 620,
+        "successfulRangeMs": [
+          456,
+          1288
+        ],
+        "firstAudioMedianMs": 543
+      },
+      {
+        "fixture": "listening-opening",
+        "transport": "legacy-proxy",
+        "attempts": 3,
+        "success": 3,
+        "timeouts": 0,
+        "successfulMedianMs": 6986,
+        "successfulRangeMs": [
+          2957,
+          10022
+        ],
+        "firstAudioMedianMs": null
+      },
+      {
+        "fixture": "listening-opening",
+        "transport": "direct",
+        "attempts": 3,
+        "success": 3,
+        "timeouts": 0,
+        "successfulMedianMs": 1139,
+        "successfulRangeMs": [
+          775,
+          1171
+        ],
+        "firstAudioMedianMs": 632
+      },
+      {
+        "fixture": "listening-long",
+        "transport": "legacy-proxy",
+        "attempts": 3,
+        "success": 2,
+        "timeouts": 1,
+        "successfulMedianMs": 4762,
+        "successfulRangeMs": [
+          3676,
+          5848
+        ],
+        "firstAudioMedianMs": null
+      },
+      {
+        "fixture": "listening-long",
+        "transport": "direct",
+        "attempts": 3,
+        "success": 3,
+        "timeouts": 0,
+        "successfulMedianMs": 927,
+        "successfulRangeMs": [
+          820,
+          969
+        ],
+        "firstAudioMedianMs": 561
+      }
+    ],
+    "method": "Alternating legacy/direct order each round, sequential, same voice/rate/pitch and fixed synthetic texts. Both paths prewarmed by pilots. No app cache. Successful-only median; failures retained. Even-count median corrected offline from original rows."
+  },
+  "productionAPI": {
+    "raw": {
+      "runtime": "v24.14.1",
+      "mode": "api",
+      "runs": 3,
+      "voice": "en-US-EmmaNeural",
+      "speed": 1,
+      "pitch": 1,
+      "deadlineMs": 15000,
+      "fixtureHashes": {
+        "reply-short": "878a83d229300b31d1574991ab76105f048c2c917722ad71d42cfe5cb405c60e",
+        "listening-opening": "f7a8a6d0d79bf037b46beefd45f282d60676a567ff4babbdc2cc45d8ed079ec3",
+        "listening-long": "b7450115cf9f7b311aece54746223fc518cb173798aeb4a90d0fc922bfeb845b"
+      },
+      "limits": "Live synthetic requests. Provider completion is not audible browser startup. No cache or physical device measurement. Small sample; no p95 or universal speedup claim.",
+      "rows": [
+        {
+          "round": 1,
+          "fixture": "reply-short",
+          "chars": 87,
+          "transport": "api",
+          "result": "ok",
+          "totalMs": 777,
+          "bytes": 33696,
+          "headersMs": 775,
+          "status": 200,
+          "serverTiming": "edge_connect;dur=465, edge_first_audio;dur=616, edge_complete;dur=709"
+        },
+        {
+          "round": 1,
+          "fixture": "listening-opening",
+          "chars": 205,
+          "transport": "api",
+          "result": "ok",
+          "totalMs": 744,
+          "bytes": 71856,
+          "headersMs": 742,
+          "status": 200,
+          "serverTiming": "edge_connect;dur=395, edge_first_audio;dur=536, edge_complete;dur=733"
+        },
+        {
+          "round": 1,
+          "fixture": "listening-long",
+          "chars": 590,
+          "transport": "api",
+          "result": "ok",
+          "totalMs": 1971,
+          "bytes": 204192,
+          "headersMs": 1969,
+          "status": 200,
+          "serverTiming": "edge_connect;dur=398, edge_first_audio;dur=559, edge_complete;dur=1961"
+        },
+        {
+          "round": 2,
+          "fixture": "reply-short",
+          "chars": 87,
+          "transport": "api",
+          "result": "ok",
+          "totalMs": 885,
+          "bytes": 33696,
+          "headersMs": 884,
+          "status": 200,
+          "serverTiming": "edge_connect;dur=411, edge_first_audio;dur=596, edge_complete;dur=877"
+        },
+        {
+          "round": 2,
+          "fixture": "listening-opening",
+          "chars": 205,
+          "transport": "api",
+          "result": "ok",
+          "totalMs": 855,
+          "bytes": 71856,
+          "headersMs": 855,
+          "status": 200,
+          "serverTiming": "edge_connect;dur=531, edge_first_audio;dur=671, edge_complete;dur=846"
+        },
+        {
+          "round": 2,
+          "fixture": "listening-long",
+          "chars": 590,
+          "transport": "api",
+          "result": "ok",
+          "totalMs": 1017,
+          "bytes": 204192,
+          "headersMs": 1016,
+          "status": 200,
+          "serverTiming": "edge_connect;dur=495, edge_first_audio;dur=701, edge_complete;dur=1011"
+        },
+        {
+          "round": 3,
+          "fixture": "reply-short",
+          "chars": 87,
+          "transport": "api",
+          "result": "ok",
+          "totalMs": 625,
+          "bytes": 33696,
+          "headersMs": 625,
+          "status": 200,
+          "serverTiming": "edge_connect;dur=387, edge_first_audio;dur=529, edge_complete;dur=620"
+        },
+        {
+          "round": 3,
+          "fixture": "listening-opening",
+          "chars": 205,
+          "transport": "api",
+          "result": "ok",
+          "totalMs": 988,
+          "bytes": 71856,
+          "headersMs": 987,
+          "status": 200,
+          "serverTiming": "edge_connect;dur=591, edge_first_audio;dur=777, edge_complete;dur=982"
+        },
+        {
+          "round": 3,
+          "fixture": "listening-long",
+          "chars": 590,
+          "transport": "api",
+          "result": "ok",
+          "totalMs": 798,
+          "bytes": 204192,
+          "headersMs": 796,
+          "status": 200,
+          "serverTiming": "edge_connect;dur=390, edge_first_audio;dur=514, edge_complete;dur=789"
+        }
+      ]
+    },
+    "summary": [
+      {
+        "fixture": "reply-short",
+        "success": 3,
+        "attempts": 3,
+        "medianMs": 777,
+        "rangeMs": [
+          625,
+          885
+        ]
+      },
+      {
+        "fixture": "listening-opening",
+        "success": 3,
+        "attempts": 3,
+        "medianMs": 855,
+        "rangeMs": [
+          744,
+          988
+        ]
+      },
+      {
+        "fixture": "listening-long",
+        "success": 3,
+        "attempts": 3,
+        "medianMs": 1017,
+        "rangeMs": [
+          798,
+          1971
+        ]
+      }
+    ]
+  },
+  "browser": {
+    "rows": [
+      {
+        "liveEdgeTimings": "mobile",
+        "rows": [
+          {
+            "round": 1,
+            "coldMs": 982,
+            "replayMs": 23,
+            "requests": 1,
+            "chars": 99,
+            "serverTiming": "edge_connect;dur=439, edge_first_audio;dur=609, edge_complete;dur=743"
+          },
+          {
+            "round": 2,
+            "coldMs": 815,
+            "replayMs": 19,
+            "requests": 1,
+            "chars": 99,
+            "serverTiming": "edge_connect;dur=408, edge_first_audio;dur=583, edge_complete;dur=748"
+          },
+          {
+            "round": 3,
+            "coldMs": 753,
+            "replayMs": 19,
+            "requests": 1,
+            "chars": 99,
+            "serverTiming": "edge_connect;dur=412, edge_first_audio;dur=584, edge_complete;dur=724"
+          }
+        ],
+        "summary": {
+          "coldMs": {
+            "medianMs": 815,
+            "rangeMs": [
+              753,
+              982
+            ]
+          },
+          "replayMs": {
+            "medianMs": 19,
+            "rangeMs": [
+              19,
+              23
+            ]
+          }
+        }
+      },
+      {
+        "liveEdgeTimings": "desktop",
+        "rows": [
+          {
+            "round": 1,
+            "coldMs": 898,
+            "replayMs": 18,
+            "requests": 1,
+            "chars": 99,
+            "serverTiming": "edge_connect;dur=402, edge_first_audio;dur=610, edge_complete;dur=711"
+          },
+          {
+            "round": 2,
+            "coldMs": 803,
+            "replayMs": 17,
+            "requests": 1,
+            "chars": 99,
+            "serverTiming": "edge_connect;dur=482, edge_first_audio;dur=641, edge_complete;dur=779"
+          },
+          {
+            "round": 3,
+            "coldMs": 818,
+            "replayMs": 18,
+            "requests": 1,
+            "chars": 99,
+            "serverTiming": "edge_connect;dur=409, edge_first_audio;dur=536, edge_complete;dur=793"
+          }
+        ],
+        "summary": {
+          "coldMs": {
+            "medianMs": 818,
+            "rangeMs": [
+              803,
+              898
+            ]
+          },
+          "replayMs": {
+            "medianMs": 18,
+            "rangeMs": [
+              17,
+              18
+            ]
+          }
+        }
+      }
+    ],
+    "method": "Settings fixed99-character preview; UI selects Emma and verifies persistence; fresh synthetic context per round, two plays and exactly one API request. Timing from click handler to actual HTMLMediaElement playing event for a blob MP3. Escape stops between plays.",
+    "limits": "Chrome desktop/mobile emulation on same machine, not a physical mobile device or audible-quality assessment. App cache is cold, cloud may be warm. No before-build browser baseline."
+  },
+  "resolvedFailures": [
+    {
+      "issue": "Next bundled optional ws bindings; mask is not a function at runtime despite build success",
+      "fix": "serverExternalPackages ws; contain send exceptions; rebuild and remeasure actual API9/9",
+      "logs": [
+        "server.failed.log",
+        "production-api.failed.json",
+        "send-failure-red.log"
+      ]
+    },
+    {
+      "issue": "Old raw-IDB Settings fixture bypassed current scoped persistence",
+      "fix": "Use public Settings UI and reload assertions; no app/storage change"
+    },
+    {
+      "issue": "Async radio check, duplicate status/alert text, newline expectation and preview stop-button assumptions",
+      "fix": "Wait for saved UI state; scope alert; preserve exact existing newlines; use Escape to stop. Corrected tests passed."
+    },
+    {
+      "issue": "Benchmark top-level await unsupported by current tsx module mode; even-count median used upper middle",
+      "fix": "Wrap async main; average middle successful values; preserve raw sample rows"
+    }
+  ],
+  "limits": [
+    "Small network samples, no p95 or guaranteed uptime/latency.",
+    "Same selected neural voice/config; naturalness/emotion requires human listening.",
+    "Whole clips still buffered before playback. No AI text-generation latency optimization.",
+    "No streaming, next-sentence prefetch, paid provider or new hosted server. Existing app Node runtime required.",
+    "No physical-device, PWA or production deployment acceptance.",
+    "No learner content, credentials or real user settings used in fixtures."
+  ],
+  "artifactDirectory": ".local/edge-tts-step1",
+  "sources": [
+    "https://github.com/SchneeHertz/node-edge-tts/blob/master/src/edge-tts.ts",
+    "https://github.com/rany2/edge-tts/blob/master/src/edge_tts/constants.py",
+    "https://nextjs.org/docs/app/api-reference/config/next-config-js/serverExternalPackages"
+  ],
+  "handoff": "Complete for authorized local step1. Preview3192 running for human listening. No deployment or physical-device acceptance."
+}

@@ -1,7 +1,7 @@
 // Microsoft Edge Neural TTS Provider - Client-side module
 // Calls server-side API route to generate audio (avoids CORS issues)
 import type { Voice, VoiceConfig } from '@/types';
-import { EDGE_VOICES } from '@/lib/edge-voices';
+import { DEFAULT_EDGE_VOICE, EDGE_VOICES } from '@/lib/edge-voices';
 export { EDGE_VOICES } from '@/lib/edge-voices';
 
 // AbortController for cancelling in-flight requests
@@ -29,7 +29,7 @@ export async function speak(text: string, config?: VoiceConfig): Promise<Blob> {
   currentAbortController = controller;
   const signal = controller.signal;
   
-  const voiceId = config?.voiceId || 'en-US-AvaNeural'; // Default to Ava - best natural voice
+  const voiceId = config?.voiceId || DEFAULT_EDGE_VOICE;
   const speed = config?.speed || 1.0;
   const pitch = config?.pitch || 1.0;
 
