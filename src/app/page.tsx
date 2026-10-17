@@ -1,4 +1,6 @@
 'use client';
+import {newWordId} from '@/lib/cloud/word-identity';
+import {recordStudyEvent} from '@/lib/cloud/practice';
 import {loadWordPhonetics, type WordPhonetics} from '@/services/word-phonetics';
 import {enrichWordVietnamese} from '@/services/storage';
 
@@ -162,6 +164,7 @@ export default function SearchPage() {
           vietnamesePronunciation: savedWord.vietnamesePronunciation || cachedPronunciation?.vietnamesePronunciation,
           stressNote: savedWord.stressNote || cachedPronunciation?.stressNote,
         });
+        void recordStudyEvent({id:crypto.randomUUID(),feature:'vocabulary',resourceId:savedWord.word,type:'lookup',at:Date.now(),href:'/'}).catch(()=>{});
         setIsSaved(true);
         setLoading(false);
         return;
@@ -198,6 +201,7 @@ export default function SearchPage() {
         ...phonetics,
       });
 
+      void recordStudyEvent({id:crypto.randomUUID(),feature:'vocabulary',resourceId:word,type:'lookup',at:Date.now(),href:'/'}).catch(()=>{});
       setIsSaved(words.some(saved => saved.word.toLowerCase() === word));
       setLoading(false);
 
@@ -282,7 +286,7 @@ export default function SearchPage() {
     setSaving(true);
     try {
       const wordToSave: SavedWord = {
-        id: `word-${Date.now()}`,
+        id: await newWordId(result.entry.word),
         word: result.entry.word.toLowerCase(),
         ukIpa: result.ukIpa,
         usIpa: result.usIpa,

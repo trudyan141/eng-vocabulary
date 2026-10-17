@@ -8,10 +8,10 @@ test('word deletion rolls back both word and review when the flashcard operation
   await saveWord({ id, word: 'synthetic', meanings: [], examples: [], createdAt: 1, updatedAt: 1 });
   const review = { wordId: id, dueDate: 12345, interval: 8, repetitions: 3, easeFactor: 2.5 };
   await saveFlashcard(review);
-  const original = IDBObjectStore.prototype.delete;
-  const mock = t.mock.method(IDBObjectStore.prototype, 'delete', function (this: IDBObjectStore, key: IDBValidKey | IDBKeyRange) {
-    const request = original.call(this, key);
-    if (this.name === 'flashcards') this.transaction.abort();
+  const original = IDBObjectStore.prototype.put;
+  const mock = t.mock.method(IDBObjectStore.prototype, 'put', function (this: IDBObjectStore, value: unknown, key?: IDBValidKey) {
+    const request = key===undefined?original.call(this,value):original.call(this,value,key);
+    if (this.name === 'cloudEntities' && (value as {kind?:string;deleted?:boolean}).kind==='flashcards' && (value as {deleted?:boolean}).deleted) this.transaction.abort();
     return request;
   });
   await assert.rejects(deleteWord(id));

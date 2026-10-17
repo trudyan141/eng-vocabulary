@@ -132,8 +132,8 @@ export default function MyWordsPage() {
     setPracticeWord(word);
   };
 
-  const handleSaveScore = (wordId: string, word: string, score: number) => {
-    saveWordScore(wordId, word, score);
+  const handleSaveScore = async (wordId: string, word: string, score: number) => {
+    try{await saveWordScore(wordId, word, score)}catch{toast.error('Chưa lưu được lần luyện. Thử lại.');return}
     setWordScores(prev => ({ ...prev, [wordId]: score }));
     toast.success(`Score saved: ${score}/100`);
   };

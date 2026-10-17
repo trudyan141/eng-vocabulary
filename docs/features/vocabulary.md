@@ -4,6 +4,8 @@ Entry points: `/` dictionary, `/vocabulary`, `/vocabulary/my-words`, `/vocabular
 
 Dictionary API → definition/IPA → optional translation/pronunciation → save word → practice. A slow or failed optional translation must not erase a dictionary result. Ignore stale responses after a newer search. Autocomplete must support keyboard use and cancellation.
 
+Words, review events/current flashcard and writing drafts now use account-scoped IDB5 and cloud sync after login. New Dictionary/Reading saves derive a stable normalized word ID across offline devices; existing/imported IDs and review scheduling remain intact. Lookup/IPA/review/writing evidence contributes to `/skills/progress`; ratings remain self-assessments. Writing records grammar-provider unavailable separately, persists correction assistance across edits/reload, and fences an open editor against newer remote drafts. Conflicts keep both branches in Settings. Keys/audio stay local; [manual setup](../work/learning-cloud-sync/ENV-SETUP.md).
+
 Storage: `services/storage.ts`, backup contract in `docs/data-and-storage.md`. Preserve saved words and flashcard references. Review uses weighted selection; do not silently replace it with due-date scheduling.
 
 Deleting a saved word removes its word and flashcard records in one transaction. An aborted write preserves both records; the collection reports failure and allows retry instead of showing a success toast.

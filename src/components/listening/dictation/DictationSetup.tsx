@@ -1,4 +1,6 @@
 'use client';
+import { learningStorage } from '@/lib/cloud/storage';
+
 import { useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import { ArrowRight, Headphones, Loader2, Send, Youtube } from 'lucide-react';
@@ -10,12 +12,12 @@ import type { DictationCEFR, DictationSpec } from '@/types/dictation';
 interface Props { busy: boolean; error: string; hasKey: boolean; hasTranscriptKey: boolean; canRecover: boolean; onGenerate: (spec: DictationSpec) => void; onVideo: (url: string) => void; onSample: (id: string) => void; onCancel: () => void; onRecover: () => void }
 export default function DictationSetup({ busy, error, hasKey, hasTranscriptKey, canRecover, onGenerate, onVideo, onSample, onCancel, onRecover }: Props) {
   // Mounted client-side by the workspace: preferences are never read during SSR.
-  const initial = () => { try { return JSON.parse(localStorage.getItem('dictation_preferences') || 'null'); } catch { return null; } };
+  const initial = () => { try { return JSON.parse(learningStorage.getItem('dictation_preferences') || 'null'); } catch { return null; } };
   const [tab, setTab] = useState<'youtube' | 'generated'>(() => initial()?.tab === 'generated' ? 'generated' : 'youtube'), [url, setUrl] = useState('');
   const [spec, setSpec] = useState<DictationSpec>(() => { try { return parseDictationSpec(initial()?.spec); } catch { return { topic: '', level: 'A2', sentenceCount: 12, extraInstructions: '' }; } });
   const [prompt,setPrompt]=useState(()=>joinPracticePrompt(spec.topic,spec.extraInstructions));
   const changePrompt=(value:string)=>{setPrompt(value);change(splitPracticePrompt(value));};
-  const change = (patch: Partial<DictationSpec>, nextTab = tab) => { const next = { ...spec, ...patch }; setSpec(next); setTab(nextTab); try { localStorage.setItem('dictation_preferences', JSON.stringify({ tab: nextTab, spec: next })); } catch { /* Non-learning preference is optional. */ } };
+  const change = (patch: Partial<DictationSpec>, nextTab = tab) => { const next = { ...spec, ...patch }; setSpec(next); setTab(nextTab); try { learningStorage.setItem('dictation_preferences', JSON.stringify({ tab: nextTab, spec: next })); } catch { /* Non-learning preference is optional. */ } };
   const submit = (e: FormEvent) => { e.preventDefault(); if (!busy) { if (tab === 'youtube') onVideo(url); else onGenerate(spec); } };
   return <section className="practice-setup dictation-setup">
     <header><h1>Daily Dictation</h1><p className="practice-setup-description">Chọn chủ đề, nghe từng câu và viết lại.</p></header>

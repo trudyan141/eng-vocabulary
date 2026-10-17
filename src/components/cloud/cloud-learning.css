@@ -1,0 +1,9 @@
+@layer app-components {
+  .cloud-section { min-width: 0; overflow-wrap: anywhere; }
+  .cloud-activity-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: center; padding-block: 12px; border-bottom: 1px solid var(--line); }
+  .cloud-activity-content { min-width: 0; }
+  .cloud-conflict-title { overflow-wrap: anywhere; }
+  @media (max-width: 640px) {
+    .cloud-activity-row { grid-template-columns: minmax(0, 1fr); }
+  }
+}

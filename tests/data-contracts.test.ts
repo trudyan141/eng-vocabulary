@@ -1,7 +1,9 @@
 import 'fake-indexeddb/auto';
 import { beforeEach, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { getDB, enrichWordMeaning, enrichWordVietnamese, saveWord, getAllWords, saveSettings, getSettings, saveFlashcard, getAllFlashcards, generateAudioCacheKey } from '../src/services/storage';
+import {deleteDB} from 'idb';
+import {learningStorage,flushLearningStorage} from '../src/lib/cloud/storage';
+import { closeDB, getDB, enrichWordMeaning, enrichWordVietnamese, saveWord, getAllWords, saveSettings, getSettings, saveFlashcard, getAllFlashcards, generateAudioCacheKey } from '../src/services/storage';
 import { exportData, importData } from '../src/services/dataTransfer';
 import { loadReadingStory, loadReadingHistory, deleteReadingStory } from '../src/services/readingStorage';
 import { withoutCredentials, assertBackup } from '../src/lib/backup';
@@ -25,7 +27,7 @@ const story = { id: 'reading-1', title: 'A small discovery', content: 'Hello wor
 const emptyBackup = () => ({ version: 1, timestamp: 1, vocabulary: { words: [], flashcards: [] }, roleplay: { history: [], sessions: {} } });
 
 beforeEach(async () => {
-  storage.clear();
+  closeDB();storage.clear();await deleteDB('vocabulary-app');
   const db = await getDB();
   for (const store of ['words', 'settings', 'flashcards', 'audioCache'] as const) await db.clear(store);
 });
@@ -33,8 +35,8 @@ beforeEach(async () => {
 test('export captures canonical Reading data and strips all provider credentials without mutating settings', async () => {
   await saveSettings({ theme: 'dark', tts: { provider: 'elevenlabs', elevenLabsApiKey: 'fake-eleven', murfApiKey: 'fake-murf' },
     roleplay: { autoSubmit: false, silenceDuration: 2000 }, geminiApiKey: 'fake-gemini', supadataApiKey: 'fake-supadata' });
-  storage.setItem('reading_stories', JSON.stringify([{ ...story, progress: 70 }]));
-  storage.setItem('story_reading-1', JSON.stringify(story));
+  learningStorage.setItem('reading_stories', JSON.stringify([{ ...story, progress: 70 }]));
+  learningStorage.setItem('story_reading-1', JSON.stringify(story));
   const json = await exportData();
   assert.equal(json.includes('fake-'), false);
   const data = JSON.parse(json);
@@ -45,7 +47,7 @@ test('export captures canonical Reading data and strips all provider credentials
 
 test('import uses the reader keys, preserves current secrets and better local progress', async () => {
   await saveSettings({ theme: 'dark', tts: { provider: 'browser' }, roleplay: { autoSubmit: false, silenceDuration: 2000 }, geminiApiKey: 'keep-local' });
-  storage.setItem('reading_stories', JSON.stringify([{ ...story, progress: 80, isRead: true }]));
+  learningStorage.setItem('reading_stories', JSON.stringify([{ ...story, progress: 80, isRead: true }]));
   const backup = { ...emptyBackup(), settings: { theme: 'light', geminiApiKey: 'do-not-import' },
     reading: { history: [{ ...story, progress: 20 }], stories: [story] } };
   assert.equal((await importData(JSON.stringify(backup))).success, true);
@@ -57,11 +59,11 @@ test('import uses the reader keys, preserves current secrets and better local pr
 });
 
 test('legacy reading data is included once and delete does not resurrect it', async () => {
-  storage.setItem('reading_history', JSON.stringify([{ ...story, progress: 40 }]));
-  storage.setItem('reading_story_reading-1', JSON.stringify(story));
-  storage.setItem('story_reading-1', JSON.stringify(story));
+  learningStorage.setItem('reading_history', JSON.stringify([{ ...story, progress: 40 }]));
+  learningStorage.setItem('reading_story_reading-1', JSON.stringify(story));
+  learningStorage.setItem('story_reading-1', JSON.stringify(story));
   assert.equal(JSON.parse(await exportData()).reading.stories.length, 1);
-  deleteReadingStory(story.id);
+  await deleteReadingStory(story.id);
   assert.equal(loadReadingStory(story.id), null);
   assert.deepEqual(loadReadingHistory(), []);
 });
@@ -121,20 +123,20 @@ test('Speaking v2 export/import keeps duplicate questions, attempts, drafts and 
   const {createEmptySession}=await import('../src/components/roleplay/utils');
   const {writeSpeaking,readSpeaking}=await import('../src/services/speakingStorage');
   let s=initLearning({...createEmptySession(),speakingType:'custom_qa',customQuestions:['Same?','Same?']},['Same?','Same?']);
-  s=addAttempt(s,'A synthetic answer for backup.','typed');s.learning.currentQuestionId=s.learning.questions[1].id;s.learning.questions[1].draft='Unsent synthetic draft';s=writeSpeaking(storage,s);
-  const raw=await exportData();storage.clear();assert.equal((await importData(raw)).success,true);const restored=readSpeaking(storage,s.id)!;
+  s=addAttempt(s,'A synthetic answer for backup.','typed');s.learning.currentQuestionId=s.learning.questions[1].id;s.learning.questions[1].draft='Unsent synthetic draft';s=writeSpeaking(learningStorage,s);
+  const raw=await exportData();learningStorage.clear();await flushLearningStorage();assert.equal((await importData(raw)).success,true);const restored=readSpeaking(learningStorage,s.id)!;
   assert.deepEqual(restored.learning,s.learning);assert.notEqual(restored.learning.questions[0].id,restored.learning.questions[1].id);
-  const newer=writeSpeaking(storage,addAttempt(restored,'A newer local answer.','typed'));assert.equal((await importData(raw)).success,true);assert.deepEqual(readSpeaking(storage,s.id)?.learning,newer.learning);
+  const newer=writeSpeaking(learningStorage,addAttempt(restored,'A newer local answer.','typed'));assert.equal((await importData(raw)).success,true);assert.deepEqual(readSpeaking(learningStorage,s.id)?.learning,newer.learning);
 });
 
 test('active-only legacy Speaking session is included in backup without rewriting source',async()=>{
  const {createEmptySession}=await import('../src/components/roleplay/utils');const session={...createEmptySession(),id:'synthetic-active-only',topic:'Legacy backup'};
- const raw=JSON.stringify(session);storage.setItem('roleplay_session',raw);const exported=JSON.parse(await exportData());assert.deepEqual(exported.roleplay.sessions[session.id],session);assert.equal(storage.getItem('roleplay_session'),raw);
+ const raw=JSON.stringify(session);learningStorage.setItem('roleplay_session',raw);const exported=JSON.parse(await exportData());assert.deepEqual(exported.roleplay.sessions[session.id],session);assert.equal(learningStorage.getItem('roleplay_session'),raw);
 });
 
-test('explicit backup restore recovers a deleted Speaking session and clears its stale-tab tombstone',async()=>{
+test('importing an older backup does not resurrect a deleted Speaking session',async()=>{
  const {initLearning}=await import('../src/lib/speaking-learning');const {createEmptySession}=await import('../src/components/roleplay/utils');const {writeSpeaking,deleteSpeakingRecord,readSpeaking,speakingDeletionKey}=await import('../src/services/speakingStorage');
- const session=writeSpeaking(storage,initLearning({...createEmptySession(),id:'synthetic-delete-restore'},['A question?']));const backup=await exportData();deleteSpeakingRecord(storage,session.id);assert.equal(readSpeaking(storage,session.id),null);assert(storage.getItem(speakingDeletionKey(session.id)));assert.equal((await importData(backup)).success,true);assert.equal(readSpeaking(storage,session.id)?.id,session.id);assert.equal(storage.getItem(speakingDeletionKey(session.id)),null);
+ const session=writeSpeaking(learningStorage,initLearning({...createEmptySession(),id:'synthetic-delete-restore'},['A question?']));const backup=await exportData();deleteSpeakingRecord(learningStorage,session.id);assert.equal(readSpeaking(learningStorage,session.id),null);assert(learningStorage.getItem(speakingDeletionKey(session.id)));assert.equal((await importData(backup)).success,true);assert.equal(readSpeaking(learningStorage,session.id),null);assert(learningStorage.getItem(speakingDeletionKey(session.id)));
 });
 
 

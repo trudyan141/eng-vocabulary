@@ -1,4 +1,6 @@
 'use client';
+import { learningStorage } from '@/lib/cloud/storage';
+
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { ArrowUpRight, Trash2, CheckCircle2, Circle, MessagesSquare, MessageCircle, List, GraduationCap } from 'lucide-react';
@@ -13,7 +15,7 @@ const names: Record<string,string> = { roleplay:'Roleplay', opinions:'Opinions',
 const pageSize = 8;
 export default function SpeakingHistory({embedded=false,activeId,refreshKey,onOpen,onDeleted,onArchive}:{embedded?:boolean;activeId?:string;refreshKey?:number;onOpen?:(id:string)=>Promise<void>;onDeleted?:(id:string)=>void;onArchive?:()=>Promise<void>}) {
     const [deleting,setDeleting]=useState<string|null>(null),[confirm,setConfirm]=useState<string|null>(null),[deleteError,setDeleteError]=useState('');
-    const remove=async(id:string)=>{setDeleting(id);setDeleteError('');try{await deleteSpeaking(id);const data=readSpeakingArchive(localStorage);setRows(data.rows);setWarnings(data.warnings);setConfirm(null);onDeleted?.(id);toast.success('Đã xóa buổi Speaking')}catch{setDeleteError('Chưa xóa được. Dữ liệu vẫn được giữ; thử lại.')}finally{setDeleting(null)}};
+    const remove=async(id:string)=>{setDeleting(id);setDeleteError('');try{await deleteSpeaking(id);const data=readSpeakingArchive(learningStorage);setRows(data.rows);setWarnings(data.warnings);setConfirm(null);onDeleted?.(id);toast.success('Đã xóa buổi Speaking')}catch{setDeleteError('Chưa xóa được. Dữ liệu vẫn được giữ; thử lại.')}finally{setDeleting(null)}};
     const [rows,setRows]=useState<SpeakingHistoryRow[]>([]), [loading,setLoading]=useState(true), [warnings,setWarnings]=useState(0);
     const [query,setQuery]=useState(''), [mode,setMode]=useState('all'), [status,setStatus]=useState('all'), [progress,setProgress]=useState<HistoryProgress>('all'), [page,setPage]=useState(1);
     useEffect(() => {
@@ -21,13 +23,13 @@ export default function SpeakingHistory({embedded=false,activeId,refreshKey,onOp
         const timer = window.setTimeout(() => {
         const params=new URLSearchParams(embedded?'':window.location.search);
         setQuery(params.get('q')||'');setMode(params.get('mode')||'all');setStatus(params.get('status')||'all');setProgress((params.get('progress')||'all') as HistoryProgress);setPage(Math.max(1,Math.floor(Number(params.get('page'))||1)));
-        const load=()=>{try { const data=readSpeakingArchive(localStorage);setRows(data.rows);setWarnings(data.warnings); } catch { setWarnings(1); } setLoading(false);};
+        const load=()=>{try { const data=readSpeakingArchive(learningStorage);setRows(data.rows);setWarnings(data.warnings); } catch { setWarnings(1); } setLoading(false);};
         load();
         }, 0);
-        const refresh=()=>{try{const data=readSpeakingArchive(localStorage);setRows(data.rows);setWarnings(data.warnings)}catch{setWarnings(1)}};
+        const refresh=()=>{try{const data=readSpeakingArchive(learningStorage);setRows(data.rows);setWarnings(data.warnings)}catch{setWarnings(1)}};
         window.addEventListener('storage',refresh);return()=>{window.clearTimeout(timer);window.removeEventListener('storage',refresh)};
     },[embedded]);
-    useEffect(()=>{if(refreshKey===undefined)return;const timer=window.setTimeout(()=>{try{const data=readSpeakingArchive(localStorage);setRows(data.rows);setWarnings(data.warnings)}catch{setWarnings(1)}},0);return()=>window.clearTimeout(timer)},[refreshKey]);
+    useEffect(()=>{if(refreshKey===undefined)return;const timer=window.setTimeout(()=>{try{const data=readSpeakingArchive(learningStorage);setRows(data.rows);setWarnings(data.warnings)}catch{setWarnings(1)}},0);return()=>window.clearTimeout(timer)},[refreshKey]);
     const filtered=filterSpeakingHistory(rows,query,mode,status,progress), pages=Math.max(1,Math.ceil(filtered.length/pageSize)), current=Math.min(page,pages);
     useEffect(()=>{
         if(loading||embedded)return;

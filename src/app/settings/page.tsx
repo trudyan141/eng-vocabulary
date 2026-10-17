@@ -1,5 +1,6 @@
 'use client';
 
+import AccountSettings from '@/components/cloud/AccountSettings';
 import PageHeader from '@/components/PageHeader';
 import { useState, useEffect } from 'react';
 import { useSettings } from '@/hooks/useSettings';
@@ -47,6 +48,7 @@ export default function SettingsPage() {
       <PageHeader title="Settings" description="Góc học của bạn: màu sắc, Pami, âm thanh, giọng đọc và dữ liệu."/>
       <div className="settings-layout"><div className="settings-group">
 
+      <AccountSettings />
       <AppearanceSettings />
 
       <VoiceProviderSettings

@@ -1,0 +1,75 @@
+{
+  "date": "2026-10-17",
+  "head": "4ce538d1f34dda6824469d647416ba9f57f3410f",
+  "runtime": "Node 24.14.1; npm from that installation; Chrome channel via Playwright",
+  "build": "MResgM-AvdPiRfELUFZbt",
+  "files": {
+    "src/app/reading/today-news/page.tsx": "ee606549b350fe8e479031ab3c632a8cb2e000b23489ef115a549f429aae0f3a",
+    "src/app/api/news/route.ts": "67df48ce8647e32936197c6d3c136ab7ac191b7f9ba79e88d681e5dff23d0cfc",
+    "src/lib/news-extraction.ts": "c3c8a564ce6d1d5d008eac65f6a3833668590cf17c7614de09eae6befffef7fd",
+    "src/app/globals.css": "f84531e5192737185164af16f23242497a207a167f0e8740c42e9f7f81883128",
+    "src/components/ui/Popup.tsx": "1d9abd7828d13c6d3699b97d249cd87b69f16d7b26b8fed23a60376deb6e05c3",
+    "src/components/ui/popup.css": "0390c717596b93393b6e5201ea7b8daaffef19fbe0dd73f94e5b2c942240f49e",
+    "src/hooks/useDialogFocus.ts": "4198405ca1cae3ba00d81c0986a6000dc3b0165a0c093480658f9fe58bc2e6e0",
+    "src/components/reading/ArticleReader.tsx": "53b80e6cd8065a0cf2766c7bf5226262e38021b438505d6153073265c42fde81",
+    "src/components/reading/article/ArticleThumbnail.tsx": "c43b91a56b280f1ff8068fd8927ac5a1260a87113e5ab7c895c597ce3e11beb8",
+    "src/app/api/news/article/route.ts": "017aec3f07b11dd0d7f639077b5fe13f639277673bbdbeafdd6ad5f36090283a",
+    "src/data/newsData.ts": "371286d10b41b5b3324849a5d14f870153d8835791d15e66e3edd8d33434ad57",
+    "tests/news-extraction.test.ts": "a27566e36067277d05ec2b1f53e750886c5c30c1372ebdc91fd0c9688ab648f2",
+    "tests/news-pagination.test.ts": "6f4223af34fb97ab187073240b1df266fd5e0ea0b82030ca81d700b580fd6dd8",
+    "tests/button-intents.test.ts": "6fb226aff15121b3946a3ff1af0b168e6118964f0511772ed2f80819fe676545",
+    "tests/e2e/news-sources-pagination.spec.ts": "af260632a92a0c49e4124b417b8fe688eb9d1b38e00f42032b80c65c0a04dfb4",
+    "tests/e2e/news-theme.spec.ts": "bb4422d88bd70064d8549cf16dc4e8a79fcb1cc3c28f4fc152dd2c1919c1a1ba",
+    "playwright.config.ts": "7000274b5ed449a7f83c8c3a00a72ca6d2df376df101d4b05451b2a507c3998f",
+    "package-lock.json": "76904d4991911d8b9f489c022a1bc618b5aa13940cab08049b3dec86b154996d",
+    "package.json": "02cb5302f5718b28d287c11f1c83be4e173fed9d34a4ef2b059a764214c2ddfc",
+    "next.config.ts": "c5935f5b871fd704a62ee0cb8d3970468ab4f228bbe97d92f9d82b5317848ebf",
+    "tsconfig.json": "2ec12791b77c229a4e3258f627d489134227d5627145e72746c1e7bf787b57fd"
+  },
+  "checks": [
+    {
+      "command": "npm run check",
+      "result": "Initial run: docs/CSS/typecheck passed; unit 242/243 passed, failed new button intent declarations. Corrected and affected regression passed; full unchanged suites not repeated. Full npm run lint subsequently exited 0 with one ref warning, corrected and scoped eslint passed.",
+      "log": ".local/news-sources-pagination/check.log"
+    },
+    {
+      "command": "npx tsx --test tests/news-extraction.test.ts tests/news-pagination.test.ts tests/button-intents.test.ts",
+      "result": "14 passed; list regression failed with 0 vs 2 before fix",
+      "log": ".local/news-sources-pagination/focused-final.log"
+    },
+    {
+      "command": "NEXT_DIST_DIR=.next-news-sources npm run build",
+      "result": "pass (final production build)",
+      "log": ".local/news-sources-pagination/build.log"
+    },
+    {
+      "command": "npm run check:css; npm run check:docs; scoped eslint; git diff --check",
+      "result": "pass; eslint final affected files zero warnings",
+      "logs": [
+        ".local/news-sources-pagination/docs.log"
+      ]
+    },
+    {
+      "command": "E2E_BASE_URL=http://127.0.0.1:3124 npx playwright test tests/e2e/news-sources-pagination.spec.ts",
+      "result": "7 passed / 5 intentionally skipped duplicate mobile matrix; width320/390/430/768/1280 x four themes, independent popup scroll, geometry, Escape/focus, equivalent 200% layout via640x450 viewport",
+      "log": ".local/news-sources-pagination/browser.log"
+    },
+    {
+      "command": "E2E_BASE_URL=http://127.0.0.1:3124 npx playwright test tests/e2e/news-sources-pagination.spec.ts tests/e2e/news-theme.spec.ts --grep 'source popup filters|empty, delayed|news empty, failed'",
+      "result": "6 passed on final UI build; mobile/desktop add/filter/delete/reset, delayed/empty/error, append failure/retry/dedupe/end",
+      "log": ".local/news-sources-pagination/browser-final.log"
+    },
+    {
+      "command": "Live public AI/TLDR HTTP and isolated production Chrome context",
+      "result": "API first12/next12, overlap0; article detail success1537 chars; final browser12→24 after Load more; screenshot inspected",
+      "artifact": ".local/news-sources-pagination/live-feed.png"
+    }
+  ],
+  "reuse": "Theme geometry screenshots precede only request-generation alias/error-copy change; CSS/popup inputs unchanged. Final API-only bound correction covered by focused regression and final production build/live browser. Generated custom-dist tsconfig includes removed after builds.",
+  "limits": [
+    "No physical mobile/PWA proof",
+    "200% tested as equivalent CSS layout viewport, not browser chrome zoom",
+    "Pagination reads max300 discoverable links on supplied listing page; no deeper archive crawl",
+    "No push/deploy/merge; existing dirty cloud-plan docs preserved"
+  ]
+}

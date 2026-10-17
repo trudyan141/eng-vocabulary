@@ -1,7 +1,9 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useParams, useRouter } from 'next/navigation';
+import {loadPractice,savePractice,recordStudyEvent,type PracticeDraft} from '@/lib/cloud/practice';
+import {useStudyActivity} from '@/hooks/useStudyActivity';
 import { SavedWord } from '@/types';
 import { getWord } from '@/services/storage';
 import { checkGrammar, GrammarCheckResult } from '@/services/grammar';
@@ -15,6 +17,7 @@ interface SentenceInput {
   text: string;
   result?: GrammarCheckResult;
   checking: boolean;
+  assisted?: boolean;
 }
 
 export default function ExercisePage() {
@@ -36,8 +39,14 @@ export default function ExercisePage() {
   
   // Paragraph
   const [paragraph, setParagraph] = useState('');
+  const [paragraphAssisted,setParagraphAssisted]=useState(false);
   const [paragraphResult, setParagraphResult] = useState<GrammarCheckResult | null>(null);
   const [checkingParagraph, setCheckingParagraph] = useState(false);
+  const [saveError,setSaveError]=useState('');const [draftReady,setDraftReady]=useState(false);const pendingDraft=useRef<PracticeDraft|null>(null);
+  useStudyActivity('writing',word?.id||null,!checkingParagraph&&!sentences.some(s=>s.checking));
+  useEffect(()=>{let active=true;void loadPractice(`writing:${wordId}`).then(d=>{if(!active)return;const v=d?.data as {sentences?:SentenceInput[];paragraph?:string;paragraphResult?:GrammarCheckResult;paragraphAssisted?:boolean}|undefined;if(v){if(v.sentences)setSentences(v.sentences.map(s=>({...s,checking:false,assisted:s.assisted||Boolean(s.result?.correctedText)})));setParagraph(v.paragraph||'');setParagraphResult(v.paragraphResult||null);setParagraphAssisted(Boolean(v.paragraphAssisted||v.paragraphResult?.correctedText))}setDraftReady(true)}).catch(()=>setSaveError('Chưa mở được bản nháp.'));return()=>{active=false}},[wordId]);
+  useEffect(()=>{if(!draftReady)return;const draft:PracticeDraft={id:`writing:${wordId}`,feature:'writing',title:word?.word||'Luyện viết',href:`/exercise/${encodeURIComponent(wordId)}`,updatedAt:Date.now(),data:{sentences:sentences.map(s=>({...s,checking:false})),paragraph,paragraphResult,paragraphAssisted}};pendingDraft.current=draft;const timer=setTimeout(()=>{void savePractice(draft).then(()=>{if(pendingDraft.current===draft)pendingDraft.current=null;setSaveError('')}).catch(error=>setSaveError(error instanceof Error?error.message:'Chưa lưu được bản nháp. Giữ trang này và thử lại.'))},500);return()=>clearTimeout(timer)},[draftReady,wordId,word?.word,sentences,paragraph,paragraphResult,paragraphAssisted]);
+  useEffect(()=>()=>{if(pendingDraft.current)void savePractice(pendingDraft.current).catch(()=>{window.dispatchEvent(new Event('cloud-storage-error'))})},[]);
 
   useEffect(() => {
     async function loadWord() {
@@ -70,9 +79,10 @@ export default function ExercisePage() {
     );
 
     const result = await checkGrammar(sentence.text, word.word);
+    await recordStudyEvent({id:crypto.randomUUID(),type:'answer',feature:'writing',resourceId:wordId,wordId,at:Date.now(),assisted:Boolean(sentence.assisted),score:result.status==='unavailable'?null:result.isCorrect&&result.containsWord?100:0,href:`/exercise/${encodeURIComponent(wordId)}`}).catch(()=>setSaveError('Kết quả chưa lưu được.'));
 
     setSentences(prev => 
-      prev.map(s => s.id === id ? { ...s, checking: false, result } : s)
+      prev.map(s => s.id === id ? { ...s, checking: false, result, assisted:s.assisted||Boolean(result.correctedText) } : s)
     );
   };
 
@@ -81,14 +91,15 @@ export default function ExercisePage() {
 
     setCheckingParagraph(true);
     const result = await checkGrammar(paragraph, word.word);
-    setParagraphResult(result);
+    await recordStudyEvent({id:crypto.randomUUID(),type:'answer',feature:'writing',resourceId:wordId,wordId,at:Date.now(),assisted:paragraphAssisted,score:result.status==='unavailable'?null:result.isCorrect&&result.containsWord?100:0,href:`/exercise/${encodeURIComponent(wordId)}`}).catch(()=>setSaveError('Kết quả chưa lưu được.'));
+    setParagraphResult(result);if(result.correctedText)setParagraphAssisted(true);
     setCheckingParagraph(false);
   };
 
-  if (loading) {
+  if (loading||!draftReady) {
     return (
       <div className="flex items-center justify-center min-h-[50vh]">
-        <Loader2 className="animate-spin text-accent" size={32} />
+        {saveError?<div><p role="alert">{saveError}</p><Button onClick={()=>location.reload()}>Thử mở lại</Button></div>:<Loader2 className="animate-spin text-accent" size={32} />}
       </div>
     );
   }
@@ -106,6 +117,8 @@ export default function ExercisePage() {
 
   return (
     <div className="space-y-6 max-w-2xl mx-auto">
+      {saveError&&<p role="alert" className="club-error">{saveError}</p>}
+      {(sentences.some(s=>s.result?.status==='unavailable')||paragraphResult?.status==='unavailable')&&<p role="status" className="club-note">Chưa chấm được vì dịch vụ kiểm tra chưa sẵn sàng. Bạn có thể thử lại; kết quả này không tính đúng.</p>}
       {/* Header */}
       <div className="flex items-center gap-4">
         <button data-intent="secondary"
@@ -168,7 +181,8 @@ export default function ExercisePage() {
                 </div>
                 
                 {/* Result */}
-                {sentence.result && (
+                {sentence.result?.status==='unavailable'&&<p role="status">Chưa chấm được câu này. Hãy thử lại.</p>}
+                {sentence.result && sentence.result.status!=='unavailable' && (
                   <div className={`p-3 rounded-lg text-sm ${
                     sentence.result.isCorrect && sentence.result.containsWord
                       ? 'bg-emerald-900/30 border border-emerald-500/30'
@@ -244,7 +258,8 @@ export default function ExercisePage() {
           </div>
 
           {/* Paragraph Result */}
-          {paragraphResult && (
+          {paragraphResult?.status==='unavailable'&&<p role="status">Chưa chấm được đoạn này. Hãy thử lại.</p>}
+          {paragraphResult && paragraphResult.status!=='unavailable' && (
             <div className={`mt-4 p-4 rounded-lg ${
               paragraphResult.isCorrect && paragraphResult.containsWord
                 ? 'bg-emerald-900/30 border border-emerald-500/30'

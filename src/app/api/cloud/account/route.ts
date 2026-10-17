@@ -1,0 +1,3 @@
+import {NextResponse} from 'next/server';
+import {serverAuth,requestOrigin} from '@/lib/cloud/auth-server';
+export async function DELETE(request:Request){const headers={'Cache-Control':'no-store'};try{const origin=requestOrigin(request);if(request.headers.get('origin')!==origin)return NextResponse.json({error:'origin'},{status:403,headers});const auth=await serverAuth();const {data:{user}}=await auth.auth.getUser();if(!user)return NextResponse.json({error:'unauthenticated'},{status:401,headers});const {error}=await auth.rpc('learning_delete_data');if(error)throw error;await auth.auth.signOut();return NextResponse.json({success:true},{headers})}catch{return NextResponse.json({error:'delete_failed'},{status:503,headers})}}

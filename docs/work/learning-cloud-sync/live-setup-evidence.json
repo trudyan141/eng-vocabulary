@@ -1,0 +1,38 @@
+{
+  "date": "2026-10-17",
+  "step4": "user-ran-migration-readonly-RPC-presence-confirmed",
+  "step5": "app-configured-google-provider-still-disabled",
+  "environment": {
+    "file": ".env",
+    "supabaseUrlFormatValid": true,
+    "publishableKeyFormatValid": true,
+    "appOriginMatchesLocalhost3001": true,
+    "secretValuesRecorded": false
+  },
+  "checks": [
+    {
+      "name": "local session API",
+      "status": 200,
+      "configured": true
+    },
+    {
+      "name": "Supabase public auth settings",
+      "status": 200,
+      "googleEnabled": false
+    },
+    {
+      "name": "anonymous learning_sync_pull",
+      "status": 401,
+      "code": "42501",
+      "authGuard": true,
+      "limit": "Confirms RPC resolves and anonymous execute is denied; not live authenticated sync/RLS multi-user proof"
+    }
+  ],
+  "accessBlocker": "Local browser use disabled in Work settings; no management token/DB connection/Supabase CLI available",
+  "actions": [
+    "Only NEXT_PUBLIC_APP_URL changed for local3001; other env values preserved",
+    "Dev3001 restarted with real env and webpack/.next-local-3001; left running",
+    "No hosted SQL executed and no cloud provider settings changed"
+  ],
+  "next": "Enable+Save Google provider in the exact Supabase project referenced by .env, then user login in localhost3001/settings."
+}

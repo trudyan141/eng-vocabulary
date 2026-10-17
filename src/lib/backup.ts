@@ -35,6 +35,14 @@ export function assertBackup(value: unknown): void {
     throw new Error('Unsupported or invalid backup');
   }
   if(value.version===2 || value.skills!==undefined) assertSkillsBackup(value.skills);
+  if(value.progress!==undefined){
+    const p=value.progress;if(!object(p)||p.schemaVersion!==1||!namedRows(p.events)||!namedRows(p.drafts)||!namedRows(p.news)||!Array.isArray(p.newsSources))throw Error('Invalid app progress backup');
+    if(p.recovery!==undefined&&!namedRows(p.recovery))throw Error('Invalid recovery backup');
+    for(const e of p.events as unknown[]){if(!object(e)||typeof e.feature!=='string'||typeof e.resourceId!=='string'||!['active','review','answer','pronunciation','saved','lookup'].includes(String(e.type))||!Number.isFinite(e.at))throw Error('Invalid activity');if(e.type==='review'&&![0,1,2,3].includes(Number(e.rating)))throw Error('Invalid review rating');if(e.type==='active'&&(!Number.isFinite(e.start)||!Number.isFinite(e.end)||Number(e.end)<Number(e.start)||Number(e.end)-Number(e.start)>20000))throw Error('Invalid active interval')}
+    for(const d of p.drafts as unknown[])if(!object(d)||typeof d.feature!=='string'||typeof d.title!=='string'||typeof d.href!=='string'||!d.href.startsWith('/')||d.href.startsWith('//')||d.href.includes('\\')||!Number.isFinite(d.updatedAt))throw Error('Invalid practice draft');
+    for(const n of p.news as unknown[])if(!object(n)||typeof n.url!=='string'||!/^https?:\/\//.test(n.url)||typeof n.content!=='string'||typeof n.contentHash!=='string'||typeof n.read!=='boolean'||!Number.isFinite(n.bookmark))throw Error('Invalid news backup');
+    for(const source of p.newsSources)if(!object(source)||typeof source.id!=='string'||typeof source.name!=='string'||typeof source.url!=='string'||!/^https?:\/\//.test(source.url))throw Error('Invalid source');
+  }
   const words = value.vocabulary.words;
   const cards = value.vocabulary.flashcards;
   if (!Array.isArray(words) || !words.every(word => object(word) && typeof word.id === 'string' &&

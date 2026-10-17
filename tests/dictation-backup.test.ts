@@ -2,6 +2,7 @@ import 'fake-indexeddb/auto';
 import test,{beforeEach} from 'node:test';
 import assert from 'node:assert/strict';
 import {deleteDB} from 'idb';
+import {learningStorage,flushLearningStorage} from '../src/lib/cloud/storage';
 import {closeDB,saveSettings,getSettings,getDB} from '../src/services/storage';
 import {DEFAULT_SETTINGS} from '../src/constants/settings';
 import {exportData,importData} from '../src/services/dataTransfer';
@@ -17,16 +18,16 @@ test('generated and legacy sessions roundtrip without credentials; merge keeps l
  const legacy={id:'legacy',videoId:'synthetic001',title:'Legacy',url:'https://youtube.com/watch?v=synthetic001',createdAt:'2026-01-01T00:00:00Z',level:'Beginner' as const,segments:[{id:1,text:'Hello world.',start:0,duration:2}],completedSegments:[1],progress:100};writeDictation(legacy,null);
  const backup=await exportData();assert(!backup.includes('synthetic-secret'));assert(!backup.includes('dictation_staged'));const current=loadDictation(generated.id)!;current.learning!.drafts[0]='local newer draft';current.learning!.currentIndex=4;writeDictation(current,current.revision!);
  assert.equal((await importData(backup)).success,true);assert.equal((await importData(backup)).success,true);const restored=loadDictation(generated.id)!;assert.equal(restored.learning?.drafts[0],'local newer draft');assert.equal(restored.learning?.currentIndex,4);assert.equal(restored.learning?.attempts[0].first?.at,1);assert.equal(loadDictation('legacy')?.progress,100);assert.equal((await getSettings()).geminiApiKey,'synthetic-secret');assert.equal((await db.get('flashcards','word'))?.interval,77);
- store.clear();assert.equal((await importData(backup)).success,true);assert.equal(loadDictation(generated.id)?.learning?.drafts[0],'backup draft');assert.equal(loadDictation('legacy')?.segments[0].text,'Hello world.');
+ learningStorage.clear();await flushLearningStorage();assert.equal((await importData(backup)).success,true);assert.equal(loadDictation(generated.id)?.learning?.drafts[0],'backup draft');assert.equal(loadDictation('legacy')?.segments[0].text,'Hello world.');
 });
 test('invalid/conflicting dictation backup is rejected before settings/words writes; tombstone blocks resurrection',async()=>{
  await saveSettings({...DEFAULT_SETTINGS,theme:'dark'});const s=sampleDictation('morning');writeDictation(s,null);const backup=JSON.parse(await exportData());backup.settings.theme='light';backup.dictation.sessions[s.id].segments.pop();assert.equal((await importData(JSON.stringify(backup))).success,false);assert.equal((await getSettings()).theme,'dark');assert.equal(loadDictation(s.id)?.segments.length,10);
- const good=await exportData();store.setItem(dictationDeletionKey(s.id),'123');assert.equal((await importData(good)).success,true);assert.equal(loadDictation(s.id),null);assert(!JSON.parse(await exportData()).dictation.history.some((h:{id:string})=>h.id===s.id));
+ const good=await exportData();learningStorage.setItem(dictationDeletionKey(s.id),'123');assert.equal((await importData(good)).success,true);assert.equal(loadDictation(s.id),null);assert(!JSON.parse(await exportData()).dictation.history.some((h:{id:string})=>h.id===s.id));
 });
 
 test('old backup manual marks stored only in history survive a fresh import',async()=>{
  await saveSettings(DEFAULT_SETTINGS);
  const legacy={id:'old-manual',videoId:'synthetic001',title:'Old manual mark',url:'https://youtube.com/watch?v=synthetic001',createdAt:'2026-01-01T00:00:00Z',level:'Beginner',segments:[{id:1,text:'Hello world.',start:0,duration:2}],completedSegments:[],progress:0};
- store.setItem('dictation_sessions_old-manual',JSON.stringify(legacy));store.setItem('dictation_history',JSON.stringify([{id:legacy.id,videoId:legacy.videoId,title:legacy.title,url:legacy.url,level:legacy.level,duration:1,totalSegments:1,completedSegments:0,progress:100,createdAt:legacy.createdAt}]));
- const backup=await exportData();store.clear();assert.equal((await importData(backup)).success,true);assert.equal(loadDictation(legacy.id)?.manualComplete,true);assert.equal(loadDictation(legacy.id)?.progress,0);assert.equal(loadDictation(legacy.id)?.completedSegments.length,0);
+ learningStorage.setItem('dictation_sessions_old-manual',JSON.stringify(legacy));learningStorage.setItem('dictation_history',JSON.stringify([{id:legacy.id,videoId:legacy.videoId,title:legacy.title,url:legacy.url,level:legacy.level,duration:1,totalSegments:1,completedSegments:0,progress:100,createdAt:legacy.createdAt}]));
+ const backup=await exportData();learningStorage.clear();await flushLearningStorage();assert.equal((await importData(backup)).success,true);assert.equal(loadDictation(legacy.id)?.manualComplete,true);assert.equal(loadDictation(legacy.id)?.progress,0);assert.equal(loadDictation(legacy.id)?.completedSegments.length,0);
 });

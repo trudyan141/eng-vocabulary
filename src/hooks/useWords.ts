@@ -4,11 +4,11 @@ import { useState, useEffect, useCallback } from 'react';
 import { SavedWord } from '@/types';
 import { 
   getAllWords, 
-  saveWord as saveWordToDb, 
   deleteWord as deleteWordFromDb,
   getWordByText,
-  saveFlashcard,
+  getDB,
 } from '@/services/storage';
+import {normalizedTerm} from '@/lib/reading/blocks';
 import { createFlashcardState } from '@/lib/spaced-repetition';
 
 export function useWords() {
@@ -39,11 +39,10 @@ export function useWords() {
         return false; // Already exists
       }
 
-      await saveWordToDb(word);
-      
-      // Create flashcard state for new word
-      const flashcard = createFlashcardState(word.id);
-      await saveFlashcard(flashcard);
+      const db=await getDB(),tx=db.transaction(['words','flashcards'],'readwrite');
+      if((await tx.objectStore('words').getAll()).some(w=>normalizedTerm(w.word)===normalizedTerm(word.word))){await tx.done;return false}
+      await tx.objectStore('words').add(word);
+      await tx.objectStore('flashcards').put(createFlashcardState(word.id));await tx.done;
       
       await loadWords();
       return true;
@@ -55,10 +54,10 @@ export function useWords() {
 
   const updateWord = async (word: SavedWord): Promise<void> => {
     try {
-      await saveWordToDb({ ...word, updatedAt: Date.now() });
+      const db=await getDB(),tx=db.transaction('words','readwrite');const existing=await tx.store.get(word.id);if(!existing){tx.abort();await tx.done.catch(()=>{});throw Error('Từ đã bị xóa ở tab khác.')}await tx.store.put({...word,updatedAt:Date.now()});await tx.done;
       await loadWords();
     } catch (error) {
-      console.error('Failed to update word:', error);
+      console.error('Failed to update word');throw error;
     }
   };
 

@@ -22,6 +22,7 @@ The order is declared once, before Tailwind import in globals.css. All authored 
 | src/components/practice/practice-workspace.css | Shared history archive shell/cards for Speaking/Reading/Listening; Reading/Dictation practice shell, rail, setup and Dictation player/answer/transcript surfaces |
 | src/components/listening/dictation/dictation-learning.css | Generated Dictation setup, sentence controls, hint/alignment, picker, summary and transcript workspace layout; source modifier only for shared lesson grid |
 | src/components/ui/LessonAudioPlayer.tsx + globals.css lesson-player rules | Shared visual lesson audio surface for Skills and Dictation; callers retain playback ownership |
+| src/app/reading/today-news/news-sources.css | News toolbar spacing, source items, selection and destructive source actions |
 | src/components/ui/popup.css | Shared native dialog popup for settings/tips, focus-safe overlay geometry and scrolling |
 | src/components/reading/reading-learning.css | Reading setup selectors, learning views, shared ArticleReader typography custom properties, assistance/quiz/review surfaces |
 | src/components/manga/floating-pami.css | All floating Pami geometry, menus, bubbles and gestures; shared archive visibility state prevents history action occlusion |
@@ -29,6 +30,7 @@ The order is declared once, before Tailwind import in globals.css. All authored 
 | src/app/practice/practice.css | Practice hub |
 | src/components/skills/assessment.css | Assessment hero modifiers, scoped with `.club-hero.assessment-hero` |
 | src/components/skills/lesson-feedback.css | Lesson feedback states |
+| src/components/cloud/cloud-learning.css | Account/progress text wrapping and activity-row grid; shared Card/Popup/button tokens unchanged |
 
 A selector has exactly one owner for the same complete layer/media/supports context, including selectors inside comma groups. A responsive or interaction variant is allowed; a repeated base declaration later in the file is not. Do not redefine another component in a route stylesheet. Do not style generic tags globally to repair one screen. Keep dynamic position/progress values in custom properties consumed by the owner; static positioning stays in CSS.
 

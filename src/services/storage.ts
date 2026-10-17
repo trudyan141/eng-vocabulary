@@ -1,3 +1,7 @@
+import {normalizedTerm} from '@/lib/reading/blocks';
+import { scopedDatabase } from '@/lib/cloud/database';
+import { initializeCloudStorage, resetCloudStorageForTests } from '@/lib/cloud/storage';
+import type { CloudEntity, CloudMutation, CloudConflict, CloudMeta } from '@/lib/cloud/types';
 import type { ReadingStored, ReadingLease } from '@/lib/reading/types';
 import { openDB, DBSchema, IDBPDatabase } from 'idb';
 import { STORES, type StoreMap, type SkillStore } from '@/lib/learning/types';
@@ -6,6 +10,13 @@ import { DEFAULT_SETTINGS } from '@/constants/settings';
 import { SavedWord, FlashcardState, AppSettings, AudioCacheEntry, TTSProvider } from '@/types';
 
 export interface VocabularyDB extends DBSchema, LearningSchema {
+  events: {key:string;value:import('@/lib/cloud/practice').StudyEvent};
+  practice: {key:string;value:import('@/lib/cloud/practice').PracticeDraft};
+  news: {key:string;value:{id:string;url:string;title:string;content:string;contentHash:string;updatedAt:number;read:boolean;bookmark:number}};
+  cloudEntities: {key:string;value:CloudEntity;indexes:{'by-scope':string;'by-scope-kind':[string,string]}};
+  cloudOutbox: {key:string;value:CloudMutation;indexes:{'by-scope':string}};
+  cloudConflicts: {key:string;value:CloudConflict;indexes:{'by-scope':string}};
+  cloudMeta: {key:string;value:CloudMeta};
   readingLearning: {key:string; value:ReadingStored; indexes:{'by-updated':number}};
   readingGeneration: {key:string; value:ReadingLease; indexes:{'by-updated':number}};
   words: {
@@ -30,18 +41,22 @@ export interface VocabularyDB extends DBSchema, LearningSchema {
 }
 
 const DB_NAME = 'vocabulary-app';
-const DB_VERSION = 3;
+const DB_VERSION = 5;
 
 let dbInstance: IDBPDatabase<VocabularyDB> | null = null;
 let opening: Promise<IDBPDatabase<VocabularyDB>> | null = null;
-export function closeDB() { dbInstance?.close(); dbInstance=null; opening=null; }
-export async function getDB(): Promise<IDBPDatabase<VocabularyDB>> {
+export function closeDB() { dbInstance?.close(); dbInstance=null; opening=null; resetCloudStorageForTests(); }
+export async function getRawDB(): Promise<IDBPDatabase<VocabularyDB>> {
  if (dbInstance) return dbInstance;
  if (opening) return opening;
  let abandoned=false;
  let timer: ReturnType<typeof setTimeout>;
  const request=openDB<VocabularyDB>(DB_NAME, DB_VERSION, {
   upgrade(db,_oldVersion,_newVersion,transaction) {
+   for(const name of ['cloudEntities','cloudOutbox','cloudConflicts'] as const){if(!db.objectStoreNames.contains(name))db.createObjectStore(name,{keyPath:'id'});const store=transaction.objectStore(name);if(!store.indexNames.contains('by-scope'))store.createIndex('by-scope','scope')}
+   const cloudStore=transaction.objectStore('cloudEntities');if(!cloudStore.indexNames.contains('by-scope-kind'))cloudStore.createIndex('by-scope-kind',['scope','kind']);
+   for(const name of ['events','practice','news'] as const)if(!db.objectStoreNames.contains(name))db.createObjectStore(name,{keyPath:'id'});
+   if(!db.objectStoreNames.contains('cloudMeta'))db.createObjectStore('cloudMeta',{keyPath:'id'});
    if(!db.objectStoreNames.contains('words')){const s=db.createObjectStore('words',{keyPath:'id'});s.createIndex('by-word','word');s.createIndex('by-date','createdAt')}
    if(!db.objectStoreNames.contains('flashcards')){const s=db.createObjectStore('flashcards',{keyPath:'wordId'});s.createIndex('by-due','dueDate')}
    if(!db.objectStoreNames.contains('audioCache')){const s=db.createObjectStore('audioCache',{keyPath:'id'});s.createIndex('by-date','createdAt')}
@@ -62,6 +77,8 @@ export async function getDB(): Promise<IDBPDatabase<VocabularyDB>> {
  return opening;
 }
 
+export async function getDB():Promise<IDBPDatabase<VocabularyDB>> { const raw=await getRawDB();await initializeCloudStorage(raw);return scopedDatabase(raw); }
+
 // Word operations
 export async function saveWord(word: SavedWord): Promise<void> {
   const db = await getDB();
@@ -75,7 +92,7 @@ export async function getWord(id: string): Promise<SavedWord | undefined> {
 
 export async function getWordByText(word: string): Promise<SavedWord | undefined> {
   const db = await getDB();
-  return db.getFromIndex('words', 'by-word', word.toLowerCase());
+  return (await db.getAll('words')).find(row=>normalizedTerm(row.word)===normalizedTerm(word));
 }
 
 export async function getAllWords(): Promise<SavedWord[]> {

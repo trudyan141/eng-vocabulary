@@ -1,3 +1,4 @@
+import { learningStorage } from '@/lib/cloud/storage';
 import {
   CEFRLevel,
   SkillProfile,
@@ -183,7 +184,7 @@ const STORAGE_KEY_ROADMAP = 'coach_learning_roadmap';
 export function getStoredSkillProfile(): SkillProfile | null {
   if (typeof window === 'undefined') return null;
   try {
-    const raw = localStorage.getItem(STORAGE_KEY_PROFILE);
+    const raw = learningStorage.getItem(STORAGE_KEY_PROFILE);
     if (!raw) return null;
     return JSON.parse(raw) as SkillProfile;
   } catch {
@@ -194,7 +195,7 @@ export function getStoredSkillProfile(): SkillProfile | null {
 export function saveSkillProfile(profile: SkillProfile): void {
   if (typeof window === 'undefined') return;
   try {
-    localStorage.setItem(STORAGE_KEY_PROFILE, JSON.stringify(profile));
+    learningStorage.setItem(STORAGE_KEY_PROFILE, JSON.stringify(profile));
   } catch (err) {
     console.error('Failed to save skill profile:', err);
   }
@@ -203,7 +204,7 @@ export function saveSkillProfile(profile: SkillProfile): void {
 export function getStoredRoadmap(): LearningRoadmap | null {
   if (typeof window === 'undefined') return null;
   try {
-    const raw = localStorage.getItem(STORAGE_KEY_ROADMAP);
+    const raw = learningStorage.getItem(STORAGE_KEY_ROADMAP);
     if (!raw) return null;
     return JSON.parse(raw) as LearningRoadmap;
   } catch {
@@ -214,7 +215,7 @@ export function getStoredRoadmap(): LearningRoadmap | null {
 export function saveRoadmap(roadmap: LearningRoadmap): void {
   if (typeof window === 'undefined') return;
   try {
-    localStorage.setItem(STORAGE_KEY_ROADMAP, JSON.stringify(roadmap));
+    learningStorage.setItem(STORAGE_KEY_ROADMAP, JSON.stringify(roadmap));
   } catch (err) {
     console.error('Failed to save roadmap:', err);
   }

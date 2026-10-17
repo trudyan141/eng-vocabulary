@@ -127,7 +127,7 @@ export function assertSpeakingSession(value: unknown): asserts value is Speaking
         !['roleplay', 'opinions', 'custom_qa'].includes(String(value.speakingType)) || !Array.isArray(value.messages) || !Array.isArray(value.assessments) ||
         !strings(value.suggestions) || !strings(value.completedObjectiveIds) || !obj(value.learning))
         throw new Error('Invalid speaking session');
-    assertBase(value);
+    assertBase(value);if(value.completedAt!==undefined&&!Number.isFinite(value.completedAt))throw Error('Invalid completion time');
     const l = value.learning;
     if (!Array.isArray(l.questions) || !l.questions.length || !Array.isArray(l.attempts) || !['guided', 'independent'].includes(String(l.support)) ||
         typeof l.legacy !== 'boolean' || !Number.isInteger(l.hintLevel) || Number(l.hintLevel) < 0 || Number(l.hintLevel) > 3)

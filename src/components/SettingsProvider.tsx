@@ -29,9 +29,10 @@ export default function SettingsProvider({ children }: { children: ReactNode }) 
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
   }, []);
+  useEffect(()=>{const refresh=()=>{void getSettings().then(saved=>{current.current=saved;setSettings(saved)}).catch(()=>{})};window.addEventListener('cloud-remote-change',refresh);return()=>window.removeEventListener('cloud-remote-change',refresh)},[]);
   const updateSettings = useCallback((patch: SettingsPatch) => {
     const write = queue.current.catch(() => {}).then(async () => {
-      const previous = current.current;
+      const previous = await getSettings();
       const updated = { ...previous, ...patch,
         tts: { ...previous.tts, ...patch.tts }, roleplay: { ...previous.roleplay, ...patch.roleplay } };
       await saveSettings(updated);

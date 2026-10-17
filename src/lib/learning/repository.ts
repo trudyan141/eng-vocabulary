@@ -1,3 +1,4 @@
+import { learningStorage } from '@/lib/cloud/storage';
 import { getDB, type LearningSchema } from '@/services/storage';
 import type {IDBPDatabase} from 'idb';
 import {assertStored,assertContent,assertExercise,object,level} from './schema';
@@ -9,15 +10,15 @@ export async function putRecord<K extends SkillStore>(store:K,row:StoreMap[K]){a
 export async function latestProfile(){await migrateLegacy();return (await allRecords('skillProfiles')).sort((a,b)=>b.createdAt-a.createdAt)[0]}
 export async function latestRoadmap(){return (await allRecords('skillRoadmaps')).sort((a,b)=>b.updatedAt-a.updatedAt)[0]}
 export async function migrateLegacy(){
- if(typeof localStorage==='undefined')return;
+ if(typeof learningStorage==='undefined')return;
  const db=await getDB();if(await db.get('settings','skills-migration-v1'))return;
- const rawProfile=localStorage.getItem('coach_skill_profile'),rawRoadmap=localStorage.getItem('coach_learning_roadmap');
+ const rawProfile=learningStorage.getItem('coach_skill_profile'),rawRoadmap=learningStorage.getItem('coach_learning_roadmap');
  if(!rawProfile&&!rawRoadmap)return;
  let p:unknown,r:unknown;try{p=rawProfile?JSON.parse(rawProfile):null;r=rawRoadmap?JSON.parse(rawRoadmap):null}catch{throw new Error('Legacy Skills data is damaged. It is preserved; export a backup before recovery.')}
  if(p!==null&&(!object(p)||!level(p.listeningLevel)||!level(p.speakingLevel)))throw new Error('Legacy profile cannot be validated. Original data is preserved.');
  const tx=db.transaction(['settings','skillProfiles'],'readwrite');
  if(object(p)){const stamp=typeof p.lastAssessedAt==='number'?p.lastAssessedAt:0;const profile:Profile={...base(`legacy-profile-${stamp}`),assessmentId:null,listening:level(p.listeningLevel)?p.listeningLevel:null,speaking:level(p.speakingLevel)?p.speakingLevel:null,subscores:{},source:'legacy',confidence:'unverified',acoustic:{pronunciation:null,fluency:null},targetListening:'B2',targetSpeaking:'B2'};await tx.objectStore('skillProfiles').put(profile)}
- // Store a recoverable copy only after validated import, retaining original localStorage.
+ // Store a recoverable copy only after validated import, retaining original learningStorage.
  await tx.objectStore('settings').put({id:'skills-migration-v1',legacyProfile:p,legacyRoadmap:r} as unknown as import('@/types').AppSettings);await tx.done;
 }
 export async function createCourse(profile:Profile,roadmap:Roadmap,revision:Revision,exercises:Exercise[]){

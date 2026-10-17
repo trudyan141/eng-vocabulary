@@ -21,7 +21,7 @@ for (const width of [320, 390, 430, 768, 1280]) test(`news, words and diagnostic
     expect(await page.locator('.news-hero').evaluate(el=>getComputedStyle(el).backgroundColor)).not.toBe('rgba(0, 0, 0, 0)');
     await page.getByRole('button',{name:'Add News Source',exact:true}).click();
     await expect(page.getByRole('dialog')).toBeVisible();
-    await expect(page.getByLabel('Website URL')).toBeFocused();
+    await expect(page.getByRole('dialog').getByRole('button',{name:/Đóng/})).toBeFocused();
     await page.keyboard.press('Escape');
     await expect(page.getByRole('dialog')).toHaveCount(0);
     await expect(page.getByRole('button',{name:'Add News Source',exact:true})).toBeFocused();

@@ -1,4 +1,5 @@
 import { load, type CheerioAPI } from 'cheerio';
+import { isNewsProfileImage } from './news-images';
 import type { NewsArticle } from '@/data/newsData';
 
 const clean = (value: string) => value.replace(/\s+/g, ' ').trim();
@@ -58,6 +59,7 @@ export function extractNewsCards(html: string, url: string, source: string, limi
   const cards = new Map<string, NewsArticle>();
   const add = (link: string | undefined, title: string, description: string, imageUrl?: string, pubDate = '') => {
     if (!link || link === newsUrl(url, url) || new URL(link).origin !== new URL(url).origin) return;
+    if (isNewsProfileImage(imageUrl, url)) imageUrl = undefined;
     title = clean(title);
     if (title.length < 15 || title.split(/\s+/).length < 3 || /^(read more|see all|view all|subscribe|sign in)/i.test(title)) return;
     const existing = cards.get(link);
@@ -80,10 +82,11 @@ export function extractNewsCards(html: string, url: string, source: string, limi
     // Grow only while this subtree contains one article URL. A layout wrapper
     // may be named "story" but can contain an entire column of unrelated cards.
     let container = link;
-    const heading = link.closest('h1,h2,h3,h4').length || link.find('h1,h2,h3,h4').length;
+    const listTitle = link.closest('li').length && link.children('strong,b').length;
+    const heading = link.closest('h1,h2,h3,h4').length || link.find('h1,h2,h3,h4').length || listTitle;
     for (let depth = 0; depth < 6; depth++) {
       const parent = container.parent();
-      if (!parent.length || parent.is('body,html,nav,footer')) break;
+      if (!parent.length || parent.is('body,html,nav,footer') || (listTitle && container.is('li'))) break;
       const headlines = parent.find('h1 a[href],h2 a[href],h3 a[href],h4 a[href],a[href]:has(h1,h2,h3,h4)').toArray();
       if (headlines.some(item => newsUrl($(item).attr('href'), base) !== href)) break;
       container = parent;
@@ -93,6 +96,7 @@ export function extractNewsCards(html: string, url: string, source: string, limi
     const title = link.attr('title') || (heading ? link.text() : container.find('h1,h2,h3,h4').first().text()) || link.find('img').attr('alt') || '';
     let imageUrl: string | undefined;
     const image = container.find('img').filter((_, node) => {
+      if (isNewsProfileImage($(node).attr('src') || $(node).attr('data-src'), base)) return false;
       const owner = $(node).closest('a[href]');
       return !owner.length || newsUrl(owner.attr('href'), base) === href;
     }).first();
@@ -123,7 +127,7 @@ export async function enrichNewsCards(cards: NewsArticle[], fetchPage: (url: str
         if (!html) continue;
         const metadata = extractNewsMetadata(html, card.link);
         if (!card.imageUrl && !card.description && !metadata.isArticle && !metadata.title.startsWith(card.title)) { card.title = ''; continue; }
-        card.imageUrl ||= metadata.imageUrl;
+        if (!isNewsProfileImage(metadata.imageUrl, card.link)) card.imageUrl ||= metadata.imageUrl;
         card.description ||= metadata.description;
         card.pubDate ||= metadata.pubDate || '';
         // Don't import a category page's site-wide description/logo as an article.

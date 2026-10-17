@@ -1,10 +1,10 @@
-# Skills data · approved target contract
+# Skills data · contract and current baseline
 
-Status: target for W1, **not current implementation**. Current source is IDB v1 plus two legacy Skills localStorage keys. [Legacy data invariants](../data-and-storage.md) still apply. Code/schema become authoritative once implemented; update this contract in the same task.
+Current source baseline17/10/2026: the ten Skills stores below were added in IDB v2 and remain in `vocabulary-app` v5 via the scoped repository alongside Reading/cloud stores. `src/lib/learning/types.ts`, `schema.ts`, `repository.ts` and `src/services/storage.ts` define actual fields/indexes and commit behavior. Legacy `coach_skill_profile` / `coach_learning_roadmap` remain recoverable migration inputs; they are not the only current Skills persistence. [Data invariants](../data-and-storage.md) still apply. The sections below retain the approved design/required proofs; differences between the minimum contract and exact current schema must be checked in code, not assumed implemented or passing. Cloud ownership/sync uses the [shared implementation](../work/learning-cloud-sync/progress.md), with external setup and live acceptance separate.
 
 ## Identity and records
 
-Use opaque stable string IDs (UUIDs at creation), UTC epoch timestamps, `schemaVersion`, and content/rubric version. Keep canonical records in `vocabulary-app`; planned additive stores:
+Use opaque stable string IDs (UUIDs at creation), UTC epoch timestamps, `schemaVersion`, and content/rubric version. Keep canonical records in `vocabulary-app`; Skills store contract:
 
 | Store / key | Minimum fields / relations |
 |---|---|
@@ -25,7 +25,7 @@ Indexes needed: roadmap/revision/day exercises, exercise attempts, session check
 
 ## Upgrade and legacy conversion
 
-Keep existing stores/keys. First schema increment is additive (verify current DB version before selecting next integer). Handle `versionchange` by closing cached connection; blocked upgrade shows reload-other-tab guidance, never auto-delete DB.
+Keep existing stores/keys. Future schema increments remain additive (current baseline v5; recheck before choosing the next integer). Handle `versionchange` by closing cached connection; blocked upgrade shows reload-other-tab guidance, never auto-delete DB.
 
 Validate legacy `coach_skill_profile` and `coach_learning_roadmap` defensively. Assign deterministic migration IDs from source kind+legacy ID/version so repeated runs do not duplicate. Mark legacy estimates unverified; retain historical payload recoverably. Never synthesize missing measurement/completion evidence. If four-week legacy metadata is incomplete, preserve it as legacy revision and create a new 56-day revision; do not pretend old progress mapped where identity is unknown.
 

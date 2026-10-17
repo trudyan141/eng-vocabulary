@@ -1,71 +1,49 @@
 {
-  "id": "learning-progress-cloud-plan-docs-20261016",
+  "id": "learning-progress-cloud-plan-news-followup-20261017",
   "taskId": "learning-progress-cloud-plan",
-  "kind": "static-audit-and-docs-validation",
-  "date": "2026-10-16",
-  "inputs": "audit-inputs.json",
+  "kind": "static-news-delta-and-docs-validation",
+  "date": "2026-10-17",
+  "head": "4ce538d1f34dda6824469d647416ba9f57f3410f",
+  "branch": "codex/update-cloud-sync-plan",
+  "inputs": "audit-inputs.json latestFollowup.inputs",
   "runtime": {
     "node": "24.19.0",
     "npm": "10.9.2",
-    "expectedPackageManager": "npm@11.6.0",
-    "lockChangedByTask": false
+    "packageManagerDeclared": "npm@11.6.0",
+    "toolchainChanged": false
   },
   "checks": [
     {
-      "command": "npm run check:docs",
-      "result": "fail",
-      "reason": "Global Markdown link check found missing links in concurrently added docs/work/speaking-learning-upgrade/START.md",
-      "missing": [
-        "tasks.json",
-        "tasks/SPK-00.md",
-        "preparation-snapshot.json"
-      ]
-    },
-    {
-      "command": "node docs/ai/workflow.mjs check",
+      "command": "npm run check:docs (Node24 PATH)",
       "result": "pass",
-      "tasks": 23,
-      "routes": 26,
-      "bootstrapBytes": 7551
-    },
-    {
-      "command": "node --test docs/ai/workflow.test.mjs",
-      "result": "pass",
-      "tests": 6
-    },
-    {
-      "command": "node docs/ai/workflow.mjs next",
-      "result": "pass",
-      "output": "No automatically ready task"
-    },
-    {
-      "command": "node docs/ai/workflow.mjs context W5-ACCEPT",
-      "result": "pass",
-      "note": "Read-only confirmation of independent task routing; rebuild status remains partial"
-    },
-    {
-      "command": "Python task-local Markdown links/whitespace and source SHA-256 verification",
-      "result": "pass",
-      "sourceFiles": 117,
-      "changedHashes": []
+      "activeDocs": 206,
+      "workflowTasks": 23,
+      "workflowRoutes": 29,
+      "workflowTests": 6,
+      "failed": 0
     },
     {
       "command": "git diff --check",
       "result": "pass"
+    },
+    {
+      "command": "Python task-local Markdown links/whitespace and latestFollowup input hashes",
+      "result": "pass",
+      "scopedHashes": 18
     }
   ],
-  "artifacts": [
-    "task_plan.md",
-    "plan.md",
-    "findings.md",
-    "progress.md",
-    "audit-inputs.json"
-  ],
+  "artifacts": {
+    "plan.md": "dd26ae78522114dc8bc1e1ca7ec619d9e2d1e91471af0a819e1194ca24cdcecc",
+    "findings.md": "e80d271e8ba07527015bd360b8deb847103ea9fa5f2603b49362f9302d1e11e6",
+    "task_plan.md": "930fe7f0d5bf05479fd83ccb22190de7f5d6efc067d0b5a00604473162fbc378",
+    "audit-inputs.json": "56b7e90e10a67cdedf883995437b11ed8fdcc56d13de93fe844230bb4709eb13",
+    "progress.md": "6917b5598047e5765ea3f04944181b94000d90150abc05b464800b8940c464d2"
+  },
+  "existingWorkPreserved": "Dirty News source/API/CSS/tests/reading contract and earlier cloud-plan docs at turn start; no app edits by this follow-up",
+  "sourceAcceptance": "Static audit only. Existing News runtime evidence belongs to news-sources-pagination, not fresh sync acceptance. Base full audit hashes remain historical where changed.",
   "limits": [
-    "No implementation/runtime validation",
-    "No Google project/service configured",
-    "No live provider/physical multi-device/mic/HTTPS-PWA testing",
-    "Repository-wide docs check did not pass at execution; outside-task incomplete references preserved",
-    "Only available npm10.9.2 used; requested npm11.6.0 not installed in this task"
+    "No code or SQL/env/cloud changes",
+    "No new runtime/browser/build/unit/CSS test or live/device/PWA acceptance",
+    "Source-derived race/cache risks not reproduced in this docs task"
   ]
 }

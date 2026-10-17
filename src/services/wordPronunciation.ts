@@ -1,15 +1,17 @@
+import {recordStudyEvent} from '@/lib/cloud/practice';
+import { learningStorage, flushLearningStorage } from '@/lib/cloud/storage';
 import { WordPronunciationScore } from '@/types';
 
 const STORAGE_KEY = 'word-pronunciation-scores';
 
 /**
- * Load all word pronunciation scores from localStorage
+ * Load all word pronunciation scores from learningStorage
  */
 export function getWordScores(): Record<string, WordPronunciationScore> {
   if (typeof window === 'undefined') return {};
   
   try {
-    const stored = localStorage.getItem(STORAGE_KEY);
+    const stored = learningStorage.getItem(STORAGE_KEY);
     if (!stored) return {};
     return JSON.parse(stored);
   } catch (error) {
@@ -29,11 +31,11 @@ export function getWordScore(wordId: string): WordPronunciationScore | null {
 /**
  * Save/update pronunciation score for a word
  */
-export function saveWordScore(
+export async function saveWordScore(
   wordId: string,
   word: string,
   score: number
-): void {
+): Promise<void> {
   if (typeof window === 'undefined') return;
 
   const scores = getWordScores();
@@ -49,11 +51,9 @@ export function saveWordScore(
 
   scores[wordId] = newScore;
 
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(scores));
-  } catch (error) {
-    console.error('Failed to save word pronunciation score:', error);
-  }
+  learningStorage.setItem(STORAGE_KEY,JSON.stringify(scores));await flushLearningStorage();
+  await recordStudyEvent({id:crypto.randomUUID(),feature:'pronunciation',resourceId:wordId,wordId,type:'pronunciation',at:Date.now(),score,href:'/vocabulary/my-words'});
+
 }
 
 /**
@@ -66,7 +66,7 @@ export function deleteWordScore(wordId: string): void {
   delete scores[wordId];
 
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(scores));
+    learningStorage.setItem(STORAGE_KEY, JSON.stringify(scores));
   } catch (error) {
     console.error('Failed to delete word pronunciation score:', error);
   }

@@ -1,3 +1,4 @@
+import { learningStorage, flushLearningStorage, commitStagedReading } from '@/lib/cloud/storage';
 import { getDB } from './storage';
 import { createFlashcardState } from '@/lib/spaced-repetition';
 import { materialForStory, normalizedTerm } from '@/lib/reading/blocks';
@@ -5,7 +6,7 @@ import { assertReadingStored, mergeReadingRecord } from '@/lib/reading/schema';
 import { isTombstone, type ReadingActivity, type ReadingContext, type ReadingLease, type ReadingMaterial, type ReadingRecord, type ReadingSession, type ReadingStored, type StudyMode } from '@/lib/reading/types';
 import type { GeneratedStory } from '@/types/reading';
 import type { SavedWord } from '@/types';
-import { loadReadingStory, saveReadingStory, deleteReadingStory, loadReadingHistory, READING_STORAGE_KEY } from './readingStorage';
+import { loadReadingStory, deleteReadingStory, loadReadingHistory, READING_STORAGE_KEY } from './readingStorage';
 export interface SessionFence {id:string;owner:string;epoch:number}
 export const readingChanged=()=>{if(typeof window!=='undefined'&&window.dispatchEvent){window.dispatchEvent(new Event('reading-learning-changed'));if(typeof BroadcastChannel!=='undefined'){const channel=new BroadcastChannel('reading-learning');channel.postMessage('changed');channel.close()}}};
 export async function getReadingRecord(id:string){const db=await getDB();const r=await db.get('readingLearning',id);if(r)assertReadingStored(r);return r}
@@ -46,7 +47,7 @@ export async function openReadingSession(story:GeneratedStory,material:ReadingMa
  await tx.done;return {record,session,fence:{id,owner,epoch:lease.epoch}};
 }
 export function effectiveRead(record:ReadingStored|undefined,legacy=false){return record&&!isTombstone(record)&&record.readMarks.length?record.readMarks.at(-1)!.isRead:legacy}
-export async function projectReadState(id:string,isRead:boolean){const rows=loadReadingHistory().map(r=>r.id===id?{...r,isRead,progress:isRead?100:0}:r);localStorage.setItem(READING_STORAGE_KEY,JSON.stringify(rows));const legacy=localStorage.getItem('reading_history');if(legacy)localStorage.setItem('reading_history',JSON.stringify(rows));if(!loadReadingHistory().some(r=>r.id===id&&r.isRead===isRead&&r.progress===(isRead?100:0)))throw Error('Đã lưu việc đọc; chưa đồng bộ lịch sử. Hãy thử đồng bộ lại.')}
+export async function projectReadState(id:string,isRead:boolean){const rows=loadReadingHistory().map(r=>r.id===id?{...r,isRead,progress:isRead?100:0}:r);learningStorage.setItem(READING_STORAGE_KEY,JSON.stringify(rows));const legacy=learningStorage.getItem('reading_history');if(legacy)learningStorage.setItem('reading_history',JSON.stringify(rows));await flushLearningStorage();if(!loadReadingHistory().some(r=>r.id===id&&r.isRead===isRead&&r.progress===(isRead?100:0)))throw Error('Đã lưu việc đọc; chưa đồng bộ lịch sử. Hãy thử đồng bộ lại.')}
 export class ReadingProjectionError extends Error{constructor(readonly record:ReadingRecord,readonly isRead:boolean){super('Đã lưu việc đọc; chưa đồng bộ lịch sử. Chọn Đồng bộ lịch sử để thử lại.')}}
 export async function markReading(id:string,material:ReadingMaterial,isRead:boolean,eventId:string){const r=await mutateReading(id,material,r=>{if(!r.readMarks.some(m=>m.id===eventId))r.readMarks.push({id:eventId,isRead,at:Date.now()})});const committed=effectiveRead(r);try{await projectReadState(id,committed)}catch{throw new ReadingProjectionError(r,committed)}return r}
 export async function deleteReadingLearning(id:string){
@@ -69,17 +70,7 @@ export async function saveReadingContext(id:string,material:ReadingMaterial,cont
  if(!existing&&target)r.contexts.push(target);r.revision++;r.updatedAt=Date.now();assertReadingStored(r,material);await tx.objectStore('readingLearning').put(r);await tx.done;readingChanged();if(typeof window!=='undefined'&&window.dispatchEvent)window.dispatchEvent(new Event('words-updated'));return {record:r,context:target};
  } catch(error){try{tx.abort()}catch{}await tx.done.catch(()=>{});throw error}
 }
-export async function saveStagedReading(fence:SessionFence){
- const db=await getDB(),tx=db.transaction('readingGeneration','readwrite');
- try{
-  const job=await tx.store.get(fence.id);
-  if(!job?.stagedStory||job.owner!==fence.owner||job.epoch!==fence.epoch||job.leaseUntil<Date.now())throw Error('Yêu cầu đã thay đổi hoặc hết hạn. Chọn lưu lại bài đã tạo.');
-  // Synchronous legacy writes are fenced by this transaction; another tab cannot take over mid-save.
-  saveReadingStory(job.stagedStory);const saved=loadReadingStory(job.stagedStory.id);
-  if(!saved||JSON.stringify(saved)!==JSON.stringify(job.stagedStory)||!loadReadingHistory().some(h=>h.id===saved.id))throw Error('Chưa lưu đủ bài và lịch sử. Thử Lưu lại bài đã tạo.');
-  await tx.store.put({...job,state:'ready',storyId:saved.id,updatedAt:Date.now(),leaseUntil:Date.now()+60000});await tx.done;readingChanged();return saved;
- }catch(error){try{tx.abort()}catch{}await tx.done.catch(()=>{});throw error}
-}
+export async function saveStagedReading(fence:SessionFence){const story=await commitStagedReading(fence);readingChanged();return story}
 export async function recoverableReadingJobs(){const db=await getDB();return (await db.getAll('readingGeneration')).filter(j=>j.kind==='material-job'&&j.stagedStory&&j.state==='staged')}
 export async function preflightReadingBackup(incoming:ReadingStored[],stories:GeneratedStory[],wordIds=new Map<string,string>()){
  const db=await getDB();for(const incomingRow of incoming){const row=structuredClone(incomingRow);if(!isTombstone(row))for(const c of row.contexts)if(c.savedWordId)c.savedWordId=wordIds.get(c.savedWordId)||c.savedWordId;assertReadingStored(row);const local=await db.get('readingLearning',row.id);mergeReadingRecord(local,row);if(isTombstone(row)){if(!local&&loadReadingStory(row.id))throw Error('Backup yêu cầu xóa bài local đang có.');continue}if(local&&isTombstone(local))continue;const story=loadReadingStory(row.id)||stories.find(s=>s.id===row.id);if(!story)throw Error('Tiến độ Reading thiếu bài gốc.');const material=await materialForStory(story);assertReadingStored(row,material);const imported=stories.find(s=>s.id===row.id);if(imported&&(await materialForStory(imported)).contentHash!==material.contentHash)throw Error('Bài Reading cùng ID có nội dung khác nhau.')}

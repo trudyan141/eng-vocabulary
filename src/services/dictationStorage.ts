@@ -1,3 +1,4 @@
+import { learningStorage, flushLearningStorage } from '@/lib/cloud/storage';
 import type { DictationHistoryItem, DictationSession } from '@/types/dictation';
 import { assertDictationBackup, mergeDictationSession, parseDictationSession } from '@/lib/dictation/schema';
 export const DICTATION_HISTORY_KEY = 'dictation_history';
@@ -8,12 +9,12 @@ export async function withDictationLock<T>(name: string, work: () => T | Promise
   if (typeof navigator !== 'undefined' && navigator.locks) return navigator.locks.request(name, { ...(signal ? { signal } : {}) }, async () => { signal?.throwIfAborted(); return work(); });
   return work();
 }
-export function loadDictationHistory(storage: Storage = localStorage): DictationHistoryItem[] {
+export function loadDictationHistory(storage: Storage = learningStorage): DictationHistoryItem[] {
   const raw: unknown = JSON.parse(storage.getItem(DICTATION_HISTORY_KEY) || '[]');
   if (!Array.isArray(raw)) throw Error('Chưa đọc được lịch sử Dictation. Dữ liệu gốc vẫn được giữ.');
   return raw.filter(h => h && typeof h.id === 'string' && !storage.getItem(dictationDeletionKey(h.id)));
 }
-export function loadDictation(id: string, storage: Storage = localStorage): DictationSession | null {
+export function loadDictation(id: string, storage: Storage = learningStorage): DictationSession | null {
   if (storage.getItem(dictationDeletionKey(id))) return null;
   const raw = storage.getItem(dictationSessionKey(id));
   if (!raw) return null;
@@ -33,8 +34,8 @@ export function dictationHistoryItem(s: DictationSession): DictationHistoryItem 
     duration: s.source === 'generated' ? Math.max(1, Math.ceil(s.segments.reduce((n, seg) => n + seg.text.split(/\s+/).length, 0) / 130)) : Math.max(1, Math.ceil((s.segments.at(-1)!.start + s.segments.at(-1)!.duration) / 60)),
     totalSegments: s.segments.length, completedSegments: s.completedSegments.length, progress: s.progress, ...(s.manualComplete !== undefined ? { manualComplete: s.manualComplete } : {}), createdAt: s.createdAt };
 }
-/** Revision fences protect drafts from an old tab; two localStorage writes cannot be a transaction. */
-export function writeDictation(session: DictationSession, expectedRevision: number | null, storage: Storage = localStorage): DictationSession {
+/** Revision fences protect drafts from an old tab; two learningStorage writes cannot be a transaction. */
+export function writeDictation(session: DictationSession, expectedRevision: number | null, storage: Storage = learningStorage): DictationSession {
   if (storage.getItem(dictationDeletionKey(session.id))) throw Error('Bài này đã bị xóa ở cửa sổ khác. Bản nháp chưa lưu vẫn ở đây.');
   const key = dictationSessionKey(session.id), before = storage.getItem(key), beforeHistory = storage.getItem(DICTATION_HISTORY_KEY);
   const existing = before ? parseDictationSession(JSON.parse(before)) : null;
@@ -57,17 +58,18 @@ export function writeDictation(session: DictationSession, expectedRevision: numb
   if (typeof window !== 'undefined') window.dispatchEvent?.(new Event('dictation-change'));
   return next;
 }
-export const saveDictation = (s: DictationSession, revision: number | null) => withDictationLock('dictation-storage', () => writeDictation(s, revision));
+export const saveDictation = (s: DictationSession, revision: number | null) => withDictationLock('dictation-storage', async () => {const next=writeDictation(s,revision);await flushLearningStorage();return next});
 export async function deleteDictation(id: string) {
-  return withDictationLock('dictation-storage', () => {
+  return withDictationLock('dictation-storage', async () => {
     const history = loadDictationHistory().filter(h => h.id !== id);
-    localStorage.setItem(dictationDeletionKey(id), String(Date.now()));
-    localStorage.removeItem(dictationSessionKey(id));
-    localStorage.setItem(DICTATION_HISTORY_KEY, JSON.stringify(history));
+    learningStorage.setItem(dictationDeletionKey(id), String(Date.now()));
+    learningStorage.removeItem(dictationSessionKey(id));
+    learningStorage.setItem(DICTATION_HISTORY_KEY, JSON.stringify(history));
+    await flushLearningStorage();
     if (typeof window !== 'undefined') window.dispatchEvent?.(new Event('dictation-change'));
   });
 }
-export function preflightDictationImport(value: unknown, storage: Storage = localStorage) {
+export function preflightDictationImport(value: unknown, storage: Storage = learningStorage) {
   assertDictationBackup(value);
   for (const [id, incoming] of Object.entries(value.sessions)) {
     const existing = loadDictation(id, storage);
@@ -75,10 +77,10 @@ export function preflightDictationImport(value: unknown, storage: Storage = loca
   }
 }
 export async function importDictation(value: unknown): Promise<number> {
-  return withDictationLock('dictation-storage', () => {
+  return withDictationLock('dictation-storage', async () => {
     preflightDictationImport(value); assertDictationBackup(value); let added = 0;
     for (const [id, raw] of Object.entries(value.sessions)) {
-      if (localStorage.getItem(dictationDeletionKey(id))) continue;
+      if (learningStorage.getItem(dictationDeletionKey(id))) continue;
       const incoming = parseDictationSession(raw), existing = loadDictation(id);
       const importedRow = value.history.find(row => (row as DictationHistoryItem).id === id) as DictationHistoryItem | undefined;
       if (incoming.manualComplete === undefined && importedRow) {
@@ -92,9 +94,10 @@ export async function importDictation(value: unknown): Promise<number> {
     const history = loadDictationHistory();
     for (const raw of value.history) {
       const row = raw as DictationHistoryItem;
-      if (!history.some(h => h.id === row.id) && !localStorage.getItem(dictationDeletionKey(row.id))) history.push(row);
+      if (!history.some(h => h.id === row.id) && !learningStorage.getItem(dictationDeletionKey(row.id))) history.push(row);
     }
-    localStorage.setItem(DICTATION_HISTORY_KEY, JSON.stringify(history));
+    learningStorage.setItem(DICTATION_HISTORY_KEY, JSON.stringify(history));
+    await flushLearningStorage();
     if (typeof window !== 'undefined') window.dispatchEvent?.(new Event('dictation-change')); return added;
   });
 }

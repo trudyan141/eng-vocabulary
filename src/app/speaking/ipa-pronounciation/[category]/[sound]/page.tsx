@@ -8,6 +8,7 @@ import { speakSentence } from '@/services/tts';
 import { useState, useEffect } from 'react';
 import dynamic from 'next/dynamic';
 import IPAPracticeModal from '@/components/speaking/IPAPracticeModal';
+import {toast} from 'sonner';
 import { useIPAScores } from '@/hooks/useIPAScores';
 
 const ReactPlayer = dynamic(() => import('react-player'), { ssr: false });
@@ -187,10 +188,9 @@ export default function SoundPage() {
           targetWord={selectedExample}
           isOpen={!!selectedExample}
           onClose={() => setSelectedExample(null)}
-          onSaveScore={(score) => {
+          onSaveScore={async (score) => {
              if (sound && selectedExample) {
-               saveScore(`${sound.id}-${selectedExample}`, score); // Save word score
-               saveScore(sound.id, score); // Update main sound score for Category view
+               const attempt=crypto.randomUUID();try{await saveScore(`${sound.id}-${selectedExample}`,score,attempt);await saveScore(sound.id,score,attempt)}catch{toast.error('Chưa lưu được lần luyện. Hãy thử lại.')}
              }
           }}
           currentScore={0} // Not really used in modal logic

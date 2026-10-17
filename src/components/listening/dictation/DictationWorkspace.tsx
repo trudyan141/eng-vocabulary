@@ -1,4 +1,7 @@
 'use client';
+import {useStudyActivity} from '@/hooks/useStudyActivity';
+import { learningStorage } from '@/lib/cloud/storage';
+
 import {useRouter} from 'next/navigation';
 import PracticeHistoryPage from '@/components/practice/PracticeHistoryPage';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -24,11 +27,12 @@ export default function DictationWorkspace({historyOnly=false}:{historyOnly?:boo
   const request = useRef<AbortController | null>(null), pending = useRef<Promise<boolean>>(Promise.resolve(true)), queued = useRef(0), loading = useRef(false);
   const refresh = useCallback(() => { try { setHistory(loadDictationHistory()); } catch (e) { setError((e as Error).message); } }, []);
   useEffect(() => { refresh(); setStaged(stagedDictation()); window.addEventListener('storage', refresh); window.addEventListener('dictation-change', refresh); return () => { request.current?.abort(); window.removeEventListener('storage', refresh); window.removeEventListener('dictation-change', refresh); }; }, [refresh]);
+  useStudyActivity('listening',session?.id||null,!busy);
   const select = useCallback((s: DictationSession | null) => {
     current.current = s; setSession(s); setHistoryOpen(false); setSaveError(''); setError('');
-    try { const url=new URL(location.href);url.searchParams.delete('new');if(s)url.searchParams.set('session',s.id);else url.searchParams.delete('session');window.history.replaceState(window.history.state,'',url);if (s) localStorage.setItem('dictation_active_session', s.id); else localStorage.removeItem('dictation_active_session'); } catch { /* A bookmark never determines whether the session itself saved. */ }
+    try { const url=new URL(location.href);url.searchParams.delete('new');if(s)url.searchParams.set('session',s.id);else url.searchParams.delete('session');window.history.replaceState(window.history.state,'',url);if (s) learningStorage.setItem('dictation_active_session', s.id); else learningStorage.removeItem('dictation_active_session'); } catch { /* A bookmark never determines whether the session itself saved. */ }
   }, []);
-  useEffect(() => { const restore = () => { try { if(historyOnly)return;const params=new URLSearchParams(location.search);if(params.get('new')==='1'){select(null);return;}const id = params.get('session') || localStorage.getItem('dictation_active_session'); if (id) { const saved = loadDictation(id); if (saved) select(saved);else if(params.has('session'))setError('Không tìm thấy bài đã lưu. Dữ liệu lịch sử vẫn được giữ.'); } } catch { /* Invalid material remains available for recovery through history. */ } }; restore(); }, [select,historyOnly]);
+  useEffect(() => { const restore = () => { try { if(historyOnly)return;const params=new URLSearchParams(location.search);if(params.get('new')==='1'){select(null);return;}const id = params.get('session') || learningStorage.getItem('dictation_active_session'); if (id) { const saved = loadDictation(id); if (saved) select(saved);else if(params.has('session'))setError('Không tìm thấy bài đã lưu. Dữ liệu lịch sử vẫn được giữ.'); } } catch { /* Invalid material remains available for recovery through history. */ } }; restore(); }, [select,historyOnly]);
   const edit = useCallback((change: (s: DictationSession) => void): Promise<boolean> => {
     const id = current.current?.id; queued.current++; setSaving(true);
     const task = pending.current.then(async () => {

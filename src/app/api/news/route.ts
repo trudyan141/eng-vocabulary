@@ -19,9 +19,14 @@ export async function GET(request: Request) {
   try {
     const deadline = AbortSignal.any([request.signal, AbortSignal.timeout(18_000)]);
     const html = await fetchPage(url, AbortSignal.any([deadline, AbortSignal.timeout(8_000)]));
-    const cards = extractNewsCards(html, url, params.get('name') || 'External Source');
+    const offset = Math.min(300, Math.max(0, Math.floor(Number(params.get('offset')) || 0)));
+    const limit = 12;
+    const allCards = extractNewsCards(html, url, params.get('name') || 'External Source', 300);
+    const cards = allCards.slice(offset, offset + limit);
+    const nextOffset = offset + cards.length;
+    const hasMore = nextOffset < allCards.length;
     const articles = await enrichNewsCards(cards, link => fetchPage(link, AbortSignal.any([deadline, AbortSignal.timeout(2_500)])));
-    return NextResponse.json({ success: true, articles, sources: newsSites, fetchedAt: new Date().toISOString() });
+    return NextResponse.json({ success: true, articles, nextOffset, hasMore, sources: newsSites, fetchedAt: new Date().toISOString() });
   } catch {
     return NextResponse.json({ success: false, error: 'Could not load this news source. Please try again.' }, { status: 502 });
   }

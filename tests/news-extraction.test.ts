@@ -72,3 +72,7 @@ test('an image linked to a different article is never borrowed',()=>{
  const cards=extractNewsCards('<article><a href="/other"><img src="/wrong.jpg"></a><h2><a href="/right">The right story without its own picture</a></h2></article>',base,'Test');
  const card=cards.find(a=>a.link.endsWith('/right'))!;assert.equal(card.imageUrl,undefined);
 });
+test('list feed strong titles retain their own summary and exclude related tools', () => {
+ const cards=extractNewsCards(`<main><ul><li><a href="/releases/one/"><strong>A new model for everyday learning</strong></a><span>Publisher · <time datetime="2026-10-16">Today</time> · <a href="/tools/model/">Related model tool</a></span><p>The first release summary for learners.</p></li><li><a href="/releases/two/"><strong>Another useful release for language learners</strong></a><p>The second release summary for learners.</p></li></ul></main>`,base,'AI/TLDR');
+ assert.equal(cards.length,2);assert.equal(cards[0].description,'The first release summary for learners.');assert.equal(cards[1].description,'The second release summary for learners.');assert.equal(cards[0].pubDate,'2026-10-16');
+});

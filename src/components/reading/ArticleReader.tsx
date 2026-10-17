@@ -1,6 +1,8 @@
 'use client';
+import {newWordId} from '@/lib/cloud/word-identity';
 import {useSettings} from '@/hooks/useSettings';
 
+import {loadPractice,savePractice,type PracticeDraft} from '@/lib/cloud/practice';
 import { useState, useEffect, useRef, useCallback, useMemo }  from 'react';
 import Image from 'next/image';
 import { toast } from 'sonner';
@@ -40,6 +42,7 @@ const SPEAKER_COLORS = [
 ];
 
 interface ArticleReaderProps {
+  studyId?:string;
   title: string;
   content: string;
   source?: string;
@@ -70,6 +73,7 @@ interface ArticleReaderProps {
 }
 
 export default function ArticleReader({
+  studyId,
   title,
   content: suppliedContent,
   source,
@@ -117,6 +121,11 @@ export default function ArticleReader({
   const [hiddenIndices, setHiddenIndices] = useState<Set<string>>(new Set()); // "paragraphIdx-wordIdx"
   const [userInputs, setUserInputs] = useState<Map<string, string>>(new Map());
   const [showResults, setShowResults] = useState(false);
+  const pendingPractice=useRef<PracticeDraft|null>(null);const [draftReady,setDraftReady]=useState(!studyId);const [draftError,setDraftError]=useState('');
+  useEffect(()=>{if(!studyId)return;let active=true;void loadPractice(`cloze:${studyId}`).then(row=>{if(!active)return;const data=row?.data as {hidden?:string[];answers?:[string,string][];results?:boolean;mode?:boolean}|undefined;if(data){setHiddenIndices(new Set(data.hidden));setUserInputs(new Map(data.answers));setShowResults(Boolean(data.results));setExerciseMode(Boolean(data.mode))}setDraftReady(true)}).catch(()=>setDraftError('Chưa mở được nháp điền từ.'));return()=>{active=false}},[studyId]);
+  useEffect(()=>{if(!studyId||!draftReady)return;const draft:PracticeDraft={id:`cloze:${studyId}`,feature:'reading-news',href:link?`/reading/today-news?article=${encodeURIComponent(link)}`:'/reading/today-news',title,updatedAt:Date.now(),data:{hidden:[...hiddenIndices],answers:[...userInputs],results:showResults,mode:exerciseMode}};pendingPractice.current=draft;const timer=setTimeout(()=>{void savePractice(draft).then(()=>{if(pendingPractice.current===draft)pendingPractice.current=null;setDraftError('')}).catch(error=>setDraftError(error instanceof Error?error.message:'Chưa lưu được nháp điền từ. Giữ trang và thử lại.'))},500);return()=>clearTimeout(timer)},[studyId,draftReady,hiddenIndices,userInputs,showResults,exerciseMode,link,title]);
+  useEffect(()=>()=>{if(pendingPractice.current)void savePractice(pendingPractice.current).catch(()=>window.dispatchEvent(new Event('cloud-storage-error')))},[]);
+
 
   // Generate hidden words for exercise mode
   const generateHiddenWords = useCallback(() => {
@@ -621,7 +630,7 @@ export default function ArticleReader({
     try {
       const phonetics = extractPhonetics(wordData);
       const wordToSave: SavedWord = {
-        id: `word-${Date.now()}`,
+        id: await newWordId(selectedWord),
         word: selectedWord.toLowerCase(),
         vietnameseMeaning: wordMeaning || undefined,
         ukIpa: phonetics.ukIpa,
@@ -719,7 +728,8 @@ export default function ArticleReader({
                 />
               )}
               
-              <ArticleHeader
+              {draftError&&<p role="alert" className="club-error">{draftError}</p>}
+      <ArticleHeader
                 title={title}
                 source={source}
                 author={author}

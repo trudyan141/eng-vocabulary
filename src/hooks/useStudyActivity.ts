@@ -1,0 +1,6 @@
+'use client';
+import {useEffect,useRef} from 'react';
+import {recordStudyEvent} from '@/lib/cloud/practice';
+export function useStudyActivity(feature:string,resourceId:string|null,enabled=true){const mode=useRef({feature,resourceId,enabled});useEffect(()=>{mode.current={feature,resourceId,enabled}},[feature,resourceId,enabled]);
+ useEffect(()=>{let last=Date.now(),touched=last;const interaction=()=>{touched=Date.now()};const tick=()=>{const now=Date.now(),state=mode.current,start=last;last=now;if(!state.resourceId||!state.enabled||document.hidden||!document.hasFocus()||now-touched>60000||now-start>20000)return;void recordStudyEvent({id:crypto.randomUUID(),feature:state.feature,resourceId:state.resourceId,type:'active',at:now,start,end:now}).catch(()=>{})};const timer=setInterval(tick,10000);const hidden=()=>{tick();last=Date.now()};document.addEventListener('pointerdown',interaction,true);document.addEventListener('keydown',interaction,true);document.addEventListener('scroll',interaction,true);document.addEventListener('visibilitychange',hidden);return()=>{clearInterval(timer);tick();document.removeEventListener('pointerdown',interaction,true);document.removeEventListener('keydown',interaction,true);document.removeEventListener('scroll',interaction,true);document.removeEventListener('visibilitychange',hidden)}},[]);
+}

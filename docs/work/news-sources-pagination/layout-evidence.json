@@ -1,0 +1,44 @@
+{
+  "date": "2026-10-17",
+  "head": "4ce538d1f34dda6824469d647416ba9f57f3410f",
+  "runtime": "Node24.14.1/npm11.11.0; Chrome via Playwright",
+  "build": "tB5iXxDDwFvkWL1LrFy_w",
+  "cause": "Reproduced on existing Next dev port3001: news-toolbar and news-source-row computed display:block/gap:normal; source choice inline-block. CSS from global file was absent in served styles. Dedicated route-imported layered CSS restores ownership/loading. Existing server not restarted/killed.",
+  "files": {
+    "src/app/reading/today-news/page.tsx": "cd24ddd2e34195c6128978c63eae8729efea1f39915e27044ff669d857b030af",
+    "src/app/reading/today-news/news-sources.css": "1dc5449a49be464f984ceee20ee164910c9a1c5c7b17ba0abed0afc816591d81",
+    "src/app/globals.css": "d5c5b60c1540114b824a0ba4e93af66f01db96e44a1cdda931397fd235333dd3",
+    "src/components/ui/Popup.tsx": "1d9abd7828d13c6d3699b97d249cd87b69f16d7b26b8fed23a60376deb6e05c3",
+    "src/components/ui/IconAction.tsx": "6063622eee39d6054942a33f15cb43646a71f97faed0a27b3c82835716c475a3",
+    "src/components/ui/popup.css": "0390c717596b93393b6e5201ea7b8daaffef19fbe0dd73f94e5b2c942240f49e",
+    "src/hooks/useDialogFocus.ts": "4198405ca1cae3ba00d81c0986a6000dc3b0165a0c093480658f9fe58bc2e6e0",
+    "tests/e2e/news-sources-pagination.spec.ts": "444cab6a00052d1154d1f242d1b55fc7e1d38b30085dae7b6b9a8fd083c183f1",
+    "tests/button-intents.test.ts": "6fb226aff15121b3946a3ff1af0b168e6118964f0511772ed2f80819fe676545",
+    "package-lock.json": "76904d4991911d8b9f489c022a1bc618b5aa13940cab08049b3dec86b154996d",
+    "next.config.ts": "c5935f5b871fd704a62ee0cb8d3970468ab4f228bbe97d92f9d82b5317848ebf",
+    "tsconfig.json": "2ec12791b77c229a4e3258f627d489134227d5627145e72746c1e7bf787b57fd"
+  },
+  "results": {
+    "npm run check:css": "pass:13files1234rules; zero ownership conflicts",
+    "npm run check:docs": "pass",
+    "npx tsx --test tests/button-intents.test.ts": "1passed",
+    "scoped eslint page + e2e": "pass:0warnings/errors",
+    "NEXT_DIST_DIR=.next-news-sources npm run build": "pass",
+    "existing dev port3001 targeted320px four-theme test": "1passed",
+    "production news-sources-pagination browser suite": "9passed,5intentional duplicate mobile matrix skips;320/390/430/768/1280 four themes plus200%equivalent viewport; measured toolbar gaps>=8px, item grid, separate name/URL, delete position/icon, danger color, scroll/focus and affected flows",
+    "git diff --check": "pass"
+  },
+  "artifacts": [
+    ".local/news-sources-pagination/current-browser.log",
+    ".local/news-sources-pagination/build-layout.log",
+    ".local/news-sources-pagination/layout-browser.log",
+    ".local/news-sources-pagination/layout-three-sources.png",
+    ".local/news-sources-pagination/layout-toolbar.png"
+  ],
+  "limits": [
+    "No physical device/PWA",
+    "200% uses equivalent CSS viewport",
+    "No repeated backend/provider tests: extraction/API unchanged in UI follow-up",
+    "Earlier evidence.json retains historical hashes; current UI evidence is this record"
+  ]
+}

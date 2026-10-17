@@ -1,0 +1,27 @@
+# Cloud learning · bàn giao local 17/10/2026
+
+**Code local P0–P5 đã hoàn tất.** Nhánh `codex/learning-cloud-sync`, HEAD `4ce538d1f34dda6824469d647416ba9f57f3410f`; main giữ cùng HEAD, không push/merge/deploy. Thay đổi News/planning có trước được giữ; snapshot `.local/learning-cloud-sync/pre-existing.patch` và `pre-existing-status.txt`. Không delegation, không truy cập secret hoặc dữ liệu người học thật.
+
+[Phạm vi/quyết định](task_plan.md) · [kết luận](findings.md) · [bằng chứng và hashes](evidence.json) · **[ENV-SETUP.md tiếng Việt](ENV-SETUP.md)**.
+
+## Thiết lập cloud thật · bước4–5
+
+User xác nhận env ở `.env`, không phải `.env.local`. Hai public Supabase vars hiện có, URL/key format hợp lệ; chỉ sửa `NEXT_PUBLIC_APP_URL` về `http://localhost:3001`, giữ các giá trị khác. Đã restart3001 bằng webpack/cache riêng với env thật; session API200 `configured:true`, anonymous. Không in/lưu key hoặc nội dung env vào evidence.
+
+User đã chạy SQL manual; kiểm tra lại RPC trả401/42501 permission denied với anonymous (không còn404/PGRST202), xác nhận RPC hiện resolve và chặn khách. App session200 configured:true. GoTrue settings vẫn `external.google:false` ở đúng project từ `.env`; cần Enable+Save Google tại project đó trước thử login. Chưa có proof login Google/authenticated multi-device sync thật. Local browser use vẫn disabled; không in keys/learner content. [Readiness hiện tại](live-setup-evidence.json).
+
+## Sửa lỗi localhost:3001 · schema v5
+
+App có thể đã tạo v4 trong lúc development trước khi index contract đầy đủ; mở lại cùng version4 không chạy `upgrade`, nên `reloadProjection`/sync counts gọi index không tồn tại. Đã tái hiện2NotFoundError trước sửa, nâng DB5 và tạo index thiếu trên cả store đang tồn tại. Không rewrite entities/outbox/conflicts/cursor/migration marker hoặc legacy records.43data regressions và6native-browser cases (partial/healthy v4, mobile/desktop, reload) qua trên chính `http://localhost:3001`. [Bằng chứng hiện hành](index-repair-evidence.json).
+
+Dev3001 cũ còn lỗi ChunkLoadError/file generated validator malformed. Đã giữ bản generated hỏng trong `.local`, chỉ loại file generated lỗi và khởi động lại đúng3001 với webpack + `.next-local-3001`; không chạm server khác/dữ liệu browser. Test đầu có lỗi probe gọi objectStore sau transaction complete; đã sửa fixture, final6/6 qua.3001 được giữ chạy để user refresh. Khi tự restart dùng `NEXT_DIST_DIR=.next-local-3001 npm run dev -- --webpack --hostname 0.0.0.0 --port 3001`. Giữ đúng originlocalhost để thấy dữ liệu cũ; đóng tab app cũ nếu upgrade bị chặn, không xóa IndexedDB. Typecheck/lint/docs/diff và hashes của bản sửa nằm trong evidence riêng; SQL/env không thay đổi.
+
+Đã triển khai Google/Supabase SSR/API/RLS; DB5 scoped với migration recoverable, outbox atomic/offline retry/CAS/cursor/tombstones, guest adoption, conflict preview/choice/recovery và account deletion. Reading/News/Nghe/Speaking3mode/Skills/từ vựng/flashcards/Viết/IPA có persistence và evidence phù hợp. Progress7/30/all + Học tiếp/cột mốc, union thời gian, không biến manual marks/rating/unavailable/correction-assisted thành mastery. News source preferences dùng whole-list CAS để giữ ý định reset/xóa; pagination/profile cleanup mới giữ nguyên. Legacy IDs/lịch ôn/Reading spans giữ nguyên; từ mới có normalized stable IDs.
+
+Bằng chứng baseline trước sửa lỗi3001 (schema v4, không tái sử dụng như build v5): `npm run check` qua docs/workflow/CSS/typecheck/lint và274unit (2SQL cases skip có chủ đích); progress-only clock-skew delta qua7focused tests thay6case cũ. SQL trên PostgreSQL15 cô lập qua2cases RLS/owner/CAS/replay/tombstones/account deletion/100+5pagination. Final production webpack build `.next-cloud-sync` qua,289build input hashes khớp. Browser final58cases:52pass,0fail,6intentional skips (backupdesktop và5viewportcases đã chạy trong desktop project). Phủ all9Skillsrunners, all3Speakingdrafts, Reading/Dictation reload, cross-browser material/first-answer/draft, open-editor conflict/choice, writing assistance, backup, News pagination/images/errors,4themes/320–1280px/200%layout equivalent. Reading quiz/context/review bổ sung4cases trên build cuối được ghi trong evidence. Đã xem ảnh mobile progress/conflict; chuỗi dài không tràn.
+
+Lỗi đã sửa trong quá trình verify: outbox abort/rollback; generated Reading atomic lease; backup word remap; account-scoped staging; editor remote-version fence; conflict long-text overflow; correction assistance/future-clock milestones. Các lần fail fixture (guest chưa migrate, reload race, locator đụng Next announcer) đã sửa và final rerun qua. Build/typecheck song song từng lỗi generated types; final build/typecheck chạy tuần tự qua. Logs/traces/screenshots ở `.local/learning-cloud-sync/`, không coi các lần fail cũ là acceptance.
+
+**Việc còn lại của chủ project:** làm các bước console/SQL/3env trong ENV-SETUP, restart/rebuild với env thật, test Google/hosted Supabase/hai thiết bị HTTPS thật. Không có live OAuth, microphone, physical PWA/provider proof từ mock. Build kiểm thử dùng public env synthetic, không dùng để login thật. Ghi âm/API keys/job runtime giữ local; máy mới có thể cần cấu hình lại.
+
+Server3138 và PostgreSQL55439 do task mở được dừng sau kiểm tra; server khác không bị chạm; riêng3001 đã restart theo yêu cầu sửa lỗi hiện tại. Code chưa commit, sẵn để chủ repo test manual. Nếu có lỗi manual, tiếp tục task này từ bước tái hiện với fixture phù hợp; không chạy lại rebuild ledger lịch sử hoặc reset dữ liệu.

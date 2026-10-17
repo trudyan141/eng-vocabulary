@@ -1,9 +1,13 @@
+import {currentScope} from '@/lib/cloud/scope';
+import { learningStorage, flushLearningStorage } from '@/lib/cloud/storage';
 import { normalizedTerm } from '@/lib/reading/blocks';
 import { allReadingRecords, preflightReadingBackup, mergeReadingBackup } from './readingLearningStorage';
 import { isTombstone, type ReadingBackup } from '@/lib/reading/types';
 import {speakingDeletionKey} from '@/services/speakingStorage';
 import { 
-  getAllWords, 
+  getAllWords,
+  getDB,
+  getRawDB,
   getAllFlashcards, 
   getSettings, 
   saveWord, 
@@ -32,6 +36,7 @@ import type {SkillsBackup} from '@/lib/learning/types';
 const STORY_PREFIX = 'story_';
 
 interface ExportData {
+  progress?:{schemaVersion:1;events:import('@/lib/cloud/practice').StudyEvent[];drafts:import('@/lib/cloud/practice').PracticeDraft[];news:{id:string;url:string;title:string;content:string;contentHash:string;updatedAt:number;read:boolean;bookmark:number}[];newsSources:unknown[];recovery?:{id:string;value:unknown}[]};
   version: number;
   timestamp: number;
   skills?: SkillsBackup;
@@ -57,18 +62,18 @@ interface ExportData {
   };
 }
 
-// Helper to get all stored sessions from localStorage
+// Helper to get all stored sessions from learningStorage
 function getAllSessions(): Record<string, RoleplaySession> {
   const sessions: Record<string, RoleplaySession> = {};
   
   if (typeof window === 'undefined') return sessions;
 
   // Find all keys starting with STORAGE_KEY + "_"
-  for (let i = 0; i < localStorage.length; i++) {
-    const key = localStorage.key(i);
+  for (let i = 0; i < learningStorage.length; i++) {
+    const key = learningStorage.key(i);
     if (key && key.startsWith(`${STORAGE_KEY}_`)) {
       try {
-        const value = localStorage.getItem(key);
+        const value = learningStorage.getItem(key);
         if (value) {
           const session = JSON.parse(value);
           // Use ID from key to be safe, e.g. roleplay_session_123 -> 123
@@ -82,7 +87,7 @@ function getAllSessions(): Record<string, RoleplaySession> {
   }
   // Some historical sessions existed only as the active snapshot. Include them without rewriting storage.
   try {
-    const active = localStorage.getItem(STORAGE_KEY);
+    const active = learningStorage.getItem(STORAGE_KEY);
     if(active) { const session = JSON.parse(active); if(session && typeof session.id === 'string' && !sessions[session.id]) sessions[session.id] = session; }
   } catch { console.warn('Failed to parse active speaking session'); }
   return sessions;
@@ -100,7 +105,7 @@ export async function exportData(): Promise<string> {
   let ipaScores: Record<string, IPAScore> = {};
   if (typeof window !== 'undefined') {
       try {
-          const stored = localStorage.getItem('ipa-pronunciation-scores');
+          const stored = learningStorage.getItem('ipa-pronunciation-scores');
           if (stored) {
               ipaScores = JSON.parse(stored);
           }
@@ -111,7 +116,7 @@ export async function exportData(): Promise<string> {
   let wordPronunciationScores: Record<string, WordPronunciationScore> = {};
   if (typeof window !== 'undefined') {
       try {
-          const stored = localStorage.getItem('word-pronunciation-scores');
+          const stored = learningStorage.getItem('word-pronunciation-scores');
           if (stored) {
               wordPronunciationScores = JSON.parse(stored);
           }
@@ -126,22 +131,22 @@ export async function exportData(): Promise<string> {
   let dictationData: { history: DictationHistoryItem[], sessions: Record<string, DictationSession> } = { history: [], sessions: {} };
   if (typeof window !== 'undefined') {
     try {
-      const dictationHistoryJson = localStorage.getItem('dictation_history');
+      const dictationHistoryJson = learningStorage.getItem('dictation_history');
       const history = dictationHistoryJson ? JSON.parse(dictationHistoryJson) : [];
       
       const sessions: Record<string, DictationSession> = {};
       const DICTATION_SESSION_KEY = 'dictation_sessions';
       
-      for (let i = 0; i < localStorage.length; i++) {
-        const key = localStorage.key(i);
+      for (let i = 0; i < learningStorage.length; i++) {
+        const key = learningStorage.key(i);
         if (key && key.startsWith(`${DICTATION_SESSION_KEY}_`)) {
           try {
-            const value = localStorage.getItem(key);
+            const value = learningStorage.getItem(key);
             if (value) {
               const session: DictationSession = JSON.parse(value);
               // Extract ID from key: dictation_sessions_dict_123 -> dict_123
               const id = key.replace(`${DICTATION_SESSION_KEY}_`, '');
-              if (!localStorage.getItem(dictationDeletionKey(id))) sessions[id] = session;
+              if (!learningStorage.getItem(dictationDeletionKey(id))) sessions[id] = session;
             }
           } catch (e) {
             console.warn('Failed to parse dictation session', key, e);
@@ -149,13 +154,16 @@ export async function exportData(): Promise<string> {
         }
       }
       
-      dictationData = { history: history.filter((h: DictationHistoryItem) => !localStorage.getItem(dictationDeletionKey(h.id))), sessions };
+      dictationData = { history: history.filter((h: DictationHistoryItem) => !learningStorage.getItem(dictationDeletionKey(h.id))), sessions };
     } catch (e) { console.error('Failed to export dictation data', e); }
   }
 
   const safeSettings = withoutCredentials(settings);
 
+  await flushLearningStorage();
+  const learningDB=await getDB();
   const data: ExportData = {
+    progress:{schemaVersion:1,events:await learningDB.getAll('events'),drafts:await learningDB.getAll('practice'),news:await learningDB.getAll('news'),newsSources:JSON.parse(learningStorage.getItem('custom_news_sources')||'[]'),recovery:(await(await getRawDB()).getAllFromIndex('cloudEntities','by-scope',currentScope())).filter(r=>r.kind==='recovery').map(r=>({id:r.id,value:r.value}))},
     version: 2,
     timestamp: Date.now(),
     skills: await exportSkills(),
@@ -196,6 +204,7 @@ export async function importData(jsonContent: string): Promise<{ success: boolea
     const existingIds=new Set(existingWords.map(word=>word.id)),importedIds=new Map<string,string>();
     const plannedWords:SavedWord[]=[];
     for(const word of data.vocabulary.words){const normalized=normalizedTerm(word.word);const existing=existingByText.get(normalized);const id=existing||(existingIds.has(word.id)?`word-${crypto.randomUUID()}`:word.id);importedIds.set(word.id,id);if(!existing){plannedWords.push({...word,id});existingByText.set(normalized,id);existingIds.add(id)}}
+    if(data.progress){const db=await getDB();for(const event of data.progress.events){const normalized=remapProgressEvent(event,importedIds);const old=await db.get('events',event.id);if(old&&JSON.stringify(old)!==JSON.stringify(normalized))throw Error('Backup có event cùng ID khác nội dung.')}}
     if(data.reading?.learning)await preflightReadingBackup(data.reading.learning.records,data.reading.stories,importedIds);
     const deletedReading=new Set((await allReadingRecords()).filter(isTombstone).map(r=>r.id));
     if(skills)await mergeSkills(skills as SkillsBackup);
@@ -239,14 +248,14 @@ export async function importData(jsonContent: string): Promise<{ success: boolea
     const importedSessions = data.roleplay.sessions || {};
     let newSessions = 0;
     Object.entries(importedSessions).forEach(([id, session]) => {
-      // Check if exists in localStorage
+      // Check if exists in learningStorage
       const key = `${STORAGE_KEY}_${id}`;
       // Only import if NOT exists to prevent overwriting local progress?
       // Or overwrite?
       // "ko làm mất data đang có" -> If I have a session, keep mine.
-      if (!localStorage.getItem(key)) {
-        localStorage.setItem(key, JSON.stringify(session));
-        localStorage.removeItem(speakingDeletionKey(id));
+      if (!learningStorage.getItem(key) && !learningStorage.getItem(speakingDeletionKey(id))) {
+        learningStorage.setItem(key, JSON.stringify(session));
+
         newSessions++;
       }
     });
@@ -254,7 +263,7 @@ export async function importData(jsonContent: string): Promise<{ success: boolea
     // 5. Import IPA Scores (Merge)
     if (data.ipaScores) {
         try {
-            const currentScoresStr = localStorage.getItem('ipa-pronunciation-scores');
+            const currentScoresStr = learningStorage.getItem('ipa-pronunciation-scores');
             const currentScores: Record<string, IPAScore> = currentScoresStr ? JSON.parse(currentScoresStr) : {};
             
             // Merge strategy: Overwrite if imported has higher score or newer? 
@@ -266,7 +275,7 @@ export async function importData(jsonContent: string): Promise<{ success: boolea
                 }
             });
             
-            localStorage.setItem('ipa-pronunciation-scores', JSON.stringify(currentScores));
+            learningStorage.setItem('ipa-pronunciation-scores', JSON.stringify(currentScores));
         } catch(e) {
             console.error('Failed to import IPA scores', e);
         }
@@ -275,7 +284,7 @@ export async function importData(jsonContent: string): Promise<{ success: boolea
     // 6. Import Word Pronunciation Scores (Merge)
     if (data.wordPronunciationScores) {
         try {
-            const currentScoresStr = localStorage.getItem('word-pronunciation-scores');
+            const currentScoresStr = learningStorage.getItem('word-pronunciation-scores');
             const currentScores: Record<string, WordPronunciationScore> = currentScoresStr ? JSON.parse(currentScoresStr) : {};
             
             // Merge strategy: Prefer higher score
@@ -286,7 +295,7 @@ export async function importData(jsonContent: string): Promise<{ success: boolea
                 }
             });
             
-            localStorage.setItem('word-pronunciation-scores', JSON.stringify(currentScores));
+            learningStorage.setItem('word-pronunciation-scores', JSON.stringify(currentScores));
         } catch(e) {
             console.error('Failed to import word pronunciation scores', e);
         }
@@ -323,14 +332,14 @@ export async function importData(jsonContent: string): Promise<{ success: boolea
         
         // Sort history by date desc
         mergedReadingHistory.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
-        localStorage.setItem(READING_STORAGE_KEY, JSON.stringify(mergedReadingHistory));
+        learningStorage.setItem(READING_STORAGE_KEY, JSON.stringify(mergedReadingHistory));
 
         // Import Stories
         const importedStories = (data.reading.stories || []).filter(r=>!deletedReading.has(r.id));
         importedStories.forEach(story => {
           const key = `${STORY_PREFIX}${story.id}`;
           if (!loadReadingStory(story.id)) {
-            localStorage.setItem(key, JSON.stringify(story));
+            learningStorage.setItem(key, JSON.stringify(story));
             newStories++;
           }
         });
@@ -342,6 +351,9 @@ export async function importData(jsonContent: string): Promise<{ success: boolea
     let newDictationSessions = 0;
     if (data.dictation) newDictationSessions = await importDictation(data.dictation);
 
+    if(data.progress){const db=await getDB(),tx=db.transaction(['events','practice','news'],'readwrite');for(const row of data.progress.events){if(!await tx.objectStore('events').get(row.id))await tx.objectStore('events').put(remapProgressEvent(row,importedIds))}for(const row of data.progress.drafts){const oldId=row.id.startsWith('writing:')?row.id.slice(8):null;const newId=oldId&&importedIds.get(oldId);const next=newId?{...row,id:`writing:${newId}`,href:`/exercise/${encodeURIComponent(newId)}`}:row;if(!await tx.objectStore('practice').get(next.id))await tx.objectStore('practice').put(next)};for(const row of data.progress.news)if(!await tx.objectStore('news').get(row.id))await tx.objectStore('news').put(row);await tx.done;const sources=JSON.parse(learningStorage.getItem('custom_news_sources')||'[]') as {url:string}[];const byUrl=new Map(sources.map(source=>[source.url,source]));for(const source of data.progress.newsSources as {url:string}[])if(!byUrl.has(source.url))byUrl.set(source.url,source);learningStorage.setItem('custom_news_sources',JSON.stringify([...byUrl.values()]))}
+    if(data.progress?.recovery){const raw=await getRawDB();for(const row of data.progress.recovery){const id=JSON.stringify([currentScope(),'recovery',row.id]);if(!await raw.get('cloudEntities',id))await raw.put('cloudEntities',{id,scope:currentScope(),kind:'recovery',key:row.id,value:row.value,revision:0,deleted:false,localVersion:1,updatedAt:Date.now()})}}
+    await flushLearningStorage();
     return { 
       success: true, 
       message: `Imported successfully!\nAdded/Updated:\n- ${newHistoryItems} conversations\n- ${newSessions} roleplay sessions\n- ${newWords} words\n- ${newStories} reading stories\n- ${newDictationSessions} dictation sessions` 
@@ -352,3 +364,5 @@ export async function importData(jsonContent: string): Promise<{ success: boolea
     return { success: false, message: 'Failed to import data. Invalid file format.' };
   }
 }
+
+function remapProgressEvent(row:import('@/lib/cloud/practice').StudyEvent,ids:Map<string,string>){const wordId=row.wordId?ids.get(row.wordId):undefined;if(!wordId)return row;const href=row.href===`/exercise/${encodeURIComponent(row.wordId!)}`?`/exercise/${encodeURIComponent(wordId)}`:row.href;return {...row,wordId,resourceId:row.resourceId===row.wordId?wordId:row.resourceId,...(href?{href}:{})}}

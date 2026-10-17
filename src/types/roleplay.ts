@@ -102,6 +102,7 @@ export interface RoleplaySession {
   // Scoring
   finalScore?: number; // 0-100 based on breakdown
   isCompleted?: boolean;
+  completedAt?: number;
   completionReason?: 'learner_end' | 'objectives' | 'continued';
 }
 

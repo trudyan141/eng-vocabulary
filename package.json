@@ -18,6 +18,8 @@
   "dependencies": {
     "@google/generative-ai": "^0.24.1",
     "@hocgin/edge-tts": "^1.0.30",
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.118.0",
     "canvas-confetti": "^1.9.4",
     "cheerio": "^1.1.2",
     "framer-motion": "^14.2.0",

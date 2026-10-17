@@ -11,6 +11,7 @@ export interface GrammarError {
 
 export interface GrammarCheckResult {
   isCorrect: boolean;
+  status?: 'graded' | 'unavailable';
   containsWord: boolean;
   errors: GrammarError[];
   correctedText?: string;
@@ -42,10 +43,7 @@ export async function checkGrammar(
     // Check if text contains the target word (case insensitive)
     const wordLower = targetWord.toLowerCase();
     const textLower = text.toLowerCase();
-    const containsWord = textLower.includes(wordLower) || 
-                         textLower.includes(wordLower + 's') || 
-                         textLower.includes(wordLower + 'ed') ||
-                         textLower.includes(wordLower + 'ing');
+    const containsWord = textLower.split(/[^\p{L}'-]+/u).includes(wordLower);
 
     // Parse errors
     const errors: GrammarError[] = data.matches?.map((match: {
@@ -79,6 +77,7 @@ export async function checkGrammar(
     }
 
     return {
+      status:'graded',
       isCorrect: errors.length === 0,
       containsWord,
       errors,
@@ -93,7 +92,8 @@ export async function checkGrammar(
     const containsWord = textLower.includes(wordLower);
     
     return {
-      isCorrect: true, // Assume correct if API fails
+      status:'unavailable',
+      isCorrect: false, // Provider failure is not evidence of correctness.
       containsWord,
       errors: [],
     };

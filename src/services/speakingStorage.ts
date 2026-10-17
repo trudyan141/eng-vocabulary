@@ -1,3 +1,4 @@
+import { learningStorage, flushLearningStorage } from '@/lib/cloud/storage';
 import { speakingHistoryRow, type SpeakingHistoryRow } from '@/lib/speaking-history';
 import { assertSpeakingSession, restoreSpeaking, type SpeakingSession } from '@/lib/speaking-learning';
 import { STORAGE_KEY, HISTORY_KEY, type HistoryItem } from '@/components/roleplay/utils';
@@ -79,28 +80,27 @@ export function writeSpeaking(storage: Storage, session: SpeakingSession): Speak
     return next;
 }
 export async function saveSpeaking(session: SpeakingSession): Promise<SpeakingSession> {
-    if (!navigator.locks)
-        throw new SpeakingStorageError('unsupported');
-    return navigator.locks.request('coachmyenglish-speaking-write', () => writeSpeaking(localStorage, session));
+ const write=async()=>{const result=writeSpeaking(learningStorage,session);await flushLearningStorage();return result};
+ return typeof navigator!=='undefined'&&navigator.locks?navigator.locks.request('coachmyenglish-speaking-write',write):write();
 }
 /** Explicit history selection changes the active snapshot, preserving the record's original schema bytes. */
 export async function activateSpeaking(id: string): Promise<SpeakingSession> {
-    if (!navigator.locks)
-        throw new SpeakingStorageError('unsupported');
-    return navigator.locks.request('coachmyenglish-speaking-write', () => {
-        const session = readSpeaking(localStorage, id);
+    const activate = async () => {
+        const session = readSpeaking(learningStorage, id);
         if (!session)
             throw new SpeakingStorageError('corrupt');
-        if(localStorage.getItem(speakingDeletionKey(id)))throw new SpeakingStorageError('conflict');
-        const raw = localStorage.getItem(`${STORAGE_KEY}_${id}`)!;
+        if(learningStorage.getItem(speakingDeletionKey(id)))throw new SpeakingStorageError('conflict');
+        const raw = learningStorage.getItem(`${STORAGE_KEY}_${id}`)!;
         try {
-            localStorage.setItem(STORAGE_KEY, raw);
+            learningStorage.setItem(STORAGE_KEY, raw);
         }
         catch {
             throw new SpeakingStorageError('write');
         }
+        await flushLearningStorage();
         return session;
-    });
+    };
+    return typeof navigator!=='undefined'&&navigator.locks?navigator.locks.request('coachmyenglish-speaking-write',activate):activate();
 }
 
 /** Read-only archive, including unindexed backups and active-only legacy records. One corrupt record cannot hide the others. */
@@ -139,6 +139,6 @@ export function deleteSpeakingRecord(storage:Storage,id:string) {
     try{for(const [k,value] of changes){if(value===null)storage.removeItem(k);else storage.setItem(k,value)}}catch{for(let i=changes.length-1;i>=0;i--){try{if(originals[i]===null)storage.removeItem(changes[i][0]);else storage.setItem(changes[i][0],originals[i]!)}catch{}}throw new SpeakingStorageError('write')}
 }
 export async function deleteSpeaking(id:string) {
-    if(!navigator.locks)throw new SpeakingStorageError('unsupported');
-    return navigator.locks.request('coachmyenglish-speaking-write',()=>deleteSpeakingRecord(localStorage,id));
+ const work=async()=>{deleteSpeakingRecord(learningStorage,id);await flushLearningStorage()};
+ return typeof navigator!=='undefined'&&navigator.locks?navigator.locks.request('coachmyenglish-speaking-write',work):work();
 }

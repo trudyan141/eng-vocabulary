@@ -1,0 +1,73 @@
+{
+  "taskId": "learning-cloud-sync/index-repair",
+  "date": "2026-10-17",
+  "branch": "codex/learning-cloud-sync",
+  "head": "4ce538d1f34dda6824469d647416ba9f57f3410f",
+  "result": "pass",
+  "cause": "Already-created partial v4 does not rerun upgrade when index contract changes at same version. Missing by-scope-kind fails projection; missing by-scope fails scoped counts.",
+  "fix": "Additive DB5; ensure all cloud by-scope indexes even on existing stores. Preserve canonical/original values, queue, conflicts, revisions, cursor and migration markers.",
+  "inputs": {
+    "runtime": "Node24.19.0/npm10.9.2; Chrome155.0.8059.84",
+    "files": {
+      "src/services/storage.ts": "ffa1531bcfe9d49c23210d2b596a23b42825c0e76597e2ddb14ef8d167ed46ac",
+      "src/lib/cloud/storage.ts": "46f5d9b9ae641b9a2e70ad16e780da20602d64b39ca18a1d27accf6e4fe9e97b",
+      "src/lib/cloud/database.ts": "bfca3d8e7c823226324fe168fefc76915223483e69859c0e1a7a253e5b647d24",
+      "src/components/cloud/CloudProvider.tsx": "3ea88bdf306c766a7cf64a06a82581b099776a00ee0d0b46db5a1ebac946aa36",
+      "tests/cloud-storage.test.ts": "f92901750994707ea18f1a06c18bab7bfe03d4a0ecf077bb80b8a28abfafda93",
+      "tests/learning-storage.test.ts": "3ae865d573de3a3d040260be1fdda38da1fb763dd5181801947c9e86b7a6138d",
+      "tests/reading-storage.test.ts": "538fb2ec34a9063d1951c0a6dafce232c138e56e843a032d527151baf1258a69",
+      "tests/cloud-sync.test.ts": "1b372bac12c36d2072b3c6d5641f846763a0f24481bbf32aa26fdfee0ff27295",
+      "tests/reading-backup.test.ts": "b5a5c116b087daa65969eb55df9dfa34010c56a0b57c035f9caa12d89918c15f",
+      "tests/dictation-backup.test.ts": "43d569a545009f482d2f5cbd7ac761c2feb067a92cced1d996a1018f3c86a96c",
+      "tests/word-delete-atomic.test.ts": "b533860e8ade5825632ee26c2c90481fce6130671d8fbf10bbdf6f7c33cbd56b",
+      "tests/e2e/cloud-index-upgrade.spec.ts": "b71b810615b8da4277f23ed61424dc46d19b85ea9d76865e11e39f46d9ca6ea9",
+      "package.json": "e1f1d201950db8d49c7fa3a916faa8429d675169389c1fce919c41260cd9b4cb",
+      "package-lock.json": "c36d664581b2429ee9a2b348f193bb0f4e2e7da1247328919364c8110e41f114",
+      "tsconfig.json": "2ec12791b77c229a4e3258f627d489134227d5627145e72746c1e7bf787b57fd",
+      "next.config.ts": "c5935f5b871fd704a62ee0cb8d3970468ab4f228bbe97d92f9d82b5317848ebf"
+    }
+  },
+  "checks": [
+    {
+      "command": "npx tsx --test tests/cloud-storage.test.ts (before fix)",
+      "result": "expected-fail",
+      "details": "2 reproduced NotFoundError paths,11 other cases pass",
+      "log": ".local/learning-cloud-sync/index-repair-red.log"
+    },
+    {
+      "command": "npx tsx --test tests/cloud-storage.test.ts tests/learning-storage.test.ts tests/reading-storage.test.ts tests/cloud-sync.test.ts tests/reading-backup.test.ts tests/dictation-backup.test.ts tests/word-delete-atomic.test.ts",
+      "result": "pass",
+      "details": "43/43 including v1/v3/partial-v4/healthy-v4, backup, quota/atomic abort, scoped data and sync",
+      "log": ".local/learning-cloud-sync/index-repair-green.log"
+    },
+    {
+      "command": "E2E_BASE_URL=http://localhost:3001 npx playwright test tests/e2e/cloud-index-upgrade.spec.ts --workers=1",
+      "result": "pass",
+      "details": "6/6 mobile+desktop partial/healthy v4 upgrade/reload; originals, canonical revision/localVersion, outbox/conflicts, cursor and scheduling preserved",
+      "log": ".local/learning-cloud-sync/index-repair-browser-final.log"
+    },
+    {
+      "command": "npm run typecheck",
+      "result": "pass",
+      "log": ".local/learning-cloud-sync/index-repair-typecheck-final.log"
+    },
+    {
+      "command": "npx eslint src/services/storage.ts tests/cloud-storage.test.ts tests/learning-storage.test.ts tests/reading-storage.test.ts tests/e2e/cloud-index-upgrade.spec.ts",
+      "result": "pass",
+      "log": ".local/learning-cloud-sync/index-repair-lint-fixed.log"
+    },
+    {
+      "command": "npm run check:docs; git diff --check; recorded input hashes",
+      "result": "pass",
+      "log": ".local/learning-cloud-sync/index-repair-docs-final.log"
+    }
+  ],
+  "environmentRepair": "Kept malformed ignored Next-generated validator copy in .local and removed only that generated file. Restarted only requested dev3001 with webpack/.next-local-3001 after observed ChunkLoadError. Same localhost:3001 origin; server left running for manual user check. Other servers untouched.",
+  "fixtureRepair": "Native browser metadata probe initially accessed transaction.objectStore after transaction completed; moved indexNames read before oncomplete. Final six browser cases pass.",
+  "limits": [
+    "Synthetic isolated profiles; did not inspect/export/reset the real learner database. User must reload existing tab for v5 upgrade.",
+    "Current evidence is scoped dev-browser/storage repair, not a new production build, live OAuth or hosted SQL acceptance. SQL/env unchanged."
+  ],
+  "manual": "Close old app tabs; reopen http://localhost:3001 or hard refresh. Do not delete IndexedDB.",
+  "noRemoteChanges": true
+}

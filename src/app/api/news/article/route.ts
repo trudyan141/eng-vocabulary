@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { ArticleDetail } from '@/data/newsData';
 import * as cheerio from 'cheerio';
+import { isNewsProfileImage, cleanNewsArticleImages } from '@/lib/news-images';
 
 console.log('[ARTICLE API] Module loaded');
 
@@ -18,7 +19,7 @@ function scrapeWithCheerio(html: string, url: string): { title: string; content:
     // Try to find article container
     const articleContainer = $('article').first().length 
       ? $('article').first()
-      : $('[class*="article-content"], [class*="post-content"], [class*="entry-content"], .content-detail, #article-body, .article-body').first();
+      : $('[class*="article-content"], [class*="post-content"], [class*="entry-content"], .blog-content, .content-detail, #article-body, .article-body').first();
     
     const $content = articleContainer.length ? articleContainer : $('body');
     
@@ -40,7 +41,10 @@ function scrapeWithCheerio(html: string, url: string): { title: string; content:
     // Helper to check if image is valid (not a tiny icon/tracker)
     const isValidImage = ($img: ReturnType<typeof $>): boolean => {
       const src = $img.attr('src') || $img.attr('data-src');
-      if (!src) return false;
+      if (!src || isNewsProfileImage(src, url)) return false;
+      const identity = `${$img.attr('alt') || ''} ${$img.attr('class') || ''} ${$img.attr('id') || ''}`;
+      if (/\b(?:avatar|userpic|profile[-_ ](?:photo|picture)|author[-_ ](?:photo|picture))\b/i.test(identity)) return false;
+      if ($img.closest('[rel~="author"], [itemprop="author"], .byline, .author, .upvotes, .upvoters, .voters, .reactions, [class*="avatar"]').length) return false;
       
       // Skip small images (likely sidebar thumbnails)
       const width = parseInt($img.attr('width') || '0');
@@ -364,7 +368,7 @@ export async function GET(request: Request) {
     }
 
     console.log(`[API] ✓ SUCCESS: Returning article "${article.title}"`);
-    return NextResponse.json({ success: true, article });
+    return NextResponse.json({ success: true, article: cleanNewsArticleImages(article, articleUrl) });
     
   } catch (error) {
     console.error('[API] ✗ EXCEPTION:', error);

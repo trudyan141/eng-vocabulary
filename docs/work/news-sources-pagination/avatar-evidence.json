@@ -1,0 +1,45 @@
+{
+  "head": "4ce538d1f34dda6824469d647416ba9f57f3410f",
+  "date": "2026-10-17",
+  "runtime": "Node24.14.1/npm11.11.0; Playwright Chrome",
+  "build": "HFD49ekeRITlIO_yNHUuP",
+  "files": {
+    "src/app/reading/today-news/page.tsx": "d999283e786c45768076546eb4c05fcaf69308c82edf139c30659321d265d0bc",
+    "src/app/reading/today-news/news-sources.css": "1dc5449a49be464f984ceee20ee164910c9a1c5c7b17ba0abed0afc816591d81",
+    "src/app/api/news/article/route.ts": "c561ed2cafea5c01a80486613e8c08da3b73ee4f346d845f7c42a429eda2d6dc",
+    "src/lib/news-images.ts": "1a710b0e7d4e0f76a85901428698881e15fbee5039946c61e6d0d0a92692b8b3",
+    "src/lib/news-extraction.ts": "75137a2f06de3da439c06d1931e93062311acad606ba534d01a09b2d0fb1a4a4",
+    "tests/news-article-images.test.ts": "4742b48ebb4a8eec78a48d58bcd670d6afe679a31415a8db32f00c290501cd60",
+    "tests/e2e/news-article-images.spec.ts": "acdb52975bafd58694adf27a12be581fb1047d3e5185dd6de7d9a89952ab7562",
+    "tests/e2e/news-sources-pagination.spec.ts": "2b58871f59f23588761d30293d23058c8dfde30f88ef16728622416f43e0c18f",
+    "src/app/globals.css": "d5c5b60c1540114b824a0ba4e93af66f01db96e44a1cdda931397fd235333dd3",
+    "src/components/ui/Popup.tsx": "1d9abd7828d13c6d3699b97d249cd87b69f16d7b26b8fed23a60376deb6e05c3",
+    "src/components/reading/ArticleReader.tsx": "53b80e6cd8065a0cf2766c7bf5226262e38021b438505d6153073265c42fde81",
+    "package-lock.json": "76904d4991911d8b9f489c022a1bc618b5aa13940cab08049b3dec86b154996d",
+    "next.config.ts": "c5935f5b871fd704a62ee0cb8d3970468ab4f228bbe97d92f9d82b5317848ebf",
+    "tsconfig.json": "2ec12791b77c229a4e3258f627d489134227d5627145e72746c1e7bf787b57fd"
+  },
+  "checks": {
+    "regression": "Avatar extraction regression failed before fix, passes after;16 focused tests passed",
+    "static": "CSS guard/docs/scoped ESLint/diff check passed",
+    "production build": "pass",
+    "browser": "11 passed,5 intentionally skipped duplicate mobile matrix; cached reader images mobile/desktop; selected source background transparent; five widths/four themes and equivalent200% layout",
+    "live": "Hugging Face public blog article success;51964 content chars,7 editorial images,0 profile URLs"
+  },
+  "logs": [
+    ".local/news-sources-pagination/avatar-red.log",
+    ".local/news-sources-pagination/avatar-tests-final.log",
+    ".local/news-sources-pagination/avatar-build.log",
+    ".local/news-sources-pagination/avatar-browser.log",
+    ".local/news-sources-pagination/avatar-docs.log"
+  ],
+  "artifacts": [
+    ".local/news-sources-pagination/reader-images-desktop.png",
+    ".local/news-sources-pagination/reader-images-mobile.png"
+  ],
+  "limits": [
+    "Profile removal uses source markup/URL signals, not face detection; editorial portraits retained",
+    "No physical device/PWA proof; zoom uses equivalent CSS viewport",
+    "Public live validation limited to one Hugging Face article; cached cleanup does not rewrite learner records"
+  ]
+}

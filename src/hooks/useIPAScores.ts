@@ -1,4 +1,7 @@
 'use client';
+import {recordStudyEvent} from '@/lib/cloud/practice';
+import { learningStorage, flushLearningStorage } from '@/lib/cloud/storage';
+
 
 import { useState, useEffect } from 'react';
 
@@ -17,7 +20,7 @@ export function useIPAScores() {
   // Load scores on mount
   useEffect(() => {
     try {
-      const saved = localStorage.getItem(STORAGE_KEY);
+      const saved = learningStorage.getItem(STORAGE_KEY);
       if (saved) {
         setScores(JSON.parse(saved));
       }
@@ -29,23 +32,12 @@ export function useIPAScores() {
   }, []);
 
   // Save score for a sound
-  const saveScore = (soundId: string, score: number) => {
-    setScores((prev) => {
-      const newScores = {
-        ...prev,
-        [soundId]: {
-          soundId,
-          score,
-          lastPracticed: Date.now(),
-        },
-      };
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(newScores));
-      } catch (e) {
-        console.error('Failed to save IPA score', e);
-      }
-      return newScores;
-    });
+  const saveScore = async (soundId: string, score: number, attemptId=crypto.randomUUID()) => {
+    const current=JSON.parse(learningStorage.getItem(STORAGE_KEY)||'{}') as Record<string,IPAScore>;
+    const newScores={...current,[soundId]:{soundId,score,lastPracticed:Date.now()}};
+    learningStorage.setItem(STORAGE_KEY,JSON.stringify(newScores));await flushLearningStorage();
+    await recordStudyEvent({id:attemptId,feature:'pronunciation',resourceId:soundId,type:'pronunciation',at:Date.now(),score,href:'/speaking/ipa-pronounciation'});
+    setScores(newScores);
   };
 
   // Get score for a sound

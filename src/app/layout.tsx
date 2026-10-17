@@ -9,6 +9,7 @@ import SiteFooter from "@/components/SiteFooter";
 import Script from "next/script";
 import WebVitalsReporter from "@/components/WebVitalsReporter";
 import AudioPlaybackStatus from '@/components/ui/AudioPlaybackStatus';
+import CloudProvider from "@/components/cloud/CloudProvider";
 import SettingsProvider from "@/components/SettingsProvider";
 
 export const metadata: Metadata = {
@@ -129,7 +130,7 @@ export default function RootLayout({
     <html lang="vi" suppressHydrationWarning>
       <head><link rel="preload" href="/fonts/nunito-latin.woff2" as="font" type="font/woff2" crossOrigin="anonymous"/><link rel="preload" href="/fonts/nunito-vietnamese.woff2" as="font" type="font/woff2" crossOrigin="anonymous"/><script dangerouslySetInnerHTML={{ __html: `(function(){try{document.documentElement.dataset.palette=({manga:'sunshine',orchid:'sakura',ocean:'mint',graphite:'sunshine'})[localStorage.getItem('coach-palette')]||localStorage.getItem('coach-palette')||'sunshine';var t=localStorage.getItem('coach-theme')||'system';var d=t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.dataset.theme=d?'dark':'light';document.documentElement.classList.toggle('dark',d);document.documentElement.style.colorScheme=d?'dark':'light'}catch(e){}})()` }} /></head>
       <body className="font-sans antialiased min-h-screen bg-background text-foreground">
-        <SettingsProvider>
+        <CloudProvider><SettingsProvider>
         <WebVitalsReporter />
         <Navigation />
         <main id="main-content" className="app-main">
@@ -152,7 +153,7 @@ export default function RootLayout({
             },
           }}
         />
-        </SettingsProvider>
+        </SettingsProvider></CloudProvider>
         <script
           dangerouslySetInnerHTML={{
             __html: `

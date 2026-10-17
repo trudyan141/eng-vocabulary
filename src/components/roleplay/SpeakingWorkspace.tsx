@@ -1,4 +1,7 @@
 'use client';
+import {useStudyActivity} from '@/hooks/useStudyActivity';
+import { learningStorage } from '@/lib/cloud/storage';
+
 import Switch from '@/components/ui/Switch';
 import { useCallback, useEffect, useRef, useState, useLayoutEffect, useSyncExternalStore } from 'react';
 import Link from 'next/link';
@@ -84,8 +87,8 @@ export default function SpeakingWorkspace() {
         const restore = async () => { try {
             const params = new URLSearchParams(window.location.search);
             const id = params.get('session');
-            let saved = params.has('new') ? null : (readSpeaking(localStorage, id || undefined) || (id && readSpeaking(localStorage)?.id === id ? readSpeaking(localStorage) : null));
-            if (saved && id && localStorage.getItem(`roleplay_session_${id}`)) saved = await activateSpeaking(id);
+            let saved = params.has('new') ? null : (readSpeaking(learningStorage, id || undefined) || (id && readSpeaking(learningStorage)?.id === id ? readSpeaking(learningStorage) : null));
+            if (saved && id && learningStorage.getItem(`roleplay_session_${id}`)) saved = await activateSpeaking(id);
             if (!active) return;
             if (saved) {
                 const interrupted = saved.learning.attempts.some(a => a.replyStatus === 'pending' || a.feedbackStatus === 'pending');
@@ -279,7 +282,7 @@ export default function SpeakingWorkspace() {
         const active = current.current;
         if (!active) return;
         captureStop(); setAutoSend(false); setShowHints(false);
-        update(v => ({...v,isCompleted:true,completionReason:reason}));
+        update(v => ({...v,isCompleted:true,completedAt:Date.now(),completionReason:reason}));
         void Promise.all(active.learning.attempts.filter(a => !a.feedback || a.feedback.criteria.some(c => c.score === null)).map(assess)).then(() => persist());
     };
     const reply = async (attempt: SpeakingAttempt) => {
@@ -446,6 +449,7 @@ export default function SpeakingWorkspace() {
     // Inspect only the selected session; Continue must be able to reopen it.
     // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [session?.id]);
+    useStudyActivity('speaking',session?.id||null,!busy);
     const question = session ? currentQuestion(session) : null;
     const summary = session ? sessionSummary(session) : null;
     const index = session ? session.learning.questions.findIndex(q => q.id === question?.id) : 0;
@@ -465,7 +469,7 @@ export default function SpeakingWorkspace() {
                         if (window.confirm('Mở phiên bản đã lưu mới nhất? Bản chưa lưu ở tab này sẽ được thay thế.')) {
                             try {
                                 cancel();
-                                select(readSpeaking(localStorage, session.id));
+                                select(readSpeaking(learningStorage, session.id));
                             }
                             catch {
                                 setError('Không đọc được bản đã lưu. Giữ trang này để sao chép bản chữ.');
@@ -490,7 +494,7 @@ export default function SpeakingWorkspace() {
         {session.speakingType !== 'roleplay' && <SpeakingMessage key={`${session.id}:${question!.id}`} className="sp-current-question" label={`AI · Câu ${index + 1}`} text={question!.text} playLabel="Nghe câu hỏi" onPlay={text => void play(text)}/>}
         {session.speakingType === 'roleplay' && session.messages.filter(m => m.role === 'ai' && !m.id.startsWith('reply:')).map(m => <SpeakingMessage key={`${session.id}:${m.id}`} label={session.scenario?.aiRole || 'AI'} text={m.content.replace(/\*+/g, '')} playLabel="Nghe lại" onPlay={text => void play(text)}/>)}
         {attempts.map((a, i) => <SpeakingChatTurn key={`${session.id}:${a.id}`} attempt={a} index={i} session={session} busy={busy} onPlay={text => void play(text)} onAssess={() => void assess(a)} onRetry={() => void reply(a)} onReview={() => update(s => ({ ...s, learning: { ...s.learning, questions: s.learning.questions.map(q => q.id === a.questionId ? { ...q, status: q.status === 'review' ? 'answered' : 'review' } : q) } }))}/>)}
-        {session.isCompleted && <article className="sp-bubble sp-final-coach" aria-label="AI tổng kết buổi học"><small className="sp-speaker">AI · Góp ý cuối buổi</small><h2>Cùng nhìn lại buổi luyện nhé</h2><p>{summary!.attempts} lượt trả lời{session.scenario ? ` · ${completedObjectives(session.scenario.objectives,session.completedObjectiveIds).length}/${session.scenario.objectives.length} mục tiêu` : ''}.</p><SpeakingSummary session={session} onAssess={a => void assess(a)}/><div className="sp-actions"><button data-intent="secondary" onClick={() => update(s => ({ ...s, isCompleted: false, completionReason:'continued' }))}>Tiếp tục buổi này</button><button data-intent="secondary" onClick={() => void review()}>Tạo buổi ôn câu đã chọn</button></div></article>}
+        {session.isCompleted && <article className="sp-bubble sp-final-coach" aria-label="AI tổng kết buổi học"><small className="sp-speaker">AI · Góp ý cuối buổi</small><h2>Cùng nhìn lại buổi luyện nhé</h2><p>{summary!.attempts} lượt trả lời{session.scenario ? ` · ${completedObjectives(session.scenario.objectives,session.completedObjectiveIds).length}/${session.scenario.objectives.length} mục tiêu` : ''}.</p><SpeakingSummary session={session} onAssess={a => void assess(a)}/><div className="sp-actions"><button data-intent="secondary" onClick={() => update(s => ({ ...s, isCompleted: false, completedAt:undefined, completionReason:'continued' }))}>Tiếp tục buổi này</button><button data-intent="secondary" onClick={() => void review()}>Tạo buổi ôn câu đã chọn</button></div></article>}
       </div>
       {!session.isCompleted && <div className="sp-composer">
         {showHints && <div id="speaking-hints" className="sp-hints" aria-label="Ba cách trả lời gợi ý"><div className="sp-hint-toolbar"><button data-intent="ghost" aria-label="Đổi gợi ý" title="Đổi gợi ý" disabled={hintBusy} onClick={() => void hints()}><RefreshCw size={17}/></button></div><ol>{speakingHints(session).map((s,i)=><li key={i}><span className="sp-hint-number">{i+1}</span><button data-intent="secondary" className="sp-hint-answer" aria-label={`Dùng gợi ý ${i+1}: ${s}`} onClick={()=>{captureStop();update(v=>({...v,learning:{...v.learning,hintLevel:3,questions:v.learning.questions.map(q=>q.id===v.learning.currentQuestionId?{...q,draft:s,draftSource:'typed',draftOriginal:s,hintLevel:3}:q)}}));setShowHints(false);answerRef.current?.focus()}}>{s}</button><button data-intent="secondary" className="sp-hint-listen" aria-label={`Nghe gợi ý ${i+1}`} title={`Nghe gợi ý ${i+1}`} onClick={()=>void play(s)}><PlaybackIcon text={s} size={16}/></button></li>)}</ol></div>}

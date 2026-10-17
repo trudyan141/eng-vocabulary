@@ -1,3 +1,4 @@
+import { learningStorage } from '@/lib/cloud/storage';
 // Roleplay types
 export { type RoleplayMode, type CEFRLevel, type IELTSBand, type SpeakingType } from '@/types/roleplay';
 import { RoleplayMode, CEFRLevel, IELTSBand, RoleplaySession, RoleplayAssessment, SpeakingType } from '@/types/roleplay';
@@ -112,7 +113,7 @@ export function createEmptySession(): RoleplaySession {
 
 export function saveSession(session: RoleplaySession): void {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(session));
+    learningStorage.setItem(STORAGE_KEY, JSON.stringify(session));
   } catch {
     console.error('Failed to save session');
   }
@@ -120,7 +121,7 @@ export function saveSession(session: RoleplaySession): void {
 
 export function loadSession(): RoleplaySession | null {
   try {
-    const saved = localStorage.getItem(STORAGE_KEY);
+    const saved = learningStorage.getItem(STORAGE_KEY);
     return saved ? JSON.parse(saved) : null;
   } catch {
     return null;
@@ -129,7 +130,7 @@ export function loadSession(): RoleplaySession | null {
 
 export function loadHistory(): HistoryItem[] {
   try {
-    const saved = localStorage.getItem(HISTORY_KEY);
+    const saved = learningStorage.getItem(HISTORY_KEY);
     return saved ? JSON.parse(saved) : [];
   } catch {
     return [];
@@ -138,7 +139,7 @@ export function loadHistory(): HistoryItem[] {
 
 export function saveHistory(history: HistoryItem[]): void {
   try {
-    localStorage.setItem(HISTORY_KEY, JSON.stringify(history));
+    learningStorage.setItem(HISTORY_KEY, JSON.stringify(history));
   } catch {
     console.error('Failed to save history');
   }
@@ -255,7 +256,7 @@ export function calculateFinalScore(
 
 export function loadSessionFromHistory(id: string): RoleplaySession | null {
   try {
-    const saved = localStorage.getItem(`${STORAGE_KEY}_${id}`);
+    const saved = learningStorage.getItem(`${STORAGE_KEY}_${id}`);
     return saved ? JSON.parse(saved) : null;
   } catch {
     return null;
@@ -264,7 +265,7 @@ export function loadSessionFromHistory(id: string): RoleplaySession | null {
 
 export function saveSessionWithId(session: RoleplaySession): void {
   try {
-    localStorage.setItem(`${STORAGE_KEY}_${session.id}`, JSON.stringify(session));
+    learningStorage.setItem(`${STORAGE_KEY}_${session.id}`, JSON.stringify(session));
     saveSession(session);
     saveSessionToHistory(session);
   } catch {
@@ -277,7 +278,7 @@ export function deleteFromHistory(id: string): void {
   const filtered = history.filter(h => h.id !== id);
   saveHistory(filtered);
   try {
-    localStorage.removeItem(`${STORAGE_KEY}_${id}`);
+    learningStorage.removeItem(`${STORAGE_KEY}_${id}`);
   } catch {
     console.error('Failed to delete session');
   }
