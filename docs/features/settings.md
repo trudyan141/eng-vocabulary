@@ -2,7 +2,7 @@
 
 Entry point: `/settings`. Preferences include appearance, TTS provider/voice/speed, speaking autosubmit, integrations, backup and installation.
 
-Tài khoản & đồng bộ exposes Google login when env is configured, local/cloud status, explicit guest adoption, conflict branch choice, sync retry, sign out and caller-only cloud account deletion. Recovery snapshots remain in scoped backup. [ENV/manual setup](../work/learning-cloud-sync/ENV-SETUP.md) lists actual URL/publishable-key/app-origin configuration and the SQL migration. Provider credentials are separate and remain local. No secret/service-role key is required in the app.
+Tài khoản & đồng bộ exposes Google login when env is configured, real-time sync status pill, compact data details modal (`[Dữ liệu tài khoản]`), side-by-side compare preview for guest data adoption (`[Gộp dữ liệu khách]`), explicit staging before manual push via `[Đồng bộ ngay]`, conflict branch choice, sign out and caller-only cloud account deletion. Recovery snapshots remain in scoped backup. [ENV/manual setup](../work/learning-cloud-sync/ENV-SETUP.md) lists actual URL/publishable-key/app-origin configuration and the SQL migration. Provider credentials are separate and remain local. No secret/service-role key is required in the app.
 
 All consumers use one settings source. Voice catalogues load only where needed and must refresh after provider/credential changes. Do not log credentials. Theme supports light, dark and OS preference with an early bootstrap to avoid a flash.
 

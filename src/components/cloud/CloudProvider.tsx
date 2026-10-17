@@ -1,16 +1,30 @@
 'use client';
 import {createContext,useContext,useEffect,useRef,useState,type ReactNode} from 'react';
+import Image from 'next/image';
 import {getRawDB} from '@/services/storage';
 import {initializeCloudStorage,flushLearningStorage,reloadProjection} from '@/lib/cloud/storage';
 import {currentScope,setScopeForInitialization,freezeScope,SCOPE_KEY} from '@/lib/cloud/scope';
 import {cloudConfigured} from '@/lib/cloud/auth-browser';
 import {syncNow,syncCounts,type SyncStatus} from '@/lib/cloud/sync';
-interface CloudContextValue {user:{id:string;email?:string}|null;status:SyncStatus;sync:()=>Promise<void>}
+export interface CloudUser {id:string;email?:string;name?:string;avatarUrl?:string}
+interface CloudContextValue {user:CloudUser|null;status:SyncStatus;sync:()=>Promise<void>}
 const Context=createContext<CloudContextValue|null>(null);
 export const useCloud=()=>useContext(Context);
 export default function CloudProvider({children}:{children:ReactNode}){
  const [ready,setReady]=useState(false),[error,setError]=useState(''),[user,setUser]=useState<CloudContextValue['user']>(null),[status,setStatus]=useState<SyncStatus>({phase:'idle',pending:0,conflicts:0,lastSync:null,error:''});const active=useRef(true),hydration=useRef(false);
  const sync=async()=>{setStatus(s=>({...s,phase:'syncing'}));const next=await syncNow();if(active.current)setStatus(next)};
+ useEffect(()=>{
+  if(typeof window!=='undefined'&&window.location.search){
+   const params=new URLSearchParams(window.location.search);
+   if(params.has('code')){
+    params.delete('code');
+    params.delete('state');
+    const cleanSearch=params.toString()?`?${params.toString()}`:'';
+    const cleanUrl=window.location.pathname+cleanSearch+window.location.hash;
+    window.history.replaceState({},document.title,cleanUrl);
+   }
+  }
+ },[]);
  useEffect(()=>{active.current=true;let timer:ReturnType<typeof setTimeout>|undefined;
  const initialize=async()=>{try{
   const remembered=localStorage.getItem(SCOPE_KEY)||'guest';let scope=remembered;
@@ -31,6 +45,26 @@ export default function CloudProvider({children}:{children:ReactNode}){
  // The provider initializes once before any learning child can read an account's storage.
  },[]);
  if(error)return <main className="club-page"><h1>Chưa mở được góc học</h1><p role="alert">{error}</p><button data-intent="secondary" className="club-button" onClick={()=>location.reload()}>Thử mở lại</button></main>;
- if(!ready)return <div className="club-page" role="status">Đang mở dữ liệu học trên thiết bị…</div>;
+ if(!ready)return (
+  <div className="pami-loading-screen" role="status" aria-live="polite">
+   <div className="pami-loading-card">
+    <div className="pami-loading-mascot-wrap">
+     <div className="pami-loading-glow" aria-hidden="true"/>
+     <div className="pami-loading-mascot">
+      <Image src="/brand/pami-avatar.webp" alt="Pami" width={88} height={88} priority className="pami-loading-img"/>
+     </div>
+     <span className="pami-loading-sparkle s1" aria-hidden="true">✨</span>
+     <span className="pami-loading-sparkle s2" aria-hidden="true">⭐</span>
+    </div>
+    <h2 className="pami-loading-title">Đang mở không gian học…</h2>
+    <p className="pami-loading-sub">Pami đang chuẩn bị sổ từ vựng và bài học cho bạn</p>
+    <div className="pami-loading-dots" aria-hidden="true">
+     <span className="pami-dot d1"/>
+     <span className="pami-dot d2"/>
+     <span className="pami-dot d3"/>
+    </div>
+   </div>
+  </div>
+ );
  return <Context.Provider value={{user,status,sync}}>{children}</Context.Provider>;
 }

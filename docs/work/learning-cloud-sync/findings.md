@@ -11,3 +11,10 @@ Live Google/hosted Supabase chỉ có thể kiểm chứng sau khi chủ project
 Writing lưu cả dấu đã thấy correction, giữ sau sửa câu/reload. Bài chấm lỗi provider là unavailable; một câu sửa theo gợi ý không trở thành evidence “độc lập” chỉ vì lần chấm sau đúng. Grammar/target-token check không chứng minh hiểu nghĩa hay trình độ tiếng Anh tổng thể.
 
 Schema follow-up: index definitions introduced during v4 development need an additive v5 bump for existing databases. Check/create indexes on existing stores, not only on newly created stores. Reproduced partial-v4 NotFoundErrors and verified in-place preservation. Dev3001 generated-cache failures were separate from this schema bug; final webpack/isolated-cache native-browser run passed.
+
+UI/UX & Merge Flow follow-up (17/10/2026):
+1. Dev origin matching: Trong môi trường phát triển cục bộ, người dùng có thể mở ứng dụng bằng `localhost`, `127.0.0.1` hoặc `0.0.0.0`. Cần so khớp host tương đương để tránh lỗi 403 Origin mismatch khi gọi API sync hoặc callback.
+2. Clean OAuth callback URL: Tham số `code` và `state` của OAuth provider cần được làm sạch bằng `window.history.replaceState` ngay sau khi nạp session để tránh lộ thông tin và giữ URL sạch sẽ.
+3. Tách biệt Staging và Sync: Thao tác gộp dữ liệu khách (Guest adoption) chỉ nên chuẩn bị và nạp entities vào hàng đợi local `cloudOutbox` (`adoptGuest()`) kèm giao diện đối chiếu so sánh trực quan (Compare). Việc gửi mutations lên máy chủ lưu vào cơ sở dữ liệu phải do người dùng chủ động bấm "Đồng bộ ngay".
+4. Tối ưu hóa thị giác (Declutter): Việc hiển thị cùng lúc nhiều khối thẻ số liệu và banner thông báo lớn trên màn hình Cài đặt gây cảm giác chật chội và rối mắt. Gom các chi tiết này vào một Modal riêng biệt (`[Dữ liệu tài khoản]`) giúp màn hình chính giữ được sự thoáng đãng, tuân thủ nguyên tắc thiết kế tối giản của ứng dụng.
+

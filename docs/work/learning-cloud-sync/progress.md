@@ -25,3 +25,27 @@ Lỗi đã sửa trong quá trình verify: outbox abort/rollback; generated Read
 **Việc còn lại của chủ project:** làm các bước console/SQL/3env trong ENV-SETUP, restart/rebuild với env thật, test Google/hosted Supabase/hai thiết bị HTTPS thật. Không có live OAuth, microphone, physical PWA/provider proof từ mock. Build kiểm thử dùng public env synthetic, không dùng để login thật. Ghi âm/API keys/job runtime giữ local; máy mới có thể cần cấu hình lại.
 
 Server3138 và PostgreSQL55439 do task mở được dừng sau kiểm tra; server khác không bị chạm; riêng3001 đã restart theo yêu cầu sửa lỗi hiện tại. Code chưa commit, sẵn để chủ repo test manual. Nếu có lỗi manual, tiếp tục task này từ bước tái hiện với fixture phù hợp; không chạy lại rebuild ledger lịch sử hoặc reset dữ liệu.
+
+## Nâng cấp UI/UX, OAuth Flow & Staged Guest Merge (17/10/2026)
+
+1. **Hỗ trợ Host linh hoạt cho OAuth Local Dev**:
+   - `auth-server.ts`, `auth/callback/route.ts`, `api/cloud/sync/route.ts` và `AccountSettings.tsx` hỗ trợ nhận diện tương đương giữa các dev origins (`localhost`, `127.0.0.1`, `0.0.0.0`) cùng port, không từ chối origin request khi mở qua IP thay vì localhost.
+2. **Nút Đăng nhập & Google Avatar trên Header Navigation**:
+   - `Navigation.tsx`: Thay thế biểu tượng mascot tĩnh bằng nút "Đăng nhập" (khi ở chế độ khách) hoặc Google avatar kèm menu dropdown tài khoản (khi đã đăng nhập).
+   - Bấm đăng nhập trên header trực tiếp mở Google OAuth popup/redirect (`redirectTo: ${location.origin}/auth/callback`) mà không chuyển hướng vòng qua trang `/settings`.
+3. **Làm sạch URL sau OAuth Callback**:
+   - `CloudProvider.tsx`: Thêm logic tự động làm sạch `?code=...` và `state=...` bằng `window.history.replaceState` sau khi xử lý đăng nhập, giữ URL sạch sẽ mà không reload trang.
+4. **Màn hình Loading Pami Chibi Anime**:
+   - `CloudProvider.tsx` + `globals.css`: Khi mở ứng dụng và hydrate dữ liệu cloud, hiển thị màn hình loading Pami với avatar anime, hiệu ứng phát sáng nhẹ, ngôi sao lấp lánh và 3 dấu chấm chuyển động mềm mại (`pami-loading-screen`).
+5. **So sánh chi tiết (Compare Preview) khi Gộp dữ liệu khách**:
+   - `sync.ts`: Thêm `getGuestAdoptionPreview()` và `getScopeStats()` để tính toán chính xác số từ vựng, thẻ flashcard, bài học của cả 2 phía khách và tài khoản.
+   - Modal "Gộp dữ liệu khách" hiển thị bảng so sánh 2 cột: **Máy khách (Trên máy)** vs **Tài khoản (Cloud)** kèm dự kiến kết quả sau khi gộp (`+X từ mới`, `Y từ trùng đã có`, `+Z thẻ ôn tập`, `0 xung đột`).
+6. **Quy trình Staged Merge (Gộp chỉ chuẩn bị → Bấm Đồng bộ mới gửi API)**:
+   - Thao tác trong Modal ("Xác nhận gộp") chỉ chạy `adoptGuest()` để nạp vào hàng đợi `cloudOutbox` trên máy. Không gọi `cloud.sync()` và không reload trang.
+   - Người dùng quay về màn hình chính, nút **"Đồng bộ ngay (X)"** chuyển sang trạng thái Primary nổi bật. Khi người dùng bấm **"Đồng bộ ngay"**, ứng dụng mới gửi mutations lên `/api/cloud/sync` để ghi vào cơ sở dữ liệu Supabase.
+7. **Tối ưu hóa UI/UX Cài đặt (Declutter)**:
+   - Thu gọn 3 thẻ thống kê kích thước lớn và banner khách vào một nút bấm **`[Dữ liệu tài khoản (X từ)]`** mở Modal chi tiết, giữ cho thẻ "Tài khoản & đồng bộ" trên trang Cài đặt gọn gàng, thoáng đãng và không bị chật chội.
+8. **Kiểm tra & Hồi quy**:
+   - Thêm unit test `guest adoption preview compares guest words, account words, overlaps and staged entities accurately` vào `tests/cloud-sync.test.ts` (8/8 tests pass).
+   - Chạy `npm run check` qua toàn bộ: `check:docs`, `check:css` (1311 rules), `typecheck` (0 errors), 281 tests (279 pass, 0 fail, 2 skipped) và `lint`.
+

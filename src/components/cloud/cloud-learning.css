@@ -3,7 +3,220 @@
   .cloud-activity-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: center; padding-block: 12px; border-bottom: 1px solid var(--line); }
   .cloud-activity-content { min-width: 0; }
   .cloud-conflict-title { overflow-wrap: anywhere; }
+
+  /* Sync status card & pills */
+  .cloud-sync-status-card {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 14px 16px;
+    border-radius: 16px;
+    background: var(--panel);
+    border: 1.5px solid var(--line);
+    margin-block: 12px;
+  }
+  .cloud-sync-status-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .cloud-sync-status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    padding: 6px 12px;
+    border-radius: 9999px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--foreground);
+  }
+  .cloud-sync-status-pill[data-phase="synced"] {
+    background: color-mix(in srgb, var(--mint) 45%, var(--surface));
+    border-color: color-mix(in srgb, var(--success) 35%, var(--line));
+    color: var(--success);
+  }
+  .cloud-sync-status-pill[data-phase="pending"] {
+    background: color-mix(in srgb, var(--peach) 60%, var(--surface));
+    border-color: color-mix(in srgb, var(--warning) 40%, var(--line));
+    color: var(--warning);
+  }
+  .cloud-sync-status-pill[data-phase="syncing"] {
+    background: color-mix(in srgb, var(--sky) 55%, var(--surface));
+    border-color: color-mix(in srgb, var(--accent) 30%, var(--line));
+    color: var(--accent);
+  }
+  .cloud-sync-status-pill[data-phase="offline"] {
+    background: var(--panel);
+    color: var(--muted);
+  }
+  .cloud-sync-meta {
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+
+  /* Account Data Breakdown Grid */
+  .cloud-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin-block: 14px;
+  }
+  .cloud-stat-card {
+    display: flex;
+    flex-direction: column;
+    padding: 12px 14px;
+    border-radius: 14px;
+    background: var(--surface);
+    border: 1.5px solid var(--line);
+    box-shadow: 0 2px 0 var(--line);
+  }
+  .cloud-stat-card-head {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+  .cloud-stat-card-number {
+    font-size: 1.6rem;
+    font-weight: 800;
+    color: var(--foreground);
+    line-height: 1.2;
+    margin-top: 4px;
+  }
+  .cloud-stat-card-desc {
+    font-size: 0.78rem;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  /* Informational banners */
+  .cloud-banner {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 12px 14px;
+    border-radius: 14px;
+    font-size: 0.88rem;
+    line-height: 1.45;
+    margin-block: 10px;
+    border: 1px solid var(--line);
+  }
+  .cloud-banner.notice {
+    background: color-mix(in srgb, var(--mint) 40%, var(--surface));
+    border-color: color-mix(in srgb, var(--success) 30%, var(--line));
+    color: var(--foreground);
+  }
+  .cloud-banner.guest-hint {
+    background: color-mix(in srgb, var(--lilac) 40%, var(--surface));
+    border-color: color-mix(in srgb, var(--accent) 30%, var(--line));
+    color: var(--foreground);
+  }
+
+  /* Compare Grid inside Adopt Modal */
+  .cloud-compare-container {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin-block: 12px;
+  }
+  .cloud-compare-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .cloud-compare-col {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 14px;
+    border-radius: 14px;
+    border: 1.5px solid var(--line);
+    background: var(--panel);
+  }
+  .cloud-compare-col.guest {
+    border-color: color-mix(in srgb, var(--button) 50%, var(--line));
+  }
+  .cloud-compare-col.account {
+    border-color: color-mix(in srgb, var(--accent) 40%, var(--line));
+  }
+  .cloud-compare-col-title {
+    font-size: 0.88rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--foreground);
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 6px;
+  }
+  .cloud-compare-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.84rem;
+    color: var(--secondary);
+  }
+  .cloud-compare-val {
+    font-weight: 700;
+    color: var(--foreground);
+  }
+
+  /* Outcome / Projection card */
+  .cloud-projection-card {
+    padding: 14px;
+    border-radius: 14px;
+    background: color-mix(in srgb, var(--mint) 35%, var(--surface));
+    border: 1.5px solid color-mix(in srgb, var(--success) 35%, var(--line));
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .cloud-projection-title {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--success);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .cloud-projection-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 0.85rem;
+    color: var(--foreground);
+  }
+  .cloud-projection-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* Step explanation note */
+  .cloud-step-hint {
+    font-size: 0.82rem;
+    line-height: 1.45;
+    color: var(--muted);
+    background: var(--panel);
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px dashed var(--line);
+  }
+
   @media (max-width: 640px) {
     .cloud-activity-row { grid-template-columns: minmax(0, 1fr); }
+    .cloud-stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .cloud-compare-grid { grid-template-columns: 1fr; }
   }
 }

@@ -8,7 +8,7 @@ import {flushLearningStorage,reloadProjection} from './storage';
 import {validateSyncEntity} from './validation';
 export interface SyncStatus {phase:'idle'|'syncing'|'offline'|'error'|'synced';pending:number;conflicts:number;lastSync:number|null;error:string}
 let running:Promise<SyncStatus>|null=null;
-const json=(url:string,init?:RequestInit)=>fetch(url,{...init,cache:'no-store',signal:AbortSignal.timeout(25000)}).then(async r=>{if(!r.ok)throw Error(r.status===401?'Phiên đăng nhập đã hết hạn. Đăng nhập lại để đồng bộ.':'Chưa đồng bộ được. Kiểm tra kết nối và SQL/env rồi thử lại.');return r.json()});
+const json=(url:string,init?:RequestInit)=>fetch(url,{...init,cache:'no-store',signal:AbortSignal.timeout(25000)}).then(async r=>{if(!r.ok){let reason='';try{const b=await r.json();if(b?.details)reason=` (${b.details})`;else if(b?.error)reason=` (${b.error})`}catch{}throw Error(r.status===401?'Phiên đăng nhập đã hết hạn. Đăng nhập lại để đồng bộ.':`Chưa đồng bộ được${reason}. Kiểm tra kết nối và SQL/env rồi thử lại.`)}return r.json()});
 export async function syncCounts(){const db=await getRawDB(),scope=currentScope();return {pending:(await db.getAllFromIndex('cloudOutbox','by-scope',scope)).length,conflicts:(await db.getAllFromIndex('cloudConflicts','by-scope',scope)).length,lastSync:(await db.get('cloudMeta',`lastSync:${scope}`))?.value as number||null}}
 export async function syncNow():Promise<SyncStatus>{if(running)return running;running=run().finally(()=>{running=null});return running}
 async function run():Promise<SyncStatus>{const scope=currentScope();try{
@@ -72,4 +72,96 @@ export async function resolveConflict(id:string,choice:'local'|'remote'){
  // Retain both snapshots as a separate recovery record before choosing the active branch.
  await tx.objectStore('cloudEntities').put({id:entityId(scope,'recovery',`${id}:${Date.now()}`),scope,kind:'recovery',key:id,value:c,deleted:false,revision:0,localVersion:1,updatedAt:Date.now()});
  const value=choice==='remote'?c.remote:c.local;const deleted=choice==='remote'?c.remoteDeleted:old?.deleted||false;const row:CloudEntity={id,scope,kind:c.kind,key:c.key,value,deleted,revision:c.remoteRevision,localVersion:(old?.localVersion||0)+1,updatedAt:Date.now()};await tx.objectStore('cloudEntities').put(row);for(const job of await tx.objectStore('cloudOutbox').index('by-scope').getAll(scope))if(job.entityId===id)await tx.objectStore('cloudOutbox').delete(job.id);if(choice==='local')await tx.objectStore('cloudOutbox').put({id:crypto.randomUUID(),scope,entityId:id,kind:row.kind,key:row.key,value:cloudValue(value),deleted,baseRevision:row.revision,localVersion:row.localVersion});await tx.objectStore('cloudConflicts').delete(id);await tx.done;await reloadProjection(db);
+}
+export interface AdoptPreview {
+ guestWords: number;
+ guestCards: number;
+ guestLessons: number;
+ userWords: number;
+ userCards: number;
+ userLessons: number;
+ newWords: number;
+ overlapWords: number;
+ newCards: number;
+ newLessons: number;
+ predictedConflicts: number;
+ alreadyAdopted: boolean;
+}
+export interface ScopeStats {
+ words: number;
+ cards: number;
+ lessons: number;
+}
+export async function getScopeStats(targetScope?: string): Promise<ScopeStats> {
+ const db = await getRawDB(), scope = targetScope || currentScope();
+ const entities = await db.getAllFromIndex('cloudEntities', 'by-scope', scope);
+ const active = entities.filter(r => !r.deleted);
+ return {
+  words: active.filter(r => r.kind === 'words').length,
+  cards: active.filter(r => r.kind === 'flashcards').length,
+  lessons: active.filter(r => r.kind !== 'words' && r.kind !== 'flashcards' && !localOnly(r.kind, r.key) && r.kind !== 'recovery').length,
+ };
+}
+export async function getGuestAdoptionPreview(): Promise<AdoptPreview> {
+ const db = await getRawDB(), scope = currentScope();
+ const alreadyAdopted = Boolean((await db.get('cloudMeta', `adopt:${scope}`))?.value);
+ const guest = await db.getAllFromIndex('cloudEntities', 'by-scope', 'guest');
+ const current = scope.startsWith('user:') ? await db.getAllFromIndex('cloudEntities', 'by-scope', scope) : [];
+ const activeGuest = guest.filter(r => !r.deleted && !localOnly(r.kind, r.key) && r.kind !== 'recovery');
+ const activeCurrent = current.filter(r => !r.deleted);
+ const guestWordsList = activeGuest.filter(r => r.kind === 'words');
+ const guestCardsList = activeGuest.filter(r => r.kind === 'flashcards');
+ const guestLessonsList = activeGuest.filter(r => r.kind !== 'words' && r.kind !== 'flashcards');
+ const userWordsList = activeCurrent.filter(r => r.kind === 'words');
+ const userCardsList = activeCurrent.filter(r => r.kind === 'flashcards');
+ const userLessonsList = activeCurrent.filter(r => r.kind !== 'words' && r.kind !== 'flashcards');
+ const currentTerms = new Set(
+  userWordsList.map(r => normalizedTerm(String((r.value as {word?: string})?.word || '')))
+ );
+ let overlapWords = 0;
+ let newWords = 0;
+ for (const r of guestWordsList) {
+  const term = normalizedTerm(String((r.value as {word?: string})?.word || ''));
+  if (term && currentTerms.has(term)) {
+   overlapWords++;
+  } else {
+   newWords++;
+   if (term) currentTerms.add(term);
+  }
+ }
+ const currentUserCardKeys = new Set(userCardsList.map(r => r.key));
+ let newCards = 0;
+ for (const r of guestCardsList) {
+  if (!currentUserCardKeys.has(r.key)) {
+   newCards++;
+  }
+ }
+ const currentUserLessonKeys = new Map(userLessonsList.map(r => [r.id, r]));
+ let newLessons = 0;
+ let predictedConflicts = 0;
+ for (const r of guestLessonsList) {
+  const targetId = entityId(scope, r.kind, r.key);
+  const existing = currentUserLessonKeys.get(targetId);
+  if (existing) {
+   if (JSON.stringify(cloudValue(existing.value)) !== JSON.stringify(cloudValue(r.value))) {
+    predictedConflicts++;
+   }
+  } else {
+   newLessons++;
+  }
+ }
+ return {
+  guestWords: guestWordsList.length,
+  guestCards: guestCardsList.length,
+  guestLessons: guestLessonsList.length,
+  userWords: userWordsList.length,
+  userCards: userCardsList.length,
+  userLessons: userLessonsList.length,
+  newWords,
+  overlapWords,
+  newCards,
+  newLessons,
+  predictedConflicts,
+  alreadyAdopted,
+ };
 }
