@@ -124,6 +124,8 @@ export interface RoleplaySettings {
 }
 
 export interface AppSettings {
+  dictationAutoNext?: boolean;
+  listeningAutoPlay?: boolean;
   reading?: import('@/lib/reading/types').ReadingPreferences;
   palette?: "sunshine" | "sakura" | "mint" | "orchid" | "ocean" | "graphite" | "manga";
   soundEffects?: boolean;

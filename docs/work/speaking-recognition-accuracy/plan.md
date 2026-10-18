@@ -116,3 +116,11 @@ Chặng 1 phải chọn giới hạn thời lượng/dung lượng phù hợp t�
 Giao diện dùng component chung, một hành động chính theo trạng thái; cài đặt/giải thích nằm trong popup và không đẩy bố cục. Khi sửa UI phải theo CSS ownership, focus, giảm chuyển động và chạy kiểm tra CSS/responsive/theme tương ứng.
 
 Theo yêu cầu của bạn, code chặng 1–3 đã được triển khai local để test. Không thay model/dependency, không tải WASM AI. Chặng 2 đã có công cụ đo và cấu hình thu đối chiếu; việc tối ưu tiếp dựa trên giọng và thiết bị thật còn cần vòng test của bạn. Phản hồi chặng 3 đã chỉnh tiêu chí/đầu vào, nhưng test mô phỏng không chứng minh chất lượng model thật. Chặng 4 chưa triển khai.
+
+### Điều chỉnh sau test IPA
+
+Người dùng yêu cầu Gemini nghe trực tiếp bản thu vì đối chiếu chữ không đủ hữu ích. IPA bổ sung **nhận xét âm thanh theo yêu cầu**, dùng model/key Gemini đã có như Shadowing; đây là một lượt gọi do người dùng chủ động chọn, không tự gửi khi thu xong. Không cần model mới hoặc WASM. Bản thu quá nhỏ/không có transcript vẫn có thể gửi để xin nhận xét, nhưng Gemini phải được phép trả “chưa đủ rõ”. Không hứa miễn phí nếu dự án/key đã bật tính phí; không tự đổi gói/model/dịch vụ. Chi tiết triển khai/test ở [checkpoint IPA](../ipa-gemini-feedback/progress.md).
+
+### Điều chỉnh luồng IPA theo UI tiến độ
+
+Theo góp ý tiếp theo, Thu và chấm nay tự dừng sau từ ngắn rồi gửi tới Gemini; lời giải thích ngắn nằm trước thao tác, bỏ popup đồng ý mỗi từ. Phần trăm là điểm luyện tập AI ước lượng, có nhãn AI, không phải xác suất phát âm đúng. Dưới50đỏ,50–80cam,trên80xanh; lưu theo account và queue đồng bộ; insufficient giữ điểm cũ. Lượt mới không dùng ASR text similarity để tự gán100. [Checkpoint hiện tại](../ipa-gemini-feedback/progress.md) và [cách test](../ipa-gemini-feedback/manual-test.md).

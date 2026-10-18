@@ -8,14 +8,14 @@ import type { CapturePhase } from '@/lib/speech-capture';
 import './capture-review.css';
 export interface CaptureReviewProps {
     audio: Blob | null; report: CaptureReport | RecordingReport | null; phase?: CapturePhase;
-    rawText?: string; text?: string; processing?: CaptureProcessing;
+    rawText?: string; text?: string; processing?: CaptureProcessing; iconOnly?: boolean;
     setProcessing?: (processing: CaptureProcessing) => void;
 }
 export function CaptureStatus({ phase, error, warning, report, className = '' }: { className?: string; phase: CapturePhase; error: string; warning: string; report: CaptureReport | null }) {
     const message = error || (phase === 'preparing' ? 'Đang mở micro…' : phase === 'finalizing' ? 'Đang chốt chữ và bản thu…' : warning || (report && ['quiet', 'low', 'clipping'].includes(report.signal.level) ? signalAdvice(report.signal) : ''));
     return message ? <p className={`capture-status ${className}`} role="status">{message}</p> : null;
 }
-export default function CaptureReview({ audio, report, rawText, text, phase = 'ready', processing, setProcessing }: CaptureReviewProps) {
+export default function CaptureReview({ audio, report, rawText, text, phase = 'ready', processing, setProcessing, iconOnly = false }: CaptureReviewProps) {
     const [open, setOpen] = useState(false);
     const audioRef = useRef<HTMLAudioElement>(null);
     const active = ['preparing', 'recording', 'finalizing'].includes(phase);
@@ -39,7 +39,7 @@ export default function CaptureReview({ audio, report, rawText, text, phase = 'r
         const a = document.createElement('a'); a.href = url; a.download = 'microphone-measurements.json'; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
     };
     return <>
-        <button data-intent="ghost" className="capture-review-trigger" aria-label="Bản thu và chất lượng micro" onClick={() => setOpen(true)}><AudioLines size={18} aria-hidden="true"/><span>Bản thu</span></button>
+        <button data-intent="ghost" className="capture-review-trigger" aria-label="Bản thu và chất lượng micro" title="Bản thu và chất lượng micro" onClick={() => setOpen(true)}><AudioLines size={18} aria-hidden="true"/>{!iconOnly ? <span>Bản thu</span> : null}</button>
         <Popup open={open} onClose={close} title="Bản thu và chất lượng micro">
             <section className="capture-review">
                 <p>Bản thu ở trên thiết bị. Nhận chữ có thể dùng dịch vụ của trình duyệt; không có model mới được tải vào app.</p>
@@ -51,7 +51,7 @@ export default function CaptureReview({ audio, report, rawText, text, phase = 'r
                         <div><dt>Dung lượng</dt><dd>{(report.bytes / 1024).toFixed(1)} KiB</dd></div>
                         <div><dt>Mức tín hiệu</dt><dd>{report.signal.rmsDbfs === null ? 'Chưa đo' : `${report.signal.rmsDbfs.toFixed(1)} dBFS`}</dd></div>
                         <div><dt>Mẫu tín hiệu chạm ngưỡng rè</dt><dd>{report.signal.samples ? `${(report.signal.clippedRatio * 100).toFixed(1)}%` : 'Chưa đo'}</dd></div>
-                        {'recognition' in report ? <><div><dt>Kết quả chữ</dt><dd>{{ final: 'Đã có kết quả cuối', interim: 'Cần kiểm tra chữ tạm', timeout: 'Hết thời gian chờ chốt', interrupted: 'Nhận chữ bị gián đoạn', unavailable: 'Nhận chữ chưa có' }[report.recognition]}</dd></div><div><dt>Đợi chốt</dt><dd>{Math.round(report.finalizeMs)} ms</dd></div></> : null}
+                        {'recognition' in report ? <><div><dt>Kết quả chữ</dt><dd>{{ final: 'Đã có kết quả cuối', empty: 'Chưa nhận được chữ', interim: 'Cần kiểm tra chữ tạm', timeout: 'Hết thời gian chờ chốt', interrupted: 'Nhận chữ bị gián đoạn', unavailable: 'Nhận chữ chưa có' }[report.recognition]}</dd></div><div><dt>Đợi chốt</dt><dd>{Math.round(report.finalizeMs)} ms</dd></div></> : null}
                     </dl>
                     <p className="capture-limitation">Đây là số đo tín hiệu và thời gian, chưa phải điểm phát âm hay độ trôi chảy. Tín hiệu có thể gồm quạt, loa hoặc tiếng mẫu.</p>
                     <button data-intent="secondary" className="capture-measurements-download" onClick={download}><Download size={16} aria-hidden="true"/>Tải số đo không kèm nội dung</button>

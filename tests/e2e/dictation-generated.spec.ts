@@ -134,7 +134,7 @@ test('transcript follows playback, scrolls selected rows, loops safely and trans
 
 test('nearest hint stays on the first error; skip, arrows, picker and transcript cannot bypass a sentence',async({page})=>{
  await sample(page);const answer=page.getByLabel('Your dictation answer');await expect(page.getByRole('button',{name:'Bỏ qua',exact:true})).toHaveCount(0);await expect(page.getByRole('button',{name:/^Đoạn (trước|tiếp theo)$/})).toHaveCount(0);
- await page.getByRole('button',{name:'Tùy chọn nghe',exact:true}).click();await expect(page.getByRole('switch',{name:'Tự chuyển khi trả lời đúng',exact:true})).toBeChecked();await page.getByRole('button',{name:'Xong',exact:true}).click();
+ await page.getByRole('button',{name:'Tùy chọn nghe',exact:true}).click();await expect(page.getByRole('switch',{name:'Tự chuyển khi trả lời đúng',exact:true})).not.toBeChecked();await page.getByRole('switch',{name:'Tự chuyển khi trả lời đúng',exact:true}).click();await expect(page.getByRole('switch',{name:'Tự chuyển khi trả lời đúng',exact:true})).toBeChecked();await page.getByRole('button',{name:'Xong',exact:true}).click();
  await answer.fill('I sleep down late today.');await answer.press('Enter');await expect(page.locator('[data-word-status=hidden]')).toHaveCount(3);await expect(page.locator('[data-word-status=hint]')).toHaveText('wake');
  await page.getByRole('button',{name:'Gợi ý',exact:true}).click();await expect(page.locator('[data-word-status=hint]')).toHaveText('wake');await answer.fill('I wake down late today.');await answer.press('Enter');await expect(page.locator('[data-word-status=hint]')).toHaveText('up');await expect(page.locator('[data-word-status=hidden]')).toHaveCount(2);
  await page.getByRole('button',{name:'Câu 1/10',exact:true}).click();await expect(page.getByRole('dialog')).toContainText('chỉ hiển thị tiến trình');await expect(page.getByRole('dialog').getByRole('button',{name:/Câu [2-9]/})).toHaveCount(0);await page.keyboard.press('Escape');
@@ -145,12 +145,13 @@ test('nearest hint stays on the first error; skip, arrows, picker and transcript
 });
 
 
-test('default sequential practice completes every sentence before automatic summary',async({page})=>{
+test('opted-in sequential practice completes every sentence before automatic summary',async({page})=>{
  await sample(page);const answer=page.getByLabel('Your dictation answer');
+ await page.getByRole('button',{name:'Tùy chọn nghe',exact:true}).click();await page.getByRole('switch',{name:'Tự chuyển khi trả lời đúng',exact:true}).click();await expect(page.getByRole('switch',{name:'Tự chuyển khi trả lời đúng',exact:true})).toBeChecked();await page.getByRole('button',{name:'Xong',exact:true}).click();
  for(let i=0;i<sentences.length;i++){
   await expect(page.getByRole('button',{name:`Câu ${i+1}/10`,exact:true})).toBeVisible();await expect(answer).toHaveValue('');await answer.fill(sentences[i]);await answer.press('Enter');
   if(i<sentences.length-1)await expect(page.getByRole('button',{name:`Câu ${i+2}/10`,exact:true})).toBeVisible();
  }
  const summary=page.getByRole('region',{name:'Kết quả dictation'});await expect(summary).toBeVisible();await expect(summary.locator('dd').first()).toHaveText('10/10');await expect(summary).toContainText('Bạn đã luyện hết bài.');await page.reload();await expect(summary.locator('dd').first()).toHaveText('10/10');
- const saved=await page.evaluate(()=>{const id=localStorage.getItem('dictation_active_session');return JSON.parse(localStorage.getItem(`dictation_sessions_${id}`)!)});expect(saved.completedSegments).toHaveLength(10);expect(saved.progress).toBe(100);expect(saved.learning.view).toBe('summary');
+ const saved=await currentSession(page);expect(saved.completedSegments).toHaveLength(10);expect(saved.progress).toBe(100);expect(saved.learning?.view).toBe('summary');
 });

@@ -3,9 +3,9 @@ import {withModelFallback} from './model-fallback';
 import type {AppSettings} from '@/types';
 export type WordPhonetics=ReturnType<typeof extractPhonetics>;
 /** Dictionary first, Gemini only for missing accent IPA; keep actual dictionary audio. */
-export async function loadWordPhonetics(word:string,settings:Pick<AppSettings,'geminiApiKey'|'geminiSkillsModel'>,signal?:AbortSignal,initial?:WordPhonetics):Promise<WordPhonetics>{
+export async function loadWordPhonetics(word:string,settings:Pick<AppSettings,'geminiApiKey'|'geminiSkillsModel'>,signal?:AbortSignal,initial?:WordPhonetics,dictionaryChecked=false):Promise<WordPhonetics>{
  const found:WordPhonetics={...initial};
- if(!found.ukIpa||!found.usIpa){
+ if(!dictionaryChecked&&(!found.ukIpa||!found.usIpa)){
   const dictionary=await lookupWord(word,signal);signal?.throwIfAborted();
   if(dictionary.data){const values=extractPhonetics(dictionary.data);for(const key of ['ukIpa','usIpa','ukAudioUrl','usAudioUrl'] as const)if(!found[key]&&values[key])found[key]=values[key]}
  }

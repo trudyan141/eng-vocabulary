@@ -1,0 +1,98 @@
+{
+  "date": "2026-10-18",
+  "branch": "codex/fix-listening-repeated-audio",
+  "baseHead": "6db5c9a6660f776349bee2aae72751d26f9d8d1f",
+  "runtime": {
+    "node": "24.14.1",
+    "npm": "11.11.0",
+    "browser": "Chrome via Playwright",
+    "build": "gG7xYdwDA562X8nB8IzNG",
+    "mode": "production webpack",
+    "url": "http://127.0.0.1:3149"
+  },
+  "hashes": {
+    "src/lib/learning/diagnostic.ts": "fc0c215079fb6dccde04a5f77307942fabc59a5e997b3aba783eb3964927e8a8",
+    "src/lib/learning/diagnostic-forms.ts": "136720ae19e64ae7f8d8342c37d6b54ba8365a2cae56f039e5116ec5e9fab0ea",
+    "src/lib/learning/diagnostic-scenes.ts": "298b4102bc2726d3773ce52f2ee91eca4427545411d226feec12cae500136158",
+    "src/lib/learning/diagnostic-reviewed-forms.ts": "4f63e7a720845b0face0ffaaa110ed06442c8cfe78d84c9b86de651e10c0eaa8",
+    "src/components/skills/DiagnosticUI.tsx": "595c1bf114190e4a174e2cea6fbcfc2769d87a2e95af4b8420a2fd61326d057b",
+    "src/components/skills/AudioPlayer.tsx": "1b78f3a4b4fb09a2f0a117181492cdc9f83c7c7e44f1d8206c7d816a73ef6581",
+    "src/components/manga/floating-pami.css": "19772524fc887ce028acacdc580950ed95d497cc8c9897e1bf655957432f54bd",
+    "src/components/ui/LessonAudioPlayer.tsx": "2960dffa8e4952862ceebe72dc9042b7283a6fec5493ac59302c3e6eab7b0edb",
+    "src/hooks/useTTS.ts": "3de54db50f1e9fd0e71133bff9d7950cd14d29298c0ff96e46564debf48d4726",
+    "src/services/tts/index.ts": "726d1e6b9c97376ca2042461485e08fd2ad53ad6a4f94f3e09763a75143198ac",
+    "src/services/tts/chunks.ts": "1d11dec1b22e945cabf4c3ae99a0d96cf671cb98218197b6cafaf79db9eaa5f1",
+    "src/services/tts/edge.ts": "466a05a4fc7b1bdc2d293e9a642a96e3425c7064f56a943315eda9cab5ba6083",
+    "src/services/storage.ts": "c1859833491b772be9d15c48f4f9c6774820c77147d740bb92329a384dd3ab6f",
+    "src/lib/learning/grade.ts": "222ed87064c6a68d8a6a507d662c4322f91906ca1f7bae442c629f92e32995b2",
+    "src/lib/learning/repository.ts": "78f6d4ee8d89e156042c229a4a0f6deb257d41f86285e839abac044fa8271e54",
+    "src/lib/edge-tts.server.ts": "69ba394fe42ce67eb81a9c70f934a9dafb243f7416b562c71c12dcf89574b89e",
+    "tests/learning-diagnostic.test.ts": "96e6ba5c4515d6b076b837028ef6b3897f222b040302e656b8a7162ef620d660",
+    "tests/diagnostic-content.test.ts": "fb25e8ee6b9ddda3e181058cfae10878cd253c2403ae81c3407d6a5436754b1d",
+    "tests/e2e/assessment-audit.spec.ts": "1f8e1a4b2d43e661d3b6e50580c97a0f44d7b8f19ec22db16032b3b545d63a7a",
+    "playwright.config.ts": "7000274b5ed449a7f83c8c3a00a72ca6d2df376df101d4b05451b2a507c3998f",
+    "package-lock.json": "31a0e48f79899979612ee55a069caa38e2ec06965d02ca0921c85ebb67f3bb8e"
+  },
+  "checks": [
+    {
+      "command": "tsx --test tests/diagnostic-content.test.ts (before fix)",
+      "result": "3 failures: missing audio evidence, unsupported A1 purpose, identical B1 gist answers"
+    },
+    {
+      "command": "tsx --test --test-name-pattern=book-returning tests/diagnostic-content.test.ts",
+      "result": "failed during editorial review, corrected unspoken library destination"
+    },
+    {
+      "command": "tsx --test tests/diagnostic-content.test.ts tests/learning-diagnostic.test.ts tests/edge-tts-provider.test.ts tests/tts-chunks.test.ts",
+      "result": "27 passed; all ten forms correct/wrong/mixed persisted runs; evidence/coverage/scoring/stop/legacy guards/chunk preservation/provider protocol"
+    },
+    {
+      "command": "tsx frozen-v2 identity comparison against git HEAD",
+      "result": "all 720 archived v2 items deep-equal original HEAD"
+    },
+    {
+      "command": "NEXT_DIST_DIR=.next-assessment-audit npm run build -- --webpack",
+      "result": "pass"
+    },
+    {
+      "command": "E2E_BASE_URL=http://127.0.0.1:3149 playwright test tests/e2e/assessment-audit.spec.ts",
+      "result": "6 passed; full correct runs through results, per-clip actual blob hashes, cached replay, 1.25 rate, reload, multi-chunk, late response cancellation, retired draft retained, responsive/four palettes"
+    },
+    {
+      "command": "npm run typecheck",
+      "result": "pass"
+    },
+    {
+      "command": "affected eslint",
+      "result": "pass"
+    },
+    {
+      "command": "npm run check:css",
+      "result": "18 CSS files / 1394 rules; pass"
+    },
+    {
+      "command": "node scripts/check-docs.mjs",
+      "result": "pass (263 active docs)"
+    },
+    {
+      "command": "git diff --check",
+      "result": "pass"
+    }
+  ],
+  "live": {
+    "command": "synthesizeEdge current form 1 A1/B1 authored scripts with en-US-EmmaNeural; afinfo",
+    "result": "two distinct valid mono 24kHz MP3 clips, 2.304s and 8.016s",
+    "audioHashes": {
+      "A1": "f74c17f76ede944d483d0651135a935285a962a8b7715f12673feaa75ff69133",
+      "B1": "821867667c86ccdc87f1be0dd2261f3bac38ecb91574ab921198613fe6a05a7d"
+    }
+  },
+  "artifacts": ".local/assessment-content-audit/",
+  "limits": [
+    "Full browser audio byte mapping uses synthetic distinct WAVs; live samples verify provider response/file format, not human listening or speech transcription",
+    "Chrome emulation only; 640px is a 200% layout equivalent, not physical device/browser zoom proof",
+    "Shared template diagnostic, not calibrated CEFR testing",
+    "Other IPA/Speaking work was changing concurrently; preserved, not included in this task acceptance",
+    "No real learner storage accessed, no silent regrade/reset or external publication"
+  ]
+}

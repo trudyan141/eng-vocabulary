@@ -1,6 +1,16 @@
 import 'fake-indexeddb/auto';import {beforeEach,test} from 'node:test';import assert from 'node:assert/strict';import {deleteDB} from 'idb';
 import {closeDB} from '../src/services/storage';import {putRecord,exportSkills,allRecords} from '../src/lib/learning/repository';import {mergeSkills,encodeLearning,decodeLearning} from '../src/lib/learning/backup';import {assertSkillsBackup} from '../src/lib/learning/schema';import {base,type Exercise,type Profile} from '../src/lib/learning/types';import {curatedContent} from '../src/lib/learning/curated';import {withoutCredentials} from '../src/lib/backup';
 beforeEach(async()=>{closeDB();await deleteDB('vocabulary-app')});
+test('backup roundtrip retains an upgraded draft selection bank and its old response identity',async()=>{
+ const {createLegacyDiagnostic:createDiagnostic,beginDiagnostic,answerDiagnostic,BANK}=await import('../src/lib/learning/diagnostic');
+ let a=await createDiagnostic();a={...a,bankVersion:'authored-placement-3-form-1'};await putRecord('skillAssessments',a);a=await beginDiagnostic(a.id);
+ const item=BANK.find(i=>i.id===a.currentItemId)!;a=await answerDiagnostic(a.id,item.id,item.answer);
+ const backup=decodeLearning(await encodeLearning(await exportSkills()));assertSkillsBackup(backup);
+ closeDB();await deleteDB('vocabulary-app');await mergeSkills(backup);
+ const restored=(await allRecords('skillAssessments'))[0];assert.deepEqual(restored,a);
+ assert.equal(restored.bankVersion,'authored-placement-3-form-1');assert.equal(restored.selectionBankVersion,'authored-placement-6-form-1');
+ assert.equal(restored.responses[0].itemId,item.id);assert(restored.currentItemId?.startsWith('authored-placement-6-form-1:'));
+});
 async function seed(){const p:Profile={...base('p'),assessmentId:null,listening:'B1',speaking:null,source:'practice',confidence:'unverified',subscores:{},acoustic:{pronunciation:null,fluency:null},targetListening:'B2',targetSpeaking:'B2'};const e:Exercise={...base('e'),profileRevisionId:'p',roadmapId:null,revisionId:null,dayId:null,type:'connected_speech',difficulty:'B1',minutes:15,title:'Learn',topic:'school',specVersion:1,target:'connected',wordIds:[],words:[]};await putRecord('skillProfiles',p);await putRecord('skillExercises',e);await putRecord('skillContents',curatedContent(e));return e}
 test('skills roundtrip/import twice deduplicates canonical content and references',async()=>{await seed();const backup=await exportSkills();assertSkillsBackup(backup);closeDB();await deleteDB('vocabulary-app');await mergeSkills(backup);await mergeSkills(backup);assert.equal((await allRecords('skillProfiles')).length,1);assert.equal((await allRecords('skillExercises')).length,1);assertSkillsBackup(await exportSkills())});
 test('colliding immutable identity remaps graph without overwriting local content',async()=>{await seed();const backup=await exportSkills();backup.skillProfiles[0].listening='A1';backup.skillContents[0].title='Imported lesson';await mergeSkills(backup);await mergeSkills(backup);const result=await exportSkills();assert.equal(result.skillProfiles.length,2);assert.equal(result.skillExercises.length,2);assert.equal(result.skillContents.length,2);assert.equal(result.skillContents.find(c=>c.id==='e:v1')?.title,curatedContent(result.skillExercises.find(e=>e.id==='e')!).title);assertSkillsBackup(result)});

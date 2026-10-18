@@ -135,7 +135,7 @@ export class SpeechCaptureController {
             const report: CaptureReport = { version: 1, durationMs: recorded?.report.durationMs ?? Math.max(0, this.ports.now() - this.started),
                 bytes: recorded?.report.bytes || 0, mimeType: recorded?.report.mimeType || '', processing: recorded?.report.processing || 'standard',
                 signal: recorded?.report.signal || { samples: 0, rmsDbfs: null, peak: 0, clippedRatio: 0, level: 'unknown' }, limitReached: recorded?.report.limitReached || false,
-                recognition: !r ? 'unavailable' : this.interrupted ? 'interrupted' : this.timedOut ? 'timeout' : this.interim ? 'interim' : 'final',
+                recognition: !r ? 'unavailable' : this.interrupted ? 'interrupted' : this.timedOut ? 'timeout' : !this.state.rawText.trim() ? 'empty' : this.interim ? 'interim' : 'final',
                 readyMs: this.readyMs, finalizeMs: Math.max(0, this.ports.now() - finishedAt), prefixRevised: this.revised };
             this.publish({ phase: 'ready', audio: recorded?.audio || null, report,
                 warning: recorded?.warning || (this.timedOut || this.interim ? 'Chữ chưa được trình duyệt chốt chắc chắn. Kiểm tra lại trước khi gửi.' : this.state.warning) });

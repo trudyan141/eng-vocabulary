@@ -1,0 +1,293 @@
+{
+  "schemaVersion": 1,
+  "feature": "assessment-fixed-form",
+  "entry": "START.md",
+  "checkpoint": "progress.md",
+  "authorization": {
+    "mode": "implementation",
+    "implementationAuthorized": true,
+    "delegationAuthorized": false,
+    "note": "User authorized full local implementation on 2026-10-18: code all stages then hand off for one user test; no publication/reset/delegation."
+  },
+  "statusDefinitions": {
+    "pending": "Chưa bắt đầu implementation",
+    "in_progress": "Một task đang được triển khai trong phạm vi được giao",
+    "done": "Deliverable thật + required local checks/evidence đạt",
+    "blocked": "Dependency hoặc điều kiện bên ngoài cụ thể; ghi remaining"
+  },
+  "selectionRule": "After coding authorization, resume the in_progress task; otherwise take the first pending task whose dependencies are done. Do not use the rebuild router for these IDs.",
+  "tasks": [
+    {
+      "id": "ASR-01",
+      "title": "Form01 hoàn chỉnh, registry/types/validator và audio mẫu",
+      "dependencies": [],
+      "reads": [
+        "content-contract.md"
+      ],
+      "sourcePaths": [
+        "src/lib/learning/diagnostic-forms.ts",
+        "src/lib/learning/diagnostic-reviewed-forms.ts",
+        "src/lib/learning/diagnostic-v5-forms.ts",
+        "src/lib/learning/diagnostic-scenes.ts",
+        "src/lib/learning/diagnostic-narratives.ts",
+        "src/lib/learning/diagnostic-alignment.ts",
+        "src/services/tts/index.ts",
+        "src/services/tts/edge.ts"
+      ],
+      "plannedPaths": [
+        "src/lib/learning/assessment-fixed-bank.ts",
+        "public/audio/assessment/fixed-1/",
+        "tests/assessment-fixed-content.test.ts"
+      ],
+      "acceptance": [
+        "C1",
+        "C2",
+        "C3",
+        "C4",
+        "C5"
+      ],
+      "status": "done",
+      "owner": "current-chat",
+      "card": "tasks.md#asr-01",
+      "evidence": [
+        "implementation-evidence.json"
+      ],
+      "remaining": []
+    },
+    {
+      "id": "ASR-02",
+      "title": "Fixed storage, validator, revision, backup/cloud và legacy",
+      "dependencies": [
+        "ASR-01"
+      ],
+      "reads": [
+        "data-contract.md",
+        "../../data-and-storage.md"
+      ],
+      "sourcePaths": [
+        "src/lib/learning/types.ts",
+        "src/lib/learning/schema.ts",
+        "src/lib/learning/diagnostic.ts",
+        "src/lib/learning/repository.ts",
+        "src/lib/learning/backup.ts",
+        "src/lib/cloud/types.ts",
+        "src/lib/cloud/validation.ts",
+        "src/lib/backup.ts",
+        "tests/learning-schema.test.ts",
+        "tests/learning-backup.test.ts",
+        "tests/cloud-sync.test.ts"
+      ],
+      "plannedPaths": [
+        "src/lib/learning/assessment-fixed.ts",
+        "tests/assessment-fixed-storage.test.ts"
+      ],
+      "acceptance": [
+        "D1",
+        "D2",
+        "D3",
+        "D4"
+      ],
+      "status": "done",
+      "owner": "current-chat",
+      "card": "tasks.md#asr-02",
+      "evidence": [
+        "implementation-evidence.json"
+      ],
+      "remaining": []
+    },
+    {
+      "id": "ASR-03",
+      "title": "24 câu Nghe cố định, asset playback và rule scorer",
+      "dependencies": [
+        "ASR-02"
+      ],
+      "reads": [
+        "content-contract.md",
+        "data-contract.md",
+        "flow-contract.md"
+      ],
+      "sourcePaths": [
+        "src/lib/learning/diagnostic.ts",
+        "src/components/skills/DiagnosticUI.tsx",
+        "src/components/skills/AudioPlayer.tsx",
+        "src/components/skills/ChoiceOptions.tsx",
+        "src/components/ui/LessonAudioPlayer.tsx",
+        "src/hooks/useQuestionAutoplay.ts",
+        "tests/learning-diagnostic.test.ts"
+      ],
+      "plannedPaths": [
+        "src/components/skills/FixedDiagnostic.tsx",
+        "tests/assessment-fixed-flow.test.ts",
+        "tests/e2e/assessment-fixed.spec.ts"
+      ],
+      "acceptance": [
+        "F1",
+        "F2",
+        "C4",
+        "D2"
+      ],
+      "status": "done",
+      "owner": "current-chat",
+      "card": "tasks.md#asr-03",
+      "evidence": [
+        "implementation-evidence.json"
+      ],
+      "remaining": []
+    },
+    {
+      "id": "ASR-04",
+      "title": "S1–S6, multi-audio Gemini task/summary và retry",
+      "dependencies": [
+        "ASR-03"
+      ],
+      "reads": [
+        "flow-contract.md",
+        "data-contract.md"
+      ],
+      "sourcePaths": [
+        "src/hooks/usePracticeRecording.ts",
+        "src/hooks/useMicrophoneCapture.ts",
+        "src/components/speaking/CaptureReview.tsx",
+        "src/lib/learning/audio-feedback.server.ts",
+        "src/lib/learning/provider.server.ts",
+        "src/lib/learning/client.ts",
+        "src/app/api/skills/assess/route.ts",
+        "src/app/api/skills/exercise/route.ts",
+        "src/app/api/speaking/ipa/assess/route.ts",
+        "tests/speaking-audio-assessment.test.ts"
+      ],
+      "plannedPaths": [
+        "src/app/api/skills/assessment/route.ts",
+        "src/lib/learning/assessment-fixed-client.ts",
+        "tests/assessment-fixed-api.test.ts"
+      ],
+      "acceptance": [
+        "F3",
+        "F4",
+        "D2"
+      ],
+      "status": "done",
+      "owner": "current-chat",
+      "card": "tasks.md#asr-04",
+      "evidence": [
+        "implementation-evidence.json"
+      ],
+      "remaining": []
+    },
+    {
+      "id": "ASR-05",
+      "title": "Partial/full results, hai snapshot, lộ trình và UI trọn form01",
+      "dependencies": [
+        "ASR-04"
+      ],
+      "reads": [
+        "data-contract.md",
+        "flow-contract.md",
+        "../../design/system.md",
+        "../../design/css-ownership.md"
+      ],
+      "sourcePaths": [
+        "src/components/skills/DiagnosticUI.tsx",
+        "src/components/skills/assessment.css",
+        "src/components/skills/LearningUI.tsx",
+        "src/lib/learning/curriculum.ts",
+        "src/lib/learning/repository.ts",
+        "src/lib/learning/backup.ts",
+        "src/app/skills/assessment/page.tsx",
+        "src/app/skills/assessment/listening/page.tsx",
+        "src/app/skills/assessment/speaking/page.tsx",
+        "src/app/skills/assessment/results/page.tsx",
+        "tests/learning-curriculum.test.ts"
+      ],
+      "plannedPaths": [
+        "tests/assessment-fixed-results.test.ts"
+      ],
+      "acceptance": [
+        "D3",
+        "F5",
+        "F6"
+      ],
+      "status": "done",
+      "owner": "current-chat",
+      "card": "tasks.md#asr-05",
+      "evidence": [
+        "implementation-evidence.json"
+      ],
+      "remaining": []
+    },
+    {
+      "id": "ASR-06",
+      "title": "Hoàn thiện form02–12 và toàn bộ assets/questions/tasks",
+      "dependencies": [
+        "ASR-05"
+      ],
+      "reads": [
+        "content-contract.md",
+        "task_plan.md"
+      ],
+      "sourcePaths": [
+        "src/lib/learning/diagnostic-forms.ts",
+        "src/lib/learning/diagnostic-v5-forms.ts",
+        "src/lib/learning/diagnostic-four-choices.ts"
+      ],
+      "plannedPaths": [],
+      "acceptance": [
+        "C1",
+        "C2",
+        "C3",
+        "C4",
+        "C5"
+      ],
+      "note": "Đọc thêm các module fixed/assets đã được tạo và ghi trong evidence ASR-01/03; không coi plannedPaths của task trước là đã tồn tại khi resume.",
+      "status": "done",
+      "owner": "current-chat",
+      "card": "tasks.md#asr-06",
+      "evidence": [
+        "implementation-evidence.json"
+      ],
+      "remaining": []
+    },
+    {
+      "id": "ASR-07",
+      "title": "Integration/production acceptance, bật bài mới và cập nhật contract",
+      "dependencies": [
+        "ASR-06"
+      ],
+      "reads": [
+        "validation.md",
+        "flow-contract.md",
+        "data-contract.md",
+        "../../features/assessment.md",
+        "../../ai/VALIDATION.md"
+      ],
+      "sourcePaths": [
+        "src/lib/learning/diagnostic.ts",
+        "src/lib/learning/diagnostic-versions.ts",
+        "src/lib/learning/curriculum.ts",
+        "src/components/skills/DiagnosticUI.tsx",
+        "tests/e2e/diagnostic.spec.ts",
+        "tests/e2e/assessment-four-choices.spec.ts",
+        "tests/e2e/assessment-variety-upgrade.spec.ts",
+        "docs/features/assessment.md",
+        "docs/data-and-storage.md",
+        "docs/design/css-ownership.md"
+      ],
+      "plannedPaths": [],
+      "acceptance": [
+        "C5",
+        "D4",
+        "F5",
+        "F6"
+      ],
+      "note": "Nghiệm thu cả file fixed/API/tests/assets đã tạo trong ASR-01…06; registry mới chỉ bật cho bài mới sau kiểm tra.",
+      "status": "done",
+      "owner": "current-chat",
+      "card": "tasks.md#asr-07",
+      "evidence": [
+        "implementation-evidence.json"
+      ],
+      "remaining": []
+    }
+  ],
+  "integrationNote": "Assessment scoped acceptance passed; required full check was attempted and retains unrelated Reading CSS test-harness failure recorded in evidence. No global all-green claim."
+}

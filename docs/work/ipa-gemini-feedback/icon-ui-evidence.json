@@ -1,0 +1,63 @@
+{
+  "id": "ipa-icon-row-ui",
+  "buildId": "mnxgrVZdtlrW0aCWGgawd",
+  "files": {
+    "src/components/speaking/IPAPracticeModal.tsx": "a023e7f9d4674153bc4e8782d187b55a9430e2dc5bf5a30d59d8e0a847e2e11e",
+    "src/components/speaking/CaptureReview.tsx": "cf444c0993a79d50cfa6e07392ffafcbd6887e87cde9eee9b5a7312b7a842fba",
+    "src/components/speaking/capture-review.css": "a81a91c075a11f994d89126eacdfe0597d459de737a8f8bcf0f931b8ed95a722",
+    "tests/e2e/ipa-audio-feedback.spec.ts": "efaff563f9548551fb2a89c7bf4428fa657517ec6367f4d977c73c4043c74e71"
+  },
+  "changes": [
+    "three icon controls on one unwrapped row;48px base targets shrink at extreme zoom to fit",
+    "accessible button names and native title tooltips",
+    "no visible saved/Gemini paragraphs; saved status remains screen-reader-only",
+    "CaptureReview iconOnly opt-in; other callers unchanged"
+  ],
+  "checks": {
+    "eslint": {
+      "result": "pass",
+      "logs": [
+        ".local/ipa-progress-auto/icon-lint.log",
+        ".local/ipa-progress-auto/icon-fixture-lint.log"
+      ]
+    },
+    "css": {
+      "result": "pass",
+      "log": ".local/ipa-progress-auto/icon-css.log"
+    },
+    "typecheck": {
+      "result": "pass",
+      "log": ".local/ipa-progress-auto/icon-types.log"
+    },
+    "productionBuild": {
+      "result": "pass",
+      "log": ".local/ipa-progress-auto/icon-build.log"
+    },
+    "ipaE2E": {
+      "result": "pass",
+      "log": ".local/ipa-progress-auto/icon-e2e-last.log",
+      "coverage": "Affected responsive/long-feedback/icon-row case, desktop and mobile; prior 10 behavioral cases passed before CSS-only narrow-layout fix.",
+      "priorRun": ".local/ipa-progress-auto/icon-e2e-before-narrow-fix.log",
+      "passed": 2
+    },
+    "docs": {
+      "result": "pass",
+      "log": ".local/ipa-progress-auto/icon-docs.log"
+    }
+  },
+  "visual": {
+    "inspected": [
+      ".local/ipa-progress-auto/result-mobile.png",
+      ".local/ipa-progress-auto/long-mobile.png"
+    ],
+    "coverage": "320/390/430/768/1280 widths,4themes,zoom1/2; three buttons same top, empty text, aria-label/title and >=44px, dialog scroll bounds",
+    "limits": "Desktop Chrome and mobile viewport emulation, synthetic audio and Gemini replies; no physical device/live AI validation."
+  },
+  "preview": {
+    "url": "http://127.0.0.1:3145/speaking/ipa-pronounciation/monophthongs/i-sit",
+    "session": 70443,
+    "log": ".local/ipa-progress-auto/icon-preview.log"
+  },
+  "priorEvidence": "progress-auto-evidence.json is the prior build logic baseline; this file supersedes affected UI/build hashes.",
+  "regression": "First run10pass/2responsive failures at320px zoom200%; shrinking flex controls alone did not resolve implicit grid min-content sizing. Final fix adds minmax(0,1fr) to owning IPA grid, with shrinkable action controls. No scoring or storage changes. Responsive gap min(0.5rem,5%) keeps the 320px/zoom200% desktop hit area >=44 rendered px; previous fixed gap gave42.67px. See icon-e2e-accepted.log (mobile pass, desktop target-size fail)."
+}

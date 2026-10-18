@@ -39,7 +39,7 @@ export default function SpeakingWorkspace() {
     const historyRef=useRef<HTMLElement|null>(null);
     useDialogFocus(historyRef,()=>setHistoryOpen(false),narrow&&historyOpen);
     const { settings, loading: settingsLoading } = useSettings();
-    const { session, current, select, update, persist, saveState } = useSpeakingSession();
+    const { session, current, select, update, editDraft, acceptDraft, persist, saveState } = useSpeakingSession();
     const router = useRouter();
     const gradeJobs = useRef(new Map<string, Promise<void>>());
     const [type, setType] = useState<SpeakingType>('roleplay'), [mode, setMode] = useState<RoleplayMode>('CEFR');
@@ -65,7 +65,7 @@ export default function SpeakingWorkspace() {
     const operation = useRef(0), sending = useRef(false);
     const controllers = useRef(new Map<string, AbortController>()), audioRun = useRef(0), mounted = useRef(true);
     const entrySpeech = useRef<{ id: string; operation: number } | null>(null);
-    const draftCallback = useCallback((text: string, raw: string, caret: number) => { speechCaret.current = caret; original.current = raw; setSource('speech'); update(s => ({ ...s, learning: { ...s.learning, questions: s.learning.questions.map(q => q.id === s.learning.currentQuestionId ? { ...q, draft: text, draftOriginal: raw, draftSource: 'speech' } : q) } })); }, [update]);
+    const draftCallback = useCallback((text: string, raw: string, caret: number) => { speechCaret.current = caret; original.current = raw; setSource('speech'); editDraft(s => ({ ...s, learning: { ...s.learning, questions: s.learning.questions.map(q => q.id === s.learning.currentQuestionId ? { ...q, draft: text, draftOriginal: raw, draftSource: 'speech' } : q) } })); }, [editDraft]);
     const capture = useSpeakingCapture(draftCallback, answerRef);
     const captureStop = capture.stop;
     const stopAudio = useCallback(() => { audioRun.current++; stopCurrentAudio(); }, []);
@@ -364,6 +364,7 @@ export default function SpeakingWorkspace() {
             sending.current = false; setBusy(false); return;
         }
         stopAudio();
+        acceptDraft(questionId);
         if (isEndConversationCommand(text)) {
             update(v => ({...v,learning:{...v.learning,questions:v.learning.questions.map(q=>q.id===v.learning.currentQuestionId?{...q,draft:''}:q)}}));
             sending.current = false; setBusy(false); finishSession(); return;
@@ -520,7 +521,7 @@ export default function SpeakingWorkspace() {
                 capture.reanchor(e.currentTarget.value, e.currentTarget.selectionStart, e.currentTarget.selectionEnd); }} onKeyUp={e => { if (capture.listening && ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'].includes(e.key))
                 capture.reanchor(e.currentTarget.value, e.currentTarget.selectionStart, e.currentTarget.selectionEnd); }} id="speaking-answer" aria-label="Your speaking response" value={question!.draft} maxLength={12000} rows={2} placeholder="Nhắn hoặc nói câu trả lời…" onChange={e => {
                     captureStop();
-                    update(s => ({ ...s, learning: { ...s.learning, questions: s.learning.questions.map(q => q.id === question!.id ? { ...q, draft: e.target.value, draftSource: q.draftSource || 'typed', draftOriginal: q.draftSource === 'speech' ? q.draftOriginal : e.target.value } : q) } }));
+                    editDraft(s => ({ ...s, learning: { ...s.learning, questions: s.learning.questions.map(q => q.id === question!.id ? { ...q, draft: e.target.value, draftSource: q.draftSource || 'typed', draftOriginal: q.draftSource === 'speech' ? q.draftOriginal : e.target.value } : q) } }));
                     if (source === 'typed')
                         original.current = e.target.value;
                 }} onKeyDown={e => {

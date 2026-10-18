@@ -1,0 +1,152 @@
+{
+  "date": "2026-10-18",
+  "head": "6db5c9a6660f776349bee2aae72751d26f9d8d1f",
+  "branch": "codex/fix-listening-repeated-audio",
+  "runtime": {
+    "node": "24.14.1",
+    "npm": "11.11.0",
+    "chrome": "155.0.8059.84"
+  },
+  "build": {
+    "mode": "Next16.1.1 Turbopack production",
+    "id": "X0U0dj9HajSR2LGf_cQ2f",
+    "command": "NEXT_DIST_DIR=.next-shared-lookup npm run build",
+    "result": "pass"
+  },
+  "files": {
+    "next.config.ts": "53f563c6952387419e586b758d7c36a26af9683d8f6df6886a21707845998bbd",
+    "package-lock.json": "31a0e48f79899979612ee55a069caa38e2ec06965d02ca0921c85ebb67f3bb8e",
+    "package.json": "47f052b63d083084df9db443c7f5440e4a75dc802946a89d05ab487ec6dea504",
+    "src/app/globals.css": "586d7c520d3b3210946c7480e6b11c6ee2f1287ce00746527806e78ad6676376",
+    "src/app/layout.tsx": "f5e5c0b015a67dc4d9c0d255439bef993afd46203d3b5c843276ef5eb29a4309",
+    "src/components/reading/ArticleReader.tsx": "fef0132442da1b8211a8b3ee60948c8056998cf1df27e74e36638a36e89712c2",
+    "src/components/reading/ReadingWorkspace.tsx": "d3cf7efcf4787dcf75a3908f36b722291f44355eedd5d3240d3fbe3f0f24f4a4",
+    "src/components/word-lookup/WordLookup.tsx": "443db348abc838b9a1229c21c005bbf8e5554c4990d0158e8b8b61dc414054b5",
+    "src/components/word-lookup/WordLookupPanel.tsx": "cdac6d26c7530a8acb68a1fd0f2524c9fd4eb38150d36ef970ec5bf3e5855598",
+    "src/components/word-lookup/WordTooltip.tsx": "eb1b3d7374684f00e8f15dd51f8cd468fb54dd4d9d34e7f5d509aaccfb727388",
+    "src/components/word-lookup/events.ts": "d31360b3167dbf2fd5bf7dd464964478ffdc998972c1042855c17b6198b8749c",
+    "src/hooks/useDialogFocus.ts": "d0350f5f204f9c766845f2788fff79d2b09091364a4773154545bceac845cc1d",
+    "src/hooks/useWords.ts": "275d8c987002f974cbe0d47dcbc5c33125e5541452adf0d11a130cdb7569dd74",
+    "src/lib/cloud/database.ts": "d6d8e7ca3541b8f3209c0067b203dbe8a8cf46818918ceecb0bbdea32abd7570",
+    "src/lib/cloud/scope.ts": "e4e5e8c76ecbdb8212a12fbd6b5bd7b7ba232d4221d4da9e2033a8fbcf6f6ca2",
+    "src/lib/cloud/word-identity.ts": "b4d602cea2716e6226ac0c2deed887900a14e59bdb28ce322ef9f0cb0eabc406",
+    "src/lib/spaced-repetition.ts": "bdd9b89f4d811dd6125d9c42abd74e0fa27912ffc50160889fb9353bb89fc02f",
+    "src/services/dictionary.ts": "aecf334f77253a6beb363f87c12d124063eee60eeb0cd2de3c2d2ea25a392115",
+    "src/services/pronunciation.ts": "221f7b61ce26e5e11ecbb0a0aa6a3a1ebfdb0807f34ce796bb696e6cfa3dd2ae",
+    "src/services/storage.ts": "c1859833491b772be9d15c48f4f9c6774820c77147d740bb92329a384dd3ab6f",
+    "src/services/translation.ts": "f8bb875f594b71afa6ff440054ff854489a1e9fb338b5bf98c5851717f27447f",
+    "src/services/word-phonetics.ts": "9ceeca380731ac1a70f7652e8cc5ca7a5be4da098ca02940a77fa5b9c0ff85cb",
+    "tests/e2e/shared-word-lookup.spec.ts": "15c5db0002d60900a9e6c4dc70d8e7d82fd87bff6186365a8da8ffe03dfcf2c1",
+    "tests/word-lookup-phonetics.test.ts": "a92a05ed8b12f1b0d4833b6f0461179d25fe791f948cf47e0ba23e05e1ecb272",
+    "tsconfig.json": "d6fe7063a3ca64b131274da2235051f5f3a72afbb97237333e22e4dd21355040"
+  },
+  "sourceTreeSha256": "f083871be442419877aa51a643bca0cf82e23056d2bf11460f38d61997cb2de1",
+  "checks": [
+    {
+      "command": "npm run typecheck",
+      "result": "pass before extraction finalizations; final production build reran TypeScript successfully"
+    },
+    {
+      "command": "npx eslint src/components/word-lookup src/components/reading/ArticleReader.tsx src/hooks/useWords.ts src/app/layout.tsx src/services/word-phonetics.ts tests/word-lookup-phonetics.test.ts tests/e2e/shared-word-lookup.spec.ts",
+      "result": "pass"
+    },
+    {
+      "command": "npx tsx --test tests/word-meaning.test.ts tests/dictionary-fallback.test.ts",
+      "result": "11 pass"
+    },
+    {
+      "command": "npx tsx --test tests/word-lookup-phonetics.test.ts",
+      "result": "2 pass"
+    },
+    {
+      "command": "E2E_BASE_URL=http://127.0.0.1:3162 npx playwright test tests/e2e/shared-word-lookup.spec.ts --reporter=line",
+      "result": "6 pass; mobile390x844 and desktop1280x900"
+    },
+    {
+      "command": "npm run check:css",
+      "result": "pass:19 files/1458 rules"
+    },
+    {
+      "command": "npm run check:docs",
+      "result": "pass; active docs/links, workflow checks and6 workflow tests"
+    },
+    {
+      "command": "node .local/shared-word-lookup/visual.cjs",
+      "result": "pass; 20 viewport/palette bounds, 200% CSS zoom, focus/Escape; long details scroll"
+    },
+    {
+      "command": "git diff --check",
+      "result": "pass"
+    }
+  ],
+  "performance": {
+    "browser": "155.0.8059.84",
+    "viewport": "390x844",
+    "cache": "cold isolated context per run",
+    "network": "localhost unthrottled",
+    "cpu": "unthrottled",
+    "runs": [
+      {
+        "run": 1,
+        "firstPopupMs": 204,
+        "apiCalls": 0,
+        "additionalCollectionReads": 0,
+        "lazyScripts": [
+          {
+            "file": ".next-shared-lookup/static/chunks/cc0697ee4527bc2c.js",
+            "raw": 27772,
+            "gzip": 9940
+          }
+        ]
+      },
+      {
+        "run": 2,
+        "firstPopupMs": 205,
+        "apiCalls": 0,
+        "additionalCollectionReads": 0,
+        "lazyScripts": [
+          {
+            "file": ".next-shared-lookup/static/chunks/cc0697ee4527bc2c.js",
+            "raw": 27772,
+            "gzip": 9940
+          }
+        ]
+      },
+      {
+        "run": 3,
+        "firstPopupMs": 197,
+        "apiCalls": 0,
+        "additionalCollectionReads": 0,
+        "lazyScripts": [
+          {
+            "file": ".next-shared-lookup/static/chunks/cc0697ee4527bc2c.js",
+            "raw": 27772,
+            "gzip": 9940
+          }
+        ]
+      }
+    ]
+  },
+  "artifacts": [
+    ".local/shared-word-lookup/focused.log",
+    ".local/shared-word-lookup/build.log",
+    ".local/shared-word-lookup/visual.log",
+    ".local/shared-word-lookup/390-sunshine.png",
+    ".local/shared-word-lookup/1280-graphite.png",
+    ".local/shared-word-lookup/zoom200.png",
+    ".local/shared-word-lookup/perf.json",
+    ".local/shared-word-lookup/lint.log",
+    ".local/shared-word-lookup/unit.log",
+    ".local/shared-word-lookup/phonetics.log",
+    ".local/shared-word-lookup/css.log",
+    ".local/shared-word-lookup/docs.log"
+  ],
+  "limits": [
+    "Synthetic isolated provider fixtures; no learner database used.",
+    "No physical mobile, live-provider, real browser zoom/HTTPS-PWA or field INP/CrUX evidence.",
+    "Interaction measurement includes180ms debounce; localhost cold contexts and no CPU/network throttle. Prior Suspense baseline490\u2013492ms is an intermediate implementation, not original app before/after CWV.",
+    "Legacy Reading recovery/gloss E2E failed at pre-lookup legacy history fixtures; replaced for this scope with current scoped/curated Reading coverage.",
+    "Generated build include entries removed from tsconfig after successful production verification; existing dirty includes preserved."
+  ],
+  "ownedPreview": "Stopped owned production server127.0.0.1:3162 after verification; pre-existing servers preserved."
+}

@@ -15,3 +15,11 @@ export async function send(page:Page,text='I am flying to London today.'){
  await page.getByLabel('Your speaking response').fill(text);await page.getByRole('button',{name:'Send response',exact:true}).click();await expect(page.locator('.sp-attempt').last().getByText('May I have your passport?',{exact:true})).toBeVisible();await saved(page);
 }
 export async function finish(page:Page){await page.getByLabel('Your speaking response').fill('End this conversation');await page.getByRole('button',{name:'Send response',exact:true}).click();await expect(page.getByLabel('AI tổng kết buổi học')).toBeVisible();await expect(page.getByText('Điểm nội dung bài: 75/100',{exact:true})).toBeVisible();await saved(page);}
+export async function storedSpeaking(page:Page) {
+ const id=new URL(page.url()).searchParams.get('session');
+ return page.evaluate(async id=>{
+  const db=await new Promise<IDBDatabase>(resolve=>{const r=indexedDB.open('vocabulary-app');r.onsuccess=()=>resolve(r.result)});
+  const rows=await new Promise<{kind:string;key:string;value:import('../../src/lib/speaking-learning').SpeakingSession}[]>(resolve=>{const r=db.transaction('cloudEntities').objectStore('cloudEntities').getAll();r.onsuccess=()=>resolve(r.result)});db.close();
+  return rows.find(r=>r.kind==='local'&&(id?r.key===`roleplay_session_${id}`:r.key.startsWith('roleplay_session_')))!.value;
+ },id);
+}

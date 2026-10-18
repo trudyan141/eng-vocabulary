@@ -1,3 +1,5 @@
+import {assertFixedAssessment} from './assessment-fixed-schema';
+import {validSelectionBank} from './diagnostic-versions';
 import {validShadowPolicy,validShadowAnswer,validShadowCheckpoint,validShadowCue} from '@/lib/shadowing/validation';
 import { EXERCISE_TYPES, LEVELS, type Content, type Exercise, type Item, type CEFRLevel, type RecordBase, type Profile, type StoreMap, type SkillStore, STORES, type SkillsBackup } from './types';
 export const object = (v: unknown): v is Record<string,unknown> => !!v && typeof v==='object' && !Array.isArray(v);
@@ -54,6 +56,8 @@ export function assertStored<K extends SkillStore>(store:K,v:unknown): asserts v
  if(store==='skillCheckpoints')requireValue(text(r.attemptId)&&finite(r.cursor,0,20)&&typeof r.draft==='string'&&r.draft.length<=20000&&finite(r.epoch)&&finite(r.activeMs)&&typeof r.completed==='boolean'&&strings(r.hints,100),'Invalid checkpoint');
  if(store==='skillActivity')requireValue(text(r.attemptId)&&text(r.exerciseId)&&r.type==='completion'&&finite(r.activeMs)&&text(r.timezone),'Invalid activity');
  if(store==='skillGeneration')requireValue(text(r.exerciseId)&&text(r.owner)&&finite(r.epoch)&&finite(r.leaseUntil)&&['running','ready','failed','cancelled'].includes(String(r.state)),'Invalid generation job');
+ if(store==='skillAssessments'&&r.assessmentFormat!==undefined){assertFixedAssessment(v);return;}
+ if(store==='skillAssessments'&&r.selectionBankVersion!==undefined)requireValue(validSelectionBank(r.bankVersion,r.selectionBankVersion),'Invalid assessment selection bank');
  if(store==='skillAssessments')requireValue(['draft','finalized'].includes(String(r.state))&&['device','listening','speaking','results'].includes(String(r.step))&&Array.isArray(r.responses)&&r.responses.length<=20&&r.responses.every(a=>object(a)&&text(a.itemId)&&['gist','detail','connected','context'].includes(String(a.tag))&&level(a.level)&&typeof a.correct==='boolean'&&typeof a.response==='string')&&typeof r.speakingDraft==='string'&&r.speakingDraft.length<=20000,'Invalid assessment');
 }
 export function assertSkillsBackup(v:unknown): asserts v is SkillsBackup {

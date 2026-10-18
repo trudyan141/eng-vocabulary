@@ -1,10 +1,11 @@
+import { WordSilenceDetector } from './word-silence-detector';
 import { SignalMeter, type CaptureProcessing, type RecordingReport } from './capture-quality';
 export const RECORDING_BYTE_LIMIT = 5 * 1024 * 1024;
 export interface RawRecording {
     stop(): Promise<{ audio: Blob | null; report: RecordingReport; warning: string }>;
     cancel(): void;
 }
-interface RecordingOptions { maxDurationMs: number; processing?: CaptureProcessing; onLimit?: () => void }
+interface RecordingOptions { stopAfterSilence?: boolean; onSilence?: () => void; maxDurationMs: number; processing?: CaptureProcessing; onLimit?: () => void }
 const aborted = () => new DOMException('Đã hủy thu âm.', 'AbortError');
 /** This stream owns the local recording; browser ASR may independently use its vendor service. */
 export async function openMicrophoneRecording(signal: AbortSignal, options: RecordingOptions): Promise<RawRecording> {
@@ -21,7 +22,7 @@ export async function openMicrophoneRecording(signal: AbortSignal, options: Reco
         const mimeType = ['audio/webm;codecs=opus', 'audio/mp4', 'audio/webm'].find(type => typeof MediaRecorder.isTypeSupported === 'function' && MediaRecorder.isTypeSupported(type));
         recorder = new MediaRecorder(stream, { ...(mimeType ? { mimeType } : {}), audioBitsPerSecond: 64_000 });
     } catch { release(); throw new Error('Không tạo được bản thu. Chữ đã nhận vẫn được giữ.'); }
-    const chunks: Blob[] = [], meter = new SignalMeter();
+    const chunks: Blob[] = [], meter = new SignalMeter(), endpoint = options.stopAfterSilence ? new WordSilenceDetector() : null;
     const started = performance.now();
     let bytes = 0, limitReached = false, warning = '', settled = false, stopping = false;
     let context: AudioContext | undefined, source: MediaStreamAudioSourceNode | undefined, analyser: AnalyserNode | undefined;
@@ -33,7 +34,7 @@ export async function openMicrophoneRecording(signal: AbortSignal, options: Reco
             source = context.createMediaStreamSource(stream);
             analyser = context.createAnalyser(); analyser.fftSize = 1024; source.connect(analyser);
             const window = new Float32Array(1024);
-            sampleTimer = setInterval(() => { if (context?.state === 'running' && analyser) { analyser.getFloatTimeDomainData(window); meter.add(window); } }, 100);
+            sampleTimer = setInterval(() => { if (context?.state === 'running' && analyser) { analyser.getFloatTimeDomainData(window); meter.add(window); if (endpoint) { let squares = 0; for (const value of window) squares += value * value; if (endpoint.sample(Math.sqrt(squares / window.length), performance.now() - started)) options.onSilence?.(); } } }, 100);
             void context.resume().catch(() => {});
         }
     } catch { try { source?.disconnect(); analyser?.disconnect(); } catch {} void context?.close().catch(() => {}); context = undefined; }

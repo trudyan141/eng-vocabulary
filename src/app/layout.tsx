@@ -10,6 +10,7 @@ import Script from "next/script";
 import WebVitalsReporter from "@/components/WebVitalsReporter";
 import AudioPlaybackStatus from '@/components/ui/AudioPlaybackStatus';
 import CloudProvider from "@/components/cloud/CloudProvider";
+import WordLookup from '@/components/word-lookup/WordLookup';
 import SettingsProvider from "@/components/SettingsProvider";
 
 export const metadata: Metadata = {
@@ -132,6 +133,7 @@ export default function RootLayout({
       <body className="font-sans antialiased min-h-screen bg-background text-foreground">
         <CloudProvider><SettingsProvider>
         <WebVitalsReporter />
+        <WordLookup />
         <Navigation />
         <main id="main-content" className="app-main">
           {children}

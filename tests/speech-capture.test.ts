@@ -83,3 +83,7 @@ test('signal observations distinguish unmeasured/quiet/low/clipped, never langua
     const exported = JSON.stringify(measurementExport({ ...report, transcript: 'must not export', audio: new Blob(['private']), apiKey: 'synthetic-secret' } as CaptureReport));
     assert.doesNotMatch(exported, /must not export|private|apiKey|synthetic-secret|pronunciation|fluency/);
 });
+test('recognition ending without any words is empty, never a final transcript', async () => {
+    const f = fixture(); await f.controller.start(''); f.recognition.onend?.();
+    const result = await f.controller.finish(); assert.equal(result.rawText, ''); assert.equal(result.report?.recognition, 'empty');
+});

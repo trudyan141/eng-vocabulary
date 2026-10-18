@@ -1,0 +1,231 @@
+{
+  "id": "ipa-progress-auto-grade-v2",
+  "status": "implemented-local-ready-for-physical-user-test",
+  "head": "6db5c9a6660f776349bee2aae72751d26f9d8d1f",
+  "branch": "codex/fix-listening-repeated-audio",
+  "scope": [
+    "IPA native silence endpoint opt-in; no redundant ASR",
+    "automatic existing-Gemini audio practice rating after user starts Thu va cham",
+    "shared word/modal/sound progress colors and numeric label",
+    "atomic scoped score/event/outbox persistence and restore; manual save retry"
+  ],
+  "inputs": {
+    "node": "24.14.1",
+    "npm": "11.11.0",
+    "browser": "Chrome155 headless, desktop/mobile viewport emulation",
+    "files": {
+      "src/lib/word-silence-detector.ts": "535ed8d6dd861926818913a8d37045ed4e9ecdc8f60bb42c45a769bb3c15b93f",
+      "src/lib/microphone-recording.ts": "4c67a1c4586f01f1bf2e0bf68738def538a26e86d9e6dd794ff90b1dc30a0a22",
+      "src/hooks/useMicrophoneCapture.ts": "70fb0cfb19b4554c0b7232d7305288055677f2e62e0eee5ae137f5a0ee721eef",
+      "src/lib/learning/audio-feedback.server.ts": "85eb40d7c373192add64c60a0e554586e43a00666a0d08b54e969fb3cda81731",
+      "src/lib/learning/provider.server.ts": "5413e857b9265b49c20df7dfaf877bfe8411248cd606b3356b291a858a197169",
+      "src/lib/ipa-audio-feedback.ts": "98e40c8a64a284c9efb45d1fe3cfb83f13fe51e01e3b70c611c9edb8d47e7589",
+      "src/lib/ipa-progress.ts": "939bef02e9d16b092ba66e66114f322feb518804332cf52713abab826fc70778",
+      "src/hooks/useIPAScores.ts": "1d9c43799c750bad967987df49caff8146be8852927b784f1b762e8ad48cd766",
+      "src/components/speaking/IPAPracticeModal.tsx": "9e87c5b481143691250ffb6b90c764800566b4b9e3606ff4ac844d1b214a33a3",
+      "src/components/speaking/IpaProgress.tsx": "bf799315eb0714a73aebd35eeac34758e1b6902f813883322d7f3995e50e972c",
+      "src/components/speaking/capture-review.css": "622678a8cdc45324d43fa86ede7ea4d9366ccb5fca7b1781f91dae21ec7d53bb",
+      "src/components/speaking/CaptureReview.tsx": "665fd0aae3d9556edfaabefedb41cf89c986cf67c3c83427e2ecdbdaf820deea",
+      "src/components/ui/Popup.tsx": "705b72781a5d2c0c47fc16145f29f167204333361431763c78113dc10fad72dd",
+      "src/components/ui/popup.css": "12e75e28462827c6ba155618d01273f092ee09a98fe1acc71880b2e4d24ec771",
+      "src/hooks/useDialogFocus.ts": "d0350f5f204f9c766845f2788fff79d2b09091364a4773154545bceac845cc1d",
+      "src/app/speaking/ipa-pronounciation/[category]/page.tsx": "e851c102f8aa6cb80dc5c2a134b698198da451e2c9aaba346abc0143b571d470",
+      "src/app/speaking/ipa-pronounciation/[category]/[sound]/page.tsx": "137e960fe0b9e89faaf83344f74c28dffcf14b84d754117fa50374a2ae199cd8",
+      "src/lib/cloud/storage.ts": "51ffba04efc692bd0fb9afbe636f3c2b3d0c741d5f022d15bb817136608e1864",
+      "src/lib/cloud/scope.ts": "e4e5e8c76ecbdb8212a12fbd6b5bd7b7ba232d4221d4da9e2033a8fbcf6f6ca2",
+      "src/lib/cloud/sync.ts": "dd113f3657c201f8c9bc05290d9ab9f930ec4f9670f2a172b1545024084a46b3",
+      "src/lib/cloud/validation.ts": "32ac1712e6e65be061200c45b2bd2cbe2a893ffda04d0f3a3f6d41c7cdd89c2f",
+      "src/lib/cloud/types.ts": "d7b106027dd62d2fa4245bb1dea2d680657959358332ffefbea3445408945426",
+      "src/services/storage.ts": "c1859833491b772be9d15c48f4f9c6774820c77147d740bb92329a384dd3ab6f",
+      "tests/ipa-auto-stop.test.ts": "64868cc3a8cb79214bca588c6f564f918bf3d2f71bdef7339397eb2ff07a436b",
+      "tests/ipa-progress.test.ts": "85f870ff1dfad304f211795201d58b580ffc871267058c30d1f7b0b78b9d8509",
+      "tests/ipa-audio-feedback.test.ts": "d66e4096c0ed8c26417aee5ef96002d0880b722649a66edc2da11c09f67aafb0",
+      "tests/e2e/ipa-audio-feedback.spec.ts": "7db613b62d6b837c7364b7c2ff1a4ae0899338347f4b6f0b97ade74ac17d08a9",
+      "tests/e2e/capture-stages.spec.ts": "05ccb736fa1be373f4c37ea154caf8c646aeacb4eb4723b7b8aa1cf8d6e6aa6e",
+      "tests/e2e/recording-caret.spec.ts": "02a14bd104bee40f425916df3fb7af10cce8878f8d7f0ad6d0680aba925a3c62",
+      "tests/e2e/audio.spec.ts": "f3ed588540a605331f8560a62bffd9b0e6ea924f3d455a4a1f959d8e86a042b6",
+      "tests/e2e/shadowing.spec.ts": "be00e4059f72da871cf48db3b3fa43ccf7141b29098cc825a10fc658758c1db5",
+      "package.json": "47f052b63d083084df9db443c7f5440e4a75dc802946a89d05ab487ec6dea504",
+      "package-lock.json": "31a0e48f79899979612ee55a069caa38e2ec06965d02ca0921c85ebb67f3bb8e",
+      "next.config.ts": "53f563c6952387419e586b758d7c36a26af9683d8f6df6886a21707845998bbd",
+      "playwright.config.ts": "7000274b5ed449a7f83c8c3a00a72ca6d2df376df101d4b05451b2a507c3998f"
+    },
+    "build": {
+      "id": "UMoqryOy2OSi6giYv8Iaw",
+      "mode": "Next16.1.1 webpack production",
+      "dist": ".next-ipa-progress",
+      "log": ".local/ipa-progress-auto/build-final.log",
+      "note": "Concurrent unrelated source/tsconfig changes preserved. Only own generated .next-ipa-progress includes removed after build; scoped source unchanged after build."
+    }
+  },
+  "checks": [
+    {
+      "command": "npx tsx --test tests/ipa-progress.test.ts tests/ipa-auto-stop.test.ts tests/ipa-audio-feedback.test.ts tests/shadowing-provider.test.ts tests/microphone-recording.test.ts tests/speech-capture.test.ts",
+      "result": "pass",
+      "passed": 31,
+      "log": ".local/ipa-progress-auto/unit-accepted.log"
+    },
+    {
+      "command": "npm run typecheck",
+      "result": "pass",
+      "log": ".local/ipa-progress-auto/types-accepted.log"
+    },
+    {
+      "command": "npx eslint changed IPA source, hooks, recorder, pages and tests",
+      "result": "pass",
+      "logs": [
+        ".local/ipa-progress-auto/lint.log",
+        ".local/ipa-progress-auto/lint-handoff.log",
+        ".local/ipa-progress-auto/lint-fixtures.log",
+        ".local/ipa-progress-auto/lint-last.log"
+      ]
+    },
+    {
+      "command": "npm run check:css",
+      "result": "pass",
+      "rules": 1401,
+      "declarations": 5299,
+      "log": ".local/ipa-progress-auto/css.log"
+    },
+    {
+      "command": "NEXT_DIST_DIR=.next-ipa-progress npm run build -- --webpack",
+      "result": "pass",
+      "log": ".local/ipa-progress-auto/build-final.log"
+    },
+    {
+      "command": "E2E_BASE_URL=http://127.0.0.1:3145 npx playwright test tests/e2e/ipa-audio-feedback.spec.ts",
+      "result": "pass",
+      "passed": 12,
+      "log": ".local/ipa-progress-auto/e2e-final.log",
+      "fixture": "Synthetic mic/MediaRecorder/AudioContext pulse; voice samples explicitly observed, real analyser timer/recorder controller/transaction/UI; selected Gemini response mocked; account session mocked and cloud offline for real outbox inspection."
+    },
+    {
+      "command": "E2E_BASE_URL=http://127.0.0.1:3145 npx playwright test tests/e2e/ipa-audio-feedback.spec.ts --grep \"short IPA word\"",
+      "result": "pass",
+      "passed": 2,
+      "log": ".local/ipa-progress-auto/e2e-sound.log",
+      "coverage": "Added sound-card average assertion after account word/reload/reopen."
+    },
+    {
+      "command": "E2E_BASE_URL=http://127.0.0.1:3145 npx playwright test tests/e2e/capture-stages.spec.ts tests/e2e/recording-caret.spec.ts tests/e2e/audio.spec.ts tests/e2e/shadowing.spec.ts",
+      "result": "partial",
+      "passed": 48,
+      "failed": 4,
+      "log": ".local/ipa-progress-auto/e2e-regression.log",
+      "failures": "recording-caret training and diagnostic, both projects, old expectation to autosave/restore on blur. Dirty concurrent Skills/Diagnostic source now says only save on submit; their text/caret/manual correction assertions pass before obsolete save assertion. Not changed in this task and no full-suite pass claim."
+    },
+    {
+      "command": "npm run check:docs",
+      "result": "pass",
+      "log": ".local/ipa-progress-auto/docs-final.log"
+    }
+  ],
+  "regressions": {
+    "redLogs": [
+      ".local/ipa-progress-auto/red.log",
+      ".local/ipa-progress-auto/storage-red.log",
+      ".local/ipa-progress-auto/empty-red.log"
+    ],
+    "resolved": [
+      "v1 qualitative feedback not connected to progress",
+      "raw-text100 mistaken for pronunciation score in new attempts",
+      "no auto stop for short words",
+      "open-mic/technical UI distracts main flow",
+      "separate saves could mismatch progress/event",
+      "late/insufficient results cannot overwrite newer/valid ratings"
+    ],
+    "fixtureCorrections": [
+      "voice pulse waited on total samples instead of actual voiced frames; fixed to wait voiceSamples>=3",
+      "Node navigator.onLine must be supplied for mocked sync test; offline behavior was correct"
+    ]
+  },
+  "visualAcceptance": {
+    "widths": [
+      320,
+      390,
+      430,
+      768,
+      1280
+    ],
+    "themes": [
+      "sunshine",
+      "sakura",
+      "mint",
+      "night"
+    ],
+    "zoom": [
+      1,
+      2
+    ],
+    "states": [
+      "empty/key missing",
+      "preparing without inserted status line",
+      "recording",
+      "automatic finalization/assessment",
+      "score red orange green",
+      "insufficient",
+      "quota retry",
+      "saving",
+      "failed save and retry",
+      "restore",
+      "empty audio retry without provider call",
+      "long feedback",
+      "nested recording review"
+    ],
+    "inspected": [
+      ".local/ipa-progress-auto/result-mobile.png",
+      ".local/ipa-progress-auto/word-progress-desktop.png",
+      ".local/ipa-progress-auto/long-mobile.png"
+    ],
+    "artifacts": [
+      ".local/ipa-progress-auto/result-mobile.png",
+      ".local/ipa-progress-auto/result-desktop.png",
+      ".local/ipa-progress-auto/word-progress-mobile.png",
+      ".local/ipa-progress-auto/word-progress-desktop.png",
+      ".local/ipa-progress-auto/long-mobile.png",
+      ".local/ipa-progress-auto/long-desktop.png",
+      ".local/ipa-progress-auto/sound-progress-mobile.png",
+      ".local/ipa-progress-auto/sound-progress-desktop.png"
+    ],
+    "note": "Long/word-progress capture is last loop width1280 even in mobile-touch project; initial result-mobile screenshot is390px. All width/zoom combinations checked geometry in test."
+  },
+  "persistence": {
+    "key": "local/ipa-pronunciation-scores",
+    "rubric": "ipa-audio-2",
+    "source": "gemini-audio",
+    "atomic": [
+      "word result",
+      "average of actually AI-scored words for sound",
+      "study event",
+      "map and event sync outbox"
+    ],
+    "tested": [
+      "same account reload",
+      "guest isolation",
+      "frozen/changed owner",
+      "same attempt replay",
+      "concurrent different words",
+      "late older score",
+      "legacy text score retention",
+      "outbox quota transaction rollback",
+      "save retry without recording/provider repeat",
+      "mock sync acknowledgement clears2mutations"
+    ],
+    "notClaimed": "Live Supabase/second-device sync or provider score accuracy."
+  },
+  "preview": {
+    "url": "http://127.0.0.1:3145/speaking/ipa-pronounciation/monophthongs/i-sit",
+    "leftRunning": true,
+    "log": ".local/ipa-progress-auto/preview-final.log"
+  },
+  "limits": [
+    "Practice percentage is a model estimate, not scientific accuracy/probability or calibrated phoneme score.",
+    "Insufficient is null, not0; no update to prior valid progress. Legacy text matches labelled and preserved.",
+    "Native RMS endpoint is a heuristic; noise/quiet voice/suspended analyser may require manual Stop or10sec hard cap.",
+    "No actual learner mic/audio/key/model or live cloud request used by agent; physical iPhone/Android/codec/accuracy remain user test.",
+    "No new model/runtime/WASM AI/dependency, no automatic provider/model paid fallback. Key quota/billing state not detectable.",
+    "No raw audio/base64/key in score/event/outbox. Existing provider request retry/schema fallback policy unchanged.",
+    "No migration/reset, no commit/push/deploy/merge/delegation; unrelated dirty work preserved."
+  ],
+  "supersedes": "evidence.json is historical qualitative v1; this file describes current auto-scoring progress v2."
+}

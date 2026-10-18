@@ -1,6 +1,6 @@
 import {closestDictationGrade} from '@/lib/dictation/grading';
 import type {Item,Answer} from './types';
-export const normalizeAnswer=(s:string)=>s.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}\s']/gu,' ').replace(/[’']/g,'').replace(/\s+/g,' ').trim();
+export const normalizeAnswer=(s:string)=>s.normalize('NFKC').toLowerCase().replace(/[’']/g,'').replace(/[^\p{L}\p{N}\s]/gu,' ').replace(/\s+/g,' ').trim();
 export function matchingWords(response:string,words:string[]){const tokens=normalizeAnswer(response).split(' ');return words.filter(w=>{const target=normalizeAnswer(w).split(' ');return tokens.some((_,i)=>target.every((p,n)=>[p,p+'s',p+'es',p.endsWith('e')?p+'d':p+'ed',p.endsWith('e')?p.slice(0,-1)+'ing':p+'ing'].includes(tokens[i+n]||'')))})}
 export function gradeLocal(item:Item,response:string,choice:number|null,assisted=false,activeMs=0,listening=false):Answer {
  if(item.kind==='choice'?(choice===null||!Number.isInteger(choice)||choice<0||choice>=item.options.length):!normalizeAnswer(response))throw new Error('Mình thử trả lời trước khi kiểm tra nhé.');

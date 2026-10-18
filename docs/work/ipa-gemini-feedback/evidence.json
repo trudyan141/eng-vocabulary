@@ -1,0 +1,161 @@
+{
+  "id": "ipa-gemini-audio-feedback",
+  "status": "implemented-local-ready-for-user-test",
+  "head": "6db5c9a6660f776349bee2aae72751d26f9d8d1f",
+  "branch": "codex/fix-listening-repeated-audio",
+  "authorization": "User asks to send IPA recording to existing Gemini for evaluation; explicit in-app opt-in per request. No new models or paid fallback.",
+  "runtime": {
+    "node": "24.14.1",
+    "npm": "11.11.0",
+    "browser": "Chrome155.0.8059.84 headless mobile/desktop viewport emulation"
+  },
+  "build": {
+    "id": "J-ERNC_4Azu64WNonl8XV",
+    "mode": "Next16.1.1 webpack production",
+    "dist": ".next-ipa-feedback",
+    "log": ".local/ipa-gemini-feedback/build.log",
+    "note": "Unrelated assessment/cloud work changed concurrently; no claim this build matches their later edits. Scoped IPA/shared-audio code unchanged after build. Only own generated includes removed from tsconfig afterward."
+  },
+  "inputs": {
+    "src/app/api/speaking/ipa/assess/route.ts": "bb3d6422af8e6e9883152cd9e5666c91aaf57120d09e630d61a586e7c9e08be5",
+    "src/app/api/shadowing/assess/route.ts": "89c4760415372cb6fd0626aa64753d6a9901d1cb5ef9c9c1af084d449666e0da",
+    "src/lib/learning/audio-feedback.server.ts": "5bc5ffe5a06fde9ef89d04203435509a51189d7f7830c4b7cd311b45004f9911",
+    "src/lib/learning/provider.server.ts": "5413e857b9265b49c20df7dfaf877bfe8411248cd606b3356b291a858a197169",
+    "src/lib/learning/client.ts": "cdd0e1d7455a4e651b12c42915070d6aff3c69b4d3cebcc1c66bed4658f1e1a2",
+    "src/lib/ipa-audio-feedback.ts": "3afe64ecaf6f46fcabaa46ac16984bbdb91e859221514145d3b489e4128c7297",
+    "src/lib/speech-capture.ts": "f0e4616b2b439fdd71ed0b45cb52445318795467b990f2b1db2e616360693c16",
+    "src/lib/capture-quality.ts": "ace88e974eec34668aa7184aa52655a61d3b50da196879a1ff2cc7ce4262b119",
+    "src/lib/ipa-word-match.ts": "8cf92d499dee4c6c5172577aae59ecd084458c39ba961f95056a33dfe46597ca",
+    "src/hooks/useMicrophoneCapture.ts": "638aab61122b952123ed0d057e109238a99f9e58434a39dac942a0e85f933f73",
+    "src/components/speaking/IPAPracticeModal.tsx": "0fea96196342780e0dcb689170e854719cc3502da4a4ddd4d21a4b9a268b64a2",
+    "src/components/speaking/CaptureReview.tsx": "665fd0aae3d9556edfaabefedb41cf89c986cf67c3c83427e2ecdbdaf820deea",
+    "src/components/speaking/capture-review.css": "fbc6e528a7de73f6c612d16c453a285d7151c8ad2512fd90957537e977cd4fff",
+    "src/components/ui/Popup.tsx": "705b72781a5d2c0c47fc16145f29f167204333361431763c78113dc10fad72dd",
+    "src/components/ui/Switch.tsx": "95b690081f8204fa6dce2ae0ee9429d130a78a8232ddd674a62cfd22d6eff882",
+    "src/hooks/useDialogFocus.ts": "d0350f5f204f9c766845f2788fff79d2b09091364a4773154545bceac845cc1d",
+    "tests/ipa-audio-feedback.test.ts": "dceb643e9bb0568372b617756f9cedb7fa171eee23075ae9b4233d37ba3685f6",
+    "tests/speech-capture.test.ts": "476a331248f568c9ff9ea46617bf2b546797a08966da6bdb7517e485c6cb06a4",
+    "tests/e2e/ipa-audio-feedback.spec.ts": "4860a7bd68b0ee33cfb11e54d914e35b481faa84c633c51cc248331e27272a95",
+    "tests/e2e/capture-stages.spec.ts": "56d12e4a835821bc3aced1119df34ad00fc744145a6c89736f5c970f6690e51b",
+    "tests/e2e/shadowing.spec.ts": "be00e4059f72da871cf48db3b3fa43ccf7141b29098cc825a10fc658758c1db5",
+    "tests/shadowing-provider.test.ts": "931eae5b60a071cd8972c29799501d85062d33b16fa68bd4d30515d1df6e384f",
+    "package.json": "47f052b63d083084df9db443c7f5440e4a75dc802946a89d05ab487ec6dea504",
+    "package-lock.json": "31a0e48f79899979612ee55a069caa38e2ec06965d02ca0921c85ebb67f3bb8e",
+    "next.config.ts": "53f563c6952387419e586b758d7c36a26af9683d8f6df6886a21707845998bbd",
+    "playwright.config.ts": "7000274b5ed449a7f83c8c3a00a72ca6d2df376df101d4b05451b2a507c3998f"
+  },
+  "checks": [
+    {
+      "command": "npx tsx --test tests/ipa-audio-feedback.test.ts tests/shadowing-provider.test.ts tests/speech-capture.test.ts tests/microphone-recording.test.ts tests/ipa-word-match.test.ts tests/speaking-audio-assessment.test.ts",
+      "result": "pass",
+      "passed": 24,
+      "log": ".local/ipa-gemini-feedback/unit-final.log"
+    },
+    {
+      "command": "npm run typecheck",
+      "result": "pass",
+      "log": ".local/ipa-gemini-feedback/types-final.log"
+    },
+    {
+      "command": "npx eslint changed IPA/shared-audio source and tests",
+      "result": "pass",
+      "logs": [
+        ".local/ipa-gemini-feedback/lint.log",
+        ".local/ipa-gemini-feedback/lint-final.log",
+        ".local/ipa-gemini-feedback/lint-fixture-final.log"
+      ]
+    },
+    {
+      "command": "npm run check:css",
+      "result": "pass",
+      "rules": 1394,
+      "declarations": 5276,
+      "log": ".local/ipa-gemini-feedback/css.log"
+    },
+    {
+      "command": "NEXT_DIST_DIR=.next-ipa-feedback npm run build -- --webpack",
+      "result": "pass",
+      "log": ".local/ipa-gemini-feedback/build.log"
+    },
+    {
+      "command": "E2E_BASE_URL=http://127.0.0.1:3143 npx playwright test tests/e2e/ipa-audio-feedback.spec.ts tests/e2e/capture-stages.spec.ts tests/e2e/shadowing.spec.ts",
+      "result": "partial-initial-fixture-errors",
+      "passed": 48,
+      "failed": 2,
+      "log": ".local/ipa-gemini-feedback/e2e.log",
+      "detail": "44 existing capture/Shadow regression cases pass. Initial IPA quota tests used ambiguous alert locator and asserted text inside a region cleared on cancel. Those fixture assertions corrected; final IPA run below replaces their result."
+    },
+    {
+      "command": "E2E_BASE_URL=http://127.0.0.1:3143 npx playwright test tests/e2e/ipa-audio-feedback.spec.ts",
+      "result": "pass",
+      "passed": 8,
+      "log": ".local/ipa-gemini-feedback/e2e-ipa-final.log",
+      "coverage": [
+        "no ASR/empty text still uploads audio",
+        "no upload before consent",
+        "selected model/key",
+        "missing key",
+        "quota/manual retry on same blob",
+        "insufficient feedback",
+        "pending/double request guard",
+        "cancel/hidden/late response",
+        "new take clears old feedback",
+        "320/390/430/768/1280 four themes zoom200 long content"
+      ]
+    },
+    {
+      "command": "npm run check:docs",
+      "result": "pass",
+      "log": ".local/ipa-gemini-feedback/docs-final.log"
+    }
+  ],
+  "regressionRed": {
+    "log": ".local/ipa-gemini-feedback/red.log",
+    "failures": [
+      "ASR onend without words falsely final",
+      "IPA endpoint absent"
+    ]
+  },
+  "visualReview": {
+    "screenshots": [
+      ".local/ipa-gemini-feedback/result-mobile.png",
+      ".local/ipa-gemini-feedback/result-desktop.png",
+      ".local/ipa-gemini-feedback/consent-zoom-mobile.png",
+      ".local/ipa-gemini-feedback/consent-zoom-desktop.png",
+      ".local/ipa-gemini-feedback/long-result-mobile.png",
+      ".local/ipa-gemini-feedback/long-result-desktop.png"
+    ],
+    "inspected": [
+      "result-mobile",
+      "result-desktop",
+      "long-result-mobile"
+    ],
+    "fixture": "Synthetic recorder bytes and mocked Gemini responses, isolated browser contexts/settings key. No live learner audio/provider requests."
+  },
+  "preview": {
+    "url": "http://127.0.0.1:3143/speaking/ipa-pronounciation/monophthongs/i-sit",
+    "leftRunning": true,
+    "log": ".local/ipa-gemini-feedback/preview.log"
+  },
+  "limits": [
+    "Gemini qualitative guidance is not calibrated phoneme scoring; pronunciation/fluency/prosody stay null.",
+    "No physical mic/mobile/codec or live Gemini validation; no private learner content or real key used by agent.",
+    "Low measured level does not gate explicit Gemini feedback; Gemini may respond insufficient.",
+    "Audio/feedback transient in IPA; no schema/migration or semantic change to old text scores.",
+    "The app cannot verify free-tier/billing state of an API key. Selected model/key/quota only, no automatic paid fallback or automatic post-record upload.",
+    "Existing provider transport retry/schema fallback policy reused; no model switch.",
+    "Preserved unrelated dirty assessment/cloud/listening work; no commit/push/deploy/reset/delegation."
+  ],
+  "sources": [
+    "https://ai.google.dev/gemini-api/docs/audio"
+  ],
+  "logSha256": {
+    ".local/ipa-gemini-feedback/unit-final.log": "d001c2093cce9692bd5df1515137c19cc089675a36f16ffbd2953e2f456eabde",
+    ".local/ipa-gemini-feedback/types-final.log": "571845314a098627e7779470f4e1fcc65033506a82e9999ece180f71763d5e27",
+    ".local/ipa-gemini-feedback/css.log": "ecf1c3de5ff763d025b53b8961110c0b092a253b797999e8d85a7ab9346ee2c3",
+    ".local/ipa-gemini-feedback/build.log": "609c19aae1fbbb50845e4d58d68040f2131888b9ce328082d87fa010a12c3548",
+    ".local/ipa-gemini-feedback/e2e.log": "d38fcb71eae0fb225cfb057444f9c1301fb6db6864a479ea36a2f11619c74a96",
+    ".local/ipa-gemini-feedback/e2e-ipa-final.log": "254063aa86ec7292a85a0834d10e060a5e329325c1733e7fc1e61b36bf1c91b9",
+    ".local/ipa-gemini-feedback/docs-final.log": "8826c256310b16b2b70c1922bb8ca993a88e590ce4f89f1f7862b8b4ac374856"
+  }
+}

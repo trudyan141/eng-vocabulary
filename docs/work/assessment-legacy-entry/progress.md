@@ -1,0 +1,7 @@
+# Assessment · bài cũ và căn trái lựa chọn
+
+- Yêu cầu18/10/2026: link assessmentId cũ vẫn khó ngay đầu, A–D căn giữa. Repo/branch/HEAD `codex/fix-listening-repeated-audio` /`6db5c9a6660f776349bee2aae72751d26f9d8d1f`; giữ toàn bộ dirty/concurrent work, không reset dữ liệu hoặc auto-regrade bài cũ.
+- Nguyên nhân: legacy deep link dispatch đúng phiên adaptive đã lưu, còn FixedIntro gọi latestDraft chung nên mặc định tiếp tục bài adaptive cũ. Legacy render native button không dùng owning lesson-option-choice nên mất căn trái/style chung.
+- Đã sửa: entry chỉ tìm latestFixedDraft; banner bài cũ có nút tạo bộ mới A1 giữ replacementExerciseId và giữ nguyên attempt cũ; legacy MCQ reuse ChoiceOptions (không dịch), shared CSS justify-content:flex-start và row không chừa icon trống nếu tắt dịch. Không đổi thứ tự/key/độ khó của bộ mới hoặc dữ liệu cũ.
+- Đã hoàn tất:2regression fail trên build cũ rồi green;10browser legacy-entry/choices/shared translations và6fixed browser đều đạt, gồm cả288câu trên12form cho mobile/desktop.10units, production build/CSS/typecheck/lint/docs/diff đạt. [Evidence/hashes](evidence.json). Logs/ảnh `.local/assessment-legacy-entry/`.
+- Bàn giao: tải lại link cũ và bấm Bắt đầu bộ đề mới từ A1; intro cũng chỉ tiếp tục fixed draft mới. Đã xem ảnh căn trái/banner, test320…1280/4theme/zoom200. Server3162 do mình tạo đã dừng, localhost3000 giữ nguyên. Không reset/regrade/private learner content/live-provider claim.

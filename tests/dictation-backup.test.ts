@@ -31,3 +31,11 @@ test('old backup manual marks stored only in history survive a fresh import',asy
  learningStorage.setItem('dictation_sessions_old-manual',JSON.stringify(legacy));learningStorage.setItem('dictation_history',JSON.stringify([{id:legacy.id,videoId:legacy.videoId,title:legacy.title,url:legacy.url,level:legacy.level,duration:1,totalSegments:1,completedSegments:0,progress:100,createdAt:legacy.createdAt}]));
  const backup=await exportData();learningStorage.clear();await flushLearningStorage();assert.equal((await importData(backup)).success,true);assert.equal(loadDictation(legacy.id)?.manualComplete,true);assert.equal(loadDictation(legacy.id)?.progress,0);assert.equal(loadDictation(legacy.id)?.completedSegments.length,0);
 });
+
+test('listening automation is off for legacy settings and explicit switches survive backup roundtrip',async()=>{
+ const legacy=await getSettings();assert.equal(legacy.dictationAutoNext,false);assert.equal(legacy.listeningAutoPlay,false);
+ await saveSettings({...legacy,dictationAutoNext:true,listeningAutoPlay:true});const backup=await exportData();
+ await saveSettings({...legacy,dictationAutoNext:false,listeningAutoPlay:false});assert.equal((await importData(backup)).success,true);
+ assert.equal((await getSettings()).dictationAutoNext,true);assert.equal((await getSettings()).listeningAutoPlay,true);
+ const invalid=JSON.parse(backup);invalid.settings.listeningAutoPlay='true';assert.equal((await importData(JSON.stringify(invalid))).success,false);assert.equal((await getSettings()).listeningAutoPlay,true);
+});

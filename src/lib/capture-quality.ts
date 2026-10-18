@@ -40,7 +40,7 @@ export interface RecordingReport {
     limitReached: boolean;
 }
 export interface CaptureReport extends RecordingReport {
-    recognition: 'final' | 'interim' | 'timeout' | 'interrupted' | 'unavailable';
+    recognition: 'final' | 'interim' | 'timeout' | 'interrupted' | 'empty' | 'unavailable';
     readyMs: number;
     finalizeMs: number;
     prefixRevised: boolean;

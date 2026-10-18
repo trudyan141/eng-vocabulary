@@ -1,10 +1,9 @@
 'use client';
-import {newWordId} from '@/lib/cloud/word-identity';
-import {useSettings} from '@/hooks/useSettings';
 
 import {loadPractice,savePractice,type PracticeDraft} from '@/lib/cloud/practice';
 import { useState, useEffect, useRef, useCallback, useMemo }  from 'react';
 import Image from 'next/image';
+import { openWordLookup } from '@/components/word-lookup/events';
 import { toast } from 'sonner';
 import type { ReactNode } from 'react';
 import Popup from '@/components/ui/Popup';
@@ -17,19 +16,14 @@ import { clozeTerms } from '@/lib/reading/progress';
 import { useParagraphTranslation } from '@/hooks/useParagraphTranslation';
 import WordItem from './article/WordItem';
 import { Loader2, PlayCircle, PauseCircle } from 'lucide-react';
-import { getSettings, getWordByText } from '@/services/storage';
+import { getSettings } from '@/services/storage';
 import { speakSentence, isAudioCancellation, stopCurrentAudio, setTTSVolume, pauseCurrentAudio, resumeCurrentAudio } from '@/services/tts';
 import { AppSettings } from '@/types';
-import { lookupWord, extractPhonetics, extractExamplesFromEntry } from '@/services/dictionary';
-import { translateToVietnamese, translateWordToVietnamese, translateBatch } from '@/services/translation';
-import { useWords } from '@/hooks/useWords';
-import type { DictionaryEntry, ExampleSentence, SavedWord } from '@/types';
-import { getVietnamesePronunciation, getCachedPronunciation, cachePronunciation } from '@/services/pronunciation';
+import type { SavedWord } from '@/types';
 import type { ReadingMode, VoicePair, ConversationLine } from '@/types/reading';
 
 // Subcomponents
 import ReaderControls from './article/ReaderControls';
-import WordTooltip from './article/WordTooltip';
 import VocabularyList from './article/VocabularyList';
 import ArticleImage from './article/ArticleImage';
 import ArticleHeader from './article/ArticleHeader';
@@ -112,19 +106,16 @@ export default function ArticleReader({
   useEffect(()=>{onPlaybackChange?.({speaking:isSpeaking,paused:isPaused})},[isSpeaking,isPaused,onPlaybackChange]);
   const [currentParagraph, setCurrentParagraph] = useState<number>(-1); // This is TTS index
   const [currentDisplayIndex, setCurrentDisplayIndex] = useState<number>(-1); // This is display index for highlighting
-  const {settings:translationSettings}=useSettings();
   const [ttsSettings, setTtsSettings] = useState<AppSettings['tts'] | null>(null);
-  const [geminiApiKey, setGeminiApiKey] = useState<string>('');
   
   // Exercise Mode State
   const [exerciseMode, setExerciseMode] = useState(false);
   const [hiddenIndices, setHiddenIndices] = useState<Set<string>>(new Set()); // "paragraphIdx-wordIdx"
   const [userInputs, setUserInputs] = useState<Map<string, string>>(new Map());
   const [showResults, setShowResults] = useState(false);
-  const pendingPractice=useRef<PracticeDraft|null>(null);const [draftReady,setDraftReady]=useState(!studyId);const [draftError,setDraftError]=useState('');
+  const [draftReady,setDraftReady]=useState(!studyId);const [draftError,setDraftError]=useState('');
   useEffect(()=>{if(!studyId)return;let active=true;void loadPractice(`cloze:${studyId}`).then(row=>{if(!active)return;const data=row?.data as {hidden?:string[];answers?:[string,string][];results?:boolean;mode?:boolean}|undefined;if(data){setHiddenIndices(new Set(data.hidden));setUserInputs(new Map(data.answers));setShowResults(Boolean(data.results));setExerciseMode(Boolean(data.mode))}setDraftReady(true)}).catch(()=>setDraftError('Chưa mở được nháp điền từ.'));return()=>{active=false}},[studyId]);
-  useEffect(()=>{if(!studyId||!draftReady)return;const draft:PracticeDraft={id:`cloze:${studyId}`,feature:'reading-news',href:link?`/reading/today-news?article=${encodeURIComponent(link)}`:'/reading/today-news',title,updatedAt:Date.now(),data:{hidden:[...hiddenIndices],answers:[...userInputs],results:showResults,mode:exerciseMode}};pendingPractice.current=draft;const timer=setTimeout(()=>{void savePractice(draft).then(()=>{if(pendingPractice.current===draft)pendingPractice.current=null;setDraftError('')}).catch(error=>setDraftError(error instanceof Error?error.message:'Chưa lưu được nháp điền từ. Giữ trang và thử lại.'))},500);return()=>clearTimeout(timer)},[studyId,draftReady,hiddenIndices,userInputs,showResults,exerciseMode,link,title]);
-  useEffect(()=>()=>{if(pendingPractice.current)void savePractice(pendingPractice.current).catch(()=>window.dispatchEvent(new Event('cloud-storage-error')))},[]);
+
 
 
   // Generate hidden words for exercise mode
@@ -196,7 +187,14 @@ export default function ArticleReader({
     });
   };
 
-  const checkAnswers = () => {
+  const checkAnswers = async () => {
+    if (!draftReady) return;
+    setDraftError('');
+    if (studyId) {
+      const submitted:PracticeDraft={id:`cloze:${studyId}`,feature:'reading-news',href:link?`/reading/today-news?article=${encodeURIComponent(link)}`:'/reading/today-news',title,updatedAt:Date.now(),data:{hidden:[...hiddenIndices],answers:[...userInputs],results:true,mode:exerciseMode}};
+      try { await savePractice(submitted); }
+      catch { setDraftError('Chưa lưu được bài điền từ. Giữ câu trả lời và bấm kiểm tra lại.'); return; }
+    }
     setShowResults(true);
   };
 
@@ -231,39 +229,12 @@ export default function ArticleReader({
   // Refs for paragraph elements to enable auto-scroll
   const paragraphRefs = useRef<(HTMLDivElement | null)[]>([]);
   
-  // Word lookup tooltip state
-  const [selectedWord, setSelectedWord] = useState<string | null>(null);
-  const [tooltipPosition, setTooltipPosition] = useState<{x: number; y: number; placement?: 'top' | 'bottom'} | null>(null);
-  const [wordData, setWordData] = useState<DictionaryEntry | null>(null);
-  const [loadingWord, setLoadingWord] = useState(false);
-  const [wordLookupError, setWordLookupError] = useState<string | null>(null);
-  const [wordMeaning, setWordMeaning] = useState<string | null>(null);
-  const [loadingMeaning, setLoadingMeaning] = useState(false);
-  const [meaningError, setMeaningError] = useState(false);
-  const [showWordTooltip, setShowWordTooltip] = useState(false);
-  const [vietnamesePron, setVietnamesePron] = useState<{vietnamesePronunciation?: string; stressNote?: string} | null>(null);
-  
-  // Extended word data
-  const [definitionTranslations, setDefinitionTranslations] = useState<Map<string, string>>(new Map());
-  const [translatedExamples, setTranslatedExamples] = useState<ExampleSentence[]>([]);
-  const [isSaved, setIsSaved] = useState(false);
-  const [saving, setSaving] = useState(false);
-  
-  const { addWord, refresh:refreshWords } = useWords();
-  const wordLookupRun = useRef(0);
-  const wordLookupAbort = useRef<AbortController | null>(null);
-  useEffect(() => () => {
-    wordLookupRun.current++;
-    wordLookupAbort.current?.abort();
-  }, [content]);
-
   // Load TTS settings and volume
   useEffect(() => {
     const loadTtsSettings = async () => {
       try {
         const settings = await getSettings();
         setTtsSettings(settings.tts);
-        setGeminiApiKey(settings.geminiApiKey || '');
         
         // Load volume from localStorage
         const savedVolume = localStorage.getItem('tts_volume');
@@ -467,36 +438,13 @@ export default function ArticleReader({
         showTooltipAt(text, rect);
       }
     } else {
-      closeTooltip();
+      // Other selections retain native browser behavior.
     }
   };
 
   const showTooltipAt = (text: string, rect: DOMRect, blockIndex?:number) => {
-     onReadingHelp?.('word-lookup',blockIndex,text);
-     wordLookupRun.current++;
-     wordLookupAbort.current?.abort();
-     setSelectedWord(text);
-     setVietnamesePron(null);
-     setDefinitionTranslations(new Map());
-     setTranslatedExamples([]);
-     setIsSaved(false);
-     setLoadingWord(false);
-     setWordLookupError(null);
-     setWordMeaning(null);
-     setLoadingMeaning(false);
-     setMeaningError(false);
-     setLoadingQuick(false);
-     const spaceAbove = rect.top;
-     const placeBelow = spaceAbove < 320;
-     
-     setTooltipPosition({
-       x: rect.left + (rect.width / 2),
-       y: placeBelow ? rect.bottom + 10 : rect.top - 10,
-       placement: placeBelow ? 'bottom' : 'top'
-     });
-     setShowWordTooltip(false); // Reset to Quick mode
-     setWordData(null);
-     setQuickTranslation(null);
+    onReadingHelp?.('word-lookup', blockIndex, text);
+    openWordLookup(text, rect, onSaveReadingWord);
   };
 
   // Handler for Vocabulary List clicks
@@ -506,143 +454,8 @@ export default function ArticleReader({
     showTooltipAt(word, rect);
   };
   
-  // Quick meaning lookup
-  const [quickTranslation, setQuickTranslation] = useState<string | null>(null);
-  const [loadingQuick, setLoadingQuick] = useState(false);
-
-  const handleQuickLookup = async () => {
-    if (!selectedWord) return;
-    setLoadingQuick(true);
-    setQuickTranslation(null);
-    try {
-      const translation = await translateToVietnamese(selectedWord, undefined, translationSettings);
-      setQuickTranslation(translation || 'No translation found');
-    } catch {
-      setQuickTranslation('Failed to translate');
-    } finally {
-      setLoadingQuick(false);
-    }
-  };
-
-  const loadWordMeaning = async (word: string, run: number, signal: AbortSignal) => {
-    const current = () => run === wordLookupRun.current && !signal.aborted;
-    setLoadingMeaning(true);
-    setMeaningError(false);
-    try {
-      const meaning = await translateWordToVietnamese(word, signal, translationSettings);
-      if (current()) setWordMeaning(meaning);
-    } catch { if (current()) setMeaningError(true); }
-    finally { if (current()) setLoadingMeaning(false); }
-  };
-
-  // Core dictionary data is usable immediately; optional enrichment never gates it.
-  const handleWordLookup = async () => {
-    if (!selectedWord) return;
-    wordLookupAbort.current?.abort();
-    const controller = new AbortController();
-    wordLookupAbort.current = controller;
-    const run = ++wordLookupRun.current;
-    const current = () => run === wordLookupRun.current && !controller.signal.aborted;
-    setLoadingWord(true);
-    setWordLookupError(null);
-    setShowWordTooltip(true);
-
-    try {
-      const savedWord = await getWordByText(selectedWord);
-      if (!current()) return;
-      if (savedWord?.vietnameseMeaning?.trim()) {
-        setWordMeaning(savedWord.vietnameseMeaning);
-      } else {
-        void loadWordMeaning(selectedWord, run, controller.signal);
-      }
-      if (savedWord) {
-        const syntheticPhonetics = [];
-        if (savedWord.ukIpa) syntheticPhonetics.push({ text: savedWord.ukIpa, audio: savedWord.ukAudioUrl });
-        if (savedWord.usIpa) syntheticPhonetics.push({ text: savedWord.usIpa, audio: savedWord.usAudioUrl });
-        setWordData({ word: savedWord.word, phonetics: syntheticPhonetics,
-          meanings: savedWord.meanings, license: savedWord.license, sourceUrls: savedWord.sourceUrls });
-        setVietnamesePron({ vietnamesePronunciation: savedWord.vietnamesePronunciation, stressNote: savedWord.stressNote });
-        setIsSaved(true);
-        setTranslatedExamples(savedWord.examples || []);
-        return;
-      }
-
-      const result = await lookupWord(selectedWord, controller.signal);
-      if (!current()) return;
-      if (!result.success || !result.data) {
-        setWordLookupError(result.error || 'Chưa tải được dữ liệu từ điển. Hãy thử lại.');
-        return;
-      }
-      const entry = result.data;
-      setWordData(entry);
-      setLoadingWord(false);
-      const examples = extractExamplesFromEntry(entry).slice(0, 3);
-      setTranslatedExamples(examples.map((text, idx) => ({ id: `ex-${idx}`, text, category: 'dictionary' })));
-
-      const loadPronunciation = async () => {
-        const cached = getCachedPronunciation(selectedWord);
-        if (cached) { if (current()) setVietnamesePron(cached); return; }
-        if (!geminiApiKey) return;
-        const phonetics = extractPhonetics(entry);
-        const pronunciation = await getVietnamesePronunciation(selectedWord, phonetics.ukIpa || phonetics.usIpa, geminiApiKey);
-        if (pronunciation && current()) {
-          setVietnamesePron(pronunciation);
-          cachePronunciation(selectedWord, pronunciation);
-        }
-      };
-      const definitions = [...new Set(entry.meanings.slice(0, 3)
-        .map(meaning => meaning.definitions[0]?.definition).filter(Boolean))];
-      // Bound the batch to the existing maximum: 3 definitions + 3 examples.
-      // Each completion updates only the still-open lookup, preserving input order.
-      void Promise.allSettled([
-        loadPronunciation(),
-        (async()=>{const translations=await translateBatch([...definitions,...examples],controller.signal,translationSettings);if(!current())return;setDefinitionTranslations(new Map(definitions.flatMap(text=>{const value=translations.get(text);return value?[[text,value] as [string,string]]:[]})));setTranslatedExamples(previous=>previous.map(ex=>({...ex,vietnameseTranslation:translations.get(ex.text)})))})(),
-      ]);
-    } catch { if (current()) setWordLookupError('Chưa tải được dữ liệu từ điển. Hãy thử lại.'); }
-    finally { if (current()) setLoadingWord(false); }
-  };
-
-  const handleSave = async () => {
-    if (!wordData || !selectedWord) return;
-    setSaving(true);
-    try {
-      const phonetics = extractPhonetics(wordData);
-      const wordToSave: SavedWord = {
-        id: await newWordId(selectedWord),
-        word: selectedWord.toLowerCase(),
-        vietnameseMeaning: wordMeaning || undefined,
-        ukIpa: phonetics.ukIpa,
-        usIpa: phonetics.usIpa,
-        ukAudioUrl: phonetics.ukAudioUrl,
-        usAudioUrl: phonetics.usAudioUrl,
-        vietnamesePronunciation: vietnamesePron?.vietnamesePronunciation,
-        stressNote: vietnamesePron?.stressNote,
-        meanings: wordData.meanings,
-        license: wordData.license,
-        sourceUrls: wordData.sourceUrls,
-        examples: translatedExamples,
-        createdAt: Date.now(),
-        updatedAt: Date.now(),
-      };
-      const success = onSaveReadingWord ? await onSaveReadingWord(wordToSave) : await addWord(wordToSave);
-      if (success) { setIsSaved(true); if(onSaveReadingWord)await refreshWords(); }
-    } catch (error) { toast.error(error instanceof Error?error.message:'Chưa lưu được từ. Hãy thử lại.'); } finally {
-      setSaving(false);
-    }
-  };
-  
-  const closeTooltip = useCallback(() => {
-    wordLookupRun.current++;
-    wordLookupAbort.current?.abort();
-    setSelectedWord(null);
-    setTooltipPosition(null);
-    setShowWordTooltip(false);
-    setWordData(null);
-    setVietnamesePron(null);
-  }, []);
-
   return (
-    <div className="relative pb-20"> 
+    <div className={`relative ${readingBlocks ? 'article-reader-learning' : 'pb-20'}`}>
       {/* Sticky Header */}
       <Popup open={standaloneHelp&&!readingBlocks} onClose={()=>setStandaloneHelp(false)} title="Trợ giúp đọc">{standaloneMaterial&&<ReadingAssistance material={standaloneMaterial} selection={standaloneSelection} onSelection={setStandaloneSelection} onHelp={async()=>{}} onSave={async()=>{throw Error('Lưu cụm theo ngữ cảnh hiện hỗ trợ bài Practice Reading.')}} readOnly/>}</Popup>
       <ReaderControls 
@@ -723,7 +536,7 @@ export default function ArticleReader({
               
               <div className="p-6 pt-0 space-y-4">
                 {/* Body Paragraphs / Conversation Lines */}
-                <div className="space-y-4 reader-content" onMouseUp={handleTextSelection} onTouchEnd={handleTextSelection}>
+                <div data-word-lookup-scope="reading" className="space-y-4 reader-content" onMouseUp={handleTextSelection} onTouchEnd={handleTextSelection} onKeyUp={event => { if (event.key.startsWith('Arrow') || event.key === 'Shift') handleTextSelection(); }}>
                   {mode === 'conversation' && conversationLines ? (
                     // Conversation mode: render each line with styled speaker name
                     conversationLines.map((line, idx) => {
@@ -965,38 +778,7 @@ export default function ArticleReader({
         />
       </div>
       
-      {/* Word Tooltip Portal (New Component) */}
-      {tooltipPosition && selectedWord && (
-        <WordTooltip 
-          word={selectedWord}
-          position={tooltipPosition}
-          showFullDetails={showWordTooltip}
-          loadingQuick={loadingQuick}
-          quickTranslation={quickTranslation}
-          loadingWord={loadingWord}
-          lookupError={wordLookupError}
-          wordMeaning={wordMeaning}
-          loadingMeaning={loadingMeaning}
-          meaningError={meaningError}
-          onRetryMeaning={() => {
-            if (selectedWord && wordLookupAbort.current) void loadWordMeaning(selectedWord, wordLookupRun.current, wordLookupAbort.current.signal);
-          }}
-          wordData={wordData}
-          vietnamesePron={vietnamesePron}
-          isSaved={isSaved}
-          saving={saving}
-          definitionTranslations={definitionTranslations}
-          onClose={closeTooltip}
-          onQuickLookup={handleQuickLookup}
-          onWordLookup={handleWordLookup}
-          onSave={handleSave}
-          onPlayWord={() => {
-            void speakSentence(selectedWord, translationSettings.tts).catch(error => {
-              if (!isAudioCancellation(error)) toast.error('Chưa phát được giọng đã chọn. Kiểm tra Cài đặt rồi thử lại.');
-            });
-          }}
-        />
-      )}
+
     </div>
   );
 }

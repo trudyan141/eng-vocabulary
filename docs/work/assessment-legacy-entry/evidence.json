@@ -1,0 +1,36 @@
+{
+  "status": "complete-local",
+  "branch": "codex/fix-listening-repeated-audio",
+  "head": "6db5c9a6660f776349bee2aae72751d26f9d8d1f",
+  "buildId": "eYMMxP56mIy0luACiaFKZ",
+  "runtime": "Node24.14.1/npm11.11.0; production Next Turbopack",
+  "cause": [
+    "Legacy deep link preserves adaptive B1 attempt; shared latestDraft also resumed that format from new intro.",
+    "Legacy native buttons no longer matched shared choice owner; shared flex justification not explicit."
+  ],
+  "checks": {
+    "red": "2 new browser regressions failed on previous production build (.local/assessment-legacy-entry/red.log)",
+    "green": "10/10 production browser old link -> A1, original attempt unchanged, intro new-entry, four-choice theme/mobile/zoom, shared translation (.local/assessment-legacy-entry/browser.log)",
+    "fixed": "6/6 fixed browser: A1 begin/resume, responsive/theme/zoom, every288questions in12forms on mobile+desktop (.local/assessment-legacy-entry/fixed.log)",
+    "units": "10/10 (.local/assessment-legacy-entry/units.log)",
+    "build": "pass (.local/assessment-legacy-entry/build.log)",
+    "typecheck": "pass (.local/assessment-legacy-entry/typecheck.log)",
+    "css": "pass (.local/assessment-legacy-entry/css.log)",
+    "lint": "pass affected files (.local/assessment-legacy-entry/lint.log)",
+    "docs": "pass (.local/assessment-legacy-entry/docs.log)",
+    "diff": "git diff --check pass"
+  },
+  "sourceHashes": {
+    "src/components/skills/FixedDiagnostic.tsx": "2f847342975961dabe8db0d4f494f8dd3e734385c56e2829a9fba29f848f2df2",
+    "src/components/skills/DiagnosticUI.tsx": "da764d376a8e0987f66dd5229e26777b9435460329d9ebfaa5388d91bb1d6607",
+    "src/components/skills/ChoiceOptions.tsx": "d8008ea7526948b80cf6ab8f17ebd0f328a4ae4d76ac31a4d3a3412070b154b9",
+    "src/lib/learning/assessment-fixed.ts": "51bc18f9656eb4e8f0570ac8e1eedb94341000acd06ea22c63c0e7d6f11e34d2",
+    "src/components/skills/assessment.css": "565b6b8c3dbcef83909eb343765c9e10ba3376db9dcab67d377fc3d3c8c2008c",
+    "src/app/globals.css": "28fe88ad0d4f70b8fa764a9678179f56aa9f8e3d1d48ea409a57128878ba8f43",
+    "tests/e2e/assessment-legacy-entry.spec.ts": "d515cfc714a21915d5ec7b7da23c723efcd0148b6411bd98403d57ef5b334f91",
+    "tests/e2e/assessment-fixed.spec.ts": "de5c4340f3265047b7aab5ad47ddcf15347bf24968f5aabc880815550b2bcca9"
+  },
+  "artifacts": ".local/assessment-legacy-entry/browser/ and fixed/; viewed legacy-aligned desktop screenshot",
+  "limits": "Synthetic isolated attempts, no real learner record mutation/readout or live provider grading. Prior unrelated Reading unit issue untouched.",
+  "handoff": "Existing localhost3000 dev retained; own3162 server stopped. Reload old URL; new A1 button creates distinct attempt and retains old one."
+}

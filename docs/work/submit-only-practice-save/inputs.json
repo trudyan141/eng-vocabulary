@@ -1,0 +1,28 @@
+{
+  "head": "6db5c9a6660f776349bee2aae72751d26f9d8d1f",
+  "runtime": "Node 24.14.1 / npm 11.11.0 / Playwright Chrome 155; mobile 390×844, desktop 1280×900",
+  "build": "MQmDkrA91N_J841hN-30N",
+  "mode": "Turbopack production; NEXT_DIST_DIR=.next-submit-only-final",
+  "fixtures": "isolated browser contexts; synthetic typed answers/news/AI/audio; actual IndexedDB canonical records and injected quota failure; no real learner data or live providers",
+  "files": {
+    "src/components/listening/dictation/DictationLesson.tsx": "87810c2ee915da779046ab84da0481980c88ad748066d2e6d633e6345360e11f",
+    "src/components/skills/ExerciseRunner.tsx": "cb3b7a7bf2fe231c929094da5f32eb26bc7c68a3cc66936168477608d1150e41",
+    "src/components/skills/DiagnosticUI.tsx": "cc5a4b3a204a43b7c099d9b062322f377634147d0a8ea3083a8a3b2849ef55d4",
+    "src/components/reading/ReadingQuiz.tsx": "8252562e7d2484c7381dfc70cccd795d048de35364f135f13469a407f410cf14",
+    "src/components/reading/ReadingCloze.tsx": "db82a9a0896c06c92e5770287925ccf76024690a3cf1897702aec706b1db544c",
+    "src/components/reading/ArticleReader.tsx": "a6a5b32e9024334c6ef34a319df8365bde95cdea73b8c1d98a45913d57368fbd",
+    "src/components/shadowing/ShadowLessonView.tsx": "815e1a9cf65f16cccb1dc8c6deee5337f8ada4741cb7af55e841f96566338373",
+    "src/hooks/useSpeakingSession.ts": "9e65a55d0a3e75f49bc8859cc845568cf2cbbdd7d67ac20b83ab491f96f573a5",
+    "src/components/roleplay/SpeakingWorkspace.tsx": "5edd6c63349b4039b0bfc0e1d7b36bd624afa148e84d233ba804221b9e3045c9",
+    "src/hooks/useQuestionAutoplay.ts": "a62c3419ec90547739ed5d9693c98e5949a6fd6917152e43e829290c9bb6c299",
+    "src/lib/learning/grade.ts": "813d5cc6f034e532f9099dbb3c81703ad653b822effc63b0615eb9d2fe9a7378",
+    "src/services/speakingStorage.ts": "8f12f026efb919a937514da908a2c2f77dcb8f0fd67cca9ff5133840d640d14f",
+    "src/services/readingLearningStorage.ts": "1cb37e21e45e6cef392e5449c418dc5725124a648f54e0cdc68b42931c8a9aff",
+    "tests/e2e/submit-only-save.spec.ts": "2409e90bf800e19b9f0fdc3f0ce8cb79f3ad9fd50bd39ad19a1079364b05ef01",
+    "tests/e2e/reading-learning.spec.ts": "1852247dcc46da43b72e713c7390e818b845233ec0a1c4cb533e9a7ae8d323ca",
+    "tests/e2e/speaking-learning.spec.ts": "64b3250d33f01549ca10d01a44a9eb0492db9070c86aeca2a87e9a988746df45",
+    "tests/e2e/speaking-fixture.ts": "c8d49ff4ae511d51b3102e701eb806379dd6672b2bf78e8dcc8cf37135f4094b",
+    "tests/e2e/listening-question-autoplay.spec.ts": "7acc8682d6cb66ce59c2a3f4d02ced95520e263ecd3f6aa9eaf12a036f9a5b66",
+    "package-lock.json": "31a0e48f79899979612ee55a069caa38e2ec06965d02ca0921c85ebb67f3bb8e"
+  }
+}

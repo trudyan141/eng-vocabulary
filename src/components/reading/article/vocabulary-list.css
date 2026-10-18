@@ -1,0 +1,8 @@
+@layer app-components {
+ .article-vocabulary {padding:12px 16px;border:1px solid var(--line);border-radius:12px;background:var(--surface);}
+ .article-vocabulary-heading {display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:16px;font-weight:800;line-height:1.4;color:var(--foreground);}
+ .article-vocabulary-heading>svg {flex:none;color:var(--warning);}
+ .article-vocabulary-words {display:flex;flex-wrap:wrap;gap:8px;}
+ .article-vocabulary-word[data-intent] {display:inline-flex;align-items:center;justify-content:center;max-width:100%;min-height:44px;padding:6px 12px;font-size:15px;font-weight:700;line-height:1.4;overflow-wrap:anywhere;color:var(--accent);background:var(--accent-soft);border:1px solid var(--line);border-radius:8px;}
+ .article-vocabulary-word:hover {text-decoration:underline;text-underline-offset:3px;}
+}

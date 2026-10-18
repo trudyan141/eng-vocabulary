@@ -8,7 +8,7 @@ import { speakSentence } from '@/services/tts';
 import { useState, useEffect } from 'react';
 import dynamic from 'next/dynamic';
 import IPAPracticeModal from '@/components/speaking/IPAPracticeModal';
-import {toast} from 'sonner';
+import IpaProgress from '@/components/speaking/IpaProgress';
 import { useIPAScores } from '@/hooks/useIPAScores';
 
 const ReactPlayer = dynamic(() => import('react-player'), { ssr: false });
@@ -37,7 +37,7 @@ export default function SoundPage() {
   
   // Modal State
   const [selectedExample, setSelectedExample] = useState<string | null>(null);
-  const { scores, saveScore } = useIPAScores();
+  const { scores, saveAttempt } = useIPAScores();
 
   useEffect(() => {
     setIsMounted(true);
@@ -69,11 +69,6 @@ export default function SoundPage() {
     }
   };
 
-  const getProgressColor = (score: number) => {
-    if (score >= 81) return 'bg-green-500';
-    if (score >= 51) return 'bg-orange-500';
-    return 'bg-red-500';
-  };
 
   return (
     <div className="min-h-screen bg-background p-4 md:p-8 pb-32">
@@ -146,8 +141,6 @@ export default function SoundPage() {
             {sound.examples.map((example, index) => {
               const exampleKey = `${soundId}-${example.word}`;
               const scoreData = scores[exampleKey];
-              const score = scoreData ? scoreData.score : 0;
-              const hasScore = !!scoreData;
 
               return (
                 <button data-intent="secondary"
@@ -165,15 +158,7 @@ export default function SoundPage() {
                     <Volume2 className="w-5 h-5" />
                   </div>
                   
-                  {/* Progress Bar */}
-                  <div className="mt-4 h-1.5 w-full bg-panel rounded-full overflow-hidden">
-                    {hasScore && (
-                      <div 
-                        className={`h-full ${getProgressColor(score)} transition-all duration-500`} 
-                        style={{ width: `${score}%` }}
-                      ></div>
-                    )}
-                  </div>
+                  <IpaProgress score={scoreData?.score} label={example.word} legacy={!!scoreData && !scoreData.evaluationSource}/>
                 </button>
               );
             })}
@@ -188,12 +173,11 @@ export default function SoundPage() {
           targetWord={selectedExample}
           isOpen={!!selectedExample}
           onClose={() => setSelectedExample(null)}
-          onSaveScore={async (score) => {
-             if (sound && selectedExample) {
-               const attempt=crypto.randomUUID();try{await saveScore(`${sound.id}-${selectedExample}`,score,attempt);await saveScore(sound.id,score,attempt)}catch{toast.error('Chưa lưu được lần luyện. Hãy thử lại.')}
-             }
+          onSaveScore={async (_score, result, context) => {
+             if (!result || !context || !selectedExample) throw new Error('Thiếu kết quả để lưu.');
+             await saveAttempt(sound.id, selectedExample, result, context);
           }}
-          currentScore={0} // Not really used in modal logic
+          previousResult={scores[`${sound.id}-${selectedExample}`]}
         />
       )}
     </div>

@@ -1,0 +1,24 @@
+{
+  "head": "6db5c9a6660f776349bee2aae72751d26f9d8d1f",
+  "runtime": "Node 24.14.1 / npm 11.11.0 / Chrome; Playwright mobile 390\u00d7844 and desktop 1280\u00d7900",
+  "build": "5jgHfVV1Dz68NZ79sk8yf",
+  "mode": "Turbopack production, NEXT_DIST_DIR=.next-listening-optional",
+  "sha256": {
+    "src/components/practice/ListeningAutomationSettings.tsx": "df9f9ee1c383dca4f873df9b1af8193ad79829c0159c8071d34e96f590b3a4ef",
+    "src/components/practice/DictationTips.tsx": "7f2c49629eb9b5eeb0a867119513259f004ddfcbc5c154606eebe4cf9febfecb",
+    "src/components/listening/dictation/DictationLesson.tsx": "c45c4ad8faec24c1a713d2eae1be74f84cdbbb84c21ff1d610cdcdaab7883659",
+    "src/components/skills/AudioPlayer.tsx": "9177c3cc23878114afe213d5df9e39fa37bf60d10343af79241833f06858b8bc",
+    "src/components/skills/ExerciseRunner.tsx": "051b9f877f3ba797c44a747ae7195ac63120bf97e729af844d81c77c28aa131a",
+    "src/hooks/useQuestionAutoplay.ts": "dfcc9aa78f42598c5176a02c70e02971bde7b83e53d75401b325b388cfec9a26",
+    "src/types/index.ts": "bd19b05e70ba67b5d12dc88ef0c736b63efe24b9f16f5d41bf4200a6e90cfa98",
+    "src/constants/settings.ts": "07899d2c4c72e2b455a15c6b8c28c167ef25d35cfe499ef51fc913ecf30b0d17",
+    "src/lib/backup.ts": "041ce6b020e177c5800ea0dae9c8c0a22233c4efba54c4fc353834ea61e78e87",
+    "src/components/SettingsProvider.tsx": "d1aae69e0b380d5301a1812474b3bb5b1c8a7f32faadb6a9eb18137d4c03bc08",
+    "src/hooks/useSettings.ts": "b213704021a39943cd137d3eb6d0d0d3038b4cfed9782d4a16c187387428e971",
+    "tests/e2e/listening-optional-automation.spec.ts": "49dc6d65918a4efb252a82abc67761f2f682a27f307bacd0234fd9baef909b62",
+    "tests/e2e/listening-question-autoplay.spec.ts": "c34fe09caafdab5aabd9831d34960bee77d0033209ff3bd4b25e155b8a67cb09",
+    "tests/e2e/dictation-generated.spec.ts": "a5501d18fe594ec5f745c09c978da2d020c22b6b870c2e24552a9ed799e087f6",
+    "tests/dictation-backup.test.ts": "d5175c2e2770fd0df30d1f7e081262e528a4649031cd5cdc86362698a4a2f310",
+    "package-lock.json": "31a0e48f79899979612ee55a069caa38e2ec06965d02ca0921c85ebb67f3bb8e"
+  }
+}

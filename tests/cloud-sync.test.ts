@@ -6,10 +6,39 @@ import {getDB,getRawDB,closeDB} from '../src/services/storage';
 import {setScopeForInitialization} from '../src/lib/cloud/scope';
 import {syncNow,adoptGuest,resolveConflict,getGuestAdoptionPreview,getScopeStats} from '../src/lib/cloud/sync';
 import {entityId} from '../src/lib/cloud/types';
+import {learningStorage,flushLearningStorage} from '../src/lib/cloud/storage';
+import {validateSyncEntity} from '../src/lib/cloud/validation';
 const id='11111111-1111-4111-8111-111111111111',scope=`user:${id}`;
 Object.defineProperty(globalThis,'navigator',{value:{onLine:true},configurable:true});
 beforeEach(async()=>{closeDB();await deleteDB('vocabulary-app');setScopeForInitialization(scope)});
 const draft=(text:string)=>({id:'draft',feature:'writing',title:'Synthetic',updatedAt:1,href:'/practice',data:{text}});
+test('existing numeric deletion markers sync with other pending records and survive remote pull',async t=>{
+ const stamp=1792288800000;
+ let pushed=0;
+ t.mock.method(globalThis,'fetch',async(input:RequestInfo|URL,init?:RequestInit)=>{
+  if(String(input).includes('/session'))return Response.json({user:{id}});
+  if(init?.method==='POST'){
+   const {mutations}=JSON.parse(String(init.body));
+   for(const m of mutations){validateSyncEntity(m.kind,m.key,m.value,m.deleted);pushed++}
+   return Response.json({results:mutations.map((m:{id:string})=>({id:m.id,status:'accepted',revision:1}))});
+  }
+  return Response.json({changes:[{kind:'local',key:'speaking_deleted_remote-synthetic',value:stamp,deleted:false,revision:1}],cursor:'1',hasMore:false});
+ });
+ const db=await getDB();
+ learningStorage.setItem('speaking_deleted_synthetic',String(stamp));
+ learningStorage.setItem('dictation_deleted_synthetic',String(stamp));
+ await flushLearningStorage();
+ await db.put('practice',draft('synthetic draft to preserve'));
+ const raw=await getRawDB();
+ const queued=await raw.getAllFromIndex('cloudOutbox','by-scope',scope);
+ assert.equal(queued.length,3);
+ assert.equal(queued.find(m=>m.key==='dictation_deleted_synthetic')?.value,stamp);
+ const result=await syncNow();
+ assert.equal(result.error,'');assert.equal(result.phase,'synced');assert.equal(result.pending,0);assert.equal(pushed,3);
+ for(const key of ['speaking_deleted_synthetic','dictation_deleted_synthetic','speaking_deleted_remote-synthetic'])assert.equal(learningStorage.getItem(key),String(stamp));
+ assert.deepEqual((await db.get('practice','draft'))?.data,{text:'synthetic draft to preserve'});
+ assert.equal((await raw.get('cloudMeta',`cursor:${scope}`))?.value,'1');
+});
 test('lost ack retry uses mutation ID, leaves pending until ack and never duplicates server writes',async t=>{let revision=0,lose=true,writes=0;const dedupe=new Map<string,unknown>();
  t.mock.method(globalThis,'fetch',async(input:RequestInfo|URL,init?:RequestInit)=>{const url=String(input);if(url.includes('/session'))return Response.json({user:{id}});if(init?.method==='POST'){const {mutations}=JSON.parse(String(init.body));const results=mutations.map((m:{id:string})=>{if(!dedupe.has(m.id)){writes++;dedupe.set(m.id,{id:m.id,status:'accepted',revision:++revision})}return dedupe.get(m.id)});if(lose){lose=false;throw Error('synthetic lost ack')}return Response.json({results})}return Response.json({changes:[],cursor:'0',hasMore:false})});
  await(await getDB()).put('practice',draft('first'));const first=await syncNow();assert.equal(first.phase,'error');assert.equal(first.pending,1);const second=await syncNow();assert.equal(second.phase,'synced');assert.equal(second.pending,0);assert.equal(writes,1);

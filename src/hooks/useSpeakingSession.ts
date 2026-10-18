@@ -1,16 +1,32 @@
 'use client';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { SpeakingSession } from '@/lib/speaking-learning';
+import type { SpeakingQuestion, SpeakingSession } from '@/lib/speaking-learning';
 import { saveSpeaking, SpeakingStorageError } from '@/services/speakingStorage';
-/** Coalesce draft edits and serialize saves. Revision always follows the last successful write. */
+/** Coalesce committed changes and serialize saves. Revision always follows the last successful write. */
 export function useSpeakingSession() {
     const [session, setSession] = useState<SpeakingSession | null>(null);
     const current = useRef<SpeakingSession | null>(null);
+    // Draft edits are visible in memory but excluded from unrelated metadata saves.
+    const draftBases = useRef(new Map<string, Pick<SpeakingQuestion, 'draft' | 'draftOriginal' | 'draftSource'>>());
     const generation = useRef(0), saved = useRef(0), task = useRef<Promise<boolean> | null>(null);
     const [saveState, setSaveState] = useState<'saved' | 'saving' | 'unsaved' | 'failed' | 'conflict'>('saved');
     const stateRef = useRef(saveState);
     const mark = useCallback((value: typeof saveState) => { stateRef.current = value; setSaveState(value); }, []);
-    const select = useCallback((value: SpeakingSession | null) => { current.current = value; generation.current = 0; saved.current = 0; setSession(value); mark('saved'); }, [mark]);
+    const select = useCallback((value: SpeakingSession | null) => { draftBases.current.clear(); current.current = value; generation.current = 0; saved.current = 0; setSession(value); mark('saved'); }, [mark]);
+    const editDraft = useCallback((change: (s: SpeakingSession) => SpeakingSession) => {
+        const previous = current.current;
+        if (!previous) return;
+        const next = change(previous);
+        for (const question of previous.learning.questions) {
+            const edited = next.learning.questions.find(q => q.id === question.id);
+            if (edited && edited !== question && !draftBases.current.has(question.id)) {
+                draftBases.current.set(question.id, { draft: question.draft, draftOriginal: question.draftOriginal, draftSource: question.draftSource });
+            }
+        }
+        current.current = next;
+        setSession(next);
+    }, []);
+    const acceptDraft = useCallback((questionId: string) => { draftBases.current.delete(questionId); }, []);
     const update = useCallback((change: (s: SpeakingSession) => SpeakingSession) => {
         if (!current.current)
             return;
@@ -33,7 +49,8 @@ export function useSpeakingSession() {
                 const snapshot = current.current, version = generation.current;
                 mark('saving');
                 try {
-                    const stored = await saveSpeaking(snapshot);
+                    const submitted = { ...snapshot, learning: { ...snapshot.learning, questions: snapshot.learning.questions.map(q => ({ ...q, ...draftBases.current.get(q.id) })) } };
+                    const stored = await saveSpeaking(submitted);
                     if (current.current?.id !== snapshot.id)
                         return false;
                     current.current = { ...current.current, revision: stored.revision, updatedAt: stored.updatedAt };
@@ -65,5 +82,5 @@ export function useSpeakingSession() {
         window.addEventListener('beforeunload', unload);
         return () => { window.removeEventListener('beforeunload', unload); void persist(); };
     }, [persist]);
-    return { session, current, select, update, persist, saveState };
+    return { session, current, select, update, editDraft, acceptDraft, persist, saveState };
 }

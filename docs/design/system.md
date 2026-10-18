@@ -86,6 +86,20 @@ Progress cards show useful learning results without implementation/scoring-ledge
 ## Mandatory CSS ownership
 All new UI work and fixes follow [CSS ownership contract](css-ownership.md), including its layer order, component owners, zero-importance/zero-duplicate rule and computed-style/browser checks. `npm run check:css` is included in `npm run check`. Saved-word UK/US IPA stays immediately beneath its respective speaker in the always-visible card header, independently of expansion.
 
+## Contextual UI review
+
+Áp dụng cho mọi feature/fix/polish có thay đổi UI, kể cả thay đổi nhỏ:
+
+- Dùng skill UI/UX phù hợp (`ui-ux-pro-max`; thêm `impeccable` khi cần rà độ hài hòa/phân cấp). Đọc quy tắc và xem UI hiện tại trước khi chọn cách sửa; chạy skill không thay thế việc đánh giá kết quả render.
+- Đánh giá toàn bộ cụm: nền cha, nền con, màu chữ/viền/icon, phân cấp và khoảng cách. Dùng màu semantic và tông kế thừa từ trạng thái/theme. Không thêm thẻ trắng/nền trung tính cố định vào khối màu chỉ để nhấn mạnh một đoạn. Ưu tiên kiểu chữ, khoảng cách và đường phân cách nhẹ; chỉ thêm nền riêng khi có mục đích rõ và hòa hợp với nền cha.
+- Nội dung học liên quan trực tiếp phải ở cạnh nhau: bản dịch dưới câu gốc, transcript trên giải thích. Popup dành cho thao tác cần focus riêng hoặc settings/tips, không phải mặc định cho bản dịch một câu.
+- Kiểm tra render trên production ở đúng vị trí sử dụng, không chỉ đọc CSS hoặc xem ảnh setup. Rà các trạng thái thực sự bị ảnh hưởng: trước/sau trả lời, đúng/sai, loading/error/retry, disabled, bản dịch mở/ẩn và nhiều câu dài cùng mở. Nhãn lựa chọn (A., B., …) không tách dòng; câu gốc/bản dịch vẫn đọc rõ sau khi khóa đáp án. Bao phủ bốn theme, mobile/desktop và zoom200%; xem ảnh ít nhất của đúng/sai ở theme sáng và tối, kiểm tra geometry/contrast/focus.
+- Trước bàn giao ghi skill đã áp dụng, ảnh/viewport/state đã xem và giới hạn kiểm chứng trong checkpoint. Build/lint hoặc detector pass không đủ để khẳng định giao diện đẹp, hài hòa hoặc đã nghiệm thu.
+
+## Sentence translation placement
+
+Ưu tiên hiển thị bản dịch tiếng Việt bằng dòng chữ nhỏ ngay bên dưới câu tiếng Anh tương ứng, trong cùng nội dung/lựa chọn. Đây là nội dung học song ngữ, không phải settings/tips nên không áp dụng quy tắc popup cho nó. Icon dịch là thao tác riêng, không chọn/nộp đáp án. “Đang dịch…” phải chiếm đúng vị trí bản dịch, trong cùng khối/ô lựa chọn; không để trạng thái tải nằm ngoài rồi chuyển nội dung vào trong khi xong. Mỗi câu có lỗi/thử lại tại chỗ; chỉ dịch khi được yêu cầu, có thể ẩn/hiện lại và giữ bản dịch trong câu hiện tại. Không mở modal chỉ để đọc bản dịch một câu, trừ khi người dùng yêu cầu rõ. Kiểm tra câu dài, nhiều lựa chọn cùng mở, mobile/desktop/zoom200% và các theme.
+
 ## Feature UI acceptance
 
 Áp dụng cho mọi feature mới hoặc sửa UI, gồm tất cả màn hình con và trạng thái của feature. Mục tiêu là người học biết đang ở đâu, cần làm gì và đi tiếp thế nào, không cần hiểu cấu hình kỹ thuật.

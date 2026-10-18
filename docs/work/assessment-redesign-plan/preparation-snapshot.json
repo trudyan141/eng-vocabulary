@@ -1,0 +1,135 @@
+{
+  "date": "2026-10-18",
+  "kind": "docs-preparation-snapshot",
+  "authorization": {
+    "mode": "docs-only",
+    "implementationAuthorized": false,
+    "delegationAuthorized": false,
+    "note": "User requested detailed implementation docs on 2026-10-18 and explicitly said chưa code. Begin only after a later coding instruction; product policy is already approved."
+  },
+  "branch": "codex/fix-listening-repeated-audio",
+  "head": "6db5c9a6660f776349bee2aae72751d26f9d8d1f",
+  "runtime": {
+    "node": "v24.14.1",
+    "npm": "11.11.0"
+  },
+  "sourceHashes": {
+    "src/lib/learning/diagnostic-forms.ts": "99f1b184f86923c508500054cd1fd0e1e38f8f0508d5e3d207bc3b7fede238dd",
+    "src/lib/learning/diagnostic-reviewed-forms.ts": "8abea797b59fd4fb24a50c84cae73452f0bb5e7963e107dc1f40f0823bb4922e",
+    "src/lib/learning/diagnostic-v5-forms.ts": "7893c702d48eeb1194d758adf9c5305bcaf16b59f7684d5f08263278e0d933fa",
+    "src/lib/learning/diagnostic-scenes.ts": "298b4102bc2726d3773ce52f2ee91eca4427545411d226feec12cae500136158",
+    "src/lib/learning/diagnostic-narratives.ts": "516caaa0d82d301241f950563fc3b397974279ffe85151b186fc157b994cfb4b",
+    "src/lib/learning/diagnostic-alignment.ts": "16a1b5f3b3d4fd808b4b3de6a45180e43a84b4c478a904791b56e2c83c63f53b",
+    "src/services/tts/index.ts": "726d1e6b9c97376ca2042461485e08fd2ad53ad6a4f94f3e09763a75143198ac",
+    "src/services/tts/edge.ts": "466a05a4fc7b1bdc2d293e9a642a96e3425c7064f56a943315eda9cab5ba6083",
+    "src/lib/learning/types.ts": "b5aad76a2dfacab01cba5733115ac6924696c061a8cd151bfaa0de1a8cb1ef5f",
+    "src/lib/learning/schema.ts": "03805487b8051be6a2466d9c8a08027cdbea366f79a7b1fb13554253b5563292",
+    "src/lib/learning/diagnostic.ts": "748a57142550faf65fcde9fd7843defe830a5475c1c19222c9c753cc619a36ec",
+    "src/lib/learning/repository.ts": "78f6d4ee8d89e156042c229a4a0f6deb257d41f86285e839abac044fa8271e54",
+    "src/lib/learning/backup.ts": "011064555073ad478af7b32e14780a4a54adeddf66f35450e5b78a0703a09498",
+    "src/lib/cloud/types.ts": "d7b106027dd62d2fa4245bb1dea2d680657959358332ffefbea3445408945426",
+    "src/lib/cloud/validation.ts": "32ac1712e6e65be061200c45b2bd2cbe2a893ffda04d0f3a3f6d41c7cdd89c2f",
+    "src/lib/backup.ts": "041ce6b020e177c5800ea0dae9c8c0a22233c4efba54c4fc353834ea61e78e87",
+    "tests/learning-schema.test.ts": "cd610eb9e80757ebf3469aa0d61c4278b5834d2394cb1dea2c420a2606b48eb6",
+    "tests/learning-backup.test.ts": "227ebf28430c9c9717df6df610373863bf60e0c81762a0030e14c83b8dc7f9a2",
+    "tests/cloud-sync.test.ts": "d4c5ae0ab99f96ab3f3852185129f7ce6e26a6abbbab867b00c617447fa4f6d7",
+    "src/components/skills/DiagnosticUI.tsx": "6ce0b83383edbf045d92fe98d26fdb05b256d771aec58bf44d6b85fc3e0e36df",
+    "src/components/skills/AudioPlayer.tsx": "9177c3cc23878114afe213d5df9e39fa37bf60d10343af79241833f06858b8bc",
+    "src/components/skills/ChoiceOptions.tsx": "59780698a16617a0ee90267706e57279c6947eeecc489b687707230c90428857",
+    "src/components/ui/LessonAudioPlayer.tsx": "2960dffa8e4952862ceebe72dc9042b7283a6fec5493ac59302c3e6eab7b0edb",
+    "src/hooks/useQuestionAutoplay.ts": "dfcc9aa78f42598c5176a02c70e02971bde7b83e53d75401b325b388cfec9a26",
+    "tests/learning-diagnostic.test.ts": "0a2404e2ffe24cd7576b4ed0cc29bef1863b323c2079a0a703425f5f8f9e8879",
+    "src/hooks/usePracticeRecording.ts": "97cf5b3093bb1f13475ec6cf850de70beeba8d580965ab761bc53b4a7bae5a3d",
+    "src/hooks/useMicrophoneCapture.ts": "70fb0cfb19b4554c0b7232d7305288055677f2e62e0eee5ae137f5a0ee721eef",
+    "src/components/speaking/CaptureReview.tsx": "cf444c0993a79d50cfa6e07392ffafcbd6887e87cde9eee9b5a7312b7a842fba",
+    "src/lib/learning/audio-feedback.server.ts": "85eb40d7c373192add64c60a0e554586e43a00666a0d08b54e969fb3cda81731",
+    "src/lib/learning/provider.server.ts": "5413e857b9265b49c20df7dfaf877bfe8411248cd606b3356b291a858a197169",
+    "src/lib/learning/client.ts": "cdd0e1d7455a4e651b12c42915070d6aff3c69b4d3cebcc1c66bed4658f1e1a2",
+    "src/app/api/skills/assess/route.ts": "820de277193bc87022b42b8cd3c3bd017d28e43668dcebd14134bf216e50869e",
+    "src/app/api/skills/exercise/route.ts": "881750cd1b864c517bd7dc077b3d111b9cd4bb9b482b4682883784c886c972eb",
+    "src/app/api/speaking/ipa/assess/route.ts": "bb3d6422af8e6e9883152cd9e5666c91aaf57120d09e630d61a586e7c9e08be5",
+    "tests/speaking-audio-assessment.test.ts": "3cbfd91a9a44fd4d203001881090ebec40503c337c55f8985def3d43cb0712f4",
+    "src/components/skills/assessment.css": "653888d8ce7f42ee14b44ea540269cabc8cbce5e2eb44364ea028a70bc103c37",
+    "src/components/skills/LearningUI.tsx": "37d03fd5187663a6850e8ec7336ee6473e8818647016471a82ff01559e02a5f1",
+    "src/lib/learning/curriculum.ts": "f0cf1b59f2f5d5585ba9baf82e4e3e84c78711e09e3b21105c889a06e44e7b27",
+    "src/app/skills/assessment/page.tsx": "b3fd4bca466009bf2f3e560e723a3da7f8c7e8ce2fb8b8d735095eafaef6bdc8",
+    "src/app/skills/assessment/listening/page.tsx": "970b4d77eda22cac50b1c877e1ad7772d1d0261412efa1af284a818b59740f97",
+    "src/app/skills/assessment/speaking/page.tsx": "f79825ceaf829e6705140500ae8af539382bd6ba25c5329c80524cc368b633f5",
+    "src/app/skills/assessment/results/page.tsx": "60ae2b2690c216f0736f76436349cbfc2de13c4896a2737baf982aa400f427a5",
+    "tests/learning-curriculum.test.ts": "dcef7f7081cd4f2d81e39a995a992359586a2718643018f1899089d1c5ba7b02",
+    "src/lib/learning/diagnostic-four-choices.ts": "9a57e606ec1ab8d40ee385be74bd0e96d7d3cae0079850ad727fc608a026a0f3",
+    "src/lib/learning/diagnostic-versions.ts": "e0921b572ce425aa4897fdb8c4c8e6101e0bb8896e12375e334a2a4f72e7de87",
+    "tests/e2e/diagnostic.spec.ts": "52d5f5d8bf37caa24a0822083b58636330b2071c16532ed0601dd02a8a0dbb39",
+    "tests/e2e/assessment-four-choices.spec.ts": "7d947244220ac2d9a280cd45414ee1c09655b1da8395301055fda87286dee8a5",
+    "tests/e2e/assessment-variety-upgrade.spec.ts": "39b688c12d14cb5f59c7bdf45c23c5734d4b463bb084f1016f8930f6afa40660",
+    "docs/features/assessment.md": "be0798b8172b5f1e38cc8d65ae3a4a9cbe4fb1be697b7bc8d9e13ccc370661f7",
+    "docs/data-and-storage.md": "d71f264e11c4da47e6a532a7faff31c928cc8c5044a5ace24bc57a92ffefad57",
+    "docs/design/css-ownership.md": "4d8bcdf8d81113c35831e97960e875eb906f7f061fb203306a3130907acfa457"
+  },
+  "plannedPaths": [
+    {
+      "path": "src/lib/learning/assessment-fixed-bank.ts",
+      "existsAtPreparation": false
+    },
+    {
+      "path": "public/audio/assessment/fixed-1/",
+      "existsAtPreparation": false
+    },
+    {
+      "path": "tests/assessment-fixed-content.test.ts",
+      "existsAtPreparation": false
+    },
+    {
+      "path": "src/lib/learning/assessment-fixed.ts",
+      "existsAtPreparation": false
+    },
+    {
+      "path": "tests/assessment-fixed-storage.test.ts",
+      "existsAtPreparation": false
+    },
+    {
+      "path": "src/components/skills/FixedDiagnostic.tsx",
+      "existsAtPreparation": false
+    },
+    {
+      "path": "tests/assessment-fixed-flow.test.ts",
+      "existsAtPreparation": false
+    },
+    {
+      "path": "tests/e2e/assessment-fixed.spec.ts",
+      "existsAtPreparation": false
+    },
+    {
+      "path": "src/app/api/skills/assessment/route.ts",
+      "existsAtPreparation": false
+    },
+    {
+      "path": "src/lib/learning/assessment-fixed-client.ts",
+      "existsAtPreparation": false
+    },
+    {
+      "path": "tests/assessment-fixed-api.test.ts",
+      "existsAtPreparation": false
+    },
+    {
+      "path": "tests/assessment-fixed-results.test.ts",
+      "existsAtPreparation": false
+    }
+  ],
+  "decisions": {
+    "forms": 12,
+    "listeningQuestionsPerForm": 24,
+    "listeningPassagesPerForm": 12,
+    "speakingTasksPerForm": 6,
+    "speakingTurnsPerForm": 12,
+    "selection": "once per assessment, fixed A1-to-C2 for each part",
+    "grading": "local answer key/rules; Gemini final fallback, direct audio speaking when needed",
+    "ui": "concise separate listening/speaking outcomes; no learner evidence/confidence gates"
+  },
+  "limits": [
+    "Source hashes identify inputs at preparation, not implementation acceptance.",
+    "No source/test/config/dependency/bank/audio changes made by this documentation task.",
+    "Existing dirty and concurrent work must be re-inspected before implementation.",
+    "All seven implementation tasks remain pending; no runtime/provider/device test claimed."
+  ]
+}

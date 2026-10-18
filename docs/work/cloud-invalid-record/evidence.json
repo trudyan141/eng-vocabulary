@@ -1,0 +1,63 @@
+{
+  "date": "2026-10-18",
+  "head": "6db5c9a6660f776349bee2aae72751d26f9d8d1f",
+  "branch": "codex/fix-listening-repeated-audio",
+  "runtime": {
+    "node": "v24.14.1",
+    "npm": "11.11.0",
+    "browser": "Chrome via Playwright",
+    "server": "existing localhost:3000 dev"
+  },
+  "hashes": {
+    "src/lib/cloud/validation.ts": "32ac1712e6e65be061200c45b2bd2cbe2a893ffda04d0f3a3f6d41c7cdd89c2f",
+    "src/lib/cloud/types.ts": "d7b106027dd62d2fa4245bb1dea2d680657959358332ffefbea3445408945426",
+    "src/lib/cloud/sync.ts": "dd113f3657c201f8c9bc05290d9ab9f930ec4f9670f2a172b1545024084a46b3",
+    "src/lib/cloud/storage.ts": "51ffba04efc692bd0fb9afbe636f3c2b3d0c741d5f022d15bb817136608e1864",
+    "src/services/storage.ts": "c1859833491b772be9d15c48f4f9c6774820c77147d740bb92329a384dd3ab6f",
+    "src/services/speakingStorage.ts": "8f12f026efb919a937514da908a2c2f77dcb8f0fd67cca9ff5133840d640d14f",
+    "src/services/dictationStorage.ts": "aaf48797021e3e2cb2d3ee1f141201ad2f833d47ed0f0c8d24d638f91ab250e1",
+    "src/app/api/cloud/sync/route.ts": "edbc96445e2a699650a562cabca4f01a4b08456682baa87cb90150350ccc2ef5",
+    "tests/cloud-api.test.ts": "782451ed5e96913cf87e2c41731b70231bff19afd8b89c348c6056c5851e1d7f",
+    "tests/cloud-sync.test.ts": "d4c5ae0ab99f96ab3f3852185129f7ce6e26a6abbbab867b00c617447fa4f6d7",
+    "tests/cloud-storage.test.ts": "08a751dd431ab84728ac78cd029b1bce4e38b6251e31a265946de6f0019040e4",
+    "tests/e2e/cloud-deletion-markers.spec.ts": "f17a19f4f023f3e52c64c4fb6352a06348b3be2f357549c41fade9c42fca8bd7",
+    "playwright.config.ts": "7000274b5ed449a7f83c8c3a00a72ca6d2df376df101d4b05451b2a507c3998f",
+    "package-lock.json": "31a0e48f79899979612ee55a069caa38e2ec06965d02ca0921c85ebb67f3bb8e"
+  },
+  "checks": [
+    {
+      "command": "tsx --test --test-name-pattern=\"numeric.*deletion markers\" tests/cloud-api.test.ts tests/cloud-sync.test.ts",
+      "result": "2 failures with Invalid record before fix"
+    },
+    {
+      "command": "tsx --test tests/cloud-api.test.ts tests/cloud-sync.test.ts tests/cloud-storage.test.ts",
+      "result": "27 passed"
+    },
+    {
+      "command": "E2E_BASE_URL=http://localhost:3000 playwright test tests/e2e/cloud-deletion-markers.spec.ts",
+      "result": "2 passed: mobile/desktop, 30 queued changes retry, canonical data retained"
+    },
+    {
+      "command": "npm run typecheck",
+      "result": "pass"
+    },
+    {
+      "command": "eslint src/lib/cloud/validation.ts tests/cloud-api.test.ts tests/cloud-sync.test.ts; eslint tests/e2e/cloud-deletion-markers.spec.ts",
+      "result": "pass"
+    },
+    {
+      "command": "node scripts/check-docs.mjs",
+      "result": "260 active docs validated"
+    },
+    {
+      "command": "git diff --check",
+      "result": "pass"
+    }
+  ],
+  "artifacts": ".local/cloud-invalid-record/",
+  "limits": [
+    "Synthetic fixtures, mock auth/push/pull only",
+    "No real learner data or live account accessed",
+    "No production build or physical-device acceptance"
+  ]
+}

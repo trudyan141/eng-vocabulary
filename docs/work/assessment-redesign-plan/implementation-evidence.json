@@ -1,0 +1,145 @@
+{
+  "task": "assessment-fixed-form",
+  "status": "implemented-local",
+  "scope": "Full local implementation authorized 2026-10-18; no reset/delegation/publication.",
+  "branch": "codex/fix-listening-repeated-audio",
+  "head": "6db5c9a6660f776349bee2aae72751d26f9d8d1f",
+  "runtime": {
+    "node": "v24.14.1",
+    "npm": "11.11.0"
+  },
+  "checks": [
+    {
+      "command": "tsx --test focused assessment/schema/backup/curriculum/content/provider/IPA/button tests",
+      "result": "pass",
+      "count": 64,
+      "log": ".local/assessment-redesign-plan/implementation/units-final.log"
+    },
+    {
+      "command": "NEXT_DIST_DIR=.next-assessment-fixed npm run build",
+      "result": "pass",
+      "buildId": "2FKuUkt-Aw41XtODiUiXk",
+      "kind": "production Turbopack",
+      "log": ".local/assessment-redesign-plan/implementation/build-final.log"
+    },
+    {
+      "command": "npm run typecheck; npm run lint; final affected ESLint",
+      "result": "pass",
+      "logs": [
+        ".local/assessment-redesign-plan/implementation/typecheck-final.log",
+        ".local/assessment-redesign-plan/implementation/lint-final.log",
+        ".local/assessment-redesign-plan/implementation/lint-last.log"
+      ]
+    },
+    {
+      "command": "npm run check:css",
+      "result": "pass",
+      "log": ".local/assessment-redesign-plan/implementation/css-final.log"
+    },
+    {
+      "command": "npm run check:docs",
+      "result": "pass",
+      "log": ".local/assessment-redesign-plan/implementation/docs-final.log"
+    },
+    {
+      "command": "production Playwright fixed journey/144 real MP3 decode + hash/recording retry/responsive/error/partial/full + four-choice legacy",
+      "result": "pass",
+      "count": 16,
+      "log": ".local/assessment-redesign-plan/implementation/browser-final.log",
+      "artifacts": ".local/assessment-redesign-plan/implementation/browser-final/"
+    },
+    {
+      "command": "production Playwright every question in all12forms (288questions/144passages through UI, all keys -> C2)",
+      "result": "pass",
+      "count": 1,
+      "log": ".local/assessment-redesign-plan/implementation/all-forms-browser.log"
+    },
+    {
+      "command": "production Playwright raw speaking two attachments/task + summary after final replay cleanup change",
+      "result": "pass",
+      "count": 2,
+      "log": ".local/assessment-redesign-plan/implementation/speaking-final.log"
+    },
+    {
+      "command": "legacy audit/variety/course/autoplay production tests",
+      "result": "26 pass initially; failed fixture-init race fixed and four-choice rerun green; stale-build background rerun2/2 green",
+      "logs": [
+        ".local/assessment-redesign-plan/implementation/legacy-browser.log",
+        ".local/assessment-redesign-plan/implementation/background-final.log"
+      ]
+    },
+    {
+      "command": "tsx scripts/generate-assessment-audio.mts",
+      "result": "pass:144 verified assets reused, no synthesis needed",
+      "log": ".local/assessment-redesign-plan/implementation/audio-idempotence.log"
+    },
+    {
+      "command": "npm run check",
+      "result": "docs/CSS/typecheck passed; tests398pass,2fail,2skip. Button-intents failure fixed and targeted rerun green. Remaining unrelated Reading CSS import fails in Node test harness; do not claim full check passed.",
+      "log": ".local/assessment-redesign-plan/implementation/check.log",
+      "confirmedRemainingFailure": ".local/assessment-redesign-plan/implementation/unrelated-reading.log"
+    }
+  ],
+  "assets": {
+    "forms": 12,
+    "questions": 288,
+    "listeningAudio": 144,
+    "speakingTasks": 72,
+    "speakingTurns": 144,
+    "bytes": 16203312,
+    "source": "original authored content + real Edge Emma MP3 synthesis; all144 script/audio SHA256 match and real browser decode passed"
+  },
+  "legacyInputsUnchanged": {
+    "src/lib/learning/diagnostic-forms.ts": true,
+    "src/lib/learning/diagnostic-reviewed-forms.ts": true,
+    "src/lib/learning/diagnostic-v5-forms.ts": true,
+    "src/lib/learning/diagnostic-scenes.ts": true,
+    "src/lib/learning/diagnostic-narratives.ts": true,
+    "src/lib/learning/diagnostic-alignment.ts": true,
+    "src/lib/learning/diagnostic-four-choices.ts": true,
+    "src/lib/learning/diagnostic-versions.ts": true
+  },
+  "sourceHashes": {
+    "scripts/generate-assessment-audio.mts": "97ae27032fa324fe0fb21f6b6e2727e8224778686e5d9912bfe543f78ff2cff3",
+    "src/app/api/skills/assessment/route.ts": "6f00e08f47aed0909ba8331fd9ab7a0bb71a0bbb4cf3021898a661dae504cc67",
+    "src/components/manga/floating-pami.css": "1452984b5390d7d56c70a95aaa6cbdcbf21a6a1634155ea342a9b952b262f1eb",
+    "src/components/skills/ChoiceOptions.tsx": "43769bfa739345624647d6a62bc0afc24f67f1c731fb113d46f6a6213009c227",
+    "src/components/skills/DiagnosticUI.tsx": "9580dd31afa45e824d12f0643c37fcf132ae0ee3622839d178c48fadbc978726",
+    "src/components/skills/FixedDiagnostic.tsx": "51fe9d1f2e1eedfcb5b1d8c7ba2d99c237ad228b2ec3141d663d8d2b29c0cafe",
+    "src/components/skills/assessment.css": "2dc0185c3d6009e31d737d5c1a267ff064d6bd0fcbaef514e0fd4eaa3728ae6b",
+    "src/components/ui/LessonAudioPlayer.tsx": "eff2e8cd245f06532678ba5f365782338ef09d920f10e5d6942c8cea7e7b0a10",
+    "src/lib/learning/assessment-audio-manifest.json": "087cae35de91c9c9d3b0c04577d192d0a50b0f03b679b0fcbfa88d4b0beee63e",
+    "src/lib/learning/assessment-fixed-bank.ts": "1906376caf794688c4aff853730c6a606496c9dab98cead50e69d8c4eacd7825",
+    "src/lib/learning/assessment-fixed-client.ts": "8aa5bccf6d2abc55c5fd7d7e20d2a4bea2afa9f4c5ca4aba6be01afd9164cdc4",
+    "src/lib/learning/assessment-fixed-content.ts": "9c2e0ea0a37570946f12793d11d082e58633b00bd1f5269b056a0567a18d338b",
+    "src/lib/learning/assessment-fixed-schema.ts": "f26127f74b2a66ed067f63e6cb4cd1bda6a7e14efd6914ab199c693f2e23847e",
+    "src/lib/learning/assessment-fixed-types.ts": "b0434fd936e1807ee5e9c3810c977d0eaf9515385912cae43d2f9b76c0ab3e7e",
+    "src/lib/learning/assessment-fixed.ts": "28eac280b1d68505d0b6ee1f0301053819899afc1e53e7e26ec66b321b50b2cf",
+    "src/lib/learning/assessment-speaking-content.ts": "2c680354ed25eb9ccf40aac1f06d3f1f702943caae02aa5c84f7dabca791519f",
+    "src/lib/learning/diagnostic.ts": "9261ff0a84588e4704af4bbf838df830456a451f1d4b047fc9e4aa6ec0b261cc",
+    "src/lib/learning/provider.server.ts": "9d788a8dec24abf46b9dc9cade1e78dfb4c7199e746334c6c778f8dc5d5b41c8",
+    "src/lib/learning/schema.ts": "3f95689555ba31f28dfcdfa6389e2a2143e787f87000e5b54fbed9d341adcd69",
+    "src/lib/learning/types.ts": "78e5a9d79e6063a33978dbad1fb21a61fe90fcba2ee7131ffcefd85172cef9a1",
+    "tests/assessment-fixed-api.test.ts": "cf06de5711e2627774dbb5714b227c06e465e8dba7c503cfb131add95f8397c0",
+    "tests/assessment-fixed-content.test.ts": "bd09849ea8c87b6b01dfabd05238822e591ecde6d9720029805baa9fff427c4a",
+    "tests/assessment-fixed.test.ts": "3f888e331ec8f5ced2821649d4da5a7f7ef4f54113da178fa079629c02ca9c2f",
+    "tests/e2e/assessment-fixed.spec.ts": "785b490910b2f68112c039b751358a6c01a595a5a99f16c2eb9ab781450beed1"
+  },
+  "limits": [
+    "Gemini route/payload/provider and recorder/browser journeys use synthetic mocked provider/audio. No live Gemini scoring, real learner data/key, physical iOS/Android or live signed-in cloud acknowledgement claimed.",
+    "Audio decoding/hash validation is not a human transcription or proof of CEFR calibration. Assets use one authored American voice, not a multi-voice conversation simulation.",
+    "Required global check attempted; unrelated concurrent Reading CSS import prevents all-suite green. Assessment checks are green; Reading work preserved."
+  ],
+  "decisions": [
+    "New entry uses fixed forms only; legacy explicit fixture/continuation remains available.",
+    "Ambiguous Listening Gemini synthesis is an explicit optional result action before snapshot application, preventing silent calls/cost and preserving immutable profiles.",
+    "No DB migration; nested Blob backup/cloud sanitizer reuse verified.",
+    "Pending in-flight UI work is transient; reload offers explicit retry, not automatic AI calls."
+  ],
+  "handoff": {
+    "userServer": "Existing localhost3000 Next dev retained. Owned production3162 stopped after verification.",
+    "newTest": "Open /skills/assessment and choose Làm bộ đề mới if an old draft is present.",
+    "gitDiffCheck": "pass",
+    "publication": "none"
+  }
+}

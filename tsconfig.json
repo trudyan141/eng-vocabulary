@@ -38,7 +38,13 @@
     ".next-v3/types/**/*.ts",
     ".next-v3/dev/types/**/*.ts",
     ".next-local-3001/types/**/*.ts",
-    ".next-local-3001/dev/types/**/*.ts"
+    ".next-local-3001/dev/types/**/*.ts",
+    ".next-listening-autoplay/types/**/*.ts",
+    ".next-listening-autoplay/dev/types/**/*.ts",
+    ".next-vocabulary-ui/types/**/*.ts",
+    ".next-vocabulary-ui/dev/types/**/*.ts",
+    ".next-assessment-fixed/types/**/*.ts",
+    ".next-assessment-fixed/dev/types/**/*.ts"
   ],
   "exclude": [
     "node_modules"

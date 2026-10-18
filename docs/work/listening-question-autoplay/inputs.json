@@ -1,0 +1,20 @@
+{
+  "head": "6db5c9a6660f776349bee2aae72751d26f9d8d1f",
+  "runtime": "Node 24.14.1 / npm 11.11.0 / Playwright Chrome 155 (mobile 390×844 and desktop 1280×900)",
+  "build": "fAmwW4im1X3INfnxBf1Ht",
+  "mode": "Turbopack production; NEXT_DIST_DIR=.next-listening-autoplay",
+  "fixtures": "isolated Playwright browser contexts; mocked speechSynthesis and synthetic Edge WAV; no learner data/live provider",
+  "sha256": {
+    "src/hooks/useQuestionAutoplay.ts": "a62c3419ec90547739ed5d9693c98e5949a6fd6917152e43e829290c9bb6c299",
+    "src/hooks/useCancellableTimer.ts": "9e3a408c1b5a45e8298b7d79bd88f9961408067076f43688649621539858992e",
+    "src/hooks/useTTS.ts": "3de54db50f1e9fd0e71133bff9d7950cd14d29298c0ff96e46564debf48d4726",
+    "src/hooks/useDictationPlayback.ts": "bbc86be36852a3f61477cc87dd59d22dcfea87031c920ab80dd6f5425e4dcbe1",
+    "src/components/skills/AudioPlayer.tsx": "25d6deebd2d009e7d9531e4e19fa6b9f526dec747a000cc21d4104b9f10aae8c",
+    "src/components/skills/DiagnosticUI.tsx": "2ee0dfdc98f5c1835245d3c7466901ff665af9e9252e22218e131ac1caab6ecc",
+    "src/components/skills/ExerciseRunner.tsx": "8cbb63c13ef72fa40962315c52ea0df49a002277b0700a87b88e4ddb60c0207d",
+    "src/components/listening/dictation/DictationLesson.tsx": "4ddb521d36174a60a6b24a1130c1f44b3f2c62b52bc364cc8d7cb59135d9cf90",
+    "tests/e2e/listening-question-autoplay.spec.ts": "7acc8682d6cb66ce59c2a3f4d02ced95520e263ecd3f6aa9eaf12a036f9a5b66",
+    "tests/e2e/listening-assessment-audio.spec.ts": "a14c3ed210c27010dfe8aa683737dd2ffde0a3f6a1e1935e25d8572de71e8b2c",
+    "package-lock.json": "31a0e48f79899979612ee55a069caa38e2ec06965d02ca0921c85ebb67f3bb8e"
+  }
+}

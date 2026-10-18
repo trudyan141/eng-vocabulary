@@ -4,6 +4,7 @@ import { useRouter, useParams } from 'next/navigation';
 import { ipaData } from '@/data/ipa-data';
 import { ArrowLeft } from 'lucide-react';
 import React from 'react';
+import IpaProgress from '@/components/speaking/IpaProgress';
 import { useIPAScores } from '@/hooks/useIPAScores';
 
 export default function CategoryPage() {
@@ -31,11 +32,6 @@ export default function CategoryPage() {
     }
   };
 
-  const getProgressColor = (score: number) => {
-    if (score >= 81) return 'bg-green-500';
-    if (score >= 51) return 'bg-orange-500';
-    return 'bg-red-500';
-  };
 
   return (
     <div className="min-h-screen bg-background p-4 md:p-8">
@@ -56,8 +52,6 @@ export default function CategoryPage() {
         <div className="grid grid-cols-3 min-[400px]:grid-cols-4 sm:grid-cols-5 gap-3">
           {category.sounds.map((sound) => {
             const scoreData = scores[sound.id];
-            const score = scoreData ? scoreData.score : 0;
-            const hasScore = !!scoreData;
 
             return (
               <div
@@ -74,15 +68,7 @@ export default function CategoryPage() {
                   <span className="text-xs text-muted truncate w-full text-center">{sound.name}</span>
                 </div>
                 
-                {/* Progress Bar */}
-                <div className="absolute bottom-0 left-0 right-0 h-1 bg-panel">
-                  {hasScore && (
-                    <div 
-                      className={`h-full ${getProgressColor(score)} transition-all duration-500`} 
-                      style={{ width: `${score}%` }}
-                    />
-                  )}
-                </div>
+                <IpaProgress score={scoreData?.score} label={`Âm ${sound.symbol} · trung bình từ đã luyện`} legacy={!!scoreData && !scoreData.evaluationSource}/>
               </div>
             );
           })}

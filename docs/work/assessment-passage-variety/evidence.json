@@ -1,0 +1,82 @@
+{
+  "date": "2026-10-18",
+  "branch": "codex/fix-listening-repeated-audio",
+  "head": "6db5c9a6660f776349bee2aae72751d26f9d8d1f",
+  "runtime": {
+    "node": "24.14.1",
+    "npm": "11.11.0",
+    "browser": "Chrome via Playwright",
+    "server": "existing localhost:3000 dev"
+  },
+  "hashes": {
+    "src/lib/learning/diagnostic.ts": "7ea239d7e003dc498f007afd1d516231d9579b293c97317f52e644e832171761",
+    "src/lib/learning/diagnostic-forms.ts": "0de3a19831ea375552dbb380f7dd98492247301247a83cadc32f276cc771fa68",
+    "src/lib/learning/diagnostic-reviewed-forms.ts": "98419e8084efa7f5a7a4ba20db2879bba9ab75a4cc87d947c855e841b42c971e",
+    "src/lib/learning/diagnostic-v3-forms.ts": "666b82033d9ebea9dbc4881275be821716ded1804216ce02aca01e97344a03cd",
+    "src/lib/learning/diagnostic-narratives.ts": "516caaa0d82d301241f950563fc3b397974279ffe85151b186fc157b994cfb4b",
+    "src/lib/learning/diagnostic-scenes.ts": "298b4102bc2726d3773ce52f2ee91eca4427545411d226feec12cae500136158",
+    "src/lib/learning/types.ts": "b5aad76a2dfacab01cba5733115ac6924696c061a8cd151bfaa0de1a8cb1ef5f",
+    "src/lib/learning/schema.ts": "797e5794068734ccde35c2101fdc9f32e2a509f18b7b83ba751de43c6f668d90",
+    "src/lib/learning/backup.ts": "011064555073ad478af7b32e14780a4a54adeddf66f35450e5b78a0703a09498",
+    "src/lib/learning/repository.ts": "78f6d4ee8d89e156042c229a4a0f6deb257d41f86285e839abac044fa8271e54",
+    "src/lib/cloud/validation.ts": "32ac1712e6e65be061200c45b2bd2cbe2a893ffda04d0f3a3f6d41c7cdd89c2f",
+    "src/components/skills/DiagnosticUI.tsx": "2ee0dfdc98f5c1835245d3c7466901ff665af9e9252e22218e131ac1caab6ecc",
+    "src/components/skills/AudioPlayer.tsx": "25d6deebd2d009e7d9531e4e19fa6b9f526dec747a000cc21d4104b9f10aae8c",
+    "src/hooks/useTTS.ts": "3de54db50f1e9fd0e71133bff9d7950cd14d29298c0ff96e46564debf48d4726",
+    "src/services/tts/index.ts": "726d1e6b9c97376ca2042461485e08fd2ad53ad6a4f94f3e09763a75143198ac",
+    "src/services/tts/chunks.ts": "1d11dec1b22e945cabf4c3ae99a0d96cf671cb98218197b6cafaf79db9eaa5f1",
+    "tests/diagnostic-content.test.ts": "a3959973b707b1275359782d3eca7cc13afa51237af01455f0a0183426c7cebe",
+    "tests/learning-diagnostic.test.ts": "ec082906323c1d21772f097a0319850921164e9284127c701f814b7512d67465",
+    "tests/learning-schema.test.ts": "cd610eb9e80757ebf3469aa0d61c4278b5834d2394cb1dea2c420a2606b48eb6",
+    "tests/learning-backup.test.ts": "49ea2feeec97b8348306aeaa52af7c451145af315de91390f9fac2dc0bbf60b3",
+    "tests/cloud-api.test.ts": "782451ed5e96913cf87e2c41731b70231bff19afd8b89c348c6056c5851e1d7f",
+    "tests/e2e/assessment-audit.spec.ts": "1f8e1a4b2d43e661d3b6e50580c97a0f44d7b8f19ec22db16032b3b545d63a7a",
+    "tests/e2e/assessment-variety-upgrade.spec.ts": "2cc3cca3c54b78c780409b0eb30832029720807b501636eb1d534e3e81847c0c",
+    "playwright.config.ts": "7000274b5ed449a7f83c8c3a00a72ca6d2df376df101d4b05451b2a507c3998f",
+    "package-lock.json": "31a0e48f79899979612ee55a069caa38e2ec06965d02ca0921c85ebb67f3bb8e",
+    "src/hooks/useQuestionAutoplay.ts": "0e8332c0cacd6c3072257351cc1bf5d76e4216dfd0a437b84f2e12002700dd94"
+  },
+  "checks": [
+    {
+      "command": "tsx --test --test-name-pattern=\"distinct closing\" tests/diagnostic-content.test.ts",
+      "result": "failed before fix; A2 had 1 closing sentence across 30 situations"
+    },
+    {
+      "command": "tsx --test tests/diagnostic-content.test.ts tests/learning-diagnostic.test.ts tests/learning-schema.test.ts tests/learning-backup.test.ts tests/cloud-api.test.ts",
+      "result": "32 passed; unique closings per band/situation, current answer evidence, v3 upgrade, no repeat/regrade, schema pairs, backup/cloud compatibility, scoring/coverage"
+    },
+    {
+      "command": "tsx v3 snapshot comparison",
+      "result": "720 archived v3 items exactly match pre-fix snapshot"
+    },
+    {
+      "command": "E2E_BASE_URL=http://localhost:3000 playwright test tests/e2e/assessment-audit.spec.ts tests/e2e/assessment-variety-upgrade.spec.ts",
+      "result": "8 passed; full current runs, actual blob hash matching to synthetic clips, cached replay/rate/reload, late synthesis, v3 current preserved then v4 selection, retired v2 guard"
+    },
+    {
+      "command": "npm run typecheck",
+      "result": "pass"
+    },
+    {
+      "command": "affected ESLint",
+      "result": "pass"
+    },
+    {
+      "command": "git diff --check",
+      "result": "pass"
+    },
+    {
+      "command": "node scripts/check-docs.mjs",
+      "result": "pass; 265 active docs"
+    }
+  ],
+  "artifacts": ".local/assessment-passage-variety/",
+  "limits": [
+    "Browser audio/network mocked; no live provider claim for this change",
+    "Dev server only, no new production build; content/selection/schema changed, player/UI/CSS unchanged",
+    "No learner storage accessed, historical scores rewritten, or reset",
+    "Practice diagnostic still uses shared level structures; scene-specific narrative endings do not constitute calibrated CEFR tests",
+    "Existing concurrent IPA/Speaking changes preserved",
+    "Concurrent question-autoplay implementation was present during browser checks; its full acceptance belongs to that separate task"
+  ]
+}

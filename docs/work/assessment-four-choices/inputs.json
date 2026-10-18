@@ -1,0 +1,29 @@
+{
+  "head": "6db5c9a6660f776349bee2aae72751d26f9d8d1f",
+  "runtime": "Node 24.14.1 / npm 11.11.0 / Chrome (mobile390×844 and desktop1280×900)",
+  "build": "VRA0cjm9DPl9uGo4v6eS3",
+  "mode": "Turbopack production; NEXT_DIST_DIR=.next-assessment-four",
+  "fixtures": "isolated fake IndexedDB and Playwright contexts; synthetic Edge WAV; no real learner data/live model requests",
+  "sha256": {
+    "src/app/globals.css": "a8eee5e4c9ff19350f85d33907a0669c53e2ede89eb5ba55bdd28308371d807a",
+    "src/components/skills/DiagnosticUI.tsx": "6ce0b83383edbf045d92fe98d26fdb05b256d771aec58bf44d6b85fc3e0e36df",
+    "src/lib/learning/diagnostic-four-choices.ts": "9a57e606ec1ab8d40ee385be74bd0e96d7d3cae0079850ad727fc608a026a0f3",
+    "src/lib/learning/diagnostic-reviewed-forms.ts": "8abea797b59fd4fb24a50c84cae73452f0bb5e7963e107dc1f40f0823bb4922e",
+    "src/lib/learning/diagnostic-v5-forms.ts": "7893c702d48eeb1194d758adf9c5305bcaf16b59f7684d5f08263278e0d933fa",
+    "src/lib/learning/diagnostic-forms.ts": "99f1b184f86923c508500054cd1fd0e1e38f8f0508d5e3d207bc3b7fede238dd",
+    "src/lib/learning/diagnostic-versions.ts": "e0921b572ce425aa4897fdb8c4c8e6101e0bb8896e12375e334a2a4f72e7de87",
+    "src/lib/learning/diagnostic.ts": "748a57142550faf65fcde9fd7843defe830a5475c1c19222c9c753cc619a36ec",
+    "src/lib/learning/diagnostic-alignment.ts": "16a1b5f3b3d4fd808b4b3de6a45180e43a84b4c478a904791b56e2c83c63f53b",
+    "src/lib/learning/diagnostic-scenes.ts": "298b4102bc2726d3773ce52f2ee91eca4427545411d226feec12cae500136158",
+    "src/lib/learning/diagnostic-narratives.ts": "516caaa0d82d301241f950563fc3b397974279ffe85151b186fc157b994cfb4b",
+    "tests/diagnostic-content.test.ts": "779daa05a4b0723966b4e11f79cf9e9e2c9c47486f0d1482cbc9fb962eb30c95",
+    "tests/diagnostic-objective.test.ts": "3af686f623acdf3ecf074825e61b788fa0e62642781dc2dd633cd59af053be6e",
+    "tests/learning-diagnostic.test.ts": "0a2404e2ffe24cd7576b4ed0cc29bef1863b323c2079a0a703425f5f8f9e8879",
+    "tests/learning-backup.test.ts": "227ebf28430c9c9717df6df610373863bf60e0c81762a0030e14c83b8dc7f9a2",
+    "tests/e2e/assessment-four-choices.spec.ts": "7d947244220ac2d9a280cd45414ee1c09655b1da8395301055fda87286dee8a5",
+    "tests/e2e/assessment-audit.spec.ts": "4721e6f4d5526723280e97f53a352724177bd2b410497b44e1c1005433dd138a",
+    "tests/e2e/assessment-all-audio.spec.ts": "7fd4060dad6cc2510e922f1ba39d2471fe7e7aebf4818ccc73b186e3a501c41d",
+    "tests/e2e/assessment-variety-upgrade.spec.ts": "39b688c12d14cb5f59c7bdf45c23c5734d4b463bb084f1016f8930f6afa40660",
+    "package-lock.json": "31a0e48f79899979612ee55a069caa38e2ec06965d02ca0921c85ebb67f3bb8e"
+  }
+}

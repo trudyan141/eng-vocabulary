@@ -1,10 +1,13 @@
-import {FORM_ITEMS,TEST_FORMS,diagnosticForm} from './diagnostic-forms';
+import {fixedForm} from './assessment-fixed-bank';
+import {createFixedDiagnostic,beginFixedDiagnostic,isFixed} from './assessment-fixed';
+import {FORM_ITEMS,TEST_FORMS,LEGACY_FORM_ITEMS,LEGACY_TEST_FORMS,V3_ITEMS,V4_ITEMS,V5_ITEMS,diagnosticForm} from './diagnostic-forms';
 import {LEVELS,TAGS,base,type Assessment,type DiagnosticResponse,type CEFRLevel,type Subskill,type Profile} from './types';
 import {normalizeAnswer as normalize} from './grade';
+import {nextSelectionBank,logicalDiagnosticItem} from './diagnostic-versions';
 import {learningDB,latestProfile,allRecords,getRecord} from './repository';
 export const BANK_VERSION='original-diagnostic-1';
-export const ALGORITHM_VERSION='coverage-band-1';
-export interface DiagnosticItem {id:string;level:CEFRLevel;tag:Subskill;script:string;prompt:string;options:string[];answer:string;explanation:string}
+export const ALGORITHM_VERSION='coverage-band-2';
+export interface DiagnosticItem {id:string;level:CEFRLevel;tag:Subskill;script:string;prompt:string;options:string[];answer:string;explanation:string;evidence?:string}
 // Original scripts. Three independent situations per band; no copyrighted exam material.
 const passages:Record<CEFRLevel,[string,string,string,string,string][]>={
  A1:[['Mia has a red bag. She takes it to school every day.','What colour is Mia’s bag?','red','blue','Mia takes her bag to school.'],['Tom likes apples. He buys two apples at the shop.','How many apples does Tom buy?','two','five','Tom buys fruit.'],['We meet at the park at ten. Bring a ball to play.','Where do we meet?','the park','the library','Friends will play together.']],
@@ -22,9 +25,11 @@ const ORIGINAL_BANK:DiagnosticItem[]=LEVELS.flatMap(level=>passages[level].flatM
 })));
 // Context alternatives must be grounded in the particular passage, not a uniform generic answer.
 for(const item of ORIGINAL_BANK){if(item.tag==='context'){const scene=passages[item.level][Number(item.id.split(':')[2])];const right=scene[4];item.options=item.options.map(s=>s==='The speaker describes the situation and its implications.'?right:s);item.answer=right;item.prompt='Which summary best fits the situation?'}}
-export const BANK:DiagnosticItem[]=[...ORIGINAL_BANK,...FORM_ITEMS];
-export function supportedBank(version:string){return version===BANK_VERSION||!!diagnosticForm(version)}
-export function validateBank(bank:DiagnosticItem[]=BANK){if(new Set(bank.map(i=>i.id)).size!==bank.length||bank.some(i=>!LEVELS.includes(i.level)||!TAGS.includes(i.tag)||!i.script.trim()||!i.answer.trim()||i.options.length>0&&!i.options.includes(i.answer)))throw new Error('Ngân hàng đánh giá chưa hợp lệ.');return bank}
+export const BANK:DiagnosticItem[]=[...ORIGINAL_BANK,...LEGACY_FORM_ITEMS,...V3_ITEMS,...V4_ITEMS,...V5_ITEMS,...FORM_ITEMS];
+export const RETIRED_BANK_MESSAGE='Bộ đề cũ có câu hỏi và đáp án chưa khớp đoạn nghe nên đã ngừng sử dụng. Bài cũ và câu trả lời của bạn vẫn được giữ. Hãy làm bài kiểm tra mới để có kết quả đáng tin cậy hơn.';
+export function retiredDiagnosticBank(version:string){return LEGACY_TEST_FORMS.some(f=>f.version===version)}
+export function supportedBank(version:string){return version===BANK_VERSION||!!diagnosticForm(version)||!!fixedForm(version)}
+export function validateBank(bank:DiagnosticItem[]=BANK){if(new Set(bank.map(i=>i.id)).size!==bank.length||bank.some(i=>!LEVELS.includes(i.level)||!TAGS.includes(i.tag)||!i.script.trim()||!i.answer.trim()||/^authored-placement-6-/.test(i.id)&&(i.tag==='connected'?i.options.length!==0:i.options.length!==4)||i.options.length>0&&(!i.options.includes(i.answer)||new Set(i.options.map(normalize)).size!==i.options.length)||/^authored-placement-[3456]-/.test(i.id)&&(!i.evidence||!i.script.includes(i.evidence))))throw new Error('Ngân hàng đánh giá chưa hợp lệ.');return bank}
 validateBank();
 function initialLevel(a:Assessment){return a.startLevel&&LEVELS.includes(a.startLevel)?a.startLevel:'B1'}
 export function diagnosticState(a:Assessment){
@@ -35,25 +40,34 @@ export function diagnosticState(a:Assessment){
  const stopped=a.responses.length>=20||a.responses.length>=12&&coverage&&stable;
  return{band:LEVELS[band],subscores,coverage,stable,stopped,level:coverage?LEVELS[band]:null,confidence:coverage&&stable?'coverage-met' as const:'provisional' as const};
 }
+// Revision upgrades preserve the logical question identity even though content IDs differ.
+const logicalItemId=logicalDiagnosticItem;
+const questionSignature=(item:DiagnosticItem)=>JSON.stringify([normalize(item.prompt),normalize(item.answer),item.options.map(normalize).sort()]);
 function hash(value:string){let h=2166136261;for(const c of value)h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0}
-export function nextDiagnostic(a:Assessment,bank:DiagnosticItem[]=BANK.filter(i=>i.id.startsWith(a.bankVersion+':'))){
- validateBank(bank);const state=diagnosticState(a);if(state.stopped)return null;const seen=new Set(a.responses.map(r=>r.itemId));const tags=[...TAGS].sort((x,y)=>(state.subscores[x]?.total||0)-(state.subscores[y]?.total||0)||TAGS.indexOf(x)-TAGS.indexOf(y));
- for(const tag of tags){const candidates=bank.filter(i=>i.tag===tag&&!seen.has(i.id));candidates.sort((x,y)=>Math.abs(LEVELS.indexOf(x.level)-LEVELS.indexOf(state.band))-Math.abs(LEVELS.indexOf(y.level)-LEVELS.indexOf(state.band))||hash(a.id+x.id)-hash(a.id+y.id));if(candidates[0])return candidates[0]}
+export function nextDiagnostic(a:Assessment,bank:DiagnosticItem[]=BANK.filter(i=>i.id.startsWith((a.selectionBankVersion||a.bankVersion)+':'))){
+ validateBank(bank);const state=diagnosticState(a);if(state.stopped)return null;const seen=new Set(a.responses.map(r=>logicalItemId(r.itemId)));const tags=[...TAGS].sort((x,y)=>(state.subscores[x]?.total||0)-(state.subscores[y]?.total||0)||TAGS.indexOf(x)-TAGS.indexOf(y));
+ // Different subskill items can share a passage. Rotate audio within the target
+ // band before reusing it, then prefer the least recently heard passage.
+ const byId=new Map([...BANK,...bank].map(i=>[i.id,i])),uses=new Map<string,number>(),lastHeard=new Map<string,number>();
+ const asked=new Set(a.responses.flatMap(response=>{const item=byId.get(response.itemId);return item?[questionSignature(item)]:[]}));
+ a.responses.forEach((response,index)=>{const script=byId.get(response.itemId)?.script;if(script){uses.set(script,(uses.get(script)||0)+1);lastHeard.set(script,index)}});
+ for(const tag of tags){const candidates=bank.filter(i=>i.tag===tag&&!seen.has(logicalItemId(i.id))&&!asked.has(questionSignature(i)));candidates.sort((x,y)=>Math.abs(LEVELS.indexOf(x.level)-LEVELS.indexOf(state.band))-Math.abs(LEVELS.indexOf(y.level)-LEVELS.indexOf(state.band))||(uses.get(x.script)||0)-(uses.get(y.script)||0)||(lastHeard.get(x.script)??-1)-(lastHeard.get(y.script)??-1)||hash(a.id+x.id)-hash(a.id+y.id));if(candidates[0])return candidates[0]}
  return null;
 }
-export async function createDiagnostic(replacementExerciseId?:string){if(replacementExerciseId){const spec=await getRecord('skillExercises',replacementExerciseId);if(!spec?.assessmentSlot)throw new Error('Không tìm thấy khối đánh giá trong lộ trình.')}const prior=await latestProfile();const db=await learningDB(),tx=db.transaction('skillAssessments','readwrite');const history=await tx.store.getAll();const counts=TEST_FORMS.map(f=>history.filter(a=>a.bankVersion===f.version).length),minimum=Math.min(...counts);const choices=TEST_FORMS.filter((_,i)=>counts[i]===minimum);const random=new Uint32Array(1);crypto.getRandomValues(random);const form=choices[random[0]%choices.length];const a:Assessment={...base(),...(replacementExerciseId?{replacementExerciseId}:{}),state:'draft',step:'device',bankVersion:form.version,algorithmVersion:ALGORITHM_VERSION,startLevel:prior?.source==='diagnostic'?prior.listening||'B1':'B1',responses:[],currentItemId:null,speakingDraft:'',speakingFeedback:null,speakingLevel:null,profileId:null};await tx.store.put(a);await tx.done;return a}
-export async function latestDraft(replacementExerciseId?:string){return(await allRecords('skillAssessments')).filter(a=>a.state==='draft'&&(!replacementExerciseId||a.replacementExerciseId===replacementExerciseId)).sort((a,b)=>b.updatedAt-a.updatedAt)[0]}
-export async function beginDiagnostic(id:string){const db=await learningDB(),tx=db.transaction('skillAssessments','readwrite'),a=await tx.store.get(id);if(!a)throw new Error('Không tìm thấy phiên đánh giá.');if(a.step==='device'){a.step='listening';a.currentItemId=nextDiagnostic(a)?.id||null;a.updatedAt=Date.now();await tx.store.put(a)}await tx.done;return a}
+export async function createLegacyDiagnostic(replacementExerciseId?:string){if(replacementExerciseId){const spec=await getRecord('skillExercises',replacementExerciseId);if(!spec?.assessmentSlot)throw new Error('Không tìm thấy khối đánh giá trong lộ trình.')}const prior=await latestProfile();const priorAssessment=prior?.assessmentId?await getRecord('skillAssessments',prior.assessmentId):undefined;const validPrior=prior?.source==='diagnostic'&&!!priorAssessment&&!retiredDiagnosticBank(priorAssessment.bankVersion);const db=await learningDB(),tx=db.transaction('skillAssessments','readwrite');const history=await tx.store.getAll();const counts=TEST_FORMS.map(f=>history.filter(a=>a.bankVersion===f.version).length),minimum=Math.min(...counts);const choices=TEST_FORMS.filter((_,i)=>counts[i]===minimum);const random=new Uint32Array(1);crypto.getRandomValues(random);const form=choices[random[0]%choices.length];const a:Assessment={...base(),...(replacementExerciseId?{replacementExerciseId}:{}),state:'draft',step:'device',bankVersion:form.version,algorithmVersion:ALGORITHM_VERSION,startLevel:validPrior?prior!.listening||'B1':'B1',responses:[],currentItemId:null,speakingDraft:'',speakingFeedback:null,speakingLevel:null,profileId:null};await tx.store.put(a);await tx.done;return a}
+export const createDiagnostic=createFixedDiagnostic;
+export async function latestDraft(replacementExerciseId?:string){return(await allRecords('skillAssessments')).filter(a=>a.state==='draft'&&!retiredDiagnosticBank(a.bankVersion)&&(!replacementExerciseId||a.replacementExerciseId===replacementExerciseId)).sort((a,b)=>b.updatedAt-a.updatedAt)[0]}
+export async function beginDiagnostic(id:string){const existing=await getRecord('skillAssessments',id);if(isFixed(existing))return beginFixedDiagnostic(id);const db=await learningDB(),tx=db.transaction('skillAssessments','readwrite'),a=await tx.store.get(id);if(!a)throw new Error('Không tìm thấy phiên đánh giá.');if(retiredDiagnosticBank(a.bankVersion))throw Error(RETIRED_BANK_MESSAGE);if(a.step==='device'){a.step='listening';a.currentItemId=nextDiagnostic(a)?.id||null;a.updatedAt=Date.now();await tx.store.put(a)}await tx.done;return a}
 export async function answerDiagnostic(id:string,itemId:string,response:string){
  if(!response.trim())throw new Error('Chọn hoặc viết câu trả lời trước khi tiếp tục.');const item=BANK.find(i=>i.id===itemId);if(!item)throw new Error('Câu hỏi không thuộc ngân hàng hiện tại.');
  const db=await learningDB(),tx=db.transaction('skillAssessments','readwrite'),a=await tx.store.get(id);if(!a||!supportedBank(a.bankVersion))throw new Error('Phiên đánh giá cần khôi phục từ phiên bản ngân hàng phù hợp.');
- if(a.responses.some(r=>r.itemId===itemId)){await tx.done;return a}if(a.state!=='draft'||a.step!=='listening'||a.currentItemId!==itemId)throw new Error('Câu hỏi đã đổi ở tab khác. Tải lại để tiếp tục.');
- const row:DiagnosticResponse={itemId,tag:item.tag,level:item.level,correct:normalize(response)===normalize(item.answer),response};a.responses.push(row);const next=nextDiagnostic(a);a.currentItemId=next?.id||null;if(!next)a.step='speaking';a.updatedAt=Date.now();await tx.store.put(a);await tx.done;return a;
+ if(retiredDiagnosticBank(a.bankVersion))throw Error(RETIRED_BANK_MESSAGE);if(a.responses.some(r=>r.itemId===itemId)){await tx.done;return a}if(a.state!=='draft'||a.step!=='listening'||a.currentItemId!==itemId)throw new Error('Câu hỏi đã đổi ở tab khác. Tải lại để tiếp tục.');
+ const row:DiagnosticResponse={itemId,tag:item.tag,level:item.level,correct:normalize(response)===normalize(item.answer),response};a.responses.push(row);const upgradedBank=nextSelectionBank(a.selectionBankVersion||a.bankVersion);if(upgradedBank)a.selectionBankVersion=upgradedBank;const next=nextDiagnostic(a);a.currentItemId=next?.id||null;if(!next)a.step='speaking';a.updatedAt=Date.now();await tx.store.put(a);await tx.done;return a;
 }
 export async function saveSpeaking(id:string,draft:string,recording?:Blob,recordedMs?:number){if(draft.length>20000)throw new Error('Transcript quá dài.');const db=await learningDB(),tx=db.transaction('skillAssessments','readwrite'),a=await tx.store.get(id);if(!a||a.state!=='draft'||a.step!=='speaking')throw new Error('Phiên nói đã thay đổi. Tải lại trang.');a.speakingDraft=draft;if(recording){a.recording=recording;a.recordedMs=recordedMs}a.updatedAt=Date.now();await tx.store.put(a);await tx.done;return a}
 export async function finalizeDiagnostic(id:string,feedback:string,estimated:CEFRLevel|null,expectedDraft?:string){
  const db=await learningDB(),tx=db.transaction(['skillAssessments','skillProfiles'],'readwrite'),a=await tx.objectStore('skillAssessments').get(id);if(!a)throw new Error('Không tìm thấy đánh giá.');if(a.state==='finalized'){const p=await tx.objectStore('skillProfiles').get(a.profileId!);await tx.done;return p!}
- if(expectedDraft!==undefined&&a.speakingDraft!==expectedDraft)throw new Error('Transcript đã đổi ở tab khác. Tải lại trước khi đánh giá.');
+ if(retiredDiagnosticBank(a.bankVersion))throw Error(RETIRED_BANK_MESSAGE);if(expectedDraft!==undefined&&a.speakingDraft!==expectedDraft)throw new Error('Transcript đã đổi ở tab khác. Tải lại trước khi đánh giá.');
  if(a.step!=='speaking'||!a.speakingDraft.trim())throw new Error('Cần có câu trả lời thật trước khi hoàn thành.');const state=diagnosticState(a);
  const p:Profile={...base(`profile:${id}`),assessmentId:id,listening:state.level,speaking:estimated,subscores:state.subscores,source:'diagnostic',confidence:state.confidence,acoustic:{pronunciation:null,fluency:null},targetListening:'B2',targetSpeaking:'B2'};
  a.state='finalized';a.step='results';a.profileId=p.id;a.speakingFeedback=feedback;a.speakingLevel=estimated;a.updatedAt=Date.now();await tx.objectStore('skillProfiles').put(p);await tx.objectStore('skillAssessments').put(a);await tx.done;return p;

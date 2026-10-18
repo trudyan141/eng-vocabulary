@@ -1,0 +1,866 @@
+{
+  "authored-fixed-1-form-01:A1:p2": {
+    "scriptHash": "1f5fb29eaff70a1e6423762a3002c3f61f075463ec9af2d9bda65566b2b682b2",
+    "audioHash": "edb0ebec4001ed2fab3b5b987b92f81567c1137e0a3753f1488d319fa9ecdbad",
+    "voice": "en-US-EmmaNeural",
+    "rate": 0.85
+  },
+  "authored-fixed-1-form-01:A1:p1": {
+    "scriptHash": "d67dcf361c4c812b748e57fa39cb93ba5caeb573c47170a7b4717fb3faf750e1",
+    "audioHash": "aee9a4747ac2e60f224401b8dbbb7917726a958472614dbb129bab8bf128b153",
+    "voice": "en-US-EmmaNeural",
+    "rate": 0.85
+  },
+  "authored-fixed-1-form-01:A2:p1": {
+    "scriptHash": "243f550c426d5d6373a4f6c30d9e0369d5d920e790271cc9e69effdf0c617757",
+    "audioHash": "aafb8b1e1367bb0a498f0af5a391aed8d250d807d905d7febe4843e8ad2d1481",
+    "voice": "en-US-EmmaNeural",
+    "rate": 0.92
+  },
+  "authored-fixed-1-form-01:B1:p2": {
+    "scriptHash": "0a46b281b7ba0c9dc06543c3a7d52c587b9564cd37d48205b8b3ee7fc78dc4b2",
+    "audioHash": "5d9e1c19bf78988fb0e3a2f4e60d26090e1325f52030d4c2a098f60f4e2b04d3",
+    "voice": "en-US-EmmaNeural",
+    "rate": 1
+  },
+  "authored-fixed-1-form-01:A2:p2": {
+    "scriptHash": "67dbb726168d1f2ca4fa3ae4548ee2ecf0ce64b24e10c64a0a6f76857f2ea33d",
+    "audioHash": "7553fd5ff6de9d53c6861b7a615c51aba92da37874054e61a1e29b6dd833374f",
+    "voice": "en-US-EmmaNeural",
+    "rate": 0.92
+  },
+  "authored-fixed-1-form-01:B1:p1": {
+    "scriptHash": "7f1b593f5f6f06712cafc9a4d86e71507a43ee0f9c5403742b9f0b9d2403e6bf",
+    "audioHash": "2af1dde1f1c3343c799f4fab97567d07f827ee61330f8860afe5c4cd4bd2d77e",
+    "voice": "en-US-EmmaNeural",
+    "rate": 1
+  },
+  "authored-fixed-1-form-01:B2:p2": {
+    "scriptHash": "d4d5383f86343b9de56f8b6f3cab960cd7c1dc9edc8bd95f2bdecfdf455ad2d3",
+    "audioHash": "ade7b8807530af6723e929a0e646d2699367dab90eb173ba9d8bd17ce561b04e",
+    "voice": "en-US-EmmaNeural",
+    "rate": 1
+  },
+  "authored-fixed-1-form-01:B2:p1": {
+    "scriptHash": "774e7ef4f6b36149d1ce87c5c5ecb07904b976355b42597009538881e9e2aa6e",
+    "audioHash": "b4d2399034a2829765cc895d214f628facd29b5d25a72e5accd46185df3bd1ac",
+    "voice": "en-US-EmmaNeural",
+    "rate": 1
+  },
+  "authored-fixed-1-form-01:C1:p1": {
+    "scriptHash": "4c124f753e9d4a28d7f5af1d7362c862736fbd555cc8d08f4364adb559a7ee98",
+    "audioHash": "35b53ca03177ab088cfc98ce3add4ecea8af827e83bc7f3e072772673ea5232d",
+    "voice": "en-US-EmmaNeural",
+    "rate": 1
+  },
+  "authored-fixed-1-form-01:C1:p2": {
+    "scriptHash": "80403884d5cd14020ab7db58d0dfb5c831e9f95eca2cc3a7fb1d2ef3bc68937b",
+    "audioHash": "df4c2ea3133215522d5e2bab24e873611091e7c9b485c1eb3c6c28c28bc1d4cb",
+    "voice": "en-US-EmmaNeural",
+    "rate": 1
+  },
+  "authored-fixed-1-form-02:A1:p1": {
+    "scriptHash": "f568453094b1b99f0f38acc038726c136764fe35a227b5efc2240698678cfea1",
+    "audioHash": "af7a63c6b293d5445b9d1b533d2bd2d97ef73a014cedb9e113ba61643d1fb66f",
+    "voice": "en-US-EmmaNeural",
+    "rate": 0.85
+  },
+  "authored-fixed-1-form-01:C2:p1": {
+    "scriptHash": "a620e8bfdc52875df606edfe7e702180dd13ec1e6c66d2bac6aed4effe3a6dfd",
+    "audioHash": "e8b8656e3bf8f23e7e8b99300379b08db357e339c6880747f16071bbb31ea6fc",
+    "voice": "en-US-EmmaNeural",
+    "rate": 1
+  },
+  "authored-fixed-1-form-01:C2:p2": {
+    "scriptHash": "cc31e0a36db8af934cb966740ceece2e1d165b466680128b2b49c0a48cc7c824",
+    "audioHash": "64eef4651b90e2bdef476c52ee7d229508514a59d9d126aae10a5e005b0a6f32",
+    "voice": "en-US-EmmaNeural",
+    "rate": 1
+  },
+  "authored-fixed-1-form-02:A1:p2": {
+    "scriptHash": "0723a6d6ee79792d1aabd7b7c2f8047f41328627c199c31eba6c9a8b26904884",
+    "audioHash": "95d445712de2fffff8ba544d398dccd9b463f99560b7dec8d4b1166c7efe2a62",
+    "voice": "en-US-EmmaNeural",
+    "rate": 0.85
+  },
+  "authored-fixed-1-form-02:A2:p1": {
+    "scriptHash": "fa6541eb14043ba9a4136b521e6c88e8c5108c0b28c65d88780f9a6a224f11e7",
+    "audioHash": "4a15ddb2a80e653087b7f7bf0de19cfe0aae5210ba4a038fd83380d8fc7b152d",
+    "voice": "en-US-EmmaNeural",
+    "rate": 0.92
+  },
+  "authored-fixed-1-form-02:A2:p2": {
+    "scriptHash": "83ed64549d9c50d451f5fc77ae952ce0173cfaafa25ed8ac3cccdbf60900807b",
+    "audioHash": "61aad07b4dbccbc1b4be457241b4d98c404026d5ca7105413e607ae50f5b312e",
+    "voice": "en-US-EmmaNeural",
+    "rate": 0.92
+  },
+  "authored-fixed-1-form-02:B1:p1": {
+    "scriptHash": "7de0e508ddbc8e5423aa917d053656f292a56652854028279bdcd1395f752574",
+    "audioHash": "4529d1c491bbd4091fae428cb0d3e95e35f6fd6cd638cba411f3c67c4c4ae469",
+    "voice": "en-US-EmmaNeural",
+    "rate": 1
+  },
+  "authored-fixed-1-form-02:B1:p2": {
+    "scriptHash": "67d69262983a8b033404b4ee297c966dae7579001384002ece8c07c00024d2ba",
+    "audioHash": "b8f6e6da01b679d196dd454116286d1b6df6bf6ff8d8043529d3fa191e90837c",
+    "voice": "en-US-EmmaNeural",
+    "rate": 1
+  },
+  "authored-fixed-1-form-02:B2:p1": {
+    "scriptHash": "0b8df8c0e08df7b98ff00e33064c5f371cafd7018d5e651cbd1bdd6cfea45493",
+    "audioHash": "6932e7d9a14f2a2df2714ddb846e473130d99c87417d8a271825c46da20fc994",
+    "voice": "en-US-EmmaNeural",
+    "rate": 1
+  },
+  "authored-fixed-1-form-02:B2:p2": {
+    "scriptHash": "447333a8fac7b469bbcb6685ab714b3b6d385b51eb966bed1920f7252fd5873a",
+    "audioHash": "3423dd09ade80ad48ea176ef9b2935a54eb622e3cf4e0bc625531b233047f215",
+    "voice": "en-US-EmmaNeural",
+    "rate": 1
+  },
+  "authored-fixed-1-form-02:C1:p2": {
+    "scriptHash": "3253ef903a8a199c21147ca0185f0a96875b7c834195b9ee9b897e0c34552cec",
+    "audioHash": "f16aee01991b8e3c7d55c48109318401c93cfe6e89a8f9d9ab253f0e0e6a2559",
+    "voice": "en-US-EmmaNeural",
+    "rate": 1
+  },
+  "authored-fixed-1-form-02:C1:p1": {
+    "scriptHash": "c030c1ae0a48157269128df0940d515c1ca1c589356ef750a0294de7c933cabf",
+    "audioHash": "a6ca63657bec29e36c83e51e05d23be1968e320bad0d637e283ab6ec018302a4",
+    "voice": "en-US-EmmaNeural",
+    "rate": 1
+  },
+  "authored-fixed-1-form-03:A1:p1": {
+    "scriptHash": "a65e16c1b105d59b1589aeca5f1209f4113bf91fcbec0d025b680359226721d7",
+    "audioHash": "28ba47fcce84a0f8ca022d79f55e20f8c84cb2d162166e19533afb9c58999183",
+    "voice": "en-US-EmmaNeural",
+    "rate": 0.85
+  },
+  "authored-fixed-1-form-02:C2:p2": {
+    "scriptHash": "21dccc37a7cb2cf8fb9698fe9115312981d6d83a4bcaac337497e99e2d25b746",
+    "audioHash": "076dce5e27841fc9c7abb75285d0082c5973fceb6894008bff80dba5d225d960",
+    "voice": "en-US-EmmaNeural",
+    "rate": 1
+  },
+  "authored-fixed-1-form-03:A1:p2": {
+    "scriptHash": "fa2cee4cf0353c7be5d8c4bf303b694c9ae3f21852da078a942efedbf64fe5b7",
+    "audioHash": "717f1225b8affbf6402ef72e2c46d75525c0b2a50bf64bd569055e4768ad0b9a",
+    "voice": "en-US-EmmaNeural",
+    "rate": 0.85
+  },
+  "authored-fixed-1-form-02:C2:p1": {
+    "scriptHash": "a9944f83f70f48b7e49b148228bc9d5d5f850ee5590a666e7516ddfff1feb332",
+    "audioHash": "46359ad64e5bf53c32609e674e7e570721700346c55bdea09e4adb525aed50c5",
+    "voice": "en-US-EmmaNeural",
+    "rate": 1
+  },
+  "authored-fixed-1-form-03:A2:p2": {
+    "scriptHash": "3c18414c081a540ffe97b572756afdbca6b89b440c31823c52036c247735d9b3",
+    "audioHash": "e215149892b27fee490b3b5141040986855263fa0f3d7f6a1c013c272183732f",
+    "voice": "en-US-EmmaNeural",
+    "rate": 0.92
+  },
+  "authored-fixed-1-form-03:A2:p1": {
+    "scriptHash": "567d6e8a181dd5b5d96d11963ecae6d7202fec5f278016a7c38b543b39ff705b",
+    "audioHash": "879ae95a72e4136fe06d8e7938e441c390c956ea7cb774c98df3b2994a50f06b",
+    "voice": "en-US-EmmaNeural",
+    "rate": 0.92
+  },
+  "authored-fixed-1-form-03:B1:p1": {
+    "scriptHash": "4351f989f537fd8aefc211006de73e359e1a15b920daca817af619c22cc90f36",
+    "audioHash": "7379cab3e11626cc3a99513325b5b3098d7b587dc8feab1ead972ec67a3ed0e4",
+    "voice": "en-US-EmmaNeural",
+    "rate": 1
+  },
+  "authored-fixed-1-form-03:B1:p2": {
+    "scriptHash": "ad6d0daed788b7ec6cf71d33a7c88236fa42eddd83f2d60c59b32501e15f45bf",
+    "audioHash": "ca9996435e7bcaf45005e3179e01cb2874386da57a0773a980ca9d3a2539d534",
+    "voice": "en-US-EmmaNeural",
+    "rate": 1
+  },
+  "authored-fixed-1-form-03:B2:p1": {
+    "scriptHash": "234140296282f9b6642e8eb0d5e76c8348cd90b6a0ff193689a75c9dd9019046",
+    "audioHash": "2e52a69b81c0677a644b675ab777f27513061f52c508dbfe66420e2033ae2969",
+    "voice": "en-US-EmmaNeural",
+    "rate": 1
+  },
+  "authored-fixed-1-form-03:C1:p1": {
+    "scriptHash": "b8b04f7280c4d1f322796b9cc50bfd7c6614d7e9b9fa3f752b180e8c2576720a",
+    "audioHash": "3fc98c27b717d68f669d8d15d2a494a33099aa0ba4a7d56f8e30cb79c0e5d9c8",
+    "voice": "en-US-EmmaNeural",
+    "rate": 1
+  },
+  "authored-fixed-1-form-03:B2:p2": {
+    "scriptHash": "5041f19c82d5d59614d867715acd40592cfeebe0efa8ef0967ceccba939bbe5e",
+    "audioHash": "379c1a8c681e901c43ff45c920ab3bb6373fb727ae88d979df643706db8d3c59",
+    "voice": "en-US-EmmaNeural",
+    "rate": 1
+  },
+  "authored-fixed-1-form-03:C1:p2": {
+    "scriptHash": "24aaf860ddea1c91f8ec9671228637675f67e8b0974ac1eb0733379b036716f4",
+    "audioHash": "9e51cec89c9956949f778c7114ab3e1412bdce0d4c92fc1325021c4a2a2a4aa4",
+    "voice": "en-US-EmmaNeural",
+    "rate": 1
+  },
+  "authored-fixed-1-form-03:C2:p1": {
+    "scriptHash": "19f9f57c2d0b1dc7fdf53b3ae841a5b5424862da0868e7a334189ecb597907c9",
+    "audioHash": "95a89402c7f85c5273e3a3875389d14e6fbb26ed9b14f35e4b1ae0a2e6c4ece0",
+    "voice": "en-US-EmmaNeural",
+    "rate": 1
+  },
+  "authored-fixed-1-form-04:A1:p1": {
+    "scriptHash": "ff13b6f86ce6e2e8cdb4b8e50f4bae2a0a315427e63c66f28004e2755a9ee627",
+    "audioHash": "0fb380faadbcc5bb0c0e00af80042a8d6045e9648d37ab0f4471e2b616c85100",
+    "voice": "en-US-EmmaNeural",
+    "rate": 0.85
+  },
+  "authored-fixed-1-form-03:C2:p2": {
+    "scriptHash": "f2c65d6cc4d02c56075bdf2cdedbdd7ffe7f99c5c82ccbc5c3ca2ee023ebd4fc",
+    "audioHash": "07c50434d79b98bf8f6868f530af562fc931cbda46b424db0cd207fc0834a7a0",
+    "voice": "en-US-EmmaNeural",
+    "rate": 1
+  },
+  "authored-fixed-1-form-04:A1:p2": {
+    "scriptHash": "2d6a05433ec875234db4422e11d32b4a4474c10134fa8d7ec5bc6c00f474c077",
+    "audioHash": "552d9b57ac65fb7c61b0a3e1a852e1a50345fcdb527a0c84cb2c6528086ebec7",
+    "voice": "en-US-EmmaNeural",
+    "rate": 0.85
+  },
+  "authored-fixed-1-form-04:A2:p1": {
+    "scriptHash": "171eabeb3336dff55d25034c4ded2503aa5e5ba86f1d61939cf0bf40d2c86aa0",
+    "audioHash": "055a42c3710621fb54991eb2f8f20364e8116c0bacc28bc25a73689cd0737e61",
+    "voice": "en-US-EmmaNeural",
+    "rate": 0.92
+  },
+  "authored-fixed-1-form-04:B1:p1": {
+    "scriptHash": "ef6928ee5af62887d5dc4a8f34fcbefb2e7d2fd0d4d2437a1717a7b6d3d85c54",
+    "audioHash": "ca181099fe2c5d202f15c5ad4e28efcd7eb07cef02ae7d47da35321e1431b62c",
+    "voice": "en-US-EmmaNeural",
+    "rate": 1
+  },
+  "authored-fixed-1-form-04:A2:p2": {
+    "scriptHash": "da3649224daa713f4a405c22ad868898fa863d5b7ef7c90a75af06ae02dfb601",
+    "audioHash": "2cc9b15be9494298e73099b295f5ae534a477b49534faacc99a0ddaf4e11396b",
+    "voice": "en-US-EmmaNeural",
+    "rate": 0.92
+  },
+  "authored-fixed-1-form-04:B1:p2": {
+    "scriptHash": "8d206a5c89752b13ff4fb264c47cce853bc7692345c6ac6caf40f7d853bd8912",
+    "audioHash": "0b157bd8965de07f57ae182c60611abec8c2053a2aaea50dcd728c068f86302b",
+    "voice": "en-US-EmmaNeural",
+    "rate": 1
+  },
+  "authored-fixed-1-form-04:B2:p1": {
+    "scriptHash": "0c37e38f1ef755819bd3d779c9b765bcae5f1ebd2f5adc397108f8c5b3d9d3e7",
+    "audioHash": "8f0d8818d9fb2e50e2908a1b7f28db919d1a5e65d75958fcb659b0a0d21bf0ef",
+    "voice": "en-US-EmmaNeural",
+    "rate": 1
+  },
+  "authored-fixed-1-form-04:B2:p2": {
+    "scriptHash": "9eab71eef77d3003abdefc77f0ebdb949942adcc36335319a5a32c2b3c660a49",
+    "audioHash": "23c9f1bf06cb133866f6b4eb2e46aed3fd66927e6211a58e0ce2e9b478f3411d",
+    "voice": "en-US-EmmaNeural",
+    "rate": 1
+  },
+  "authored-fixed-1-form-04:C1:p1": {
+    "scriptHash": "b7bf4959fa71f42853782e0518b708159614b6a9ab21dbb74171925e96c65ea2",
+    "audioHash": "994719dd0c6810fa788d3c7233b2cc9b9423d58044d1e69d4b03c4f2d214a666",
+    "voice": "en-US-EmmaNeural",
+    "rate": 1
+  },
+  "authored-fixed-1-form-04:C1:p2": {
+    "scriptHash": "1f40c23272c21c76b4928bb9bee4a5ddff6d6bbce2a150db86985f1ef4dfd5ef",
+    "audioHash": "ea9154a50869a664a7fe04f97ba6c3ddb0bc9eadf240fad39c8e03cf698b5768",
+    "voice": "en-US-EmmaNeural",
+    "rate": 1
+  },
+  "authored-fixed-1-form-04:C2:p1": {
+    "scriptHash": "3c35e2bbc58651da01a31b199f9efbef0b1cb81531fcee8c12f251f21814b827",
+    "audioHash": "acfd9f6e805c7781df95d0afad4ac0b8088f36e2ff1e2b87841af7baba1cc998",
+    "voice": "en-US-EmmaNeural",
+    "rate": 1
+  },
+  "authored-fixed-1-form-05:A1:p1": {
+    "scriptHash": "a5b2ca4607cd13ac4fa7a54eed055258f30f99902a5f228acba0eec7f525672a",
+    "audioHash": "f6e59db0b1e4e8fcde1a7c9fb1cd1822ce6786738322c5d459ff22bcdfd967ad",
+    "voice": "en-US-EmmaNeural",
+    "rate": 0.85
+  },
+  "authored-fixed-1-form-04:C2:p2": {
+    "scriptHash": "1150a4ff74dbd1990f5a3ea86ee574f517f9c76f40c5eb099a4788fc29c0be2c",
+    "audioHash": "76fdda2fbf74fbb5760bb0982c73f018911fca924a6a71f713a17dcc0376cc16",
+    "voice": "en-US-EmmaNeural",
+    "rate": 1
+  },
+  "authored-fixed-1-form-05:A1:p2": {
+    "scriptHash": "350ed350c289372c4af9fe5099e4d434435ff2adddaec3ecd5d5256f0814b0ea",
+    "audioHash": "45f1428f95ade90cc49f9cc8d3afd407f5cefe48ed4812de92fe4a809ec53f83",
+    "voice": "en-US-EmmaNeural",
+    "rate": 0.85
+  },
+  "authored-fixed-1-form-05:A2:p2": {
+    "scriptHash": "95fdd1d08ce6d1011c8a1c615f28a627a494e160b01f31a272e78bb93ca5e412",
+    "audioHash": "b634ad50d58aefec4ff0f12c76d23a473bd1ebb5e39bd1cb80b9aeae84ae213a",
+    "voice": "en-US-EmmaNeural",
+    "rate": 0.92
+  },
+  "authored-fixed-1-form-05:A2:p1": {
+    "scriptHash": "9b36d2f60216fce6b3c479a6d2a364dcb2ebe8a9ce4adf62358c2a39527018a8",
+    "audioHash": "234cbf76a512a37b4042326ae5332ebad9bdc25292d7a1a3fb2c0b6486b1ea1a",
+    "voice": "en-US-EmmaNeural",
+    "rate": 0.92
+  },
+  "authored-fixed-1-form-05:B1:p1": {
+    "scriptHash": "748d86d9ee75925667304a94c3129da1a7a42643d6fd3a01387e74535e575d35",
+    "audioHash": "74d734181aabc53e137d1d565aad2f4706a25ea6bb6ebdb43be54002a4b4c599",
+    "voice": "en-US-EmmaNeural",
+    "rate": 1
+  },
+  "authored-fixed-1-form-05:B1:p2": {
+    "scriptHash": "f0af5aef221fe9c31ead59cecbf2e773bb9513a346f94c00bfc0708b81bdf5d5",
+    "audioHash": "4c3b7f935a6fc9724c16784cfeaa4a514b892b39f1d22ffc263fe1945ca52106",
+    "voice": "en-US-EmmaNeural",
+    "rate": 1
+  },
+  "authored-fixed-1-form-05:B2:p1": {
+    "scriptHash": "f5dbf615c3fd30067f3cad8aa5582b68967f2ac2e581606256feb790791b4459",
+    "audioHash": "6131a95dbf54f32783d5485d3770a0cd82135ed05d1d1bc5dad6a94902e111af",
+    "voice": "en-US-EmmaNeural",
+    "rate": 1
+  },
+  "authored-fixed-1-form-05:B2:p2": {
+    "scriptHash": "c42b8b78e17c9dd0b032103a91dc3254eb11981a4d416974b08e6b63f3800a3a",
+    "audioHash": "dcab17055ccd0830fdcf2bd1e5454785ce47603b6778cbbfc483cccea025b403",
+    "voice": "en-US-EmmaNeural",
+    "rate": 1
+  },
+  "authored-fixed-1-form-05:C1:p1": {
+    "scriptHash": "23713cea8e55a2e382dd045929a21d63106bef7ddd10c5817648ef6a189a4818",
+    "audioHash": "73a387a6bdebf5290860c2def7b54b417fe8757f0593cddc12df6450086ae7d9",
+    "voice": "en-US-EmmaNeural",
+    "rate": 1
+  },
+  "authored-fixed-1-form-05:C1:p2": {
+    "scriptHash": "3b2a7c1fe8bb9f15188387fd7905ce8605eeadc7e2cf17c961d1fcd390671d06",
+    "audioHash": "1bd75d1f6efb48000bda6fd7654583ed45a98859a4ac20437103e6171e725f96",
+    "voice": "en-US-EmmaNeural",
+    "rate": 1
+  },
+  "authored-fixed-1-form-05:C2:p1": {
+    "scriptHash": "0cb6e032295674f3b44512c3fe59c7255a5c54620f86144b28f90b5523cef7f7",
+    "audioHash": "1ffe963c159404b5ce848930d5478d9ba533028961d5c70894c1b29369aa5e43",
+    "voice": "en-US-EmmaNeural",
+    "rate": 1
+  },
+  "authored-fixed-1-form-06:A1:p1": {
+    "scriptHash": "aa4a636a062c2f510d6f7265bf2e099167593dc2d5d1beb680caf32f7abb9ce1",
+    "audioHash": "23d8ce87bdb9499ee231c6089f6e8402874ac4e88e0923b3d1aa3d6d8b67eb4d",
+    "voice": "en-US-EmmaNeural",
+    "rate": 0.85
+  },
+  "authored-fixed-1-form-06:A1:p2": {
+    "scriptHash": "adc785ddb6ead2e659491b4cb5220347b0cb796e5b333891957abebcabce47c8",
+    "audioHash": "7b98c724730d2328f0d2d2d55806ece1013eac47836b7baca6b977f883ae87ed",
+    "voice": "en-US-EmmaNeural",
+    "rate": 0.85
+  },
+  "authored-fixed-1-form-05:C2:p2": {
+    "scriptHash": "910ea150fa363c3744ea50fdb6e20abdaa5c6151c156e7b2e194b562ed93c195",
+    "audioHash": "e3b5fa1a7c73c76210d042e59657af3bfb0298698ab6d14433f65d514f236b9c",
+    "voice": "en-US-EmmaNeural",
+    "rate": 1
+  },
+  "authored-fixed-1-form-06:A2:p1": {
+    "scriptHash": "400389cdd315db6a4e066eb6207d712a0d15c63183c78715194f9e7cdd6b3e2d",
+    "audioHash": "7226a17b9df5b28cda89ecbeff744889737826cee6fb5359050e863ea963e952",
+    "voice": "en-US-EmmaNeural",
+    "rate": 0.92
+  },
+  "authored-fixed-1-form-06:A2:p2": {
+    "scriptHash": "3f6bd93e9c9eabc6637c394be440afda63ab933a71ffaa49996cfee5b7c58885",
+    "audioHash": "90e13fa9b410e5a9352ce9409e3329a8e5ae4411b0de0e05dc897efeda9074c2",
+    "voice": "en-US-EmmaNeural",
+    "rate": 0.92
+  },
+  "authored-fixed-1-form-06:B1:p1": {
+    "scriptHash": "48e7281695439d5245104960431cd0f936894be55a001a2c0675e8171ea5af3d",
+    "audioHash": "c37ddde90150cbcd5e68085e2f4541e1a059351ae5e874191675273afe5665ac",
+    "voice": "en-US-EmmaNeural",
+    "rate": 1
+  },
+  "authored-fixed-1-form-06:B1:p2": {
+    "scriptHash": "672145ba63c14cba6e537bfdaa50e7715cbd56c51ee456802bf0fb72260f0767",
+    "audioHash": "e3351f5a7167749010c186e10a5f0cd9aa4b0931ed623caa064a19ff03e53330",
+    "voice": "en-US-EmmaNeural",
+    "rate": 1
+  },
+  "authored-fixed-1-form-06:B2:p1": {
+    "scriptHash": "c85711f07f6aa2876b968f3d8a21b32c1bb793c03e2785b1ac928ef35bc21b03",
+    "audioHash": "62a6f828e0996cee28f34241f35119c3808ccff960d81d4ee47afc6c7ba0c18b",
+    "voice": "en-US-EmmaNeural",
+    "rate": 1
+  },
+  "authored-fixed-1-form-06:B2:p2": {
+    "scriptHash": "d4d82cd5d4eb9362250b643e89e383461c13783ea95ab9888079926e1abbe38d",
+    "audioHash": "3298515c9df2b05e33f9f1e29ca86d18d5f3117a337d3a3710ab3a468a88fe36",
+    "voice": "en-US-EmmaNeural",
+    "rate": 1
+  },
+  "authored-fixed-1-form-06:C1:p1": {
+    "scriptHash": "d961dbabaf5d2124b61b5d03536915bdf1d5577caf75d7ae33eb1fde1b94fa45",
+    "audioHash": "eca0e6c63902f21dd6400816789b140b14d5db726507a43ad7a5e873b04d2feb",
+    "voice": "en-US-EmmaNeural",
+    "rate": 1
+  },
+  "authored-fixed-1-form-06:C1:p2": {
+    "scriptHash": "d1f94188c08a4fc0b51981c89c807db5db66ff81e0d5b8eb72920026724ac53c",
+    "audioHash": "b161e7212d4bf4ecfa18108ae314cedc67f5f52371393cd68d26c9c7e816923b",
+    "voice": "en-US-EmmaNeural",
+    "rate": 1
+  },
+  "authored-fixed-1-form-06:C2:p1": {
+    "scriptHash": "dffd9b04487528d92f11bd9fda196d3e6f944df4a28c00b26bf2e7c77a0d9cae",
+    "audioHash": "3667f59c99d6ac4d1cd385582a9cc05071537e2c3156707d99e038dc2725b795",
+    "voice": "en-US-EmmaNeural",
+    "rate": 1
+  },
+  "authored-fixed-1-form-06:C2:p2": {
+    "scriptHash": "b3d3b7d3167989a60a22d8ad346ed6d62dcae39293a3a1d3a0e94c8a6a949902",
+    "audioHash": "b247171f69e21c832150c23fa2687ab7af5288c17f8f9f95f8652afbaf18ba9d",
+    "voice": "en-US-EmmaNeural",
+    "rate": 1
+  },
+  "authored-fixed-1-form-07:A1:p2": {
+    "scriptHash": "538191f73530f281af5f9f41426693e959fed67f6ea030ddc191d631a3d55576",
+    "audioHash": "4a23ca69024e8325fa9ee75e14e3474702daadaeacbd0ad5d2bcc8bec89555f7",
+    "voice": "en-US-EmmaNeural",
+    "rate": 0.85
+  },
+  "authored-fixed-1-form-07:A1:p1": {
+    "scriptHash": "881d956f72abf859eeb357731731f7d839ac26328f995c290ba35ab26111b0c7",
+    "audioHash": "77c523bf91d01392ad5e1b13eca70afd23f1d763cee9373218767d79fb28b583",
+    "voice": "en-US-EmmaNeural",
+    "rate": 0.85
+  },
+  "authored-fixed-1-form-07:A2:p1": {
+    "scriptHash": "212baa02f20bc798fbbb69573aa3d8dea63cd09f6226171232a485e1872e72cb",
+    "audioHash": "fc6c4eb6bd8fa157d09478771ba94dc9966864fe49d89867fa04e2b18122cc67",
+    "voice": "en-US-EmmaNeural",
+    "rate": 0.92
+  },
+  "authored-fixed-1-form-07:A2:p2": {
+    "scriptHash": "1413deb86eb1d592f96227de0c2eb19a2f5a4edfbfcb07b80882a24badcbbe82",
+    "audioHash": "2e502e9e47f0ed63012094d61f90c28a83bf32af5e135cdce82e41b114e09fe1",
+    "voice": "en-US-EmmaNeural",
+    "rate": 0.92
+  },
+  "authored-fixed-1-form-07:B1:p2": {
+    "scriptHash": "51fae97825bf1013fbb7f2c3156d56ed324ad42e4cb810729c2a9422db09350d",
+    "audioHash": "5c385f3d1dd2b81151aacd3270dc77fa002dfb859f2a2427ef5e01b79e861305",
+    "voice": "en-US-EmmaNeural",
+    "rate": 1
+  },
+  "authored-fixed-1-form-07:B1:p1": {
+    "scriptHash": "fbe037e4ab508279910f0a804bb95dde8c76308cbcef152d10de7b475506c05f",
+    "audioHash": "d698e4babd3079dfd8982d01b8251a17e2bf0193eccccb547111130d247effc7",
+    "voice": "en-US-EmmaNeural",
+    "rate": 1
+  },
+  "authored-fixed-1-form-07:B2:p1": {
+    "scriptHash": "b019621a487e237480edd5f564d6d458bbe89581fca90eb4cee1309fc5bed56e",
+    "audioHash": "c2d9d187b8864f75c3a7316beb1f74e0aea92bb84eb4e957663f7656dc4beaf7",
+    "voice": "en-US-EmmaNeural",
+    "rate": 1
+  },
+  "authored-fixed-1-form-07:C1:p1": {
+    "scriptHash": "f7927e0bd96e8d3e8024dec1dc6e1f6654e077f58a23e724f5723f4a3b0070a0",
+    "audioHash": "123f4a48625cbe0f886eda92698fc63ca5eecdc1f18a3a0d826b457eecf5bd0e",
+    "voice": "en-US-EmmaNeural",
+    "rate": 1
+  },
+  "authored-fixed-1-form-07:B2:p2": {
+    "scriptHash": "68bafde6bc9fd204f39d2a495902cee705202243a5dd2a2feefc7657640acef1",
+    "audioHash": "ccb2c4ef5a03f57e21b8a353b6d99f3e7750051f9c4ddf48ec182b3c7a568f7a",
+    "voice": "en-US-EmmaNeural",
+    "rate": 1
+  },
+  "authored-fixed-1-form-07:C1:p2": {
+    "scriptHash": "3d05f118cff5d028b91f9b9632e9c3ca87bb019441aa221a429fedd78a4cba1a",
+    "audioHash": "7d69a5e6f2e95d1ff371c7fcf4fce5c0faee8c0284162d3c6c0d565d01b27e37",
+    "voice": "en-US-EmmaNeural",
+    "rate": 1
+  },
+  "authored-fixed-1-form-07:C2:p2": {
+    "scriptHash": "e9ea2d16b5920b68921fe5d1dea77e57bdee31529787edd3fbaf1bf819c51634",
+    "audioHash": "c244869ce425c20a37029f09648986307edfccea3db2838db5c7da4574af24f5",
+    "voice": "en-US-EmmaNeural",
+    "rate": 1
+  },
+  "authored-fixed-1-form-07:C2:p1": {
+    "scriptHash": "e13ad757f5a85104134efdf0e6174351c8a25a477da9e20b4d0799d499d566f5",
+    "audioHash": "2c9b41654a934fcc3a4eac2e92e249e26f14ab7e5a912adab1c1ea94e1c5ebd0",
+    "voice": "en-US-EmmaNeural",
+    "rate": 1
+  },
+  "authored-fixed-1-form-08:A1:p1": {
+    "scriptHash": "4509942d70e3dad45396d642983b77c56c42c4a486ec84a083f93634a401a987",
+    "audioHash": "c4b58290e02bfab601d2a42d0c6e7a74badbe6db11c63bb9321dcdf3dbb74e1b",
+    "voice": "en-US-EmmaNeural",
+    "rate": 0.85
+  },
+  "authored-fixed-1-form-08:A1:p2": {
+    "scriptHash": "8e64cdb42680f9983c9832eb8f379b45d891b93bb8e39f7b8718ec13df90bc76",
+    "audioHash": "f4a7a0dea05f5c93256dfa6c2350b4a150a6fc5002b221f2ad192efbd88bcfaf",
+    "voice": "en-US-EmmaNeural",
+    "rate": 0.85
+  },
+  "authored-fixed-1-form-08:A2:p1": {
+    "scriptHash": "7414be8ec9d5971796d0407383bb242befd0508618813ceadcaaced625c6f267",
+    "audioHash": "fa434e1309f7cb33be5cc1477ff92645a2907f7c0ae5d4bcad0b28c321bcf89e",
+    "voice": "en-US-EmmaNeural",
+    "rate": 0.92
+  },
+  "authored-fixed-1-form-08:A2:p2": {
+    "scriptHash": "676effaedd835422ac0583cd1aa2da65bd0f9c74119b820b31935289addb2e38",
+    "audioHash": "1e6787e41e5dad114f5b93ebdf7f3cc67257941eafa3d8da02e71845c6a1a821",
+    "voice": "en-US-EmmaNeural",
+    "rate": 0.92
+  },
+  "authored-fixed-1-form-08:B1:p1": {
+    "scriptHash": "95497951186df5d2816d5c029c4ff5acba5897c057484f35ba5d8f94537cb69b",
+    "audioHash": "d7938d40b252c3ce9b7e5f081b2746d7799005c00df2af3a71feb333dceac51d",
+    "voice": "en-US-EmmaNeural",
+    "rate": 1
+  },
+  "authored-fixed-1-form-08:B1:p2": {
+    "scriptHash": "08d2d74fdbca41f269b5aeac49e7d25b2b222efc2dd884d6b74ac50ec8603990",
+    "audioHash": "01d08252b2c850d4453a1bb07177cceceb5a437aa2ef763fb9cfc9307208b779",
+    "voice": "en-US-EmmaNeural",
+    "rate": 1
+  },
+  "authored-fixed-1-form-08:B2:p1": {
+    "scriptHash": "7317aa096e2d85555ded9ea6101e3b7c144b936a92ee4febfd9f461bcbb99adf",
+    "audioHash": "0d248e6b41756f822f826341c02a02fc33713acd5b95d4d9d278c6125e0c571c",
+    "voice": "en-US-EmmaNeural",
+    "rate": 1
+  },
+  "authored-fixed-1-form-08:B2:p2": {
+    "scriptHash": "6739e1b2f39e23f5cbd51d18d0aee756121b55d7cc49d37a9f788d12f037cb64",
+    "audioHash": "ac96739955404505b0988c3c67d136f570c2d9705220829d5ec4f5bcee5a6b6b",
+    "voice": "en-US-EmmaNeural",
+    "rate": 1
+  },
+  "authored-fixed-1-form-08:C1:p2": {
+    "scriptHash": "e9261303257106acd6b42e05c963a0bff0af865de74912d8fa3fe4cb75a229fa",
+    "audioHash": "90917336f6233b66adec13a391e976157ef1e7cb53c4456a5ca15b13844b75d6",
+    "voice": "en-US-EmmaNeural",
+    "rate": 1
+  },
+  "authored-fixed-1-form-08:C2:p1": {
+    "scriptHash": "8637ad90975d5be5f682eedce13c515380f4072dcecbc5852d75d898449d5095",
+    "audioHash": "0a0da906fbff8710d75e59a4aa01b47435a70bd836512302bb645d65403d6032",
+    "voice": "en-US-EmmaNeural",
+    "rate": 1
+  },
+  "authored-fixed-1-form-08:C1:p1": {
+    "scriptHash": "d0c1c0afa61cad529c54c28d2fb3a65f5268b18c92573cacf64bf8d32041ae78",
+    "audioHash": "ff1d5621e06aa2a609b86399c122af2df08e0117d6c26d327de8b223ccd2120b",
+    "voice": "en-US-EmmaNeural",
+    "rate": 1
+  },
+  "authored-fixed-1-form-09:A1:p2": {
+    "scriptHash": "f04fed84698df55670d756139f305f5ac225e6c871a378a10a4315697659fff4",
+    "audioHash": "b021b85b62c30ab2fee6637fa9329e2744df7836a655fa1443f572b47b923132",
+    "voice": "en-US-EmmaNeural",
+    "rate": 0.85
+  },
+  "authored-fixed-1-form-09:A1:p1": {
+    "scriptHash": "455b4dae1a43780e1b26b66993ab1a567e35eefdeea08a7439b582f1e7c2c9c6",
+    "audioHash": "c092f304d79462a760cea68dec120a9d2d9cdcdb9d17b834a230ec5ef80918a4",
+    "voice": "en-US-EmmaNeural",
+    "rate": 0.85
+  },
+  "authored-fixed-1-form-08:C2:p2": {
+    "scriptHash": "cba6e94559294b3e227ee1cbe98de5551eb199860e9e0688b625ad60645ad37f",
+    "audioHash": "54f813c9666584eb69a12feca490b8a4c4e3df24294b32499894a7d35427ffb6",
+    "voice": "en-US-EmmaNeural",
+    "rate": 1
+  },
+  "authored-fixed-1-form-09:A2:p2": {
+    "scriptHash": "c4093165fcb291b64b2078d736c6c49cdb5b389969061805ae818e4901be8290",
+    "audioHash": "5d417bab86fb286595f8e2e8ead999093543ca7dc786048c5d37468a1a8dcd67",
+    "voice": "en-US-EmmaNeural",
+    "rate": 0.92
+  },
+  "authored-fixed-1-form-09:A2:p1": {
+    "scriptHash": "c1bcb87a3f435c9da00540880c5c303be37ce28313c9ac5eb9b613cf69e68863",
+    "audioHash": "eb5463bb3b5b68e1b9000f6ed72d6964842c3cb3c6b46ecba2241e0ad07a9f0f",
+    "voice": "en-US-EmmaNeural",
+    "rate": 0.92
+  },
+  "authored-fixed-1-form-09:B1:p1": {
+    "scriptHash": "f6f847709c45b675a455fd0663f0232c7d48d2ef5e89af6f5c99410a741eb06a",
+    "audioHash": "bcb148725ec0d1e4ef6ada793b06bf5851a5b5913996e2646c4a9e2a811ddcf3",
+    "voice": "en-US-EmmaNeural",
+    "rate": 1
+  },
+  "authored-fixed-1-form-09:B1:p2": {
+    "scriptHash": "766d0114f3ce32636222b829c9a372897f67661f4f286b0fe164b7e2bd62e3a0",
+    "audioHash": "2d90c80f3738844db03e7fa767e61123064cba89b2ea7c956d3b0af21e6f4dc3",
+    "voice": "en-US-EmmaNeural",
+    "rate": 1
+  },
+  "authored-fixed-1-form-09:B2:p1": {
+    "scriptHash": "2788780cd76f6fa4facab6620bd823b3f626085ec573ad87a962e7d048d390bf",
+    "audioHash": "aa411d5c57357fff3fe82c6c959ab3da140c2fb44b4f521624ba29415363e683",
+    "voice": "en-US-EmmaNeural",
+    "rate": 1
+  },
+  "authored-fixed-1-form-09:B2:p2": {
+    "scriptHash": "38a4da164c2e6ff897a5a837576774db9df572110fadc73696e365284338333f",
+    "audioHash": "a2cfc8e7061eb5ea9b5368343b6645cb7d473b45b78138643bd10ed65b546cea",
+    "voice": "en-US-EmmaNeural",
+    "rate": 1
+  },
+  "authored-fixed-1-form-09:C1:p1": {
+    "scriptHash": "6b254cb77c90fb46955099b105dc505e84f5a1463d584b621b20e813d0a078fd",
+    "audioHash": "93443a82e033573cb61490ec2a3592e140ec91927251fa0457955d8e2ee29fb0",
+    "voice": "en-US-EmmaNeural",
+    "rate": 1
+  },
+  "authored-fixed-1-form-09:C2:p1": {
+    "scriptHash": "5ff9ce85d9f5427274e22229ac810842efa37467958cbea9a09060e44005a3a9",
+    "audioHash": "78b2d5677b89817341e849c3b15bf3bb8d94ec24f76e4c29ca1b742263cc2856",
+    "voice": "en-US-EmmaNeural",
+    "rate": 1
+  },
+  "authored-fixed-1-form-09:C1:p2": {
+    "scriptHash": "8cc5d3d49e5b194c534106daf826abcc6cfae16658ecfc345eeb53c05c40bd54",
+    "audioHash": "93dc113268c3a5534704c41cc5432628a7c2c73727ce56128deb825b4c0ba056",
+    "voice": "en-US-EmmaNeural",
+    "rate": 1
+  },
+  "authored-fixed-1-form-09:C2:p2": {
+    "scriptHash": "ac0810b1a022fb644d63a2b1f8d78bdb285e95c22d39e54e373f66e94a684d88",
+    "audioHash": "4267ce50bf8684c8b98357ffef3ec7a887b1776ad23977f4dbb8cf84c8f7798e",
+    "voice": "en-US-EmmaNeural",
+    "rate": 1
+  },
+  "authored-fixed-1-form-10:A1:p2": {
+    "scriptHash": "0719267fe05b55014799d535619ae18b9d24c670d80584da010ecb41040d3a42",
+    "audioHash": "2eb95254b1e528ff446371bbcb8e98f215e3988e3c3c1460d3dff5ca4e5a45b4",
+    "voice": "en-US-EmmaNeural",
+    "rate": 0.85
+  },
+  "authored-fixed-1-form-10:A1:p1": {
+    "scriptHash": "a1786fa0a5e0ce60869339d951c40b5997a16334dd8aace2a901b51d82afe886",
+    "audioHash": "383dbdb3a9503ff2335ac5b185fd9c3c351fdba39fedf506a6a13bb719863241",
+    "voice": "en-US-EmmaNeural",
+    "rate": 0.85
+  },
+  "authored-fixed-1-form-10:A2:p1": {
+    "scriptHash": "24b69090bb43d37b0801b16571a1dcdd5d5d39e9f89f689738058a3abddf01fd",
+    "audioHash": "e7bf2dc7547b18636f99fdddd38238798f6f648b8d007656c1366cf9cb5546d1",
+    "voice": "en-US-EmmaNeural",
+    "rate": 0.92
+  },
+  "authored-fixed-1-form-10:B1:p2": {
+    "scriptHash": "70ac5d75b2128373d20593688e8fdf8087a5798fa710a1ba4eb2ffa0a5dc35b4",
+    "audioHash": "978e5d753aecbb12042fd7a70d8181f7f182eb97408b7b40c3d40135f1acb789",
+    "voice": "en-US-EmmaNeural",
+    "rate": 1
+  },
+  "authored-fixed-1-form-10:B1:p1": {
+    "scriptHash": "d97634b36845b777b00fdcef78a549a6a2bcdd2c173fd7fcd40e0e01fe059d11",
+    "audioHash": "9fc9b7813daa0b442505972d97f84e4396cbe3ce147f17909496285713ed640d",
+    "voice": "en-US-EmmaNeural",
+    "rate": 1
+  },
+  "authored-fixed-1-form-10:A2:p2": {
+    "scriptHash": "45bf6b474cea9270a07db71eade6665ba76a45437c8dfca77ac3c0ee42516a99",
+    "audioHash": "36ce72206f9d8dc01da286a2de9d4dfae4235c4de5080c7b16f54601dab8018d",
+    "voice": "en-US-EmmaNeural",
+    "rate": 0.92
+  },
+  "authored-fixed-1-form-10:B2:p2": {
+    "scriptHash": "09c07bf746aed312d80e34b1113bb146470b1683290b1172609d7ea2710f091a",
+    "audioHash": "74c093bddc61a7559566f34a801eec6837ba723ea1b720fedb347d0c0b6ad2ed",
+    "voice": "en-US-EmmaNeural",
+    "rate": 1
+  },
+  "authored-fixed-1-form-10:B2:p1": {
+    "scriptHash": "0c0fbd2a94135ea147b6428808bda7be6c3c303b024a39f04e4778f647ccc69c",
+    "audioHash": "b2e5e05c43556a1265637c1117f734d07812e18424d449b87e72f3fcca1dc635",
+    "voice": "en-US-EmmaNeural",
+    "rate": 1
+  },
+  "authored-fixed-1-form-10:C1:p1": {
+    "scriptHash": "f157703ae5c95c9a47b0f92f65006479ba7240f1cfbf928384062803616d1162",
+    "audioHash": "74242a4470a5df86f9ac49579c88c4a346041c1fec15478381076dd871ed87a8",
+    "voice": "en-US-EmmaNeural",
+    "rate": 1
+  },
+  "authored-fixed-1-form-10:C1:p2": {
+    "scriptHash": "fe49b67f442a977789fa8686a2c48427a53faa1ceb3e5c5a9ce9306c78b68b04",
+    "audioHash": "6c9d1ce196d290d0c00cd37c82f4ca0860c9add9f7b1e395e0ddcf6fbcaf54da",
+    "voice": "en-US-EmmaNeural",
+    "rate": 1
+  },
+  "authored-fixed-1-form-10:C2:p1": {
+    "scriptHash": "bdf869b5839487cafaeb097ae734db6c91af1b949cb3bb608ac91b4a58d6942c",
+    "audioHash": "601839610bf919a7207c4fc05121e0d901a6d20843bc964e9ae2c54be2620769",
+    "voice": "en-US-EmmaNeural",
+    "rate": 1
+  },
+  "authored-fixed-1-form-11:A1:p1": {
+    "scriptHash": "389f62e0eefc984d1c7fd6b47c126160cca0533a67d60ae42a0ba5caf0a7b6cf",
+    "audioHash": "ed558487b32ba7cadd4741531cb44ab76d77f7e1520d39551cb5aa22eebdbc87",
+    "voice": "en-US-EmmaNeural",
+    "rate": 0.85
+  },
+  "authored-fixed-1-form-10:C2:p2": {
+    "scriptHash": "c9df3438713bc0cb85402edea7f9a1826150179ffa997ea599a525aa0e7a0d2d",
+    "audioHash": "feacdecb7c8839e231a5cb80b68aa28abc5a3b47fedd0b8f5c1108bf1442f633",
+    "voice": "en-US-EmmaNeural",
+    "rate": 1
+  },
+  "authored-fixed-1-form-11:A1:p2": {
+    "scriptHash": "56033a65222f0d491cda7da6400f774f2866a7edba097e3fe38edb97f4e49080",
+    "audioHash": "76abf88b12a5c6be1f239cec56db757750882abaec5edf1dd5a7615e5bcae69a",
+    "voice": "en-US-EmmaNeural",
+    "rate": 0.85
+  },
+  "authored-fixed-1-form-11:A2:p1": {
+    "scriptHash": "5f6c3f22bf4ed540d35753f79e5b5a71270d30b0bf5c57adc6df8a1bef4857f5",
+    "audioHash": "74eb4bd87db9e8323ed760154442a1adfc46b0882a996adeeca587003bdbd013",
+    "voice": "en-US-EmmaNeural",
+    "rate": 0.92
+  },
+  "authored-fixed-1-form-11:A2:p2": {
+    "scriptHash": "6ac6acb90420bd695e910943b2d4681b34947f2e110f7c6a0003177d56271ffd",
+    "audioHash": "eb632a879360ef1bf43b7c0817306dcf074394787250ca6901f5b6405d6f942a",
+    "voice": "en-US-EmmaNeural",
+    "rate": 0.92
+  },
+  "authored-fixed-1-form-11:B1:p1": {
+    "scriptHash": "fb6968498c801907958f9104f9ecb3ccb74caf7f44fa9d49ebb69c5132b4cb2d",
+    "audioHash": "dd603c8a9f10f91a1b741ded4d33c8a3de5438bceaccf0138da1be657dbfd278",
+    "voice": "en-US-EmmaNeural",
+    "rate": 1
+  },
+  "authored-fixed-1-form-11:B1:p2": {
+    "scriptHash": "c8d10c43fc73a55588ef0107eafd1f66ad37d7601ba79f92a47fe4917749f91a",
+    "audioHash": "bdcaee6841dffa316e0105aea793b12bf1f86f46d4b65a7a31e623adbdff198d",
+    "voice": "en-US-EmmaNeural",
+    "rate": 1
+  },
+  "authored-fixed-1-form-11:B2:p1": {
+    "scriptHash": "cb59b117f6f0c5d59e358ebbc0e49e5064f96a99954bd0e82bad408018f60659",
+    "audioHash": "53017e6cc5659c2e823e5543a2c19a3f8b1bc2ddfc413517b1bc2aee35a76f39",
+    "voice": "en-US-EmmaNeural",
+    "rate": 1
+  },
+  "authored-fixed-1-form-11:B2:p2": {
+    "scriptHash": "6b7e07e09d52e63ec905956e822c48a9dbbd292905bd185c1fb7e0b66f660205",
+    "audioHash": "841b11d63b5756293fe447f5b872119a1938b87e47138e151745497e95cb8f13",
+    "voice": "en-US-EmmaNeural",
+    "rate": 1
+  },
+  "authored-fixed-1-form-11:C1:p1": {
+    "scriptHash": "a4f12246fdcb154ad82c4745bc6c1a2f973848545f4f91706597720e0ccedac9",
+    "audioHash": "4f34c637d9bc0f1738ab45eb0a6cf2a2c4ea9b86cd967344740c6dcaa06a066e",
+    "voice": "en-US-EmmaNeural",
+    "rate": 1
+  },
+  "authored-fixed-1-form-11:C1:p2": {
+    "scriptHash": "fee3c39b978d2609e91a3a080404ab27d24843de9eca8180d11e29a6587e1a0d",
+    "audioHash": "b1ed3a32299b7797ce98b9b78794619a7989063a3b88dd2ef36bfb66d445e582",
+    "voice": "en-US-EmmaNeural",
+    "rate": 1
+  },
+  "authored-fixed-1-form-11:C2:p1": {
+    "scriptHash": "d7f784fd85491377ecc0e597b5415a5649fc586ac8aece0f6a758abe97a87d33",
+    "audioHash": "435f5749649a3bdca2cd3de028cf10f662001a0499aaa4eec1fcd73d858ecbee",
+    "voice": "en-US-EmmaNeural",
+    "rate": 1
+  },
+  "authored-fixed-1-form-12:A1:p1": {
+    "scriptHash": "b93f51e6eecd643f0cfebc556217d82a72fef60c704392558e37853fe16a2241",
+    "audioHash": "5f5c97b6a6b71621dbea686c2ff2c3e7f1601fa8f44cc4bf01cd0b6dd63de0f7",
+    "voice": "en-US-EmmaNeural",
+    "rate": 0.85
+  },
+  "authored-fixed-1-form-12:A1:p2": {
+    "scriptHash": "eaba05c8fb94b39e2a4748cb264b2e5da2dfc934695906815cc1e37144c31a4e",
+    "audioHash": "db003b7fafd6b72b21adb205f4ea403829ed81f08ea060ef322b9956d032f756",
+    "voice": "en-US-EmmaNeural",
+    "rate": 0.85
+  },
+  "authored-fixed-1-form-11:C2:p2": {
+    "scriptHash": "0fc5d66e41d3f341cfe5206c134bf9adba2969f23d57876eb3e59de3b7e6e8dd",
+    "audioHash": "3e6adcbfacacc850d577cad2f036598e72817d64bbac1a76b97c99a21d369d24",
+    "voice": "en-US-EmmaNeural",
+    "rate": 1
+  },
+  "authored-fixed-1-form-12:A2:p1": {
+    "scriptHash": "002e8133dcf2bfd6a4e1149247bfdf1e58c01b378495111875192d514552a3b6",
+    "audioHash": "8455d276b46352f5435a4fee399ed78c3e5fd2d3999776335dd421e74ed73fe2",
+    "voice": "en-US-EmmaNeural",
+    "rate": 0.92
+  },
+  "authored-fixed-1-form-12:A2:p2": {
+    "scriptHash": "b5b21c0de6214348a7729d29ab94f54a0498d8b9bbc26fb89af028149781cbbf",
+    "audioHash": "62ae5364c19557ffe75917a80ea6d4aa3356ca4b7095bae3b13dfb7dea09d9c6",
+    "voice": "en-US-EmmaNeural",
+    "rate": 0.92
+  },
+  "authored-fixed-1-form-12:B1:p1": {
+    "scriptHash": "c6e0d52db7a723848c145bed8d77020dfa1c08487ae0324f06caccff2bb40740",
+    "audioHash": "99188c5509677fe2bdae952498031e0cf63d6603c505aed60c592d7fee5bc7ca",
+    "voice": "en-US-EmmaNeural",
+    "rate": 1
+  },
+  "authored-fixed-1-form-12:B1:p2": {
+    "scriptHash": "02c970aa80c224f898796941a8b361ab2104ac02182fdea6555fda5617c1aa5b",
+    "audioHash": "ef2ad09ffad318920b22091e4affc89d28f82cded63f032e858f3cbb3c824cc1",
+    "voice": "en-US-EmmaNeural",
+    "rate": 1
+  },
+  "authored-fixed-1-form-12:B2:p1": {
+    "scriptHash": "d81b395b7a4385af7302fede2a051545227262cc3a20251416da517bb7894581",
+    "audioHash": "de8b6ec4010dd018ed6a105b2c64ebafca47ac48f7c92ce97fa731033c370d59",
+    "voice": "en-US-EmmaNeural",
+    "rate": 1
+  },
+  "authored-fixed-1-form-12:B2:p2": {
+    "scriptHash": "3943663d7b0796f7a8df8512b09053f26b77189413caba14fccc295c955ef61a",
+    "audioHash": "4318b74e6a527d56724445809e39983497148fb0953bfd2ea5a8ba1ec8cf8a03",
+    "voice": "en-US-EmmaNeural",
+    "rate": 1
+  },
+  "authored-fixed-1-form-12:C1:p1": {
+    "scriptHash": "2cb2a9b9afed978cee7f10cef69e22401f7da8ecc7fdc9dc978d326cdabbd2fe",
+    "audioHash": "1784c08c4e69b16c6b0cd5db10679f7b7ebb0582078a759327c0a93478c486ba",
+    "voice": "en-US-EmmaNeural",
+    "rate": 1
+  },
+  "authored-fixed-1-form-12:C1:p2": {
+    "scriptHash": "3052fca6aba50e73e3067a63096cb3be24bb6e3b96be291a160d20e48e0e7c99",
+    "audioHash": "5b9c96fc358be5376032c2c8280cabce8fa6ab0bfcbb32b08c12d03bd12237a7",
+    "voice": "en-US-EmmaNeural",
+    "rate": 1
+  },
+  "authored-fixed-1-form-12:C2:p1": {
+    "scriptHash": "c7cdac8f3453007b162cecb3f8612de414a879383e041d77e6984ceab0e09a09",
+    "audioHash": "ec4e6cb029c3b74497918aa4ff3ae2d732d2542b2d88216aa950e9ddd7be2cd1",
+    "voice": "en-US-EmmaNeural",
+    "rate": 1
+  },
+  "authored-fixed-1-form-12:C2:p2": {
+    "scriptHash": "308b398e863eed9db103f47014f921e4ec3d33ba41e009fa7201bea393c3103d",
+    "audioHash": "d4665b4ec7187e7bc4a9179231200773f97f2e3a57cf76beb313f3ec911f1197",
+    "voice": "en-US-EmmaNeural",
+    "rate": 1
+  }
+}

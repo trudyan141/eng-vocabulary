@@ -5,14 +5,14 @@ import { openMicrophoneRecording } from '@/lib/microphone-recording';
 import { recordingStartCue, recordingStopCue } from '@/services/recordingFeedback';
 import { stopCurrentAudio } from '@/services/tts';
 import type { CaptureProcessing } from '@/lib/capture-quality';
-export interface MicrophoneOptions { maxDurationMs?: number; maxTextLength?: number; inputRef?: RefObject<HTMLTextAreaElement | null> }
+export interface MicrophoneOptions { recognize?: boolean; stopAfterSilence?: boolean; maxDurationMs?: number; maxTextLength?: number; inputRef?: RefObject<HTMLTextAreaElement | null> }
 export function useMicrophoneCapture(onText: (text: string, raw: string, caret: number) => void, options: MicrophoneOptions = {}) {
     const callback = useRef(onText), caret = useRef<number | null>(null), live = useRef(false);
     useLayoutEffect(() => { callback.current = onText; });
     const maxDurationMs = options.maxDurationMs ?? 180_000;
     const [controller] = useState(() => new SpeechCaptureController({
-        recognition: () => { const API = window.SpeechRecognition || window.webkitSpeechRecognition; return API ? new API() : null; },
-        record: (signal, processing, onLimit) => openMicrophoneRecording(signal, { maxDurationMs, processing, onLimit }),
+        recognition: () => { if (options.recognize === false) return null; const API = window.SpeechRecognition || window.webkitSpeechRecognition; return API ? new API() : null; },
+        record: (signal, processing, onLimit) => openMicrophoneRecording(signal, { maxDurationMs, processing, onLimit, stopAfterSilence: options.stopAfterSilence, onSilence: onLimit }),
         cue: recordingStartCue, now: () => performance.now(),
     }, () => {},
     { maxDurationMs, maxTextLength: options.maxTextLength ?? 20_000, finalWaitMs: 1500 }));

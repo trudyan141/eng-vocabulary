@@ -11,7 +11,7 @@ import {
 import {normalizedTerm} from '@/lib/reading/blocks';
 import { createFlashcardState } from '@/lib/spaced-repetition';
 
-export function useWords() {
+export function useWords(loadOnMount = true) {
   const [words, setWords] = useState<SavedWord[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -28,8 +28,12 @@ export function useWords() {
   }, []);
 
   useEffect(() => {
-    void loadWords(); // Initial load handles read failures.
-  }, [loadWords]);
+    if (!loadOnMount) return; // Lookup panels avoid loading the collection on selection.
+    void loadWords();
+    const refresh = () => { void loadWords(); };
+    window.addEventListener('vocabulary-word-saved', refresh);
+    return () => window.removeEventListener('vocabulary-word-saved', refresh);
+  }, [loadWords, loadOnMount]);
 
   const addWord = async (word: SavedWord): Promise<boolean> => {
     try {

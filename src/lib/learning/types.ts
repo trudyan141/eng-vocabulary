@@ -1,3 +1,4 @@
+import type { FixedState } from './assessment-fixed-types';
 import type {ShadowPolicy,ShadowAnswer,ShadowCheckpoint,ShadowCue,LocalMediaReference} from '@/lib/shadowing/types';
 import type {ActiveInterval} from './active-time';
 import type { CEFRLevel, ExerciseType } from '@/types/skills';
@@ -8,6 +9,7 @@ export type Subskill = 'gist' | 'detail' | 'connected' | 'context';
 export const TAGS: Subskill[] = ['gist','detail','connected','context'];
 export interface RecordBase { id: string; schemaVersion: 1; createdAt: number; updatedAt: number }
 export interface Profile extends RecordBase {
+ assessmentFormat?: 'fixed-form-1'; assessmentStage?: 'listening'|'complete';
  assessmentId: string | null; practiceAdjustments?: Partial<Record<Subskill,CEFRLevel>>; listening: CEFRLevel | null; speaking: CEFRLevel | null;
  subscores: Partial<Record<Subskill, { correct: number; total: number }>>;
  source: 'diagnostic' | 'legacy' | 'practice'; confidence: 'provisional' | 'coverage-met' | 'unverified';
@@ -32,7 +34,7 @@ export type JobError = 'missing_key'|'invalid_key'|'permission'|'model'|'configu
 export interface Generation extends RecordBase { exerciseId: string; specVersion: number; profileRevisionId: string; state: 'running'|'ready'|'failed'|'cancelled'; epoch: number; owner: string; leaseUntil: number; contentKey: string | null; error: JobError | null; retryAfter: number | null }
 export interface Activity extends RecordBase { attemptId: string; exerciseId: string; roadmapId: string | null; revisionId: string | null; dayId: string | null; activeMs: number; timezone: string; activeIntervals?: ActiveInterval[]; type: 'completion' }
 export interface DiagnosticResponse { itemId: string; tag: Subskill; level: CEFRLevel; correct: boolean; response: string }
-export interface Assessment extends RecordBase { replacementExerciseId?: string; state: 'draft'|'finalized'; step: 'device'|'listening'|'speaking'|'results'; bankVersion: string; algorithmVersion?: string; startLevel?: CEFRLevel; responses: DiagnosticResponse[]; currentItemId: string | null; speakingDraft: string; speakingFeedback: string | null; speakingLevel: CEFRLevel | null; profileId: string | null; recording?: Blob; recordedMs?: number }
+export interface Assessment extends RecordBase { assessmentFormat?: 'fixed-form-1'; fixedForm?: FixedState; replacementExerciseId?: string; state: 'draft'|'finalized'; step: 'device'|'listening'|'speaking'|'results'; bankVersion: string; selectionBankVersion?: string; algorithmVersion?: string; startLevel?: CEFRLevel; responses: DiagnosticResponse[]; currentItemId: string | null; speakingDraft: string; speakingFeedback: string | null; speakingLevel: CEFRLevel | null; profileId: string | null; recording?: Blob; recordedMs?: number }
 export interface StoreMap { skillAssessments: Assessment; skillProfiles: Profile; skillRoadmaps: Roadmap; skillRoadmapRevisions: Revision; skillExercises: Exercise; skillContents: Content; skillAttempts: Attempt; skillCheckpoints: Checkpoint; skillGeneration: Generation; skillActivity: Activity }
 export const STORES: (keyof StoreMap)[] = ['skillAssessments','skillProfiles','skillRoadmaps','skillRoadmapRevisions','skillExercises','skillContents','skillAttempts','skillCheckpoints','skillGeneration','skillActivity'];
 export type SkillStore = keyof StoreMap;

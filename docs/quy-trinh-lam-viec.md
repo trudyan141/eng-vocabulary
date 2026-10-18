@@ -4,6 +4,8 @@ Mục tiêu: sửa đúng yêu cầu, kiểm tra đủ rủi ro, giữ dữ li�
 
 Quy trình này đã được người dùng duyệt làm mặc định cho feature/fix bug trong repo. `AGENTS.md` yêu cầu tuân theo; skill `project-maintenance` chứa các bước thực thi ngắn. Việc nhỏ áp dụng bản gọn, không phát sinh bộ hồ sơ hoặc test không cần thiết.
 
+Mọi plan và thay đổi tuân theo [tiêu chí sản phẩm](product-principles.md): app hỗ trợ học miễn phí, đánh giá hữu ích trong khả năng hiện có, Gemini là bước chấm cuối khi cần; không bắt thẩm định chuyên môn hoặc báo cáo độ tin cậy cho người học. Bằng chứng kiểm thử nội bộ trong quy trình bên dưới phục vụ sửa code và giữ dữ liệu, không phải hồ sơ bắt người học đọc để nhận kết quả.
+
 ## Luồng thực hiện
 
 ```mermaid

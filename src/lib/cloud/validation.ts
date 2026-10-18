@@ -7,6 +7,13 @@ import {STORES,type SkillStore} from '@/lib/learning/types';
 const kinds=new Set(['local','words','flashcards','settings','readingLearning','events','practice','news',...STORES.filter(k=>k!=='skillGeneration')]);
 export function validateSyncEntity(kind:string,key:string,value:unknown,deleted:boolean){
  if(!kinds.has(kind)||!key||key.length>1000||localOnly(kind,key))throw Error('Loại dữ liệu không được đồng bộ.');if(kind==='local'&&!LEGACY_KEYS.test(key))throw Error('Unknown learning key');if(deleted)return;assertCloudValue(value);
+ // Legacy deletion writers store String(Date.now()); the scoped projection
+ // parses it as a number. These markers remain active values so other devices
+ // can suppress deleted sessions after pulling them.
+ if(kind==='local'&&/^(speaking|dictation)_deleted_.+/.test(key)){
+  if(typeof value!=='number'||!Number.isSafeInteger(value)||value<=0)throw Error('Invalid deletion marker');
+  return;
+ }
  const v=value as Record<string,unknown>;if(!v||typeof v!=='object')throw Error('Invalid record');
  if(kind==='readingLearning')assertReadingStored(v);
  if(STORES.includes(kind as SkillStore))assertStored(kind as SkillStore,v);

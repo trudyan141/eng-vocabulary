@@ -1,0 +1,61 @@
+{
+  "date": "2026-10-18",
+  "head": "6db5c9a6660f776349bee2aae72751d26f9d8d1f",
+  "branch": "codex/fix-listening-repeated-audio",
+  "runtime": {
+    "node": "v24.14.1",
+    "npm": "11.11.0",
+    "browser": "Chrome via Playwright",
+    "server": "existing localhost:3000 dev"
+  },
+  "hashes": {
+    "src/lib/learning/diagnostic.ts": "8380fbae66aed5e84f238772eeb0435df6cc63cb22e962169ab51fe52f3e75ba",
+    "src/lib/learning/diagnostic-forms.ts": "9fc96c65d723009e6b62dc467bbb585cf86d4fd0a6592a26b312b7aad59fafde",
+    "src/components/skills/DiagnosticUI.tsx": "a2f0aba29e76dbc06776e287566cd18858c19c9a65aa30e94f7255298d7d9467",
+    "src/components/skills/AudioPlayer.tsx": "1b78f3a4b4fb09a2f0a117181492cdc9f83c7c7e44f1d8206c7d816a73ef6581",
+    "src/hooks/useTTS.ts": "3de54db50f1e9fd0e71133bff9d7950cd14d29298c0ff96e46564debf48d4726",
+    "src/services/tts/index.ts": "726d1e6b9c97376ca2042461485e08fd2ad53ad6a4f94f3e09763a75143198ac",
+    "src/services/storage.ts": "c1859833491b772be9d15c48f4f9c6774820c77147d740bb92329a384dd3ab6f",
+    "tests/learning-diagnostic.test.ts": "24f7ae80e2072feb21bf4bae82b4cf79fc963fa2792b96318bbcb0776a606d42",
+    "tests/e2e/listening-assessment-audio.spec.ts": "a14c3ed210c27010dfe8aa683737dd2ffde0a3f6a1e1935e25d8572de71e8b2c",
+    "tests/e2e/edge-audio-fixture.ts": "3875689c5b91aea816f87a4e333af713b358e0a9616a9afe18dbf77ec60a2356",
+    "playwright.config.ts": "7000274b5ed449a7f83c8c3a00a72ca6d2df376df101d4b05451b2a507c3998f",
+    "package-lock.json": "31a0e48f79899979612ee55a069caa38e2ec06965d02ca0921c85ebb67f3bb8e"
+  },
+  "checks": [
+    {
+      "command": "tsx --test --test-name-pattern=\"listening rotates\" tests/learning-diagnostic.test.ts",
+      "result": "failed before fix: repeat at question 2"
+    },
+    {
+      "command": "tsx --test tests/learning-diagnostic.test.ts",
+      "result": "10 passed"
+    },
+    {
+      "command": "E2E_BASE_URL=http://localhost:3000 playwright test tests/e2e/listening-assessment-audio.spec.ts",
+      "result": "2 passed; mobile and desktop"
+    },
+    {
+      "command": "npm run typecheck",
+      "result": "pass"
+    },
+    {
+      "command": "eslint src/lib/learning/diagnostic.ts tests/learning-diagnostic.test.ts tests/e2e/listening-assessment-audio.spec.ts",
+      "result": "pass"
+    },
+    {
+      "command": "node scripts/check-docs.mjs",
+      "result": "259 active docs validated"
+    },
+    {
+      "command": "git diff --check",
+      "result": "pass"
+    }
+  ],
+  "fixture": "synthetic-listening-repeat / isolated UI-created assessment / mocked Edge silent WAV",
+  "artifacts": ".local/listening-assessment-audio/",
+  "limits": [
+    "No real learner data accessed",
+    "No live provider, physical device or production build verification"
+  ]
+}

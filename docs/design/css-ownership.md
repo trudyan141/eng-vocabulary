@@ -24,14 +24,15 @@ The order is declared once, before Tailwind import in globals.css. All authored 
 | src/components/ui/LessonAudioPlayer.tsx + globals.css lesson-player rules | Shared visual lesson audio surface for Skills and Dictation; callers retain playback ownership |
 | src/app/reading/today-news/news-sources.css | News toolbar spacing, source items, selection and destructive source actions |
 | src/components/ui/popup.css | Shared native dialog popup for settings/tips, visible-viewport overlay geometry, zoom/keyboard bounds and scrolling |
-| src/components/speaking/capture-review.css | Shared local recording review/measurements/status and IPA practice content; shared Popup and Switch keep their owners |
+| src/components/speaking/capture-review.css | Shared local recording review/measurements/status and IPA practice/progress bars in modal, word and sound cards; shared Popup and Switch keep their owners |
+| src/components/reading/article/vocabulary-list.css | Shared Vocabulary Review panel, inline heading and separated word actions; imported directly by VocabularyList |
 | src/components/reading/reading-learning.css | Reading setup selectors, learning views, shared ArticleReader typography custom properties, assistance/quiz/review surfaces |
 | src/components/manga/floating-pami.css | All floating Pami geometry, menus, bubbles and gestures; shared archive visibility state prevents history action occlusion |
 | src/components/feature-link.css | Illustrated feature links |
 | src/components/example-sentence.css | Shared vocabulary example row: centered speaker/copy, wrapping and spacing |
 | src/app/practice/practice.css | Practice hub |
 | src/components/shadowing/shadowing.css | Shadowing setup, lesson/compare, media and cursor history layout; shared shell/player/Popup/Switch retain original owners |
-| src/components/skills/assessment.css | Assessment hero modifiers, scoped with `.club-hero.assessment-hero` |
+| src/components/skills/assessment.css | Assessment hero modifiers (`.club-hero.assessment-hero`) and fixed-form fieldsets, takes/task list (`.assessment-fixed`) |
 | src/components/skills/lesson-feedback.css | Lesson feedback/loading states and Skills dictation answer panel |
 | src/components/practice/dictation-feedback.css | Shared Dictation/Skills nearest-correction word alignment |
 | src/components/cloud/cloud-learning.css | Account/progress text wrapping and activity-row grid; shared Card/Popup/button tokens unchanged |
@@ -64,3 +65,5 @@ Missing legacy IPA must offer a compact load/retry action in the visible word he
 Same function uses the same component rather than copied JSX/CSS. All immediate on/off switches use `src/components/ui/Switch.tsx`:48×28 pill track,22px thumb,≥44px touch target, shared focus/disabled/reduced-motion behavior. Text/icons are children of the same inline control; callers must not add conflicting geometry/paint. Settings, Speaking and Reading share it. Confirmation checkboxes remain checkboxes. CSS/AST checks reject copied switch roles outside this owner.
 
 Dictionary and word-detail headings display available IPA adjacent to the word, wrapping on narrow screens. No bare word-only detail header when IPA exists. Dictionary first; missing phonetics may use Gemini and retain partial results, never overwrite existing IPA. Exhaustion/unavailable data stays explicit and retryable.
+
+Shared word lookup (`components/word-lookup/WordTooltip.tsx`) owns its existing `.word-tooltip` selector in `src/app/globals.css`. Fixed top-layer positioning is measured only while open, clamped to visual viewport and CSS zoom; content scrolls within the popup. The old Reading-only component is removed rather than maintaining competing popup variants.

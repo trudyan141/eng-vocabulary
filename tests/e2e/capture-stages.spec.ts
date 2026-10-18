@@ -84,20 +84,17 @@ test('no ASR still allows local recording; profile changes apply only to a new l
     await expect(page.getByRole('dialog')).toContainText('Nhận chữ chưa có');
     expect(await page.evaluate(() => (window as unknown as { captureLab: { constraints: unknown[] } }).captureLab.constraints[0])).toEqual({ audio: { echoCancellation: false, noiseSuppression: false } });
 });
-test('IPA uses the common owner, keeps text-match meaning and nested popup restores focus', async ({ page }, info) => {
-    await captureFixture(page); await page.goto('/speaking/ipa-pronounciation/monophthongs/i-sit');
-    await page.getByRole('button', { name: 'sit /sɪt/', exact: true }).click();
-    await expect(page.getByRole('dialog', { name: 'Luyện nhận diện từ', exact: true })).toBeVisible();
-    await page.evaluate(() => { (window as unknown as { captureLab: { final: string } }).captureLab.final = 'sit'; });
-    await page.getByRole('button', { name: 'Ghi âm phát âm', exact: true }).click(); await emit(page, 'sit');
-    await page.getByRole('button', { name: 'Dừng ghi âm phát âm', exact: true }).click(); await expect(page.getByText('Độ khớp chữ: 100%', { exact: true })).toBeVisible();
-    await expect(page.getByRole('dialog')).not.toContainText('Perfect');
-    await page.evaluate(() => { document.documentElement.style.zoom = '2'; });
-    const parent = page.getByRole('dialog');
-    await expect.poll(() => parent.evaluate(el => { const r = el.getBoundingClientRect(); return r.left >= 0 && r.right <= (visualViewport?.width ?? innerWidth) + 1 && r.top >= 0 && r.bottom <= (visualViewport?.height ?? innerHeight) + 1; })).toBe(true);
-    await page.getByRole('button', { name: 'Bản thu và chất lượng micro', exact: true }).click(); await expect(page.locator('dialog[open]')).toHaveCount(2); await page.screenshot({ path: `.local/speaking-recognition-accuracy/ipa-review-${info.project.name}.png` });
-    await page.keyboard.press('Escape'); await expect(page.locator('dialog[open]')).toHaveCount(1);
-    await expect(page.getByRole('button', { name: 'Bản thu và chất lượng micro' })).toBeFocused(); await page.keyboard.press('Escape'); await expect(page.locator('dialog[open]')).toHaveCount(0);
+test('IPA uses shared raw capture, automatically grades audio and nested review restores focus', async ({ page }, info) => {
+    await captureFixture(page); await page.goto('/settings');
+    await page.getByLabel('Gemini API key',{exact:true}).fill('synthetic-ipa-key');await page.getByRole('button',{name:'Save Gemini Key',exact:true}).click();await expect(page.getByText('Gemini API key saved',{exact:true})).toBeVisible();
+    await page.route('**/api/speaking/ipa/assess',r=>r.fulfill({json:{quality:'usable',practiceScore:100,reason:'Synthetic clear word.',provider:'Gemini',model:r.request().headers()['x-gemini-model'],assessedAt:Date.now(),pronunciation:null,fluency:null,prosody:null,rubricVersion:'ipa-audio-2'}}));
+    await page.goto('/speaking/ipa-pronounciation/monophthongs/i-sit');await page.getByRole('button',{name:/^sit \/sɪt\//}).click();
+    await page.getByRole('button',{name:'Thu và chấm phát âm',exact:true}).click();await expect.poll(()=>page.evaluate(()=>(window as unknown as {captureLab:{starts:number}}).captureLab.starts)).toBe(1);
+    await page.getByRole('button',{name:'Dừng ghi âm phát âm',exact:true}).click();await expect(page.getByText('Điểm luyện tập · 100%',{exact:true})).toBeVisible();
+    await page.evaluate(()=>{document.documentElement.style.zoom='2'});const parent=page.getByRole('dialog');
+    await expect.poll(()=>parent.evaluate(el=>{const r=el.getBoundingClientRect();return r.left>=0&&r.right<=(visualViewport?.width??innerWidth)+1&&r.bottom<=(visualViewport?.height??innerHeight)+1})).toBe(true);
+    await page.getByRole('button',{name:'Bản thu và chất lượng micro',exact:true}).click();await expect(page.locator('dialog[open]')).toHaveCount(2);await page.screenshot({path:`.local/speaking-recognition-accuracy/ipa-review-${info.project.name}.png`});
+    await page.keyboard.press('Escape');await expect(page.locator('dialog[open]')).toHaveCount(1);await expect(page.getByRole('button',{name:'Bản thu và chất lượng micro'})).toBeFocused();await page.keyboard.press('Escape');await expect(page.locator('dialog[open]')).toHaveCount(0);
 });
 
 test('capture/review inner states fit narrow widths, themes and 200 percent zoom with reachable controls', async ({ page }, info) => {

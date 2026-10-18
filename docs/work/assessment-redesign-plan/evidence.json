@@ -1,0 +1,341 @@
+{
+  "date": "2026-10-18",
+  "task": "assessment-redesign-plan",
+  "scope": "read-only source audit, primary-source research, proposal docs; no runtime edits",
+  "head": "6db5c9a6660f776349bee2aae72751d26f9d8d1f",
+  "branch": "codex/fix-listening-repeated-audio",
+  "runtime": {
+    "node": "v24.14.1",
+    "npm": "11.11.0"
+  },
+  "inputs": {
+    "files": {
+      "src/lib/learning/diagnostic.ts": "748a57142550faf65fcde9fd7843defe830a5475c1c19222c9c753cc619a36ec",
+      "src/lib/learning/diagnostic-forms.ts": "99f1b184f86923c508500054cd1fd0e1e38f8f0508d5e3d207bc3b7fede238dd",
+      "src/lib/learning/diagnostic-reviewed-forms.ts": "8abea797b59fd4fb24a50c84cae73452f0bb5e7963e107dc1f40f0823bb4922e",
+      "src/lib/learning/diagnostic-v5-forms.ts": "7893c702d48eeb1194d758adf9c5305bcaf16b59f7684d5f08263278e0d933fa",
+      "src/lib/learning/diagnostic-scenes.ts": "298b4102bc2726d3773ce52f2ee91eca4427545411d226feec12cae500136158",
+      "src/lib/learning/diagnostic-narratives.ts": "516caaa0d82d301241f950563fc3b397974279ffe85151b186fc157b994cfb4b",
+      "src/lib/learning/diagnostic-alignment.ts": "16a1b5f3b3d4fd808b4b3de6a45180e43a84b4c478a904791b56e2c83c63f53b",
+      "src/lib/learning/diagnostic-four-choices.ts": "9a57e606ec1ab8d40ee385be74bd0e96d7d3cae0079850ad727fc608a026a0f3",
+      "src/lib/learning/diagnostic-versions.ts": "e0921b572ce425aa4897fdb8c4c8e6101e0bb8896e12375e334a2a4f72e7de87",
+      "src/lib/learning/grade.ts": "813d5cc6f034e532f9099dbb3c81703ad653b822effc63b0615eb9d2fe9a7378",
+      "src/lib/learning/types.ts": "b5aad76a2dfacab01cba5733115ac6924696c061a8cd151bfaa0de1a8cb1ef5f"
+    },
+    "auditScriptSha256": "442f883e40a64740a78b54f364bf019279cda8689f1a1fcabca166c7feebe9df",
+    "lockSha256": "31a0e48f79899979612ee55a069caa38e2ec06965d02ca0921c85ebb67f3bb8e"
+  },
+  "checks": [
+    {
+      "command": "node --import tsx .local/assessment-redesign-plan/audit.ts",
+      "result": "pass",
+      "fixture": "synthetic-redesign-audit + synthetic-guess-0..399; LCG 20261018; form 1, B1 start",
+      "bank": {
+        "valid": true,
+        "forms": 10,
+        "questions": 720,
+        "passages": 180,
+        "baseSituations": 30,
+        "historicalAndCurrentItems": 3672,
+        "perForm": [
+          {
+            "version": "authored-placement-6-form-1",
+            "questions": 72,
+            "passages": 18
+          },
+          {
+            "version": "authored-placement-6-form-2",
+            "questions": 72,
+            "passages": 18
+          },
+          {
+            "version": "authored-placement-6-form-3",
+            "questions": 72,
+            "passages": 18
+          },
+          {
+            "version": "authored-placement-6-form-4",
+            "questions": 72,
+            "passages": 18
+          },
+          {
+            "version": "authored-placement-6-form-5",
+            "questions": 72,
+            "passages": 18
+          },
+          {
+            "version": "authored-placement-6-form-6",
+            "questions": 72,
+            "passages": 18
+          },
+          {
+            "version": "authored-placement-6-form-7",
+            "questions": 72,
+            "passages": 18
+          },
+          {
+            "version": "authored-placement-6-form-8",
+            "questions": 72,
+            "passages": 18
+          },
+          {
+            "version": "authored-placement-6-form-9",
+            "questions": 72,
+            "passages": 18
+          },
+          {
+            "version": "authored-placement-6-form-10",
+            "questions": 72,
+            "passages": 18
+          }
+        ],
+        "byLevel": [
+          {
+            "level": "A1",
+            "questions": 120,
+            "passages": 30,
+            "minWords": 5,
+            "maxWords": 8,
+            "meanWords": 7
+          },
+          {
+            "level": "A2",
+            "questions": 120,
+            "passages": 30,
+            "minWords": 23,
+            "maxWords": 34,
+            "meanWords": 29
+          },
+          {
+            "level": "B1",
+            "questions": 120,
+            "passages": 30,
+            "minWords": 28,
+            "maxWords": 36,
+            "meanWords": 32
+          },
+          {
+            "level": "B2",
+            "questions": 120,
+            "passages": 30,
+            "minWords": 37,
+            "maxWords": 45,
+            "meanWords": 42
+          },
+          {
+            "level": "C1",
+            "questions": 120,
+            "passages": 30,
+            "minWords": 69,
+            "maxWords": 82,
+            "meanWords": 77
+          },
+          {
+            "level": "C2",
+            "questions": 120,
+            "passages": 30,
+            "minWords": 89,
+            "maxWords": 106,
+            "meanWords": 99
+          }
+        ]
+      },
+      "trajectories": [
+        {
+          "mode": "correct",
+          "questions": 19,
+          "correct": 19,
+          "level": "C2",
+          "confidence": "coverage-met"
+        },
+        {
+          "mode": "wrong",
+          "questions": 16,
+          "correct": 0,
+          "level": "A1",
+          "confidence": "coverage-met"
+        },
+        {
+          "mode": "alternating",
+          "questions": 20,
+          "correct": 10,
+          "level": "C2",
+          "confidence": "provisional"
+        }
+      ],
+      "chanceProbe": {
+        "seed": 20261018,
+        "runs": 400,
+        "meanQuestions": 17.9125,
+        "distribution": {
+          "A1": 250,
+          "A2": 82,
+          "B2": 7,
+          "B1": 59,
+          "C1": 2
+        },
+        "fixture": "uniform four-choice guessing; dictation always incorrect",
+        "limits": "Synthetic logic probe, not a human study or estimate of real-world accuracy."
+      }
+    },
+    {
+      "command": "source SHA256 comparison and proposal whitespace review",
+      "result": "pass",
+      "summary": "All 11 audited source hashes still match; proposal/index whitespace checked."
+    },
+    {
+      "command": "npm run check:docs",
+      "result": "pass",
+      "summary": "Updated proposal docs/links pass; workflow no errors; 6/6 workflow tests pass.",
+      "log": ".local/assessment-redesign-plan/docs-check-speaking.log"
+    }
+  ],
+  "artifacts": [
+    ".local/assessment-redesign-plan/audit.ts",
+    ".local/assessment-redesign-plan/audit-current.json",
+    "docs/work/assessment-redesign-plan/task_plan.md",
+    "docs/work/assessment-redesign-plan/findings.md"
+  ],
+  "limits": [
+    "No learner IndexedDB was opened.",
+    "No human accuracy/calibration study; simulated answers inspect logic only.",
+    "No new forms authored, no runtime fix, no UI/browser/provider acceptance.",
+    "Proposed 24-question duration and thresholds are unvalidated product targets.",
+    "Existing and concurrent dirty work preserved; no deployment, commit or delegation.",
+    "Speaking extension is proposed only; no calibration dataset or validated CEFR audio scorer exists in this task."
+  ],
+  "proposalHashes": {
+    "AGENTS.md": "8d3dfde257056aa57f4c4f5a85c60efc493b0b60eaec0bafdc95a37ff3a3156f",
+    "docs/product-principles.md": "d606f460cd9a8541fde033d35c0a599c730a66c9d478d6002e8f5b2022e5f3a2",
+    "docs/README.md": "0ef6a5bf8454b3effed799bb01f3937e5e1948b27b635c7ce71b2f741d2d56ac",
+    "docs/quy-trinh-lam-viec.md": "70cc1600eb398fe4c669577cc2a3cf34f3da62961367e623f27928ba0ed4921f",
+    "docs/features/assessment.md": "8612414d8383093aec2a6f5c6275710be39358ce53c789b22ff28f2cab2f23c5",
+    "docs/features/speaking.md": "d004d30b22f4654dc4ce3a595838fb7b9b0acaecc044edbd71e91c14a00515e8",
+    "docs/work/assessment-redesign-plan/task_plan.md": "f373b3fcd2266ddf77776d6eb33912db8a31582bef43975f83897d459d99d028",
+    "docs/work/assessment-redesign-plan/findings.md": "564002cdb7899432c4d9141b8ffa3b77dc4294b854d2a8341889799f7afeb0ba",
+    "docs/work/assessment-redesign-plan/progress.md": "d87a3f8fcdfe71e9c3b7cecb48b074a321a5ff6b65889bc2844d7188543fa549"
+  },
+  "speakingFollowup": {
+    "command": "node --import tsx .local/assessment-redesign-plan/speaking-audit.ts",
+    "result": "pass",
+    "automatedInventory": {
+      "activeListeningQuestions": 720,
+      "activeForms": 10,
+      "distinctSpeakingPrompts": 10,
+      "selectedSpeakingPromptsPerForm": 1
+    },
+    "sourceInspection": {
+      "currentPlacementInput": "confirmed transcript + prompt; audio remains local",
+      "currentPlacementAcoustic": "pronunciation/fluency=null",
+      "existingAudioPracticeTransport": "Gemini inline audio for IPA/Shadowing, not calibrated CEFR placement"
+    },
+    "hashes": {
+      "src/components/skills/DiagnosticUI.tsx": "6ce0b83383edbf045d92fe98d26fdb05b256d771aec58bf44d6b85fc3e0e36df",
+      "src/lib/learning/diagnostic.ts": "748a57142550faf65fcde9fd7843defe830a5475c1c19222c9c753cc619a36ec",
+      "src/lib/learning/diagnostic-forms.ts": "99f1b184f86923c508500054cd1fd0e1e38f8f0508d5e3d207bc3b7fede238dd",
+      "src/app/api/skills/assess/route.ts": "820de277193bc87022b42b8cd3c3bd017d28e43668dcebd14134bf216e50869e",
+      "src/app/api/skills/exercise/route.ts": "881750cd1b864c517bd7dc077b3d111b9cd4bb9b482b4682883784c886c972eb",
+      "src/lib/learning/audio-feedback.server.ts": "85eb40d7c373192add64c60a0e554586e43a00666a0d08b54e969fb3cda81731",
+      "src/lib/learning/provider.server.ts": "5413e857b9265b49c20df7dfaf877bfe8411248cd606b3356b291a858a197169",
+      "src/lib/ipa-audio-feedback.ts": "98e40c8a64a284c9efb45d1fe3cfb83f13fe51e01e3b70c611c9edb8d47e7589"
+    },
+    "limits": [
+      "Read-only source audit, no learner data.",
+      "Inventory is automated; request/assessment semantics are findings from source inspection.",
+      "No microphone, live provider or scoring-accuracy evaluation."
+    ],
+    "scriptSha256": "350794e04816461f02700a96678ea75029d848c38d8b4519bf950a0e13071db6",
+    "artifacts": [
+      ".local/assessment-redesign-plan/speaking-audit.ts",
+      ".local/assessment-redesign-plan/speaking-audit.json"
+    ]
+  },
+  "productPolicyUpdate": {
+    "date": "2026-10-18",
+    "scope": "Approved product principles + proposal alignment only; no runtime/bank changes.",
+    "files": {
+      "AGENTS.md": "8d3dfde257056aa57f4c4f5a85c60efc493b0b60eaec0bafdc95a37ff3a3156f",
+      "docs/product-principles.md": "d606f460cd9a8541fde033d35c0a599c730a66c9d478d6002e8f5b2022e5f3a2",
+      "docs/README.md": "0ef6a5bf8454b3effed799bb01f3937e5e1948b27b635c7ce71b2f741d2d56ac",
+      "docs/quy-trinh-lam-viec.md": "70cc1600eb398fe4c669577cc2a3cf34f3da62961367e623f27928ba0ed4921f",
+      "docs/features/assessment.md": "8612414d8383093aec2a6f5c6275710be39358ce53c789b22ff28f2cab2f23c5",
+      "docs/features/speaking.md": "d004d30b22f4654dc4ce3a595838fb7b9b0acaecc044edbd71e91c14a00515e8",
+      "docs/work/assessment-redesign-plan/task_plan.md": "f373b3fcd2266ddf77776d6eb33912db8a31582bef43975f83897d459d99d028",
+      "docs/work/assessment-redesign-plan/findings.md": "564002cdb7899432c4d9141b8ffa3b77dc4294b854d2a8341889799f7afeb0ba",
+      "docs/work/assessment-redesign-plan/progress.md": "d87a3f8fcdfe71e9c3b7cecb48b074a321a5ff6b65889bc2844d7188543fa549"
+    },
+    "checks": [
+      {
+        "command": "npm run check:docs",
+        "result": "pass",
+        "summary": "Docs/links and workflow validated; 6/6 workflow tests pass; bootstrap 8415/8500 bytes.",
+        "log": ".local/assessment-redesign-plan/product-policy-docs.log"
+      },
+      {
+        "command": "git diff --check + proposal whitespace review",
+        "result": "pass"
+      }
+    ],
+    "resolvedFailure": "Initial bootstrap overflow; compacted repeated root wording while preserving concurrent translation rules and the existing byte guard.",
+    "limits": [
+      "No runtime UI or API behavior changed.",
+      "Product grading policy is approved; proposed assessment structure is not implemented."
+    ]
+  },
+  "implementationGuidePreparation": {
+    "date": "2026-10-18",
+    "scope": "Detailed implementation documentation only; no source/tests/config/bank/audio/dependency writes.",
+    "authorization": {
+      "mode": "docs-only",
+      "implementationAuthorized": false,
+      "delegationAuthorized": false,
+      "note": "User requested detailed implementation docs on 2026-10-18 and explicitly said chưa code. Begin only after a later coding instruction; product policy is already approved."
+    },
+    "sourceInputSnapshot": "docs/work/assessment-redesign-plan/preparation-snapshot.json",
+    "documentHashes": {
+      "docs/work/assessment-redesign-plan/START.md": "868c2e0020522354e909e114cd296ac4794c4f21a34c7d2aeacfd71dab53a45c",
+      "docs/work/assessment-redesign-plan/content-contract.md": "7d7389d6ac1877da9eb6557337c96f73b43ec8c49d54c2faf1780e7876636676",
+      "docs/work/assessment-redesign-plan/data-contract.md": "9b3888d47a0da884f88b07bbf51d06e8d13eeca988600d5b5c1b3c3fc4b36bbb",
+      "docs/work/assessment-redesign-plan/flow-contract.md": "d825f97304ada3206cee5a40fc957ac22859942eac5bf8636a697fe7fc8722a4",
+      "docs/work/assessment-redesign-plan/tasks.md": "beafe1f68bf1eba6a79c26f131644ffb5f3459c8b8cb12230b5c1a42aaa3cf6e",
+      "docs/work/assessment-redesign-plan/tasks.json": "8c46c8f551945dd546b032b31f26e8e656faf171ad138a68b5c04b2b6723e986",
+      "docs/work/assessment-redesign-plan/validation.md": "fb95ab9bf9d504526e042997c6669ad3a0d789b35856c7e2d4a2491a720f8903",
+      "docs/work/assessment-redesign-plan/preparation-snapshot.json": "bf88fe6a2b6487bb6173b18f5060958f73b69b3e020b7464dbce0bd1b2e7556a",
+      "docs/work/assessment-redesign-plan/task_plan.md": "4ed457aca6905fd8a8c95535bbf548a3bb0e03f63feb935dda287d0457620f53",
+      "docs/work/assessment-redesign-plan/findings.md": "173f4a72c56fd59f9db6a2469a07dc77099cd11304552a5d2cfc0abd01464d0d",
+      "docs/work/assessment-redesign-plan/progress.md": "88a32619911fa2a7ea1015ce1043b48dc0d92d7b82112516b788d6537827da94"
+    },
+    "checks": [
+      {
+        "command": "npm run check:docs",
+        "result": "pass",
+        "summary": "289 active docs/links; workflow check 0 errors, 8497/8500 bootstrap bytes; 6/6 workflow tests.",
+        "log": ".local/assessment-redesign-plan/implementation-guide-docs.log"
+      },
+      {
+        "command": "Inline Node ledger/path/card/acceptance/DAG/authorization validation",
+        "result": "pass",
+        "tasks": 7,
+        "pending": 7,
+        "firstTaskAfterCodingAuthorization": "ASR-01",
+        "implementationAuthorized": false,
+        "currentSourcePaths": 51,
+        "plannedPaths": 12,
+        "acceptanceSections": 15,
+        "errors": [],
+        "artifact": ".local/assessment-redesign-plan/packet-validation.json"
+      },
+      {
+        "command": "Preparation SHA256 source comparison and document whitespace review",
+        "result": "pass",
+        "summary": "51 current source input hashes unchanged during packet verification; 11 packet docs/JSON checked."
+      }
+    ],
+    "limits": [
+      "All seven implementation tasks pending; source paths are inputs, not implementation acceptance.",
+      "No app build, runtime unit/E2E tests, live Gemini/TTS or device check run in docs-only turn.",
+      "Earlier inventory/scoring evidence remains historical and input-specific.",
+      "An attempted broad verification-window snapshot encountered an unrelated concurrently removed Reading source file; no runtime file was edited/repaired or reset. Scoped preparation snapshot and referenced source hashes were validated instead."
+    ]
+  }
+}

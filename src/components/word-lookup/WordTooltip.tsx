@@ -1,5 +1,6 @@
+import IconAction from '@/components/ui/IconAction';
 import { useDialogFocus } from '@/hooks/useDialogFocus';
-import React, { useRef, useEffect } from 'react';
+import React, { useRef, useEffect, useLayoutEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { Loader2, X, Zap, BookOpen, Check, BookmarkPlus, Volume2 } from 'lucide-react';
 import type { DictionaryEntry } from '@/types';
@@ -52,8 +53,14 @@ export default function WordTooltip({
   onSave,
   onPlayWord
 }: WordTooltipProps) {
-  const tooltipRef = useRef<HTMLDivElement>(null);
+  const tooltipRef = useRef<HTMLDialogElement>(null);
   useDialogFocus(tooltipRef, onClose);
+
+  useLayoutEffect(() => {
+    const dialog = tooltipRef.current;
+    dialog?.showModal();
+    return () => dialog?.close();
+  }, []);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -67,36 +74,64 @@ export default function WordTooltip({
     };
   }, [onClose]);
 
-  if (typeof window === 'undefined') return null;
+  useLayoutEffect(() => {
+    const node = tooltipRef.current;
+    if (!node) return;
+    const place = () => {
+      const viewport = window.visualViewport;
+      const zoom = Number.parseFloat(getComputedStyle(document.documentElement).zoom) || 1;
+      const left = (viewport?.offsetLeft ?? 0) / zoom, top = (viewport?.offsetTop ?? 0) / zoom;
+      const width = (viewport?.width ?? window.innerWidth) / zoom, height = (viewport?.height ?? window.innerHeight) / zoom;
+      node.style.maxWidth = `${Math.max(44, width - 24)}px`;
+      node.style.maxHeight = `${Math.max(44, height - 24)}px`;
+      const measured = node.getBoundingClientRect();
+      const rect = { width: measured.width / zoom, height: measured.height / zoom };
+      const x = Math.max(left + 12, Math.min(position.x / zoom - rect.width / 2, left + width - rect.width - 12));
+      const desiredY = showFullDetails ? top + (height - rect.height) / 2
+        : position.placement === 'bottom' ? position.y / zoom : position.y / zoom - rect.height;
+      const y = Math.max(top + 12, Math.min(desiredY, top + height - rect.height - 12));
+      node.style.setProperty('--tooltip-left', `${x}px`);
+      node.style.setProperty('--tooltip-top', `${y}px`);
+    };
+    place();
+    const observer = new ResizeObserver(place);
+    observer.observe(node);
+    const rootObserver = new MutationObserver(place);
+    rootObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['style', 'class'] });
+    window.addEventListener('resize', place);
+    window.visualViewport?.addEventListener('resize', place);
+    window.visualViewport?.addEventListener('scroll', place);
+    return () => {
+      observer.disconnect();
+      rootObserver.disconnect();
+      window.removeEventListener('resize', place);
+      window.visualViewport?.removeEventListener('resize', place);
+      window.visualViewport?.removeEventListener('scroll', place);
+    };
+  }, [position, showFullDetails]);
 
   return createPortal(
-    <div
+    <dialog
       ref={tooltipRef}
-      role="dialog" aria-modal="true" aria-label={`Study ${word}`}
+      onCancel={event => { event.preventDefault(); onClose(); }}
+      onClick={event => {
+        if (event.target !== event.currentTarget) return;
+        const rect = event.currentTarget.getBoundingClientRect();
+        if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) onClose();
+      }}
+      aria-modal="true" aria-label={`Study ${word}`}
       className="word-tooltip"
-      style={{
-
-        '--tooltip-left': (window.innerWidth < 768 && showFullDetails) ? '50%' : `${Math.max(showFullDetails ? 236 : 162, Math.min(position.x, window.innerWidth - (showFullDetails ? 236 : 162)))}px`,
-        '--tooltip-top': (window.innerWidth < 768 && showFullDetails) ? '50%' : `${position.y}px`,
-        '--tooltip-transform': (window.innerWidth < 768 && showFullDetails)
-          ? 'translate(-50%, -50%)'
-          : position.placement === 'bottom'
-            ? 'translate(-50%, 0)'
-            : 'translate(-50%, -100%)',
-
-        '--tooltip-width': (window.innerWidth < 768 && showFullDetails) ? '95vw' : 'auto',
-
-      } as React.CSSProperties}
+      style={{ '--tooltip-width': showFullDetails ? 'min(28rem, calc(100vw - 24px))' : 'min(20rem, calc(100vw - 24px))' } as React.CSSProperties}
     >
       {!showFullDetails ? (
         <div className="flex flex-col gap-2 p-2 bg-surface/95 backdrop-blur-xl border border-blue-500/20 rounded-xl shadow-2xl">
           <div className="flex items-center justify-between px-2 pb-2 border-b border-line">
             <span className="text-sm font-bold text-ink max-w-[150px] truncate">{word}</span>
-            <button data-intent="secondary" onClick={onClose} aria-label="Close word details" className="text-muted hover:text-ink"><X size={14} /></button>
+            <IconAction onClick={onClose} label="Close word details"><X size={20} /></IconAction>
           </div>
           {quickTranslation && (
             <div className="px-2 py-1 mb-1">
-              <p className="text-success font-medium text-lg">{quickTranslation}</p>
+              <p role="status" className="text-success font-medium text-lg break-words">{quickTranslation}</p>
             </div>
           )}
           <div className="flex gap-2">
@@ -109,14 +144,22 @@ export default function WordTooltip({
           </div>
         </div>
       ) : (
-         <div className="bg-surface/95 backdrop-blur-xl border-2 border-blue-500/30 rounded-2xl shadow-2xl shadow-blue-500/20 max-w-md w-[90vw] overflow-hidden">
+         <div className="bg-surface/95 backdrop-blur-xl border-2 border-blue-500/30 rounded-2xl shadow-2xl shadow-blue-500/20 w-full overflow-hidden">
            <div className="flex items-center justify-between p-4 bg-gradient-to-r from-blue-600/20 to-teal-600/20 border-b border-blue-500/20">
-             <h3 className="text-xl font-bold text-ink">{word}</h3>
+             <div className="min-w-0">
+               <h3 className="text-xl font-bold text-ink break-words">{word}</h3>
+               {wordData && (() => {
+                 const ipa = extractPhonetics(wordData);
+                 return ipa.ukIpa || ipa.usIpa
+                   ? <p className="text-sm text-muted break-words">{ipa.ukIpa}{ipa.usIpa && ipa.usIpa !== ipa.ukIpa ? ` · ${ipa.usIpa}` : ''}</p>
+                   : <button type="button" data-intent="secondary" disabled={loadingWord} onClick={onWordLookup} className="min-h-11 text-sm text-accent underline">Chưa có IPA · Thử lại</button>;
+               })()}
+             </div>
              <div className="flex items-center gap-2">
                <button data-intent="primary" onClick={onSave} disabled={loadingWord || !wordData || saving || isSaved} className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all disabled:opacity-60 ${isSaved ? 'bg-emerald-500/20 text-success border border-emerald-500/30' : 'bg-blue-600 hover:bg-blue-500 text-on-accent'}`}>
                  {isSaved ? <Check size={14} /> : <BookmarkPlus size={14} />} {isSaved ? 'Saved' : 'Save'}
                </button>
-               <button data-intent="secondary" onClick={onClose} aria-label="Close word details" className="text-muted hover:text-ink p-1.5"><X size={20} /></button>
+               <IconAction onClick={onClose} label="Close word details"><X size={20} /></IconAction>
              </div>
            </div>
            <section aria-label="Nghĩa tiếng Việt" aria-live="polite" className="px-4 py-3 border-b border-line">
@@ -137,12 +180,12 @@ export default function WordTooltip({
                    const phonetics = extractPhonetics(wordData);
                    return (phonetics.ukIpa || phonetics.usIpa || vietnamesePron?.vietnamesePronunciation) && (
                      <div className="space-y-2">
-                       <div className="flex gap-2">
+                       <div className="flex flex-wrap gap-2">
                          {phonetics.ukIpa && (
                            <div className="flex items-center gap-2 bg-blue-500/10 rounded-lg px-2 py-1 border border-blue-500/20">
                              <span className="text-accent font-mono text-sm">🇬🇧 {phonetics.ukIpa}</span>
                              {phonetics.ukIpa && (
-                               <button data-intent="secondary" aria-label="Play British pronunciation" onClick={onPlayWord} className="text-accent"><Volume2 size={14} /></button>
+                               <IconAction label="Play British pronunciation" tone="audio" onClick={onPlayWord}><Volume2 size={18} /></IconAction>
                              )}
                            </div>
                          )}
@@ -150,7 +193,7 @@ export default function WordTooltip({
                            <div className="flex items-center gap-2 bg-blue-500/10 rounded-lg px-2 py-1 border border-blue-500/20">
                              <span className="text-accent font-mono text-sm">🇺🇸 {phonetics.usIpa}</span>
                              {phonetics.usIpa && (
-                               <button data-intent="secondary" aria-label="Play American pronunciation" onClick={onPlayWord} className="text-accent"><Volume2 size={14} /></button>
+                               <IconAction label="Play American pronunciation" tone="audio" onClick={onPlayWord}><Volume2 size={18} /></IconAction>
                              )}
                            </div>
                          )}
@@ -193,7 +236,7 @@ export default function WordTooltip({
            </div>
          </div>
       )}
-    </div>,
+    </dialog>,
     document.body
   );
 }

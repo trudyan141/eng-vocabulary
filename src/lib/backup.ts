@@ -67,7 +67,7 @@ export function assertBackup(value: unknown): void {
       (settings.palette !== undefined && !['sunshine','sakura','mint','orchid', 'ocean', 'graphite', 'manga'].includes(String(settings.palette)))) {
       throw new Error('Invalid settings');
     }
-    for(const key of ['soundEffects','mascotEnabled','reducedMotion'])if(settings[key]!==undefined&&typeof settings[key]!=='boolean')throw new Error('Invalid appearance preferences');
+    for(const key of ['soundEffects','mascotEnabled','reducedMotion','dictationAutoNext','listeningAutoPlay'])if(settings[key]!==undefined&&typeof settings[key]!=='boolean')throw new Error('Invalid appearance preferences');
     if(settings.reading!==undefined)assertReadingPreferences(settings.reading);
     const tts = settings.tts;
     const roleplay = settings.roleplay;

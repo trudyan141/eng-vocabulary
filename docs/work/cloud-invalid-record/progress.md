@@ -1,0 +1,9 @@
+# Cloud sync Invalid record
+
+- Goal: reproduce and repair sync rejection without deleting local entities, pending changes or history.
+- Baseline: `codex/fix-listening-repeated-audio`, HEAD `6db5c9a6660f776349bee2aae72751d26f9d8d1f`; preserve all preceding listening changes. No delegation or external data access.
+- Trace: `validateSyncEntity` requires every non-deleted value to be an object. Speaking/Dictation deletion writers store `String(Date.now())`; the scoped projection parses that string into a number and queues it as an active `local` deletion marker. This reaches the blanket object guard and blocks the batch with exactly `Invalid record`.
+- Fixed: narrowly accept positive safe-integer timestamps for those two `local` marker prefixes in shared client/server validation, after allowlist/secret/size checks. Other record types retain object validation; malformed markers fail. No schema change, migration, queue discard or changes to credential filtering.
+- Verification 2026-10-18: both new regressions failed with `Invalid record` before fix. Focused cloud API/sync/storage suite 27/27 passes, including marker push/pull, pending acknowledgement, scope, recovery, credential filtering, cursor atomicity and schedule preservation. Isolated Chrome fixture on existing localhost:3000 dev: 2/2 mobile/desktop Settings cases retry all 30 changes across batches, keep canonical data and clear queue only on acknowledgement. Synthetic auth/network only; no real learner records or live Supabase access.
+- Node 24.14.1 / npm 11.11.0. Typecheck, affected ESLint, docs validator and diff checks recorded in `evidence.json`; logs in ignored `.local/cloud-invalid-record/`. Prior listening changes remain intact. No production build/live-account claim.
+- Next: user refreshes Settings and clicks “Đồng bộ ngay” to retry the existing queue. No reset needed; real-account confirmation remains with the user.

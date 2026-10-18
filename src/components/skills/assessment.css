@@ -52,4 +52,17 @@
       padding-right: 54px;
     }
   }
+  .assessment-legacy-notice { margin-bottom: 24px; }
+  .assessment-legacy-notice p { margin-bottom: 12px; }
+  .assessment-fixed { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
+  .assessment-fixed .club-panel { margin-top: 20px; }
+  .assessment-fixed .club-panel>p { margin-block: 16px; line-height: 1.7; overflow-wrap: anywhere; }
+  .assessment-question { min-width: 0; border: 0; padding: 0; margin-block: 28px; }
+  .assessment-question legend { font-size: 20px; font-weight: 750; line-height: 1.5; margin-bottom: 16px; max-width: 100%; overflow-wrap: anywhere; }
+  .assessment-fixed .lesson-options button { text-align: left; overflow-wrap: anywhere; }
+  .assessment-take { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-block: 16px; }
+  .assessment-take audio { width: min(100%, 320px); }
+  .assessment-task-list { display: grid; gap: 12px; margin-block: 20px; }
+  .assessment-task-list .club-note { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+
 }
