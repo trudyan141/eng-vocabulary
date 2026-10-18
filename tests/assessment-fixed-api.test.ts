@@ -10,7 +10,7 @@ const success=(v:unknown)=>new Response(JSON.stringify({candidates:[{content:{pa
 test('Speaking submits both original attachments to the selected model without transcript substitution',async()=>{
  const before=globalThis.fetch;let payload:Record<string,unknown>|undefined;
  globalThis.fetch=async(input,init)=>{assert(String(input).includes('gemini-2.5-flash'));assert.equal((init!.headers as Record<string,string>)['x-goog-api-key'],'synthetic-key');payload=JSON.parse(String(init!.body));return success({result:'scored',scores:{task:70,language:65,organisation:60,pronunciation:75,fluency:66},feedback:'Câu trả lời rõ.',suggestion:'Luyện nối ý.'})};
- try{const r=await POST(req({action:'speaking-task',formVersion:form.id,taskId:task.id,turns:turns()}));assert.equal(r.status,200);const out=await r.json();assert.equal(out.kind,'task');assert.deepEqual(out.result.attemptIds,['synthetic-0','synthetic-1']);const parts=(payload!.contents as {parts:{inlineData?:{data:string}}[]}[])[0].parts;assert.deepEqual(parts.filter(p=>p.inlineData).map(p=>p.inlineData!.data),turns().map(t=>t.audio));assert(!JSON.stringify(payload).includes('evidence required'))}finally{globalThis.fetch=before}
+ try{const r=await POST(req({action:'speaking-task',formVersion:form.id,taskId:task.id,turns:turns()}));assert.equal(r.status,200);const out=await r.json();assert.equal(out.kind,'task');assert.deepEqual(out.result.attemptIds,['synthetic-0','synthetic-1']);const parts=(payload!.contents as {parts:{inlineData?:{data:string}}[]}[])[0].parts;assert.deepEqual(parts.filter(p=>p.inlineData).map(p=>p.inlineData!.data),turns().map(t=>t.audio));assert(!JSON.stringify(payload).includes('evidence required'));assert.deepEqual((payload!.generationConfig as Record<string,unknown>).thinkingConfig,{thinkingBudget:0})}finally{globalThis.fetch=before}
 });
 test('missing key, foreign turn, malformed base64, empty and excessive audio do not call the provider',async()=>{
  const before=globalThis.fetch;let calls=0;globalThis.fetch=async()=>{calls++;throw Error('must not call')};
@@ -31,4 +31,22 @@ test('Listening summary derives correctness from fixed answer IDs and never trus
  const before=globalThis.fetch;let prompt='';globalThis.fetch=async(_input,init)=>{const b=JSON.parse(String(init!.body));prompt=b.contents[0].parts[0].text;return success({level:'A2',feedback:'Luyện chi tiết.',suggestion:'Nghe bài A2.',pronunciation:null,fluency:null})};
  try{const responses=form.passages.flatMap(p=>p.questions.map(q=>({itemId:q.id,response:'__skip__',correct:true})));const r=await POST(req({action:'listening-summary',formVersion:form.id,responses}));assert.equal(r.status,200);assert(prompt.includes('"correct":false'));const out=await r.json();assert.equal(out.summary.level,'A2');assert(!('pronunciation'in out.summary));assert.equal(out.summary.source,'gemini')
  }finally{globalThis.fetch=before}
+});
+
+test('Speaking summary uses fast reasoning while preserving the selected model',async()=>{
+ const before=globalThis.fetch;
+ globalThis.fetch=async(input,init)=>{assert(String(input).includes('gemini-2.5-flash'));const payload=JSON.parse(String(init!.body));assert.deepEqual(payload.generationConfig.thinkingConfig,{thinkingBudget:0});return success({level:'A2',feedback:'Diễn đạt rõ.',suggestion:'Luyện nối ý.',pronunciation:60,fluency:60})};
+ try{const result={taskId:task.id,attemptIds:['synthetic-0','synthetic-1'],scores:{task:60,language:60,organisation:60,pronunciation:60,fluency:60},feedback:'Rõ.',suggestion:'Luyện thêm.',model:headers['x-gemini-model']};const r=await POST(req({action:'speaking-summary',formVersion:form.id,results:[result]}));assert.equal(r.status,200)}finally{globalThis.fetch=before}
+});
+test('stalled grading reaches its deadline and cancelled grading returns no score',async()=>{
+ const before=globalThis.fetch,timeout=AbortSignal.timeout;
+ try{
+  for(const cancelled of [false,true]){
+   const stop=new AbortController(),requestStop=new AbortController();let calls=0;
+   AbortSignal.timeout=(ms:number)=>{assert.equal(ms,45000);return stop.signal};
+   globalThis.fetch=async(_input,init)=>{calls++;return new Promise((_resolve,reject)=>{init!.signal!.addEventListener('abort',()=>reject(new DOMException('aborted','AbortError')),{once:true});if(cancelled)requestStop.abort();else stop.abort()})};
+   const request=new Request(req({action:'speaking-task',formVersion:form.id,taskId:task.id,turns:turns()}),{signal:requestStop.signal});
+   const r=await POST(request),out=await r.json();assert.equal(r.status,cancelled?499:504);assert.equal(out.error.code,cancelled?'cancelled':'timeout');assert.equal(out.result,undefined);assert.equal(calls,1);
+  }
+ }finally{globalThis.fetch=before;AbortSignal.timeout=timeout}
 });

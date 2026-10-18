@@ -1,0 +1,105 @@
+{
+  "date": "2026-10-19",
+  "head": "a2ad22a650d3e48aff2ba335026a19dca77dcf4d",
+  "branch": "codex/fix-assessment-speaking-grading",
+  "inputs": {
+    "src/app/api/skills/assessment/route.ts": "b987aad9eeca300d480b303c6ee4819ff1ec6290e71cfb61253ffc17a2220c75",
+    "src/components/skills/FixedDiagnostic.tsx": "a9073fa4891b1e769115fefbadff6d4a1b609b0a79b4013279a82a0b99b5e045",
+    "src/lib/learning/provider.server.ts": "9d788a8dec24abf46b9dc9cade1e78dfb4c7199e746334c6c778f8dc5d5b41c8",
+    "src/lib/learning/client.ts": "cdd0e1d7455a4e651b12c42915070d6aff3c69b4d3cebcc1c66bed4658f1e1a2",
+    "src/lib/learning/assessment-fixed-client.ts": "8aa5bccf6d2abc55c5fd7d7e20d2a4bea2afa9f4c5ca4aba6be01afd9164cdc4",
+    "src/lib/learning/assessment-fixed.ts": "51bc18f9656eb4e8f0570ac8e1eedb94341000acd06ea22c63c0e7d6f11e34d2",
+    "src/lib/learning/assessment-fixed-schema.ts": "f26127f74b2a66ed067f63e6cb4cd1bda6a7e14efd6914ab199c693f2e23847e",
+    "src/lib/learning/assessment-fixed-bank.ts": "1906376caf794688c4aff853730c6a606496c9dab98cead50e69d8c4eacd7825",
+    "src/lib/learning/assessment-fixed-types.ts": "b0434fd936e1807ee5e9c3810c977d0eaf9515385912cae43d2f9b76c0ab3e7e",
+    "tests/assessment-fixed-api.test.ts": "a70b28c33877690ca39c3d1261de996f9436ab19913b434f06a86ce8a9530823",
+    "tests/learning-provider.test.ts": "db9ea976d45eacbee1658ca30e6c614979ee601917171d2e3983d5a7503777ea",
+    "tests/e2e/assessment-fixed.spec.ts": "48b8ca6d6e99098dcc1ac4b22c3f1a45238e274b0fd8446c0903f1d6b707de3a",
+    "package-lock.json": "31a0e48f79899979612ee55a069caa38e2ec06965d02ca0921c85ebb67f3bb8e",
+    "package.json": "47f052b63d083084df9db443c7f5440e4a75dc802946a89d05ab487ec6dea504",
+    "playwright.config.ts": "7000274b5ed449a7f83c8c3a00a72ca6d2df376df101d4b05451b2a507c3998f",
+    "next.config.ts": "53f563c6952387419e586b758d7c36a26af9683d8f6df6886a21707845998bbd"
+  },
+  "runtime": "Node 24.14.1 / npm 11.11.0; Playwright Chrome desktop + mobile emulation",
+  "build": {
+    "mode": "Next production Turbopack",
+    "directory": ".next-assessment-speaking-grading",
+    "id": "vZIgqKFJHw5CN0lghxWo1"
+  },
+  "checks": [
+    {
+      "command": "node --import tsx --test tests/assessment-fixed-api.test.ts (before fix)",
+      "result": "expected red: 4 pass, 2 fail (missing thinkingConfig)",
+      "log": ".local/assessment-speaking-grading/red.log"
+    },
+    {
+      "command": "node --import tsx --test tests/assessment-fixed-api.test.ts tests/learning-provider.test.ts",
+      "result": "14 pass, 0 fail",
+      "log": ".local/assessment-speaking-grading/unit.log"
+    },
+    {
+      "command": "npm run typecheck",
+      "result": "exit 0",
+      "log": ".local/assessment-speaking-grading/typecheck.log"
+    },
+    {
+      "command": "npx eslint src/app/api/skills/assessment/route.ts src/components/skills/FixedDiagnostic.tsx tests/assessment-fixed-api.test.ts tests/e2e/assessment-fixed.spec.ts",
+      "result": "exit 0 (before final fixture-only keyboard/viewport refinements)",
+      "log": ".local/assessment-speaking-grading/lint.log"
+    },
+    {
+      "command": "NEXT_DIST_DIR=.next-assessment-speaking-grading npm run build",
+      "result": "exit 0",
+      "log": ".local/assessment-speaking-grading/build.log"
+    },
+    {
+      "command": "npm run check:css",
+      "result": "exit 0; 19 files, no conflicts",
+      "log": ".local/assessment-speaking-grading/css.log"
+    },
+    {
+      "command": "npm run check:docs",
+      "result": "exit 0, workflow tests 6 pass",
+      "log": ".local/assessment-speaking-grading/docs.log"
+    },
+    {
+      "command": "E2E_BASE_URL=http://127.0.0.1:3124 npx playwright test tests/e2e/assessment-fixed.spec.ts --grep 'slow Speaking' --reporter=list",
+      "result": "2 pass (desktop/mobile); cancel, late reply, timeout, retry, same attempt IDs; four palettes, 320/390/430/768/1280 widths, zoom 200%, keyboard focus",
+      "log": ".local/assessment-speaking-grading/browser.log"
+    },
+    {
+      "command": "E2E_BASE_URL=http://127.0.0.1:3124 npx playwright test tests/e2e/assessment-fixed.spec.ts --grep 'Speaking records raw audio' --reporter=list",
+      "result": "2 pass (desktop/mobile); six tasks, provider retry, summary, saved profile/reload",
+      "log": ".local/assessment-speaking-grading/journey.log"
+    },
+    {
+      "command": "npx eslint tests/e2e/assessment-fixed.spec.ts (final fixture)",
+      "result": "exit 0",
+      "log": ".local/assessment-speaking-grading/final-fixture-lint.log"
+    },
+    {
+      "command": "node scripts/check-docs.mjs (final checkpoint)",
+      "result": "exit 0; 293 active docs validated",
+      "log": ".local/assessment-speaking-grading/final-docs.log"
+    }
+  ],
+  "artifacts": [
+    ".local/assessment-speaking-grading/browser/assessment-fixed-slow-Spea-ac18e-sing-takes-and-retries-once-mobile/grading-wait-night-zoom.png",
+    ".local/assessment-speaking-grading/browser/assessment-fixed-slow-Spea-ac18e-sing-takes-and-retries-once-mobile/grading-timeout-light.png",
+    ".local/assessment-speaking-grading/browser/assessment-fixed-slow-Spea-ac18e-sing-takes-and-retries-once-desktop/grading-wait-night-zoom.png",
+    ".local/assessment-speaking-grading/browser/assessment-fixed-slow-Spea-ac18e-sing-takes-and-retries-once-desktop/grading-timeout-light.png",
+    ".local/assessment-speaking-grading/journey/assessment-fixed-Speaking--233bf--listening-speaking-profile-desktop/speaking-complete.png",
+    ".local/assessment-speaking-grading/journey/assessment-fixed-Speaking--233bf--listening-speaking-profile-desktop/complete-results.png",
+    ".local/assessment-speaking-grading/journey/assessment-fixed-Speaking--233bf--listening-speaking-profile-mobile/speaking-complete.png",
+    ".local/assessment-speaking-grading/journey/assessment-fixed-Speaking--233bf--listening-speaking-profile-mobile/complete-results.png"
+  ],
+  "limits": [
+    "Synthetic audio and mocked provider; no real learner recordings or credentials accessed.",
+    "No live Gemini timing benchmark; fast reasoning configuration verified, actual latency improvement unmeasured.",
+    "No physical microphone/device/PWA verification; production URL session is browser-local and inaccessible via web reader.",
+    "Screenshot review: affected review/error/cancel controls readable; shared header/title wrap and skip-link overlay in full-page zoom captures are pre-existing shared shell limits outside this fix.",
+    "First new browser run failed because programmatic focus after mouse input does not activate :focus-visible; fixture corrected to establish keyboard modality.",
+    "No push/deploy/merge/commit."
+  ],
+  "cleanup": "Owned production preview on port 3124 stopped after verification."
+}

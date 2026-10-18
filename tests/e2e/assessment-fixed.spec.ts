@@ -71,3 +71,26 @@ test('every question in all 12 fixed forms renders with its own audio and immuta
   await expect(page).toHaveURL(/assessment\/speaking/);const saved=await read(page,a.id);expect(saved.responses.every(r=>r.correct)).toBe(true);expect(saved.responses).toHaveLength(24);expect(saved.fixedForm!.listening.result!.level).toBe('C2');
  }
 });
+
+test('slow Speaking grading can be stopped, times out without losing takes, and retries once',async({page},info)=>{
+ test.setTimeout(90000);await setup(page,true);const id=await start(page);await completeListening(page,id);
+ for(let i=0;i<2;i++){
+  await page.getByRole('button',{name:'Ghi âm câu trả lời',exact:true}).click();await expect(page.getByRole('button',{name:'Dừng ghi âm',exact:true})).toBeVisible();await page.waitForTimeout(250);await page.getByRole('button',{name:'Dừng ghi âm',exact:true}).click();await expect(page.getByRole('button',{name:'Nộp bản thu & tiếp tục',exact:true})).toBeEnabled();await page.getByRole('button',{name:'Nộp bản thu & tiếp tục',exact:true}).click();
+ }
+ let calls=0;let release!:()=>void;const stalled=new Promise<void>(resolve=>{release=resolve});
+ await page.route('**/api/skills/assessment',async route=>{
+  const call=++calls,b=route.request().postDataJSON();if(call<3)await stalled;
+  await route.fulfill({json:{kind:'task',result:{taskId:b.taskId,attemptIds:b.turns.map((t:{attemptId:string})=>t.attemptId),scores:{task:70,language:70,organisation:70,pronunciation:70,fluency:70},feedback:'Câu trả lời rõ.',suggestion:'Luyện nối ý.',model:route.request().headers()['x-gemini-model']}}}).catch(()=>{});
+ });
+ await page.getByRole('button',{name:'Chấm nhiệm vụ này',exact:true}).click();await expect.poll(()=>calls).toBe(1);
+ for(const width of [320,390,430,768,1280])for(const palette of ['sunshine','sakura','mint','night']){
+  await page.setViewportSize({width,height:900});await page.evaluate(p=>{document.documentElement.dataset.theme=p==='night'?'dark':'light';document.documentElement.dataset.palette=p==='night'?'sunshine':p},palette);expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+ }
+ await page.evaluate(()=>{(document.activeElement as HTMLElement)?.blur()});await page.setViewportSize({width:640,height:500});await page.evaluate(()=>document.documentElement.style.zoom='2');await page.getByRole('button',{name:'Dừng chấm',exact:true}).scrollIntoViewIfNeeded();expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);await page.screenshot({path:info.outputPath('grading-wait-night-zoom.png'),fullPage:true});await page.evaluate(()=>{document.documentElement.style.zoom='1';document.documentElement.dataset.theme='light';document.documentElement.dataset.palette='sunshine'});await page.setViewportSize({width:info.project.name==='mobile'?390:1280,height:900});
+ await page.keyboard.press('Tab');await page.getByRole('button',{name:'Dừng chấm',exact:true}).focus();expect(await page.evaluate(()=>getComputedStyle(document.activeElement!).outlineStyle)).not.toBe('none');await page.keyboard.press('Enter');await expect(page.getByText('Đã dừng chấm. Bản thu đã lưu; bạn có thể chấm lại.',{exact:true})).toBeVisible();
+ const cancelled=await read(page,id);expect(cancelled.fixedForm!.speaking.results).toEqual([]);expect(cancelled.fixedForm!.speaking.turns).toHaveLength(2);
+ await page.evaluate(()=>{const original=AbortSignal.timeout;AbortSignal.timeout=function(ms:number){if(ms!==55000)return original(ms);const controller=new AbortController();Object.assign(window,{syntheticGradingTimeout:()=>controller.abort(new DOMException('timeout','TimeoutError'))});return controller.signal}});
+ await page.getByRole('button',{name:'Chấm nhiệm vụ này',exact:true}).click();await expect.poll(()=>calls).toBe(2);await page.evaluate(()=>{(window as unknown as {syntheticGradingTimeout:()=>void}).syntheticGradingTimeout()});await expect(page.getByText('Yêu cầu quá lâu. Bạn có thể thử lại.',{exact:true})).toBeVisible();
+ release();await expect(page.getByRole('button',{name:'Chấm nhiệm vụ này',exact:true})).toBeEnabled();expect((await read(page,id)).fixedForm!.speaking.results).toEqual([]);await page.screenshot({path:info.outputPath('grading-timeout-light.png'),fullPage:true});
+ await page.getByRole('button',{name:'Chấm nhiệm vụ này',exact:true}).click();await expect(page.getByRole('button',{name:'Ghi âm câu trả lời',exact:true})).toBeVisible();const saved=await read(page,id);expect(saved.fixedForm!.speaking.results).toHaveLength(1);expect(saved.fixedForm!.speaking.turns.map(t=>t.attemptId)).toEqual(cancelled.fixedForm!.speaking.turns.map(t=>t.attemptId));expect(calls).toBe(3);
+});
