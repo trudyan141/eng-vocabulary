@@ -1,0 +1,30 @@
+import 'fake-indexeddb/auto';
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {applyAssessmentCourse,currentCourse} from '../src/lib/learning/curriculum';
+import {allRecords,putRecord,completedExerciseIds} from '../src/lib/learning/repository';
+import {base,type Profile,type Attempt} from '../src/lib/learning/types';
+
+test('retest can update unopened lessons or start fresh without losing old completion/history',async()=>{
+ const old:Profile={...base(),assessmentId:null,listening:'C1',speaking:'A2',source:'practice',confidence:'unverified',subscores:{},acoustic:{pronunciation:null,fluency:null},targetListening:'B2',targetSpeaking:'B2'};
+ const first=await applyAssessmentCourse(old,'new'),used=first.exercises[0];
+ const attempt:Attempt={...base(),exerciseId:used.id,contentKey:'synthetic-content',roadmapId:used.roadmapId,revisionId:used.revisionId,dayId:used.dayId,answers:[],status:'completed',score:100,activeMs:1000,timezone:'Asia/Ho_Chi_Minh'};
+ await putRecord('skillAttempts',attempt);
+ const latest:Profile={...old,...base(),listening:'B1',speaking:'B2'};
+ const revised=await applyAssessmentCourse(latest,'update');
+ assert.equal(revised.roadmap.id,first.roadmap.id);
+ assert.equal(revised.exercises[0].id,used.id);
+ assert.equal(revised.exercises[0].difficulty,'C1');
+ assert.equal(revised.exercises[1].difficulty,'B1');
+ assert.equal(revised.exercises[3].difficulty,'B2');
+ const fresh=await applyAssessmentCourse(latest,'new');
+ assert.notEqual(fresh.roadmap.id,first.roadmap.id);
+ const previousIds=new Set([...first.exercises,...revised.exercises].map(e=>e.id));
+ assert(fresh.exercises.every(e=>!previousIds.has(e.id)));
+ const done=await completedExerciseIds();assert(done.has(used.id));
+ assert(fresh.exercises.every(e=>!done.has(e.id)));
+ assert.equal(fresh.exercises[0].difficulty,'B1');assert.equal(fresh.exercises[3].difficulty,'B2');
+ assert.equal((await currentCourse())?.roadmap.id,fresh.roadmap.id);
+ assert.equal((await allRecords('skillAttempts')).length,1);
+ assert.equal((await allRecords('skillRoadmapRevisions')).length,3);
+});

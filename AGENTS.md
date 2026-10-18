@@ -16,7 +16,7 @@ Next.js App Router / React / TypeScript; Chibi School Club v3 / Pami Kitten appr
 - Never log/export credentials or private learner content. Use synthetic isolated fixtures.
 - Use [design system](docs/design/system.md): four themes, new kitten/avatar, visible focus/safe areas, reduced motion, opt-in cues/audio cleanup. Prototype ≠ AI/persistence.
 
-- UI: use UI/UX skills and [visual review](docs/design/system.md#contextual-ui-review). One primary action, simple defaults. Settings/tips: shared popup/popover (short text: tooltip), no layout shift. All inner screens: mobile/desktop/zoom200%, long/loading/error/expanded; no overflow/clipping/overlap/lost scroll. [Acceptance](docs/design/system.md#feature-ui-acceptance).
+- UI: use UI/UX skills and [visual review](docs/design/system.md#contextual-ui-review). One primary action, simple defaults. Settings/tips: shared popup/popover (short text: tooltip), no layout shift. All inner screens: mobile/desktop/zoom200%, long/loading/error/expanded; no overflow/clipping/overlap/lost scroll. [Buttons](docs/design/system.md#button-groups-and-spacing).
 
 - Sentence translations: small Vietnamese line below English; no modal by default. [UI rules](docs/design/system.md#sentence-translation-placement).
 

@@ -100,6 +100,13 @@ All new UI work and fixes follow [CSS ownership contract](css-ownership.md), inc
 
 Ưu tiên hiển thị bản dịch tiếng Việt bằng dòng chữ nhỏ ngay bên dưới câu tiếng Anh tương ứng, trong cùng nội dung/lựa chọn. Đây là nội dung học song ngữ, không phải settings/tips nên không áp dụng quy tắc popup cho nó. Icon dịch là thao tác riêng, không chọn/nộp đáp án. “Đang dịch…” phải chiếm đúng vị trí bản dịch, trong cùng khối/ô lựa chọn; không để trạng thái tải nằm ngoài rồi chuyển nội dung vào trong khi xong. Mỗi câu có lỗi/thử lại tại chỗ; chỉ dịch khi được yêu cầu, có thể ẩn/hiện lại và giữ bản dịch trong câu hiện tại. Không mở modal chỉ để đọc bản dịch một câu, trừ khi người dùng yêu cầu rõ. Kiểm tra câu dài, nhiều lựa chọn cùng mở, mobile/desktop/zoom200% và các theme.
 
+## Button groups and spacing
+
+- Các hành động liên quan đặt trong cùng một action group dùng flex/grid và `gap` nhất quán (mặc định12px, tối thiểu8px cả ngang lẫn dọc). Tách cụm nút khỏi đoạn văn/kết quả và khối kế tiếp bằng khoảng cách rõ ràng, thường16–24px; không để mép nút dính nhau hoặc dính nội dung.
+- Desktop/tablet còn đủ chiều rộng thì các nút cùng nhóm nằm trên cùng một hàng, căn hàng và giữ kích thước theo nhãn. Không tách nút điều kiện ra ngoài wrapper, dùng block riêng hoặc ép full-width khiến nút xuống hàng vô lý. Chỉ wrap khi tổng chiều rộng nút + gap vượt không gian thực tế; mobile hoặc zoom lớn có thể xuống hàng với row-gap đầy đủ, không cắt nhãn hay tràn ngang.
+- Rà **cả trước và sau thao tác**: nút mới xuất hiện, nhãn đổi dài hơn, loading/disabled/success/error. Ví dụ “Đã áp dụng · áp dụng lại” và “Mở lộ trình” phải cùng nhóm; khi desktop đủ chỗ phải cùng hàng, khi wrap vẫn cách nhau rõ ràng.
+- Xác nhận bằng render/geometry trên desktop, mobile và zoom200%, không suy đoán từ JSX. Sửa wrapper/owner hiện có; không vá bằng margin rời rạc trên từng nút hoặc thêm CSS cạnh tranh. Giữ một hành động chính và thứ tự bàn phím trùng thứ tự nhìn thấy.
+
 ## Feature UI acceptance
 
 Áp dụng cho mọi feature mới hoặc sửa UI, gồm tất cả màn hình con và trạng thái của feature. Mục tiêu là người học biết đang ở đâu, cần làm gì và đi tiếp thế nào, không cần hiểu cấu hình kỹ thuật.

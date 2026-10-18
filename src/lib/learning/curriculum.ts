@@ -15,6 +15,11 @@ export function buildCourse(profile:Profile,words:{id:string;word:string}[]=[],p
  const revision:Revision={...base(revisionId),...(prior?.shadowingReview?{shadowingReview:prior.shadowingReview}:{}),roadmapId,profileRevisionId:profile.id,priorRevisionId:prior?.revisionId||null,reason:prior?.reason||'Lộ trình dựa trên hồ sơ hiện tại; bài tạo khi mở từng phần.',days};return{roadmap,revision,exercises};
 }
 export async function startCourse(profile:Profile,words:{id:string;word:string}[]=[],prior?:{roadmapId:string;revisionId:string;reason:string}){const course=buildCourse(profile,words,prior);await createCourse(profile,course.roadmap,course.revision,course.exercises);return course}
+/** A fresh plan gets new identities; updating intentionally keeps used lessons. */
+export async function applyAssessmentCourse(profile:Profile,mode:'update'|'new'){
+ if(mode==='update')return reviseCourse(profile,'Áp dụng kết quả kiểm tra trình độ · giữ bài đã bắt đầu');
+ return startCourse(profile,(await getAllWords()).slice(0,100));
+}
 export async function practiceProfile(listening:CEFRLevel='A2',speaking:CEFRLevel='A2'):Promise<Profile>{const p:Profile={...base(),assessmentId:null,listening,speaking,subscores:{},source:'practice',confidence:'unverified',acoustic:{pronunciation:null,fluency:null},targetListening:'B2',targetSpeaking:'B2'};await putRecord('skillProfiles',p);return p}
 export async function currentCourse(){const roadmap=await latestRoadmap();if(!roadmap)return null;const revision=await getRecord('skillRoadmapRevisions',roadmap.activeRevisionId);if(!revision)throw new Error('Không tìm thấy phiên bản lộ trình. Dữ liệu hiện tại vẫn được giữ.');const rows=await allRecords('skillExercises');const byId=new Map(rows.map(e=>[e.id,e]));const exercises=revision.days.flatMap(d=>d.exerciseIds.map(id=>byId.get(id)).filter((e):e is Exercise=>!!e));return{roadmap,revision,exercises}}
 export function exerciseSkill(type:ExerciseType):'listening'|'speaking' {

@@ -10,6 +10,10 @@ Use profile revision, measured weaknesses and selected saved word IDs; freeze wo
 
 `/skills/training?roadmapId=…&revisionId=…&dayId=…&exerciseId=…` resolves a stored spec, verifies all relations and loads checkpoint/content. Do not trust a URL type cast. Legacy `?type=` opens explicitly standalone practice of that supported type; invalid/missing identity has useful recovery, never a blank renderer.
 
+## Applying a fixed assessment
+
+Results offer two explicit modes in the shared Popup. Updating the current course revises only unopened work; opened/completed exercise IDs and their content remain frozen. Starting a new course creates a new roadmap, revision, days and224exercise IDs using the selected assessment profile and saved vocabulary. Old courses, attempts and content remain stored; completion is tied to exercise identity and is never copied to a fresh course. The fixed eight weekly themes/titles can repeat across courses. A2 remains a practice fallback when a skill is unmeasured, never a fabricated diagnostic score.
+
 ## Generation state machine
 
 `missing → pending → running → validated → ready`. Persist content+canonical pointer transactionally before ready. Failure/cancel are recorded; retry increments epoch and reuses successful content. Restarting app recovers expired leases/pending jobs and offers retry, not an infinite spinner. A cancelled/obsolete response cannot overwrite a new epoch/revision.

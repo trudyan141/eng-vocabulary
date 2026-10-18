@@ -23,7 +23,7 @@ Endpoint riêng `/api/skills/assessment` có speaking-task/speaking-summary/list
 
 Sau24câu route results đọc điểm Nghe ngay từ draft, không tự finalize. Áp dụng Nghe tạo immutable `profile:<assessmentId>:listening`; vẫn tiếp tục Nói cùng assessment. Hoàn tất/tự bỏ Nói tạo `profile:<assessmentId>:complete` một lần. Hai mức Nghe/Nói độc lập; không suy diễn Đọc/Viết hoặc tạo điểm Nói khi chưa chấm. Lịch sử nhóm theo assessment, không nhân đôi lượt vì hai snapshot. Results URL không assessmentId mở kết quả của profile diagnostic mới nhất.
 
-Apply vào lộ trình là thao tác rõ ràng, giữ bài đang học/hoàn tất và flashcards. Bài mới không reset/chấm lại lịch sử. Legacy tiếp tục dùng đường cũ/forward pairs; v2 vẫn retired. `createDiagnostic` tạo fixed; `createLegacyDiagnostic` chỉ phục vụ tương thích/fixtures. Không đổi DB version. [Data contract](../work/assessment-redesign-plan/data-contract.md), [verification và giới hạn](../work/assessment-redesign-plan/implementation-evidence.json).
+Apply vào lộ trình mở lựa chọn rõ ràng: cập nhật phần chưa học giữ nguyên bài đã mở/hoàn tất; tạo lộ trình mới từ tuần 1 tạo toàn bộ mã bài mới nên không mang dấu hoàn thành cũ sang. Cả hai giữ lịch sử, lộ trình cũ và flashcards. Bài mới không reset/chấm lại lịch sử. Legacy tiếp tục dùng đường cũ/forward pairs; v2 vẫn retired. `createDiagnostic` tạo fixed; `createLegacyDiagnostic` chỉ phục vụ tương thích/fixtures. Không đổi DB version. [Data contract](../work/assessment-redesign-plan/data-contract.md), [verification và giới hạn](../work/assessment-redesign-plan/implementation-evidence.json).
 
 ## Legacy · chỉ dành phiên đã tồn tại
 

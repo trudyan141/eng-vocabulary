@@ -1,0 +1,107 @@
+{
+  "date": "2026-10-19",
+  "head": "52e573ff0275f23e44b0eea9d7e26f64d390f295",
+  "branch": "codex/assessment-roadmap-isolation",
+  "runtime": "Node24.14.1 / npm11.6.0 / Chrome155.0.8059.84 / Playwright Chrome channel",
+  "build": {
+    "mode": "Next.js16.1.1 Turbopack production",
+    "dist": ".next-assessment-roadmap",
+    "id": "uHtSQfaNWpw7dbo8tCydR"
+  },
+  "files": {
+    "src/components/skills/FixedDiagnostic.tsx": "83dff8f7c12a09c53bb093136c60866f928080219d54dced98073da0bab1174f",
+    "src/components/skills/DiagnosticUI.tsx": "da764d376a8e0987f66dd5229e26777b9435460329d9ebfaa5388d91bb1d6607",
+    "src/components/skills/LearningUI.tsx": "37d03fd5187663a6850e8ec7336ee6473e8818647016471a82ff01559e02a5f1",
+    "src/components/ui/Popup.tsx": "705b72781a5d2c0c47fc16145f29f167204333361431763c78113dc10fad72dd",
+    "src/components/ui/popup.css": "12e75e28462827c6ba155618d01273f092ee09a98fe1acc71880b2e4d24ec771",
+    "src/components/skills/assessment.css": "565b6b8c3dbcef83909eb343765c9e10ba3376db9dcab67d377fc3d3c8c2008c",
+    "src/app/skills/roadmap/page.tsx": "f9dc05a2690040be09e082b8c9449abaf025cc024129ca66f481b70c4016130c",
+    "src/app/skills/assessment/results/page.tsx": "60ae2b2690c216f0736f76436349cbfc2de13c4896a2737baf982aa400f427a5",
+    "src/lib/learning/curriculum.ts": "39f7399d0a76eff946ffb5ed6f648f25793b919305170fa64d0c0ba58533c6b5",
+    "src/lib/learning/assessment-fixed.ts": "51bc18f9656eb4e8f0570ac8e1eedb94341000acd06ea22c63c0e7d6f11e34d2",
+    "src/lib/learning/assessment-fixed-bank.ts": "1906376caf794688c4aff853730c6a606496c9dab98cead50e69d8c4eacd7825",
+    "src/lib/learning/assessment-fixed-schema.ts": "f26127f74b2a66ed067f63e6cb4cd1bda6a7e14efd6914ab199c693f2e23847e",
+    "src/lib/learning/assessment-fixed-client.ts": "8aa5bccf6d2abc55c5fd7d7e20d2a4bea2afa9f4c5ca4aba6be01afd9164cdc4",
+    "src/lib/learning/assessment-fixed-content.ts": "9c2e0ea0a37570946f12793d11d082e58633b00bd1f5269b056a0567a18d338b",
+    "src/lib/learning/assessment-speaking-content.ts": "2c680354ed25eb9ccf40aac1f06d3f1f702943caae02aa5c84f7dabca791519f",
+    "src/lib/learning/assessment-fixed-types.ts": "b0434fd936e1807ee5e9c3810c977d0eaf9515385912cae43d2f9b76c0ab3e7e",
+    "src/lib/learning/repository.ts": "78f6d4ee8d89e156042c229a4a0f6deb257d41f86285e839abac044fa8271e54",
+    "src/lib/learning/schema.ts": "3f95689555ba31f28dfcdfa6389e2a2143e787f87000e5b54fbed9d341adcd69",
+    "src/lib/learning/types.ts": "78e5a9d79e6063a33978dbad1fb21a61fe90fcba2ee7131ffcefd85172cef9a1",
+    "src/lib/learning/backup.ts": "011064555073ad478af7b32e14780a4a54adeddf66f35450e5b78a0703a09498",
+    "src/lib/learning/snapshot.ts": "adea00b96db722dedc3f75a6c015ecb4e2e6a08bb55e315c01372dbc9dea5a1c",
+    "src/app/api/skills/assessment/route.ts": "b987aad9eeca300d480b303c6ee4819ff1ec6290e71cfb61253ffc17a2220c75",
+    "tests/assessment-course.test.ts": "0e3bd8d6e94b0443f56e9e6371756f20f9717ea0c515e415e418a602715c9666",
+    "tests/assessment-fixed.test.ts": "2b5ce2e76886eb513f64479c9d92c5bd0420114b5e6d43ea97b6b70b645c9be5",
+    "tests/assessment-fixed-api.test.ts": "a70b28c33877690ca39c3d1261de996f9436ab19913b434f06a86ce8a9530823",
+    "tests/learning-curriculum.test.ts": "dcef7f7081cd4f2d81e39a995a992359586a2718643018f1899089d1c5ba7b02",
+    "tests/learning-storage.test.ts": "e1f65ebec0f109b9b0e3056667a807d2f242f17ffe6139755f70c75949989c0e",
+    "tests/learning-backup.test.ts": "34e57402e7f0f4fa5902a25a8aa31f2ea7ec04bfe80e1e92215d40a87241e6cf",
+    "tests/e2e/assessment-course.spec.ts": "7939d5d2cc2ab6ef39ba83afae044b8763e231448cb43f01854fbf2e15d1fb9c",
+    "tests/e2e/assessment-fixed.spec.ts": "cff3d250b5f38e516f00584ff01864f4dc5d2f18dccd7e78296f307a98bd7c56",
+    "package.json": "47f052b63d083084df9db443c7f5440e4a75dc802946a89d05ab487ec6dea504",
+    "package-lock.json": "31a0e48f79899979612ee55a069caa38e2ec06965d02ca0921c85ebb67f3bb8e",
+    "tsconfig.json": "14cd5cd2eb5c7fc713f3ea5f1e06c72bad1a8307546ba655ef42b113d2a0c501",
+    "next.config.ts": "53f563c6952387419e586b758d7c36a26af9683d8f6df6886a21707845998bbd",
+    "playwright.config.ts": "7000274b5ed449a7f83c8c3a00a72ca6d2df376df101d4b05451b2a507c3998f"
+  },
+  "fixtures": "synthetic fixed forms/answer keys and audio task responses; isolated fake-indexeddb / fresh Playwright guest contexts",
+  "checks": [
+    {
+      "command": "npx tsx --test tests/assessment-course.test.ts (before implementation)",
+      "result": "expected failure: applyAssessmentCourse absent",
+      "log": ".local/assessment-roadmap-isolation/red.log"
+    },
+    {
+      "command": "npx tsx --test tests/assessment-course.test.ts tests/assessment-fixed.test.ts tests/assessment-fixed-api.test.ts tests/learning-curriculum.test.ts tests/learning-storage.test.ts tests/learning-backup.test.ts",
+      "result": "32 passed, 0 failed",
+      "log": ".local/assessment-roadmap-isolation/unit.log"
+    },
+    {
+      "command": "NEXT_DIST_DIR=.next-assessment-roadmap npm run build",
+      "result": "passed",
+      "log": ".local/assessment-roadmap-isolation/build.log"
+    },
+    {
+      "command": "E2E_BASE_URL=http://127.0.0.1:3127 E2E_OUTPUT_DIR=.local/assessment-roadmap-isolation/browser npx playwright test tests/e2e/assessment-course.spec.ts tests/e2e/assessment-fixed.spec.ts --grep \"retest offers|fixed test begins|Speaking records raw audio\"",
+      "result": "6 passed, 0 failed; mobile + desktop",
+      "log": ".local/assessment-roadmap-isolation/browser.log"
+    },
+    {
+      "command": "npm run typecheck",
+      "result": "passed",
+      "log": ".local/assessment-roadmap-isolation/typecheck.log"
+    },
+    {
+      "command": "npx eslint [changed source/tests]",
+      "result": "passed",
+      "log": ".local/assessment-roadmap-isolation/lint.log"
+    },
+    {
+      "command": "npm run check:css",
+      "result": "passed; no CSS changes",
+      "log": ".local/assessment-roadmap-isolation/css.log"
+    },
+    {
+      "command": "npm run check:docs",
+      "result": "passed",
+      "log": ".local/assessment-roadmap-isolation/docs.log"
+    }
+  ],
+  "acceptance": [
+    "12 forms x six Listening bands from real immutable answer keys; no fixed C1",
+    "Speaking summaries A1-C2 stored independently; mocked raw audio journey finalises B1 and reload retains it",
+    "update keeps completed exercise ID; fresh creates224different IDs; old histories retained",
+    "fresh course reload has zero inherited completion",
+    "synthetic aborted storage save keeps options/error without success; retry saves course",
+    "Popup geometry320/390/430/768/1280 x four palettes; Escape; scrollable zoom200%; reviewed light desktop/mobile and dark/zoom screenshots"
+  ],
+  "artifacts": [
+    ".local/assessment-roadmap-isolation/browser/"
+  ],
+  "limits": [
+    "No real learner data/key/audio inspected; cannot attribute this user-specific repeated score to their exact submitted answers or Gemini response.",
+    "Gemini mocked, no live grading/calibration or physical-device/PWA proof.",
+    "Engineer Roadmap excluded. No reset, push, merge or deploy."
+  ]
+}

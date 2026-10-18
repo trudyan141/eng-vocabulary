@@ -1,0 +1,47 @@
+{
+  "date": "2026-10-19",
+  "scope": "post-apply button group and durable button layout rules",
+  "runtime": "Node24.14.1/npm11.6/Chrome155.0.8059.84",
+  "build": "C36Pwwo9Opp50aL9cm8j4",
+  "files": {
+    "AGENTS.md": "d0c4e79248b8215618f5a6fd8736137bad167b580aedc277e77580acfdced119",
+    "docs/design/system.md": "9647363f96a273c8e7025e69ab92736e077e51897a19137a70bfe905c6bffdb3",
+    "src/components/skills/FixedDiagnostic.tsx": "338756001c0ec22cacd8fd45ebbbd10a18b82c5ec9c5bacd93d7f1c542367238",
+    "src/app/globals.css": "28fe88ad0d4f70b8fa764a9678179f56aa9f8e3d1d48ea409a57128878ba8f43",
+    "src/components/skills/assessment.css": "565b6b8c3dbcef83909eb343765c9e10ba3376db9dcab67d377fc3d3c8c2008c",
+    "src/components/ui/Popup.tsx": "705b72781a5d2c0c47fc16145f29f167204333361431763c78113dc10fad72dd",
+    "src/components/ui/popup.css": "12e75e28462827c6ba155618d01273f092ee09a98fe1acc71880b2e4d24ec771",
+    "tests/e2e/assessment-course.spec.ts": "97abda4b0f9ee94f6d836ddfe32f4f699e0fa50448e3900bf26e084438204599",
+    "next.config.ts": "53f563c6952387419e586b758d7c36a26af9683d8f6df6886a21707845998bbd",
+    "playwright.config.ts": "7000274b5ed449a7f83c8c3a00a72ca6d2df376df101d4b05451b2a507c3998f",
+    "package-lock.json": "31a0e48f79899979612ee55a069caa38e2ec06965d02ca0921c85ebb67f3bb8e",
+    "tsconfig.json": "14cd5cd2eb5c7fc713f3ea5f1e06c72bad1a8307546ba655ef42b113d2a0c501"
+  },
+  "checks": {
+    "NEXT_DIST_DIR=.next-assessment-roadmap npm run build": "pass; includes TypeScript",
+    "npm run check:css": "pass",
+    "npm run check:docs": "pass; bootstrap8498bytes",
+    "npx eslint src/components/skills/FixedDiagnostic.tsx tests/e2e/assessment-course.spec.ts": "pass",
+    "E2E_BASE_URL=http://127.0.0.1:3127 E2E_OUTPUT_DIR=.local/assessment-roadmap-isolation/buttons npx playwright test tests/e2e/assessment-course.spec.ts": "2 passed; mobile and desktop"
+  },
+  "acceptance": [
+    "post-apply buttons share flex parent, >=8px gap, >=16px from preceding text at320/390/430/768/1280",
+    "1280px desktop has apply-again and open-roadmap on same row; narrower widths wrap with row gap and no horizontal overflow",
+    "reviewed applied-actions-desktop.png; existing four-theme/zoom popup matrix rerun in focused journey"
+  ],
+  "artifacts": [
+    ".local/assessment-roadmap-isolation/button-build.log",
+    ".local/assessment-roadmap-isolation/button-docs.log",
+    ".local/assessment-roadmap-isolation/button-css.log",
+    ".local/assessment-roadmap-isolation/button-browser.log",
+    ".local/assessment-roadmap-isolation/buttons/"
+  ],
+  "failuresResolved": [
+    "root docs pointer initially exceeded8500byte bootstrap limit; kept concise pointer and full rule in design/system.md",
+    "browser fixture reloaded before link navigation completed; now awaits roadmap URL and week strip before reload"
+  ],
+  "limits": [
+    "synthetic fixtures and desktop browser viewport emulation; no live Gemini/device claim",
+    "prior evidence.json remains valid only for unchanged inputs; this supplement supersedes changed UI/test/docs hashes"
+  ]
+}

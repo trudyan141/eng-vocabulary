@@ -72,3 +72,25 @@ test('a write started under another owner is rejected before it reaches the new 
 test('cloud JSON object key reordering preserves a valid frozen manifest',()=>{
  const a=newFixedAssessment(FIXED_FORMS[0]);const entries=Object.entries(a.fixedForm.manifest).reverse();a.fixedForm.manifest=Object.fromEntries(entries) as typeof a.fixedForm.manifest;assert.doesNotThrow(()=>assertStored('skillAssessments',a));
 });
+
+test('every form produces all six listening bands from its own submitted answer keys',async()=>{
+ const {saveFixedSummary}=await import('../src/lib/learning/assessment-fixed');
+ const levels=['A1','A2','B1','B2','C1','C2'] as const;
+ for(const form of FIXED_FORMS)for(const [band,level]of levels.entries()){
+  let a=newFixedAssessment(form);await putRecord('skillAssessments',a);a=await beginFixedDiagnostic(a.id);
+  for(let i=0;i<12;i++)a=await submitFixedListening(a,i,form.passages[i].questions.map(q=>levels.indexOf(q.level)<=band?q.answerOptionId:'__skip__'));
+  assert.equal(a.fixedForm.listening.result?.level,level);
+ }
+ // A new attempt never inherits a prior Speaking summary or profile band.
+ let a=await beginFixedDiagnostic((await createFixedDiagnostic()).id);const form=FIXED_FORMS.find(f=>f.id===a.bankVersion)!;
+ for(let i=0;i<12;i++)a=await submitFixedListening(a,i,form.passages[i].questions.map(q=>q.answerOptionId));
+ assert.equal(a.fixedForm.speaking.summary,null);
+ for(const level of levels){
+  a.fixedForm.speaking.results=[{taskId:form.speaking[0].id,attemptIds:['synthetic-main','synthetic-followup'],scores:{task:70,language:70,organisation:70,pronunciation:70,fluency:70},feedback:'Synthetic',suggestion:'Synthetic',model:'synthetic'}];
+  // Store the corresponding submitted turns before accepting this synthetic task rating.
+  a.fixedForm.speaking.turns=[{turnId:form.speaking[0].id+':main',attemptId:'synthetic-main',status:'submitted',durationMs:1000,audioAvailable:true},{turnId:form.speaking[0].id+':followup',attemptId:'synthetic-followup',status:'submitted',durationMs:1000,audioAvailable:true}];
+  a.fixedForm.speaking.cursor=2;await putRecord('skillAssessments',a);
+  a=await saveFixedSummary(a,'speaking',{level,feedback:'Synthetic',suggestion:'Synthetic',source:'gemini',model:'synthetic'});
+  assert.equal(a.fixedForm.speaking.summary?.level,level);assert.equal(a.fixedForm.listening.result?.level,'C2');
+ }
+});
