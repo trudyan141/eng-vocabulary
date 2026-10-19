@@ -20,6 +20,6 @@ export default function SpeakingSummary({ session, onAssess }: { session: Speaki
           const rows = attempts.filter(a => a.questionId === q.id);
           return <section key={q.id}><h3>{i + 1}. {q.text}</h3>{!rows.length && <p>Chưa trả lời.</p>}{rows.map((a, n) => <details key={a.id}><summary>Lần {n + 1} · {a.feedbackStatus === 'pending' ? 'Đang chấm…' : a.feedback ? a.feedback.criteria.map(c => `${labels[c.name]} ${c.score ?? '—'}/4`).join(' · ') : 'Cần chấm'}</summary><blockquote>{a.text}</blockquote><SpeakingFeedback attempt={a} onAssess={() => onAssess(a)}/></details>)}</section>;
       })}</details>}
-      <p className="sp-note">Góp ý AI dựa trên bản chữ, không phải chứng nhận CEFR/IELTS. Phát âm cần bài kiểm tra có âm thanh.</p>
+
     </div>;
 }

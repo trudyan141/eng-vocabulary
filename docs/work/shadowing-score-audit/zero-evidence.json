@@ -1,0 +1,64 @@
+{
+  "date": "2026-10-19",
+  "head": "c425081fa07938cd0f3cc1f500cfc44e9381bb14",
+  "inputs": {
+    "src/lib/shadowing/assess.server.ts": "8cf46daa52061a04180319d0f37b6db5fe23fe859c6f21110898582359a20079",
+    "src/lib/shadowing/audio-assessment.ts": "0cbdbd0e862b743748f649cd0ae1dff909f240d031776e1daebbf4398062d93d",
+    "src/lib/shadowing/types.ts": "afa70a6c97d11616115d48e894d4ffeef888a910e7d047fbdb19cfb090350f6b",
+    "src/lib/shadowing/validation.ts": "65b035f8a475783f5200272b8f7210fdc4f7f7135c1898df577f5493babfc1e1",
+    "src/hooks/useShadowGrading.ts": "5bf74c082650604687037001a3f104dc07e96a8077ae4e519f9d40ecde30ed09",
+    "src/components/shadowing/ShadowLessonView.tsx": "dd2bc61305de88d5855ac03db98f5d9cbf3e8e342f6be89392f174e83aa80677",
+    "src/lib/learning/provider.server.ts": "9d788a8dec24abf46b9dc9cade1e78dfb4c7199e746334c6c778f8dc5d5b41c8",
+    "src/lib/learning/audio-feedback.server.ts": "e7e50dab257b0e80835dc927dbd302595bb7b6c8df9dfe53f4c55a31381c1552",
+    "src/lib/dictation/grading.ts": "7b6843b3d26bb5f8ce695ce993743c103d7fad6972d522c42539b58f181a41d9",
+    "tests/shadowing-content-guard.test.ts": "284ce79e0096eb45ab1d7392321f807adbfd344b54fd7ca00dcb006adf39d551",
+    "tests/shadowing-provider.test.ts": "e0f97701731c7c0ba1a5cfa06c2a05c752904ab4305ec9d84324c170e26f1c11",
+    "tests/shadowing-storage.test.ts": "e16fbab618455a67bdf2e4c52b16f9a1196672fe997a125da0863aad0d9452e6",
+    "tests/e2e/shadowing-auto-grade.spec.ts": "3c78ae4834185a202f0e83bd34bafb470d03894992fb27fbe2a673cbbd5834b4",
+    "tests/e2e/shadowing-fixture.ts": "311d9c5286583a778d052acc6193d0f8aff455c9a57fbca4de95ce6022f0decb",
+    "package-lock.json": "31a0e48f79899979612ee55a069caa38e2ec06965d02ca0921c85ebb67f3bb8e"
+  },
+  "runtime": "v24.14.1",
+  "build": "4QLLygKff0WPAPH8fjS1R",
+  "results": {
+    "unit": "29pass",
+    "productionBrowser": "6pass mobile/desktop auto-grade/reload/invalid/insufficient/legacy-zero recheck; original Blob retained",
+    "typecheck": "pass",
+    "lint": "pass scoped",
+    "docs": "pass",
+    "build": "pass",
+    "diffCheck": "pass"
+  },
+  "commands": [
+    "node --import tsx --test tests/shadowing-content-guard.test.ts tests/shadowing-provider.test.ts tests/shadowing-storage.test.ts tests/ipa-audio-feedback.test.ts",
+    "NEXT_DIST_DIR=.next-shadowing-zero npm run build",
+    "E2E_BASE_URL=http://127.0.0.1:3125 E2E_OUTPUT_DIR=.local/shadowing-zero-score/test-results npx playwright test tests/e2e/shadowing-auto-grade.spec.ts --grep \"older forced zero|failed, invalid|saved takes are graded\"",
+    "npm run typecheck",
+    "npm run check:docs"
+  ],
+  "live": {
+    "model": "gemini-3.5-flash-lite",
+    "syntheticControls": {
+      "Vietnamese": 0,
+      "unrelatedEnglish": 0,
+      "matchingEnglish": 88
+    },
+    "originalSavedScores": [
+      55,
+      45
+    ],
+    "afterReloadScores": [
+      55,
+      45
+    ],
+    "retainedRecordingControls": 2,
+    "readonlyRepeatFirstScore": 65
+  },
+  "limits": [
+    "Gemini transcription and grades vary across identical recordings; not calibrated physical/device acceptance.",
+    "Low word overlap cannot certify80-point target despite positive audio assessment.",
+    "No user audio/transcripts/credentials exported or diagnostic records persisted.",
+    "Temporary dev-only audit routes/public synthetic fixtures removed; prior cloud/history investigation separate."
+  ],
+  "logs": ".local/shadowing-zero-score/"
+}

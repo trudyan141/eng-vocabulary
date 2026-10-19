@@ -1,0 +1,148 @@
+{
+  "task": "shadowing-fixes",
+  "date": "2026-10-19",
+  "head": "c425081fa07938cd0f3cc1f500cfc44e9381bb14",
+  "branch": "codex/listening-script-icon",
+  "runtime": {
+    "node": "v24.14.1",
+    "npm": "11.11.0",
+    "next": "16.1.1",
+    "playwright": "1.64.1",
+    "channel": "Chrome"
+  },
+  "build": {
+    "mode": "production Turbopack",
+    "dist": ".next-shadowing-fixes",
+    "id": "ViXV_XWC9mEF__-6loAlU"
+  },
+  "files": {
+    "src/components/shadowing/ShadowLessonView.tsx": "fb902272c7678f45b6c789ca5fc2984ac6c738c0c608408b7297efc6eeb9e940",
+    "src/components/shadowing/ShadowFeedback.tsx": "bc547fd385c9841a2f0d12076ac48cb497f2ed58f2fbf942cb2a9de61ac6a392",
+    "src/components/shadowing/shadowing.css": "27c9fbb434623e7936430d0df759e6584e40c89104a732ad3b344ca511fc8677",
+    "src/lib/shadowing/types.ts": "1b6ff4b36a81026c619bad29894fe29bb31a485e9470ec2a265adda2ccfd8d40",
+    "src/lib/shadowing/validation.ts": "9e70733f0ef5b72ac6685a9ab9c946e06cce186a0aedf4fd129f319119522632",
+    "src/lib/shadowing/audio-assessment.ts": "f4ae19a09a2bfa49506135855b7d08387c8208afc8d595661667741aae8a72c8",
+    "src/lib/shadowing/audio-controller.ts": "5d4713f1ee833f2bcca08252e8baafa88fbac2be5dc890f9fdd58337e86ac5c3",
+    "src/lib/microphone-recording.ts": "0334d9d728b30f07e855fa1c3c2159bdadbb52cc659730b9f07d747fbd43abae",
+    "src/lib/learning/audio-feedback.server.ts": "5a48eb46c7992157078972d0c8a20bff4677954763d7913c624509e15ef017b7",
+    "src/app/api/shadowing/assess/route.ts": "89c4760415372cb6fd0626aa64753d6a9901d1cb5ef9c9c1af084d449666e0da",
+    "src/lib/learning/repository.ts": "78f6d4ee8d89e156042c229a4a0f6deb257d41f86285e839abac044fa8271e54",
+    "src/lib/shadowing/repository.ts": "3f26ac66f31520fe03d18a7fc81370d8d0ffa1972a60e6fa2fd376e8ffd62938",
+    "src/lib/learning/client.ts": "cdd0e1d7455a4e651b12c42915070d6aff3c69b4d3cebcc1c66bed4658f1e1a2",
+    "src/lib/learning/provider.server.ts": "9d788a8dec24abf46b9dc9cade1e78dfb4c7199e746334c6c778f8dc5d5b41c8",
+    "src/hooks/useShadowLesson.ts": "5fbdc80f1756e2547268449b719f9ede03975244f9e5cc32ae8f52e4ca8f6815",
+    "src/components/ui/Popup.tsx": "705b72781a5d2c0c47fc16145f29f167204333361431763c78113dc10fad72dd",
+    "src/components/ui/Switch.tsx": "95b690081f8204fa6dce2ae0ee9429d130a78a8232ddd674a62cfd22d6eff882",
+    "src/components/speaking/CaptureReview.tsx": "cf444c0993a79d50cfa6e07392ffafcbd6887e87cde9eee9b5a7312b7a842fba",
+    "src/components/speaking/capture-review.css": "a81a91c075a11f994d89126eacdfe0597d459de737a8f8bcf0f931b8ed95a722",
+    "src/lib/capture-quality.ts": "ace88e974eec34668aa7184aa52655a61d3b50da196879a1ff2cc7ce4262b119",
+    "src/services/tts/index.ts": "726d1e6b9c97376ca2042461485e08fd2ad53ad6a4f94f3e09763a75143198ac",
+    "src/app/globals.css": "34c6192372ead62491e2fbcd3a1502aa0f388c01bdbe8a66cba4da9b7dffcbc0",
+    "tests/e2e/shadowing.spec.ts": "d70be13f2a459f1755b5c7319339fce999a6a3b10c4d5c98fc8c3bbba3a965c9",
+    "tests/shadowing-provider.test.ts": "95b8fae6a2bf6d874df09f188fdd49bdec5dbc7a357006510728f1bdb30adf98",
+    "tests/shadowing-storage.test.ts": "b4cd498eb477179158b63193d374f467a2f24211516ce42973f9061c9c7dd8a4",
+    "tests/shadowing-audio.test.ts": "391696da25d12027d4c942f7018dd72973326a7d76e051412111e51a970b2bf3",
+    "tests/microphone-recording.test.ts": "a5aadf0a60278c919bd769dbcba4476ad1e7a5330e20ddd5c50ea9668ae6754e",
+    "tests/ipa-audio-feedback.test.ts": "d66e4096c0ed8c26417aee5ef96002d0880b722649a66edc2da11c09f67aafb0",
+    "playwright.config.ts": "7000274b5ed449a7f83c8c3a00a72ca6d2df376df101d4b05451b2a507c3998f",
+    "next.config.ts": "53f563c6952387419e586b758d7c36a26af9683d8f6df6886a21707845998bbd",
+    "tsconfig.json": "14cd5cd2eb5c7fc713f3ea5f1e06c72bad1a8307546ba655ef42b113d2a0c501",
+    "package-lock.json": "31a0e48f79899979612ee55a069caa38e2ec06965d02ca0921c85ebb67f3bb8e"
+  },
+  "checks": [
+    {
+      "command": "node --import tsx --test tests/shadowing-provider.test.ts tests/microphone-recording.test.ts tests/shadowing-audio.test.ts tests/ipa-audio-feedback.test.ts tests/shadowing-storage.test.ts",
+      "result": "25 pass; affected runtime unchanged since this run",
+      "log": ".local/shadowing-fixes/unit.log"
+    },
+    {
+      "command": "node --import tsx --test tests/shadowing-provider.test.ts tests/shadowing-storage.test.ts",
+      "result": "13 pass after additional client/storage feedback regressions",
+      "log": ".local/shadowing-fixes/feedback-unit.log"
+    },
+    {
+      "command": "npm run typecheck",
+      "result": "pass",
+      "log": ".local/shadowing-fixes/typecheck.log"
+    },
+    {
+      "command": "scoped npx eslint (shadowing, recorder, feedback server and affected tests)",
+      "result": "pass",
+      "log": ".local/shadowing-fixes/lint.log"
+    },
+    {
+      "command": "npm run check:css",
+      "result": "pass; final CSS check includes concurrent Listening-only popup selector",
+      "log": ".local/shadowing-fixes/css.log"
+    },
+    {
+      "command": "npm run check:docs",
+      "result": "pass",
+      "log": ".local/shadowing-fixes/docs.log"
+    },
+    {
+      "command": "NEXT_DIST_DIR=.next-shadowing-fixes npm run build",
+      "result": "pass",
+      "log": ".local/shadowing-fixes/build.log"
+    },
+    {
+      "command": "E2E_BASE_URL=http://127.0.0.1:3119 npx playwright test tests/e2e/shadowing.spec.ts --grep 'audio feedback|selected take|retell is|real new workspace'",
+      "result": "8 pass",
+      "log": ".local/shadowing-fixes/recovery.log"
+    },
+    {
+      "command": "E2E_BASE_URL=http://127.0.0.1:3119 npx playwright test tests/e2e/shadowing.spec.ts --grep 'three take|audio feedback|practice controls'",
+      "result": "4 pass, 2 visual fixture failures (scrollIntoViewIfNeeded target behind fixed dock); following recovery covers both",
+      "log": ".local/shadowing-fixes/final-browser.log"
+    },
+    {
+      "command": "E2E_BASE_URL=http://127.0.0.1:3119 npx playwright test tests/e2e/shadowing.spec.ts --grep 'three take'",
+      "result": "2 pass after fixture scrolls target to viewport centre; all 5 widths,4 themes,100%/200%,15 icon actions hit-tested per width/zoom with Pami explicitly hidden",
+      "log": ".local/shadowing-fixes/final-visual.log"
+    }
+  ],
+  "visualReview": {
+    "mode": "Operate; incumbent Pami tokens",
+    "widths": [
+      320,
+      390,
+      430,
+      768,
+      1280
+    ],
+    "themes": [
+      "sunshine",
+      "sakura",
+      "mint",
+      "night"
+    ],
+    "zoom": [
+      1,
+      2
+    ],
+    "artifacts": [
+      ".local/shadowing-fixes/compare-*-*.png",
+      ".local/shadowing-fixes/scored-*.png"
+    ],
+    "result": "Inspected compare in four themes and scored mobile/desktop; icon-only quality control and compact desktop rows; manual centre-scroll hit tests distinguish dock from lost scroll."
+  },
+  "failureResolution": [
+    "Red regressions fail on missing score contract and standard filters for shadow headphone capture.",
+    "Initial feedback fixture used different model id; changed to requested header model.",
+    "Fixed retell Stop condition accidentally scoped to non-compare; recovery retell passes.",
+    "Visual fixture explicitly hides user-positioned Pami and centres targets; no app relocation or global scroll change."
+  ],
+  "limits": [
+    "All audio/provider fixtures synthetic; no real keys/learner data used.",
+    "No live Gemini, physical mic/iOS/Android/Bluetooth or perceptual quality proof.",
+    "Filter change cannot repair already recorded distortion; validate newly recorded headphone takes on device.",
+    "Practice scores do not change CEFR, acoustic metrics, aggregate completion score or roadmap policy.",
+    "No commit/push/deploy/merge; unrelated dirty work preserved."
+  ],
+  "concurrentChange": {
+    "path": "src/components/ui/popup.css",
+    "productionHash": "12e75e28462827c6ba155618d01273f092ee09a98fe1acc71880b2e4d24ec771",
+    "currentHash": "1b55377ce2298953a10794479989d02610aba5c304f53f76540c2968e61a3b14",
+    "scope": "After final browser run another task added .app-popup-body .listening-script typography only. Selector is absent from Shadowing; preserve work and reuse unaffected Shadowing browser results. CSS ownership rechecked."
+  }
+}

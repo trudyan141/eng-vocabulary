@@ -1,5 +1,21 @@
 @layer app-components {
  .shadow-workspace { width: 100%; max-width: 900px; min-width: 0; margin-inline: auto; padding: 12px 20px 36px; }
+ .shadow-loading { width: 100%; max-width: 640px; min-width: 0; margin-block: 24px; padding: clamp(18px, 4vw, 28px); border: 1px solid var(--line); border-radius: 20px; background: var(--surface); }
+ .shadow-loading-heading { display: flex; align-items: flex-start; gap: 16px; }
+ .shadow-loading-heading > div { min-width: 0; }
+ .shadow-loading-icon { display: grid; place-items: center; flex: 0 0 48px; width: 48px; height: 48px; border-radius: 14px; color: var(--accent); background: var(--panel); }
+ .shadow-loading h2 { font-size: clamp(18px, 3vw, 22px); line-height: 1.4; margin: 0 0 8px; overflow-wrap: anywhere; }
+ .shadow-loading p { max-width: 44ch; margin: 0; color: var(--muted); font-size: 14px; line-height: 1.65; overflow-wrap: anywhere; }
+ .shadow-loading-preview { display: grid; gap: 12px; padding-block: 28px; }
+ .shadow-loading-preview > span { display: block; width: 100%; height: 14px; background: var(--line); border-radius: 6px; }
+ .shadow-loading-preview > span:nth-child(2) { width: 88%; }
+ .shadow-loading-preview > span:last-child { width: 62%; }
+ .shadow-loading-steps { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; list-style: none; padding: 16px 0 0; margin: 0; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; }
+ .shadow-loading-steps li { display: inline-flex; align-items: center; gap: 6px; }
+ .shadow-loading-steps [data-done=true] { color: var(--accent); }
+ .shadow-loading-steps [aria-current=step] { color: var(--accent); font-weight: 700; }
+ .shadow-loading-steps svg { flex-shrink: 0; }
+ .shadow-loading-dot { width: 6px; height: 6px; margin: 5px; border-radius: 50%; background: currentColor; }
  .shadow-intro { max-width: 640px; margin: 12px 0 28px; }
  .shadow-intro > svg { color: var(--accent); margin-bottom: 12px; }
  .shadow-intro h1, .shadow-lesson-heading h1, .shadow-summary h1 { font-size: clamp(24px, 4vw, 34px); line-height: 1.25; overflow-wrap: anywhere; margin-bottom: 12px; }
@@ -22,11 +38,38 @@
  .shadow-script { font-size: clamp(21px, 4vw, 30px); line-height: 1.65; overflow-wrap: anywhere; }
  .shadow-audio-state { color: var(--muted); font-size: 14px; margin-block: 16px; }
  .shadow-primary-actions { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
- .shadow-compare { display: grid; gap: 14px; margin-block: 24px; }
- .shadow-take { display: flex; align-items: center; gap: 10px; padding-block: 8px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
- .shadow-take p { flex-basis: 100%; min-width: 0; overflow-wrap: anywhere; }
- .shadow-take > span { overflow-wrap: anywhere; flex: 1; min-width: 100px; }
- .shadow-take > button { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; }
+ .shadow-compare { display: grid; gap: 16px; margin-block: 20px; }
+ .shadow-results-panel { display: grid; gap: 16px; padding: clamp(14px, 3vw, 22px); border: 1px solid var(--line); border-radius: 20px; background: var(--panel); min-width: 0; }
+ .shadow-compare-heading, .shadow-take-heading, .shadow-panel-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px 16px; flex-wrap: wrap; min-width: 0; }
+ .shadow-compare-heading h2, .shadow-panel-heading h2 { font-size: 20px; line-height: 1.4; margin: 0; }
+ .shadow-compare-heading p, .shadow-panel-heading p { margin: 4px 0 0; font-size: 14px; line-height: 1.5; color: var(--muted); }
+ .shadow-takes { display: grid; gap: 12px; min-width: 0; }
+ .shadow-take { display: grid; gap: 16px; min-width: 0; padding: clamp(14px, 3vw, 20px); background: var(--surface); border: 1px solid var(--line); border-radius: 16px; }
+ .shadow-take-heading > strong { font-size: 15px; overflow-wrap: anywhere; }
+ .shadow-take-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; max-width: 100%; }
+ .shadow-take-actions > button { display: grid; place-items: center; flex: 0 0 44px; width: 44px; height: 44px; padding: 0; }
+ .shadow-feedback { display: grid; gap: 12px; min-width: 0; padding-top: 16px; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+ .shadow-feedback p { max-width: 70ch; margin: 0; font-size: 14px; line-height: 1.65; white-space: pre-wrap; }
+ .shadow-result-heading { display: flex; align-items: center; gap: 8px 12px; flex-wrap: wrap; }
+ .shadow-score { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 8px; color: var(--muted); background: var(--panel); font-size: 15px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+ .shadow-score[data-tone=success] { color: var(--success); background: color-mix(in srgb, var(--success) 10%, var(--surface)); }
+ .shadow-score[data-tone=review] { color: var(--foreground); background: color-mix(in srgb, var(--warning) 14%, var(--surface)); }
+ .shadow-result-label { font-size: 13px; font-weight: 700; }
+ .shadow-corrections { display: grid; gap: 12px; margin: 0; padding-inline-start: 20px; }
+ .shadow-corrections li > span { display: block; font-size: 13px; line-height: 1.6; color: var(--muted); }
+ .shadow-practice-panel { display: grid; gap: 16px; min-width: 0; margin-top: 4px; padding: clamp(14px, 3vw, 20px); border: 1px solid var(--line); border-radius: 16px; background: var(--panel); }
+ .shadow-practice-panel > .shadow-plain { justify-self: start; font-size: 14px; }
+ .shadow-self-review { display: flex; align-items: center; gap: 16px 28px; flex-wrap: wrap; }
+ .shadow-self-review label { font-size: 13px; min-width: 0; flex: 1 1 200px; max-width: 320px; }
+ .shadow-self-review select { min-height: 44px; width: 100%; padding: 8px 12px; border: 1px solid var(--line-strong); border-radius: 10px; background: var(--surface); color: var(--foreground); font: inherit; }
+ .shadow-grade-status { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; color: var(--muted); font-size: 14px; }
+ .shadow-grade-status > .shadow-plain { margin-inline-start: auto; font-size: 13px; }
+ .shadow-grade-error { display: flex; align-items: center; gap: 8px 16px; flex-wrap: wrap; }
+ .shadow-grade-error p, .shadow-grade-wait { margin: 0; font-size: 13px; line-height: 1.6; color: var(--muted); }
+ .shadow-grade-error > .shadow-plain { font-size: 13px; }
+ .shadow-compare-footer { display: flex; justify-content: flex-end; align-items: center; gap: 12px 16px; flex-wrap: wrap; padding-block: 8px; }
+ .shadow-archive-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+ .shadow-archive-heading > span { flex: 1 1 220px; min-width: 0; overflow-wrap: anywhere; }
  .shadow-summary { display: grid; gap: 20px; padding-block: 24px; }
  .shadow-summary > svg { color: var(--accent); }
  .shadow-history-list { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; list-style: none; padding: 0; margin-block: 12px; }
@@ -38,6 +81,8 @@
  .shadow-media video { width: 100%; max-height: 240px; object-fit: contain; border-radius: 12px; background: var(--surface); }
  @media (max-width: 430px) {
   .shadow-workspace { padding-inline: 8px; }
+  .shadow-compare-footer { align-items: stretch; flex-direction: column; }
+  .shadow-compare-footer > button { justify-content: center; width: 100%; }
   .shadow-primary-actions { align-items: stretch; flex-direction: column; }
   .shadow-primary-actions > .club-button { width: 100%; }
  }

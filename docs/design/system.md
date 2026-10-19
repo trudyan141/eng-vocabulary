@@ -117,3 +117,10 @@ All new UI work and fixes follow [CSS ownership contract](css-ownership.md), inc
 - Kiểm tra trực quan setup **và** reader/editor, hỗ trợ, bài tập, tổng kết, lịch sử và dialog liên quan. Không coi build/typecheck hoặc một ảnh setup là đủ nghiệm thu UI.
 - Bắt buộc kiểm tra 320/390/430/768/1280+, zoom200%, chữ Việt/IPA/tên dài, dữ liệu rỗng/nhiều, loading/error/disabled và mở hết panel. Không tràn ngang, cắt chữ/nút, chồng lớp che thao tác, mất vùng cuộn hoặc cố định chiều cao khiến nội dung không tới được.
 - CSS sửa tại owner, có bằng chứng computed geometry/hit testing, ảnh trên build production và kiểm tra focus/keyboard/theme. Chỉ bàn giao manual test khi các màn trong phạm vi đã qua các kiểm tra này; thiếu kiểm chứng phải ghi rõ, không tuyên bố UI hoàn tất.
+
+## Quiet learning UI · user rule 19/10/2026
+
+- Do not create visible paragraphs/badges for routine function descriptions or idle/save/internal status: “Sẵn sàng”, “Đã lưu”, “Tiến độ đã được lưu”, “lưu trên thiết bị”, model/policy bookkeeping, or explanatory text repeating what an action does. The control and result should communicate the behavior. Remove at the owning JSX, not with broad CSS selectors.
+- Keep routine save announcements screen-reader-only when useful. Keep actionable errors, missing configuration/retry, actual learning results, question/progress counts and recording/loading indicators when needed to prevent duplicate or unsafe interaction. Do not hide save failure or say saved before commit.
+- While practising, hide lesson-history links/triggers; history belongs in the setup/archive or completed summary. Shadowing recordings/results have one outer panel grouping the heading and individual take cards; practice-again is separate.
+- Disclosures/settings/tooltips may hold technical/privacy explanations when useful. Do not replace removed prose with new warnings, empty placeholder space or another status label. This user rule supersedes older instructions that required such prose in the learning canvas.

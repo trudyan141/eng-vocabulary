@@ -6,6 +6,7 @@
  .app-popup-header > .icon-action {margin-inline-start:auto;}
  .app-popup-body {padding:20px;}
  .app-popup-body p {line-height:1.6;color:var(--muted);font-size:14px;margin-block:8px 16px;}
+ .app-popup-body .listening-script {font-size:1rem;font-weight:600;line-height:1.75;color:var(--foreground);white-space:pre-wrap;overflow-wrap:anywhere;margin-block:4px 12px;}
  .app-popup-body label {display:grid;gap:6px;font-size:14px;font-weight:700;}
  .app-popup-body :is(input,select,textarea) {width:100%;min-width:0;min-height:44px;font:inherit;padding:10px 12px;border:1px solid var(--line-strong);border-radius:12px;background:var(--surface);color:var(--foreground);}
  .app-popup-body textarea {resize:vertical;min-height:100px;}

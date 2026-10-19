@@ -1,0 +1,152 @@
+{
+  "date": "2026-10-19",
+  "head": "c425081fa07938cd0f3cc1f500cfc44e9381bb14",
+  "branch": "codex/listening-script-icon",
+  "runtime": {
+    "node": "24.14.1",
+    "npm": "11.11.0",
+    "chrome": "155.0.8059.84",
+    "next": "16.1.1"
+  },
+  "build": {
+    "command": "NEXT_DIST_DIR=.next-shadowing-score-audit npm run build",
+    "mode": "production Turbopack",
+    "id": "7EXA-SRTf7hKzfx1KNw-s",
+    "log": ".local/shadowing-score-audit/build-final.log",
+    "result": "pass",
+    "note": "After compilation only trailing whitespace was removed in ShadowLessonView/SpeakingFeedback/SpeakingSummary; no executable UI change. Later test-only selector/wait fixes do not change the production app. Generated tsconfig include entries removed."
+  },
+  "files": {
+    "next.config.ts": "53f563c6952387419e586b758d7c36a26af9683d8f6df6886a21707845998bbd",
+    "package-lock.json": "31a0e48f79899979612ee55a069caa38e2ec06965d02ca0921c85ebb67f3bb8e",
+    "package.json": "47f052b63d083084df9db443c7f5440e4a75dc802946a89d05ab487ec6dea504",
+    "playwright.config.ts": "7000274b5ed449a7f83c8c3a00a72ca6d2df376df101d4b05451b2a507c3998f",
+    "src/app/api/shadowing/assess/route.ts": "e9faf1c5dabe9d8519068dd967024cbf4b7c107d9e080c4ded76a3c503372dae",
+    "src/app/api/skills/generate/route.ts": "a55ea41b5ba35eafc5ee647ed58d162237580f9719072d337f87f79677681577",
+    "src/app/globals.css": "34c6192372ead62491e2fbcd3a1502aa0f388c01bdbe8a66cba4da9b7dffcbc0",
+    "src/app/skills/progress/page.tsx": "231e836ad1c146ae009bcd68071f785572c9ebc6bbc2ab4d732cd976778352c1",
+    "src/app/speaking/shadowing/page.tsx": "23d2956b8d58c61e5866f064ea550e7808cf9d9b46438b1a3ff2557599f3b480",
+    "src/components/Navigation.tsx": "c0192d0f77981233b329a8cc63eb685d010ab3b9bbdd79a3457506525d3dc15c",
+    "src/components/cloud/AppProgress.tsx": "37cd275edca8f61a8134a155852f55df927e40fba167d35b7624fda1c4a2e42c",
+    "src/components/listening/dictation/DictationLesson.tsx": "481a3f008d4847bb78b471906b1976cedcd4bbe0842854d767ce06a5917d17b0",
+    "src/components/practice/PracticeWorkspace.tsx": "71fe6e7a6b4b4bba91556aa90fa39e3d54450ba6131b750e530336d1b28de68f",
+    "src/components/reading/NewsLearningReader.tsx": "986781d25e17719de9c6f323d6d38f76468799fd18169bf7cdf0bc9f83256d7c",
+    "src/components/reading/ReadingAssistance.tsx": "8c0d94dbb4e1efad513b7a830e04c3859eaf2149841f723f52d7a435784059a9",
+    "src/components/reading/ReadingWorkspace.tsx": "1f094a78b81897037d5964a7e70d37805cc3befa1c6a42926bc1456ee1703c88",
+    "src/components/roleplay/SpeakingFeedback.tsx": "7ede86702a0116d265c24f99375b30377ebd00d8c0569a768222173cb07fa54b",
+    "src/components/roleplay/SpeakingSummary.tsx": "abf0ed23626914e4857afa4623ff04404a8d0aa7f2356f98b58cf4cff1502769",
+    "src/components/settings/AppearanceSettings.tsx": "13002dad49dd8846627e9c5e4aa6c9878f938cb9fa11d7ebca8eb505c77e977b",
+    "src/components/shadowing/ShadowFeedback.tsx": "6ead0c3d091b685dbb0b0f02c1db11d842592f687378b50ebb39df2a70734fdf",
+    "src/components/shadowing/ShadowLessonView.tsx": "699228c9ee80c6b1d12700df1709f3e78ec738bbec61cb0ba4ad467017d72f1e",
+    "src/components/shadowing/ShadowLoading.tsx": "a9690e035a23bc067b30325c479de901cf8505deda4feb293024b1108d185d26",
+    "src/components/shadowing/ShadowRecommendation.tsx": "dabf75ab45126a85b667478ee83de3ba2c8e75035170f2eaa84d9fa6c346fe90",
+    "src/components/shadowing/ShadowWorkspace.tsx": "6e12c29de4bece2244f66afc7d954c38f42ba0cefbab2fcb880a666563e22344",
+    "src/components/shadowing/shadowing.css": "3de14c8245a63dbb151f0b3be9c8ff0eb007659699011c1483b4463870426d85",
+    "src/components/skills/AudioPlayer.tsx": "39e1074f35fce5b07cefdc31cae1ebf0237390e6de62947629bfe1b5d3118c51",
+    "src/components/skills/DiagnosticUI.tsx": "89dde4218dcbe5d176d573b9e3eb2749f1adff4fc1c8ce74cb83f58ae43897d7",
+    "src/components/skills/ExerciseRunner.tsx": "a26b71bb1c90bb02a3132fe352a5ff228772afd8302800f07dda0a89fee126a4",
+    "src/components/skills/FixedDiagnostic.tsx": "efb1fefb3e4d730ac3d93a6ae86d4cdf0667c5b48dd9e1b44a30075667613b70",
+    "src/components/ui/LessonAudioPlayer.tsx": "b0f8b770bfc15c158967eb651386bd77705ec06f903804235a32a8291d374e15",
+    "src/components/ui/ListeningScript.tsx": "f0b4a7f2f7b27647892223b97c9a551e78bad16e9a7dee0629074754135e9b42",
+    "src/components/ui/popup.css": "2623bb8c8e85e957c2e9590e0f45c108634907437051163a909ccd0cf0e3ec53",
+    "src/hooks/useSettings.ts": "b213704021a39943cd137d3eb6d0d0d3038b4cfed9782d4a16c187387428e971",
+    "src/hooks/useShadowGrading.ts": "64d879d68674f47a7ada64d8b15873c90acb23f1e04d3f910450a7962c20052c",
+    "src/hooks/useShadowLesson.ts": "90e92d059ed9c3642e642398134e019f7abc8e077faee633bcd6230d3159bcb4",
+    "src/lib/dictation/grading.ts": "7b6843b3d26bb5f8ce695ce993743c103d7fad6972d522c42539b58f181a41d9",
+    "src/lib/learning/audio-feedback.server.ts": "e7e50dab257b0e80835dc927dbd302595bb7b6c8df9dfe53f4c55a31381c1552",
+    "src/lib/learning/backup.ts": "011064555073ad478af7b32e14780a4a54adeddf66f35450e5b78a0703a09498",
+    "src/lib/learning/provider.server.ts": "9d788a8dec24abf46b9dc9cade1e78dfb4c7199e746334c6c778f8dc5d5b41c8",
+    "src/lib/learning/repository.ts": "78f6d4ee8d89e156042c229a4a0f6deb257d41f86285e839abac044fa8271e54",
+    "src/lib/learning/schema.ts": "3f95689555ba31f28dfcdfa6389e2a2143e787f87000e5b54fbed9d341adcd69",
+    "src/lib/microphone-recording.ts": "0334d9d728b30f07e855fa1c3c2159bdadbb52cc659730b9f07d747fbd43abae",
+    "src/lib/shadowing/assess.server.ts": "45c1e1305dba516f815bc47dc0bc20bc1615de89e223a28f15f8c673c82411fd",
+    "src/lib/shadowing/audio-assessment.ts": "fc4f1e4b4a5a1d5ccf4a3ae9a09170740b71cd3a63632baa5c851cef2ff8bcfa",
+    "src/lib/shadowing/audio-controller.ts": "5d4713f1ee833f2bcca08252e8baafa88fbac2be5dc890f9fdd58337e86ac5c3",
+    "src/lib/shadowing/types.ts": "5dea0fc320c2bd1000fb6ff819a8dd2d2ff323482605fe9a566e91cfb0cfc590",
+    "src/lib/shadowing/validation.ts": "cb506b6f27d475f8362ec1d3245c514cbb9e1e7743ded35ebd9c5091bb735136",
+    "src/services/storage.ts": "c1859833491b772be9d15c48f4f9c6774820c77147d740bb92329a384dd3ab6f",
+    "tests/e2e/assessment-fixed.spec.ts": "c54336ffbbf293a58ca55f776bd760e70934c6239dcb130c98a0e7bdd70f5672",
+    "tests/e2e/listening-answer-review.spec.ts": "d45b2d9a4d4f5356bed52af98a323a5914fc9c264627ef7d5c0b38ff8ae27195",
+    "tests/e2e/listening-script-icon.spec.ts": "2369eb9aec11ce94a177854d095248a6eaab861e133ef008820c86e966042090",
+    "tests/e2e/shadowing-auto-grade.spec.ts": "10496b7d177cdc46b12140001c448485a45e937bd2efdbea78235e6b5c7273bf",
+    "tests/e2e/shadowing-fixture.ts": "311d9c5286583a778d052acc6193d0f8aff455c9a57fbca4de95ce6022f0decb",
+    "tests/e2e/shadowing-loading.spec.ts": "b66ac444eccfc1d69371555c7e92a20a476d749a530fb8362ceb19d0b7798cad",
+    "tests/e2e/shadowing.spec.ts": "3e43dcb5d9252051830288e3d15d5780321f001ed44670d425e98567d0c70e1f",
+    "tests/microphone-recording.test.ts": "a5aadf0a60278c919bd769dbcba4476ad1e7a5330e20ddd5c50ea9668ae6754e",
+    "tests/shadowing-content-guard.test.ts": "b2a5d7511f01a78f36ac26f37975fb48a3440405c896f509b83e822b8f825853",
+    "tests/shadowing-provider.test.ts": "f879e01c84dc81f7f7124c166b4d0900ae78b2543d266598f3bec18811b5731a",
+    "tests/shadowing-storage.test.ts": "dddb4147bca274d059b556743afd101992d5bc6101c2130213fb80a6acbb238a",
+    "tsconfig.json": "14cd5cd2eb5c7fc713f3ea5f1e06c72bad1a8307546ba655ef42b113d2a0c501"
+  },
+  "checks": [
+    {
+      "command": "node --import tsx --test tests/shadowing-provider.test.ts tests/shadowing-content-guard.test.ts tests/shadowing-storage.test.ts tests/ipa-audio-feedback.test.ts",
+      "result": "24 passed",
+      "log": ".local/shadowing-score-audit/unit-final.log"
+    },
+    {
+      "command": "npm run typecheck",
+      "result": "pass",
+      "log": ".local/shadowing-score-audit/typecheck-final.log"
+    },
+    {
+      "command": "npx eslint <affected source and tests>",
+      "result": "pass",
+      "logs": [
+        ".local/shadowing-score-audit/lint-verified.log",
+        ".local/shadowing-score-audit/lint-tests-final.log"
+      ]
+    },
+    {
+      "command": "npm run check:css",
+      "result": "pass,19files1517rules5732declarations",
+      "log": ".local/shadowing-score-audit/css-final.log"
+    },
+    {
+      "command": "npm run check:docs",
+      "result": "pass,299active docs,8493byte bootstrap,workflow tests",
+      "log": ".local/shadowing-score-audit/docs-verified.log"
+    },
+    {
+      "command": "impeccable detect --json src/components/shadowing/ShadowLessonView.tsx src/components/shadowing/ShadowFeedback.tsx src/components/shadowing/shadowing.css src/components/ui/LessonAudioPlayer.tsx",
+      "result": "[]",
+      "log": ".local/shadowing-score-audit/design-detect.json"
+    },
+    {
+      "prefix": "E2E_BASE_URL=http://127.0.0.1:3124 E2E_OUTPUT_DIR=.local/shadowing-score-audit/<run>-results",
+      "commands": [
+        "npx playwright test tests/e2e/shadowing-auto-grade.spec.ts tests/e2e/shadowing.spec.ts",
+        "npx playwright test tests/e2e/shadowing-auto-grade.spec.ts tests/e2e/shadowing.spec.ts --grep \"older high|missing Gemini|legacy type|newly created lesson\"",
+        "npx playwright test tests/e2e/shadowing.spec.ts --grep \"legacy type|newly created lesson\""
+      ],
+      "result": "40 distinct Shadowing browser cases pass across runs. Initial35pass/5fail; targeted7pass/1fail; final4history cases pass. Failures resolved by fixture waits/selectors: footer typo, desktop sidebar visibility, wait delete commit/setup navigation. No app change to mask failures.",
+      "logs": [
+        ".local/shadowing-score-audit/e2e.log",
+        ".local/shadowing-score-audit/rechecked-e2e.log",
+        ".local/shadowing-score-audit/history-e2e.log"
+      ]
+    },
+    {
+      "command": "npx playwright test tests/e2e/assessment-fixed.spec.ts tests/e2e/listening-script-icon.spec.ts tests/e2e/listening-answer-review.spec.ts --grep \"asset errors|listening answer review|Dictation script popup\"",
+      "result": "6pass",
+      "log": ".local/shadowing-score-audit/shared-e2e.log"
+    },
+    {
+      "command": "npx playwright test tests/e2e/reading-layout.spec.ts tests/e2e/speaking-learning.spec.ts tests/e2e/progress-sync-audio.spec.ts --grep \"all Reading inner|themes and narrow|timeline reads\" --project=desktop",
+      "result": "3pass",
+      "log": ".local/shadowing-score-audit/copy-e2e.log"
+    }
+  ],
+  "artifacts": [
+    ".local/shadowing-score-audit/compare-desktop.png",
+    ".local/shadowing-score-audit/compare-mobile.png",
+    ".local/shadowing-score-audit/compare-dark.png"
+  ],
+  "limits": [
+    "Mock Gemini envelope/transcripts in server tests; mocked assess endpoint/raw synthetic capture in browser tests. No live model accuracy proof.",
+    "User local browser access disabled, no server model key; three authorized original recordings were not inspected/uploaded. No credential/profile bypass.",
+    "Locally synthesized AIFF fixtures were not sent to live Gemini and are not recognition evidence.",
+    "No physical microphone/speaker/Bluetooth/device/PWA validation.",
+    "Existing dirty work included in hashes; no commit/publish/reset."
+  ]
+}

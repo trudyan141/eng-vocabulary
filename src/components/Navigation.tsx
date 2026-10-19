@@ -63,7 +63,7 @@ export default function Navigation(){
     <span>Coach<b>MyEnglish</b><small>Câu lạc bộ của Pami</small></span>
    </Link>
    <nav aria-label="Main navigation">{primary.map(navLink)}<p className="club-nav-caption">Khám phá thêm</p>{secondary.map(navLink)}</nav>
-   <div className="club-side-note"><strong>Mỗi ngày, giỏi thêm một chút.</strong><p>Bài đã tạo được lưu trên thiết bị để bạn học tiếp.</p></div>
+   <div className="club-side-note"><strong>Mỗi ngày, giỏi thêm một chút.</strong></div>
   </aside>
   {!focused?<header className="club-topbar">
    <span>{[...primary,...secondary].find(i=>active(i.href))?.label||'Không gian học'}</span>

@@ -24,6 +24,8 @@ Acceptance: fixture audio/video tổng hợp hoặc original/licensed với prov
 
 ## SHD-11 · Chấm raw audio tùy chọn
 
+> Runtime update19/10/2026: user explicitly requests automatic Gemini grading after recording, without the per-request modal/checkbox described below. [Current contract](../../features/speaking.md), [verification](../shadowing-auto-grade/progress.md). Only saved learner take/script are sent; historical/completed sessions do not auto-upload.
+
 Dùng/mở rộng `src/lib/speaking-audio-assessment.ts`, không tạo rubric điểm giả trong client. Scorer phải thật sự nhận audio + reference cho scripted shadow; result có provider/model/locale/rubricVersion/evidence/quality, nullable per metric. Prosody cần field và validation riêng; provider thiếu thì null.
 
 MVP vẫn hoạt động không scorer. Chưa chọn dịch vụ mới; khi triển khai so sánh provider được user cấu hình với capability/chi phí/locale bằng tài liệu chính thức hiện hành. Không đổi global Gemini text model hoặc thêm key bắt buộc cho người chỉ muốn luyện.

@@ -1,5 +1,5 @@
 import { openMicrophoneRecording } from '../microphone-recording';
-import type { RecordingReport } from '../capture-quality';
+import type { CaptureProcessing, RecordingReport } from '../capture-quality';
 /** One owner for model playback and optional raw microphone capture. No ASR/upload. */
 export const MAX_RECORDING_MS = 120_000;
 export const MAX_RECORDING_BYTES = 5 * 1024 * 1024;
@@ -48,10 +48,10 @@ export function waitForTail(signal: AbortSignal) {
  });
 }
 /** Await final dataavailable/onstop before exposing a take. Always release tracks. */
-export async function openRawCapture(signal: AbortSignal): Promise<Capture> {
+export async function openRawCapture(signal: AbortSignal, processing: CaptureProcessing = 'standard'): Promise<Capture> {
  if(signal.aborted)throw cancelled();
  let report: RecordingReport | null = null;
- const raw = await openMicrophoneRecording(signal, { maxDurationMs: MAX_RECORDING_MS });
+ const raw = await openMicrophoneRecording(signal, { maxDurationMs: MAX_RECORDING_MS, processing });
  return { stop: async () => {
   const result = await raw.stop(); report = result.report;
   if (signal.aborted) throw cancelled();

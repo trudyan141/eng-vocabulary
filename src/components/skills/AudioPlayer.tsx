@@ -9,7 +9,7 @@ import { useSettings } from '@/hooks/useSettings';
 import { useEffect, useEffectEvent, useRef, useState, useImperativeHandle, type Ref } from 'react';
 
 export interface LessonPlaybackHandle {replay:()=>void}
-export default function AudioPlayer({script,onPlaying,ref,questionKey,autoPlay=false}:{script:string;questionKey?:string;autoPlay?:boolean;onPlaying?:(playing:boolean)=>void;ref?:Ref<LessonPlaybackHandle>}) {
+export default function AudioPlayer({script,transcriptAvailable=false,onPlaying,ref,questionKey,autoPlay=false}:{script:string;transcriptAvailable?:boolean;questionKey?:string;autoPlay?:boolean;onPlaying?:(playing:boolean)=>void;ref?:Ref<LessonPlaybackHandle>}) {
   const {settings,loading:settingsLoading}=useSettings();
   const {playing:ttsPlaying,loading,error,speak,stop}=useTTS();
   const [optionsOpen,setOptionsOpen]=useState(false);
@@ -37,8 +37,8 @@ export default function AudioPlayer({script,onPlaying,ref,questionKey,autoPlay=f
     return()=>{document.removeEventListener('visibilitychange',hidden);window.removeEventListener('keydown',key)};
   },[cancelAutoplay,stop]);
   useImperativeHandle(ref,()=>({replay:()=>play(rate)}));
-  return <><LessonAudioPlayer phase={playing?'playing':pending?'loading':'idle'} voice={settings.tts.selectedVoice} provider={settings.tts.provider} rate={rate} rates={[...new Set([.8,1,1.25,rate])].sort((a,b)=>a-b)} disabled={settingsLoading}
-    status={error || (pending?'Đang chuẩn bị giọng đọc…':playing?'Đang phát câu mẫu…':notice)}
+  return <><LessonAudioPlayer transcript={transcriptAvailable?script:undefined} onScriptOpen={()=>{cancelAutoplay();stop()}} phase={playing?'playing':pending?'loading':'idle'} voice={settings.tts.selectedVoice} provider={settings.tts.provider} rate={rate} rates={[...new Set([.8,1,1.25,rate])].sort((a,b)=>a-b)} disabled={settingsLoading}
+    statusVisible={!!error} status={error || (pending?'Đang chuẩn bị giọng đọc…':playing?'Đang phát câu mẫu…':notice)}
     onToggle={()=>{if(playing||pending){cancelAutoplay();sequence.current++;stop();setNotice('Đã dừng. Bấm nghe để nghe lại.')}else play(rate)}}
     onRate={v=>{cancelAutoplay();if(v===rate)return;setRate(v);if(playing||pending)play(v);else setNotice(`Đã chọn tốc độ ${v}×. Bấm nghe để phát.`)}}/>
     {questionKey && <><button type="button" data-intent="ghost" className="club-button quiet" aria-haspopup="dialog" onClick={()=>{cancelAutoplay();stop();setOptionsOpen(true)}}><Settings2 size={18} aria-hidden="true"/>Tùy chọn nghe</button><Popup open={optionsOpen} onClose={()=>setOptionsOpen(false)} title="Tùy chọn nghe"><ListeningAutomationSettings/></Popup></>}

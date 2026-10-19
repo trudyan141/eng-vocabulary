@@ -1,5 +1,7 @@
 # Listening answer review · 18/10/2026
 
+Transcript presentation is superseded by [Listening script icon](../listening-script-icon/progress.md): on-demand shared icon/Popup after eligible answers. Choice translation behavior below is unchanged.
+
 - Local branch/HEAD: `codex/fix-listening-repeated-audio` / `6db5c9a`. Preserve all pre-existing dirty work; no commit/push/deploy/data reset.
 - Current behavior: MCQ script appears above explanation only after checking, including correct/incorrect and saved resume. Script uses bold 17px quoted text and a thin state-colored line on the parent feedback background; removed the white nested panel. Masked dictation unchanged.
 - User correction supersedes earlier modal design: every option now shows a smaller Vietnamese line immediately below its English text, inside the same choice. Separate icon toggles translation without selecting/submitting. Independent row loading/error/retry/abort, missing-key guidance, question-local memory cache; multiple translations can remain open. Hidden/unmounted rows cancel requests; new question clears state.

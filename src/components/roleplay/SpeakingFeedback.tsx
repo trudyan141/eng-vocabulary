@@ -8,8 +8,8 @@ export default function SpeakingFeedback({attempt,onAssess,onReview,marked=false
     <p><strong>Câu sửa:</strong> {f.rewrite}</p>
     {f.upgrade&&<div className="sp-upgrade"><strong>Luyện cao hơn một bước · câu mẫu {f.upgrade.fromLevel} → {f.upgrade.toLevel}</strong><p>{f.upgrade.text}</p><small>{f.upgrade.why}</small></div>}
     {f.criteria.some(c=>c.score===null)?<p className="sp-note">{f.quality==='insufficient'?'Kiểm tra hoặc bổ sung bản chữ để chấm rõ hơn.':'Kết quả cũ còn thiếu điểm. Bấm chấm lại.'}</p>:<div className="sp-score-chips">{f.criteria.map(c=><span key={c.name}>{labels[c.name]}: <strong>{c.score}/4</strong></span>)}</div>}
-    {attempt.source==='speech'&&attempt.originalText!==attempt.text?<p className="sp-note">Bản chữ đã được chỉnh hoặc ghép trước khi chấm; góp ý dựa trên nội dung bạn xác nhận.</p>:null}
-    <p className="sp-note">Phát âm và độ trôi chảy âm thanh: chưa đo.</p>
+
+
     <details><summary>Xem tiêu chí</summary><ul>{f.criteria.filter(c=>c.score!==null).map(c=><li key={c.name}><strong>{labels[c.name]} · {c.score}/4</strong>{c.evidence&&<blockquote>“{c.evidence}”</blockquote>}<p>{c.advice}</p></li>)}</ul></details>
   </>}
   <div className="sp-feedback-actions"><button data-intent="secondary" aria-label={f?'Chấm lại câu này':attempt.feedbackStatus==='unavailable'?'Thử chấm lại':'Nhận góp ý nội dung'} title="Chấm nội dung câu trả lời" disabled={attempt.feedbackStatus==='pending'} onClick={onAssess}><RefreshCw size={14}/>{attempt.feedbackStatus==='pending'?'Đang chấm…':f?'Chấm lại':'Góp ý'}</button>{onReview&&<button data-intent="warning" aria-label={marked?'✓ Đã đánh dấu cần ôn':'Đánh dấu cần ôn câu này'} title="Đánh dấu để ôn lại" aria-pressed={marked} onClick={onReview}><Bookmark size={14}/>{marked?'Đã lưu ôn':'Cần ôn'}</button>}</div>

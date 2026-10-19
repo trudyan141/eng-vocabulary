@@ -1,5 +1,6 @@
 # Cloud learning · bàn giao local 17/10/2026
 
+Follow-up19/10/2026: [Shadowing local Blob retention + removal-conflict guard](../shadowing-score-audit/progress.md), with new synthetic pull/conflict/recovery regressions. Earlier baseline evidence below does not cover this change.
 **Code local P0–P5 đã hoàn tất.** Nhánh `codex/learning-cloud-sync`, HEAD `4ce538d1f34dda6824469d647416ba9f57f3410f`; main giữ cùng HEAD, không push/merge/deploy. Thay đổi News/planning có trước được giữ; snapshot `.local/learning-cloud-sync/pre-existing.patch` và `pre-existing-status.txt`. Không delegation, không truy cập secret hoặc dữ liệu người học thật.
 
 [Phạm vi/quyết định](task_plan.md) · [kết luận](findings.md) · [bằng chứng và hashes](evidence.json) · **[ENV-SETUP.md tiếng Việt](ENV-SETUP.md)**.

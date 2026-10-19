@@ -30,10 +30,11 @@ test('listening answer review and optional choice translations',async({page},inf
  await expect(choices.nth(1)).toHaveAttribute('aria-pressed','false');
  await translate.click();await expect(row.locator('[lang=vi]')).toBeHidden();await translate.click();expect(calls).toBe(2);await expect(row.locator('[lang=vi]')).toBeVisible();
  await choices.filter({hasText:'Friends are learning together.'}).click();await page.getByRole('button',{name:'Kiểm tra câu trả lời',exact:true}).click();
- const transcript=page.locator('.lesson-feedback-transcript');await expect(transcript).toBeVisible();await expect(transcript.locator('p')).not.toBeEmpty();
+ await page.getByRole('button',{name:'Xem lời thoại',exact:true}).click();
+ const transcript=page.getByRole('dialog');await expect(transcript).toBeVisible();await expect(transcript.locator('p')).not.toBeEmpty();
  const script=await transcript.locator('p').innerText();
- expect(await transcript.evaluate(el=>el.nextElementSibling?.tagName)).toBe('P');
- await page.reload();await expect(transcript.locator('p')).toHaveText(script);
+ await page.keyboard.press('Escape');
+ await page.reload();await page.getByRole('button',{name:'Xem lời thoại',exact:true}).click();await expect(transcript.locator('p')).toHaveText(script);await page.keyboard.press('Escape');
  await translate.click();await expect(row.locator('[lang=vi]')).toContainText('Bản dịch tiếng Việt');
  for(const letter of ['A','C']){await page.getByRole('button',{name:`Dịch lựa chọn ${letter} sang tiếng Việt`,exact:true}).click();}
  await expect(page.locator('.lesson-option-translation:visible')).toHaveCount(3);
@@ -54,7 +55,7 @@ test('listening answer review and optional choice translations',async({page},inf
  const beforeNext=calls;await page.getByRole('button',{name:'Câu tiếp theo',exact:true}).click();await expect(transcript).toHaveCount(0);
  await page.getByRole('button',{name:'Dịch lựa chọn A sang tiếng Việt',exact:true}).click();
  await expect(page.locator('.lesson-option-row').first().locator('[lang=vi]')).toContainText('Bản dịch tiếng Việt');expect(calls).toBe(beforeNext+1);
- await choices.filter({hasText:'I am looking for a new apartment.'}).click();await page.getByRole('button',{name:'Kiểm tra câu trả lời',exact:true}).click();await expect(page.locator('.lesson-feedback.incorrect .lesson-feedback-transcript')).toBeVisible();
+ await choices.filter({hasText:'I am looking for a new apartment.'}).click();await page.getByRole('button',{name:'Kiểm tra câu trả lời',exact:true}).click();await expect(page.locator('.lesson-feedback.incorrect')).toBeVisible();await page.getByRole('button',{name:'Xem lời thoại',exact:true}).click();await expect(transcript).toBeVisible();await page.keyboard.press('Escape');
  await page.locator('.lesson-feedback').screenshot({path:info.outputPath('incorrect-night.png')});
  await page.evaluate(()=>{document.documentElement.dataset.theme='light';document.documentElement.dataset.palette='sunshine'});
  await page.locator('.lesson-feedback').screenshot({path:info.outputPath('incorrect-sunshine.png')});

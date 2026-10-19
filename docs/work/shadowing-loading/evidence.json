@@ -1,0 +1,167 @@
+{
+  "task": "shadowing-loading",
+  "date": "2026-10-19",
+  "head": "c425081fa07938cd0f3cc1f500cfc44e9381bb14",
+  "branch": "codex/listening-script-icon",
+  "build": {
+    "mode": "production Turbopack Next16.1.1",
+    "before": "ViXV_XWC9mEF__-6loAlU",
+    "after": "h06AB1HKZ-Il7jfTt-iLi"
+  },
+  "runtime": {
+    "node": "24.14.1",
+    "npm": "11.11.0",
+    "browser": "installed Chrome via Playwright1.64.1"
+  },
+  "files": {
+    "src/hooks/useShadowLesson.ts": "90e92d059ed9c3642e642398134e019f7abc8e077faee633bcd6230d3159bcb4",
+    "src/components/shadowing/ShadowLoading.tsx": "a9690e035a23bc067b30325c479de901cf8505deda4feb293024b1108d185d26",
+    "src/components/shadowing/ShadowWorkspace.tsx": "f283be5007efb12ea6cb39a63f8fa7e9ca1d92eb15f9996268776208a1dffb13",
+    "src/components/shadowing/shadowing.css": "62d5d8df18f0ea86fa42751e6cc2a916282beef44f05f18d384a6621914eddca",
+    "src/app/speaking/shadowing/page.tsx": "23d2956b8d58c61e5866f064ea550e7808cf9d9b46438b1a3ff2557599f3b480",
+    "src/app/api/skills/generate/route.ts": "a55ea41b5ba35eafc5ee647ed58d162237580f9719072d337f87f79677681577",
+    "src/lib/learning/generation.ts": "39a4de268f43d936e3b0b3a2fc5e09f9ca58bfd2fdadba1d431ef3a5d748ee0e",
+    "src/lib/learning/provider.server.ts": "9d788a8dec24abf46b9dc9cade1e78dfb4c7199e746334c6c778f8dc5d5b41c8",
+    "src/lib/learning/content-schema.ts": "fb1b039287f8bb4eeffb8daaa96a7ed836558803191bc2e9fbcfb471199c2f57",
+    "src/lib/shadowing/repository.ts": "3f26ac66f31520fe03d18a7fc81370d8d0ffa1972a60e6fa2fd376e8ffd62938",
+    "src/components/SettingsProvider.tsx": "d1aae69e0b380d5301a1812474b3bb5b1c8a7f32faadb6a9eb18137d4c03bc08",
+    "src/app/globals.css": "34c6192372ead62491e2fbcd3a1502aa0f388c01bdbe8a66cba4da9b7dffcbc0",
+    "tests/e2e/shadowing-loading.spec.ts": "b66ac444eccfc1d69371555c7e92a20a476d749a530fb8362ceb19d0b7798cad",
+    "tests/e2e/shadowing.spec.ts": "d70be13f2a459f1755b5c7319339fce999a6a3b10c4d5c98fc8c3bbba3a965c9",
+    "tests/shadowing-provider.test.ts": "14cb5117027eaf4d5e8defd1adcec86c19d9981032800b661d5fe7f6eae9d722",
+    "tests/learning-generation.test.ts": "cf51be81d173e77929d7a57f8b0fb4b90e769756805faf7e20f73604e3e5b02c",
+    "tests/learning-provider.test.ts": "db9ea976d45eacbee1658ca30e6c614979ee601917171d2e3983d5a7503777ea",
+    "package-lock.json": "31a0e48f79899979612ee55a069caa38e2ec06965d02ca0921c85ebb67f3bb8e",
+    "next.config.ts": "53f563c6952387419e586b758d7c36a26af9683d8f6df6886a21707845998bbd",
+    "playwright.config.ts": "7000274b5ed449a7f83c8c3a00a72ca6d2df376df101d4b05451b2a507c3998f",
+    "tsconfig.json": "14cd5cd2eb5c7fc713f3ea5f1e06c72bad1a8307546ba655ef42b113d2a0c501"
+  },
+  "measurements": {
+    "conditions": "localhost,390x844,headless Chrome,isolated guest contexts,unthrottled CPU/network,reduce motion,warm origin after settings seed;3 navigations each;AI response fixed1200ms synthetic. Earlier after run concurrent with E2E is excluded from comparison. No public URL/CrUX/RUM or live provider.",
+    "navigation": {
+      "before": {
+        "cached": {
+          "medianMs": 215,
+          "rangeMs": [
+            207,
+            330
+          ],
+          "generationCalls": [
+            0,
+            0,
+            0
+          ]
+        },
+        "ai": {
+          "medianMs": 1412,
+          "rangeMs": [
+            1380,
+            1461
+          ],
+          "generationCalls": [
+            1,
+            1,
+            1
+          ]
+        }
+      },
+      "after": {
+        "cached": {
+          "medianMs": 213,
+          "rangeMs": [
+            161,
+            409
+          ],
+          "generationCalls": [
+            0,
+            0,
+            0
+          ]
+        },
+        "ai": {
+          "medianMs": 1413,
+          "rangeMs": [
+            1394,
+            2077
+          ],
+          "generationCalls": [
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    "interpretation": "Cached median215→213ms and fixed-delay AI1412→1413ms are essentially unchanged/no measured browser speed gain. Reduction targets live generation cost; do not present mock time as real Gemini improvement.",
+    "prompt": {
+      "fixture": "synthetic A2/no policy/no frozen words",
+      "utf8BytesBefore": 1399,
+      "utf8BytesAfter": 689,
+      "maxOutputTokensBefore": 10000,
+      "maxOutputTokensAfter": 4096,
+      "selectedGemini25FlashThinkingBudgetAfter": 0
+    },
+    "source": "https://ai.google.dev/gemini-api/docs/generate-content/thinking?hl=en"
+  },
+  "checks": [
+    {
+      "command": "node --import tsx --test tests/shadowing-provider.test.ts",
+      "result": "8 pass, including red→green focused prompt/fast settings and other task unchanged",
+      "log": ".local/shadowing-loading/provider.log"
+    },
+    {
+      "command": "node --import tsx --test tests/learning-generation.test.ts tests/learning-provider.test.ts",
+      "result": "13 pass: generation reuse/leases/abort and selected-model provider contracts",
+      "log": ".local/shadowing-loading/shared-unit.log"
+    },
+    {
+      "command": "npm run typecheck",
+      "result": "pass",
+      "log": ".local/shadowing-loading/typecheck.log"
+    },
+    {
+      "command": "scoped npx eslint (changed hook/loading/workspace/routes/tests)",
+      "result": "pass",
+      "log": ".local/shadowing-loading/lint.log"
+    },
+    {
+      "command": "npm run check:css",
+      "result": "pass",
+      "log": ".local/shadowing-loading/css.log"
+    },
+    {
+      "command": "NEXT_DIST_DIR=.next-shadowing-loading npm run build",
+      "result": "pass",
+      "log": ".local/shadowing-loading/build.log"
+    },
+    {
+      "command": "npm run check:docs",
+      "result": "pass",
+      "log": ".local/shadowing-loading/docs.log"
+    },
+    {
+      "command": "E2E_BASE_URL=http://127.0.0.1:3121 npx playwright test tests/e2e/shadowing-loading.spec.ts",
+      "result": "6 pass recovery; initial2 fixture failures were ambiguous role alert matching Next route announcer; scoped to workspace",
+      "log": ".local/shadowing-loading/recovery.log"
+    },
+    {
+      "command": "E2E_BASE_URL=http://127.0.0.1:3121 npx playwright test tests/e2e/shadowing-loading.spec.ts tests/e2e/shadowing.spec.ts --grep 'slow generation|real new workspace'",
+      "result": "4 pass: refreshed four-theme loading captures and full capture/save/reload/history journey",
+      "log": ".local/shadowing-loading/final-browser.log"
+    }
+  ],
+  "artifacts": [
+    ".local/shadowing-loading/baseline-trace.zip",
+    ".local/shadowing-loading/after-isolated-trace.zip",
+    ".local/shadowing-loading/loading-*-*.png",
+    ".local/shadowing-loading/prompt-metrics.json",
+    ".local/shadowing-loading/design-detector.json"
+  ],
+  "limits": [
+    "No claimed real Gemini latency percentage; selected model unchanged.",
+    "4096 output ceiling and thinking reductions validated through synthetic schema response, not live content quality.",
+    "No data migration/cache redesign/forced wait or fake progress.",
+    "CSS uses shared reduced-motion spinner; widths320,390,430,768,1280/four palettes/zoom1&2 tested.",
+    "Local-only no commit/push/deploy/merge; all earlier/concurrent dirty work preserved."
+  ]
+}

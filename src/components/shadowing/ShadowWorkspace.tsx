@@ -8,6 +8,7 @@ import PracticeSampleCards from '@/components/practice/PracticeSampleCards';
 import Popup from '@/components/ui/Popup';
 import ShadowHistory from './ShadowHistory';
 import ShadowLessonView from './ShadowLessonView';
+import ShadowLoading from './ShadowLoading';
 import {useSettings} from '@/hooks/useSettings';
 import {useShadowLesson} from '@/hooks/useShadowLesson';
 import {createShadowExercise} from '@/lib/shadowing/repository';
@@ -34,9 +35,9 @@ export default function ShadowWorkspace(){
  }catch(e){if(alive.current)setError(e instanceof Error?e.message:'Chưa nhập được media.')}finally{if(alive.current)setBusy(false)}}
  useEffect(()=>{if(params.get('type')!=='shadow_master'||params.has('exerciseId'))return;let active=true;void standalone('shadow_master',level).then(e=>{if(active)open(e)}).catch(()=>{if(active)setError('Chưa mở được bài cũ. Hãy chọn lại từ lịch sử.')});return()=>{active=false}},[params,level,open]);
  const mediaInput=useRef<HTMLInputElement>(null),subtitleInput=useRef<HTMLInputElement>(null);
- return <PracticeWorkspace name="Shadowing" backHref="/practice" active={!!params.get('exerciseId')} historyOpen={history} onHistoryOpen={()=>{window.dispatchEvent(new Event('learning-stop-audio'));setHistory(true)}} onHistoryClose={()=>setHistory(false)} onNew={()=>{window.dispatchEvent(new Event('learning-stop-audio'));void learning.queue.current.then(()=>{router.push('/speaking/shadowing');intent.current=null}).catch(()=>setError('Bài hiện tại chưa lưu xong. Thử lưu lại trước khi mở bài mới.'))}} history={<ShadowHistory revision={query} onOpen={e=>open(e)}/> }>
+ return <PracticeWorkspace name="Shadowing" showHistory={!params.has('exerciseId')} backHref="/practice" active={!!params.get('exerciseId')} historyOpen={history} onHistoryOpen={()=>{window.dispatchEvent(new Event('learning-stop-audio'));setHistory(true)}} onHistoryClose={()=>setHistory(false)} onNew={()=>{window.dispatchEvent(new Event('learning-stop-audio'));void learning.queue.current.then(()=>{router.push('/speaking/shadowing');intent.current=null}).catch(()=>setError('Bài hiện tại chưa lưu xong. Thử lưu lại trước khi mở bài mới.'))}} history={<ShadowHistory revision={query} onOpen={e=>open(e)}/> }>
   <div className="shadow-workspace">
-  {learning.loading?<p role="status">Đang chuẩn bị bài Shadowing…</p>:null}
+  {learning.loading?<ShadowLoading stage={learning.stage}/>:null}
   {learning.error?<div className="club-note" role="alert"><p>{learning.error}</p><button className="club-button secondary" data-intent="secondary" onClick={learning.reload}>Thử mở lại</button><Link href="/speaking/shadowing">Chọn bài khác</Link></div>:null}
   {learning.lesson?<ShadowLessonView key={learning.lesson.exercise.id+params.get('attemptId')} learning={learning} mediaFile={mediaFile} onMediaFile={setMediaFile}/>:!params.get('exerciseId')?<>
    <header className="shadow-intro"><Headphones size={36} aria-hidden="true"/><h1>Shadowing · Nói theo mẫu</h1><p>Nghe một đoạn ngắn, nói bám theo giọng mẫu, rồi nghe lại chính mình.</p></header>

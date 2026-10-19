@@ -5,7 +5,7 @@ import { ArrowLeft, History, Plus, X } from 'lucide-react';
 import { useDialogFocus } from '@/hooks/useDialogFocus';
 import './practice-workspace.css';
 const subscribe=(fn:()=>void)=>{const query=window.matchMedia('(max-width:1023px)');query.addEventListener('change',fn);return()=>query.removeEventListener('change',fn)};
-export default function PracticeWorkspace({name,backHref,active,historyOpen,onHistoryOpen,onHistoryClose,onNew,history,children}:{name:string;backHref:string;active:boolean;historyOpen:boolean;onHistoryOpen:()=>void;onHistoryClose:()=>void;onNew:()=>void;history:ReactNode;children:ReactNode}) {
+export default function PracticeWorkspace({name,backHref,active,historyOpen,onHistoryOpen,onHistoryClose,onNew,history,children,showHistory=true}:{name:string;backHref:string;active:boolean;historyOpen:boolean;onHistoryOpen:()=>void;onHistoryClose:()=>void;onNew:()=>void;history:ReactNode;children:ReactNode;showHistory?:boolean}) {
   const narrow=useSyncExternalStore(subscribe,()=>window.matchMedia('(max-width:1023px)').matches,()=>false);
   const modal=historyOpen&&(narrow||active),ref=useRef<HTMLElement>(null);
   useDialogFocus(ref,onHistoryClose,modal);
@@ -18,7 +18,7 @@ export default function PracticeWorkspace({name,backHref,active,historyOpen,onHi
       <header className="practice-workspace-toolbar">
         {active?<button type="button" data-intent="ghost" className="practice-back" aria-label="Chọn bài luyện" title="Chọn bài luyện" onClick={onNew}><ArrowLeft size={23}/></button>:<Link className="practice-back" href={backHref} aria-label={`Back to ${name.toLowerCase()}`} title={`Quay lại ${name}`}><ArrowLeft size={23}/></Link>}
         {active&&<button type="button" data-intent="ghost" className="practice-new" onClick={onNew}><Plus size={18}/>Bài mới</button>}
-        <button type="button" data-intent="ghost" className="practice-history-toggle" aria-label={`Lịch sử ${name}`} title={`Lịch sử ${name}`} aria-expanded={historyOpen} onClick={onHistoryOpen}><History size={21}/><span>Lịch sử</span></button>
+        {showHistory&&<button type="button" data-intent="ghost" className="practice-history-toggle" aria-label={`Lịch sử ${name}`} title={`Lịch sử ${name}`} aria-expanded={historyOpen} onClick={onHistoryOpen}><History size={21}/><span>Lịch sử</span></button>}
       </header>
       {children}
     </section>

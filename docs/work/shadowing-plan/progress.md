@@ -1,5 +1,7 @@
 # Shadowing · checkpoint hiện tại
 
+- Bảo trì 19/10/2026: yêu cầu mới về UI/bản thu/điểm Gemini được theo dõi tại [scoring/quiet UI audit](../shadowing-score-audit/progress.md) (supersedes the earlier [Shadowing fixes](../shadowing-fixes/progress.md)); hợp đồng runtime hiện tại ở [Speaking](../../features/speaking.md). Evidence bên dưới thuộc baseline 17/10, không chứng minh thay đổi mới.
+
 - User17/10/2026 giao triển khai toàn plan local. Baseline sạch `main` / `62eef1f171f3ae03c7fd077da1aca2d6eb64e897`; không commit/push/deploy/reset/delegation. Mọi diff hiện tại thuộc feature này.
 - SHD-00…12 **local_verified**, không phải accepted. Ledger `tasks.json`; evidence/hash/build/fixtures ở `implementation-evidence.json`. Có tạo bài/topic/mẫu, listen→echo→shadow→compare, raw recording không ASR, replay/download/retry, lịch sử từng buổi và mở bản thu cũ read-only, voice reference theo lượt, local media/SRT/VTT/A–B, retell/ôn câu khó và Gemini qualitative opt-in.
 - Assessment quyết định policy/độ hỗ trợ/focus và roadmap56ngày; giữ224bài/60phút mỗi ngày, không đổi flashcards. Self-report sau3buổi chỉ đề xuất sửa bài chưa mở, không tự tăng CEFR. Acoustic metrics luôn null; không tự nhận đã đo phát âm.

@@ -1,0 +1,139 @@
+{
+  "task": "shadowing-auto-grade",
+  "date": "2026-10-19",
+  "authorization": "User explicitly asks to automatically send Shadowing audio to configured Gemini, remove per-take consent modal and group functional panels; replaces older opt-in UI requirements.",
+  "head": "c425081fa07938cd0f3cc1f500cfc44e9381bb14",
+  "branch": "codex/listening-script-icon",
+  "runtime": {
+    "node": "v24.14.1",
+    "npm": "11.11.0",
+    "next": "16.1.1",
+    "playwright": "1.64.1",
+    "browser": "installed Chrome headless; isolated contexts"
+  },
+  "build": {
+    "mode": "production Turbopack",
+    "dist": ".next-shadowing-auto-grade",
+    "id": "VvzXX3iApbf6Hc1Dduu6n"
+  },
+  "files": {
+    "src/hooks/useShadowGrading.ts": "fd5d387f133193cd497395e26cbeb52baded5aa489a9e073cb693e0439162059",
+    "src/hooks/useShadowLesson.ts": "90e92d059ed9c3642e642398134e019f7abc8e077faee633bcd6230d3159bcb4",
+    "src/components/shadowing/ShadowLessonView.tsx": "190c52ae73fbf084d127c07acad9c75598778eb903c3f6467954558db738872a",
+    "src/components/shadowing/ShadowFeedback.tsx": "0cce241f1bbf0ebfdb0979eedc0c73e2620acb1976426c8521e698a7dcf82fa1",
+    "src/components/shadowing/shadowing.css": "f2853058974fa7889feff38dd680ef45e5b95b4cb2eb3e70faeea8a2bc05defe",
+    "src/lib/shadowing/audio-assessment.ts": "f4ae19a09a2bfa49506135855b7d08387c8208afc8d595661667741aae8a72c8",
+    "src/lib/shadowing/types.ts": "1b6ff4b36a81026c619bad29894fe29bb31a485e9470ec2a265adda2ccfd8d40",
+    "src/lib/shadowing/validation.ts": "9e70733f0ef5b72ac6685a9ab9c946e06cce186a0aedf4fd129f319119522632",
+    "src/lib/shadowing/repository.ts": "3f26ac66f31520fe03d18a7fc81370d8d0ffa1972a60e6fa2fd376e8ffd62938",
+    "src/lib/shadowing/audio-controller.ts": "5d4713f1ee833f2bcca08252e8baafa88fbac2be5dc890f9fdd58337e86ac5c3",
+    "src/lib/microphone-recording.ts": "0334d9d728b30f07e855fa1c3c2159bdadbb52cc659730b9f07d747fbd43abae",
+    "src/lib/learning/audio-feedback.server.ts": "5a48eb46c7992157078972d0c8a20bff4677954763d7913c624509e15ef017b7",
+    "src/lib/learning/repository.ts": "78f6d4ee8d89e156042c229a4a0f6deb257d41f86285e839abac044fa8271e54",
+    "src/lib/learning/client.ts": "cdd0e1d7455a4e651b12c42915070d6aff3c69b4d3cebcc1c66bed4658f1e1a2",
+    "src/lib/cloud/scope.ts": "e4e5e8c76ecbdb8212a12fbd6b5bd7b7ba232d4221d4da9e2033a8fbcf6f6ca2",
+    "src/components/ui/Popup.tsx": "705b72781a5d2c0c47fc16145f29f167204333361431763c78113dc10fad72dd",
+    "src/components/ui/Switch.tsx": "95b690081f8204fa6dce2ae0ee9429d130a78a8232ddd674a62cfd22d6eff882",
+    "src/components/speaking/CaptureReview.tsx": "cf444c0993a79d50cfa6e07392ffafcbd6887e87cde9eee9b5a7312b7a842fba",
+    "src/components/speaking/capture-review.css": "a81a91c075a11f994d89126eacdfe0597d459de737a8f8bcf0f931b8ed95a722",
+    "src/app/globals.css": "34c6192372ead62491e2fbcd3a1502aa0f388c01bdbe8a66cba4da9b7dffcbc0",
+    "tests/e2e/shadowing-auto-grade.spec.ts": "170face83e0ec9ea4bfa51221964abf10f9ba7dca06d7ab4b4a8f1c84e430696",
+    "tests/e2e/shadowing.spec.ts": "9ce6873f3b4229e5add184c6f843fea7bb30ee146ee132855d8d627991a4c2f5",
+    "tests/e2e/shadowing-fixture.ts": "311d9c5286583a778d052acc6193d0f8aff455c9a57fbca4de95ce6022f0decb",
+    "tests/shadowing-provider.test.ts": "14cb5117027eaf4d5e8defd1adcec86c19d9981032800b661d5fe7f6eae9d722",
+    "tests/shadowing-storage.test.ts": "b4cd498eb477179158b63193d374f467a2f24211516ce42973f9061c9c7dd8a4",
+    "tests/shadowing-audio.test.ts": "391696da25d12027d4c942f7018dd72973326a7d76e051412111e51a970b2bf3",
+    "playwright.config.ts": "7000274b5ed449a7f83c8c3a00a72ca6d2df376df101d4b05451b2a507c3998f",
+    "next.config.ts": "53f563c6952387419e586b758d7c36a26af9683d8f6df6886a21707845998bbd",
+    "tsconfig.json": "14cd5cd2eb5c7fc713f3ea5f1e06c72bad1a8307546ba655ef42b113d2a0c501",
+    "package-lock.json": "31a0e48f79899979612ee55a069caa38e2ec06965d02ca0921c85ebb67f3bb8e"
+  },
+  "checks": [
+    {
+      "command": "E2E_BASE_URL=http://127.0.0.1:3122 npx playwright test tests/e2e/shadowing-auto-grade.spec.ts --grep 'saved takes' --project desktop",
+      "result": "expected red on prior production build: no score without manual dialog",
+      "log": ".local/shadowing-auto-grade/red.log"
+    },
+    {
+      "command": "npm run typecheck",
+      "result": "pass",
+      "log": ".local/shadowing-auto-grade/typecheck.log"
+    },
+    {
+      "command": "npx eslint (affected hook/components/browser tests/fixture)",
+      "result": "pass",
+      "log": ".local/shadowing-auto-grade/lint.log"
+    },
+    {
+      "command": "npm run check:css",
+      "result": "pass:19 files1521 rules5737 declarations",
+      "log": ".local/shadowing-auto-grade/css.log"
+    },
+    {
+      "command": "npm run check:docs",
+      "result": "pass",
+      "log": ".local/shadowing-auto-grade/docs.log"
+    },
+    {
+      "command": "NEXT_DIST_DIR=.next-shadowing-auto-grade npm run build",
+      "result": "pass",
+      "log": ".local/shadowing-auto-grade/build.log"
+    },
+    {
+      "command": "node --import tsx --test tests/shadowing-provider.test.ts tests/shadowing-storage.test.ts tests/shadowing-audio.test.ts",
+      "result": "20 pass",
+      "log": ".local/shadowing-auto-grade/unit.log"
+    },
+    {
+      "command": "E2E_BASE_URL=http://127.0.0.1:3123 npx playwright test tests/e2e/shadowing-auto-grade.spec.ts",
+      "result": "10 pass initial five cases x mobile/desktop",
+      "log": ".local/shadowing-auto-grade/browser.log"
+    },
+    {
+      "command": "E2E_BASE_URL=http://127.0.0.1:3123 npx playwright test tests/e2e/shadowing-auto-grade.spec.ts --grep 'backgrounding'",
+      "result": "2 pass additional cancellation case",
+      "log": ".local/shadowing-auto-grade/cancellation.log"
+    },
+    {
+      "command": "E2E_BASE_URL=http://127.0.0.1:3123 npx playwright test tests/e2e/shadowing-auto-grade.spec.ts --grep 'grouped result'",
+      "result": "2 pass loading/error/success visuals and badge text contrast >=4.5 in4 palettes",
+      "log": ".local/shadowing-auto-grade/states.log"
+    },
+    {
+      "command": "E2E_BASE_URL=http://127.0.0.1:3123 npx playwright test tests/e2e/shadowing-auto-grade.spec.ts --grep 'saved takes'",
+      "result": "2 pass updated visual capture: tall viewport removes fixed chrome from section screenshots after zoom traversal",
+      "log": ".local/shadowing-auto-grade/visual.log"
+    },
+    {
+      "command": "E2E_BASE_URL=http://127.0.0.1:3123 npx playwright test tests/e2e/shadowing.spec.ts --grep 'retell is|failed recording|Escape and|three take|practice controls|denied mic'",
+      "result": "12 pass existing recording/audio/save/UI behavior",
+      "log": ".local/shadowing-auto-grade/regression.log"
+    },
+    {
+      "command": "impeccable detect --json ShadowLessonView.tsx ShadowFeedback.tsx shadowing.css",
+      "result": "[]",
+      "log": ".local/shadowing-auto-grade/design-detector.json"
+    }
+  ],
+  "acceptance": [
+    "Saved local takes automatically graded sequentially, metadata edits/reloads/history do not resubmit existing grades; no grading modal/checkbox.",
+    "Score85/100 badge and feedback below same take;0 remains valid;insufficient null never scored.",
+    "Network/invalid result preserve audio;direct inline retry. Failed audio save sends nothing;failed grade save retries storage without another API request.",
+    "Escape/deletion/hidden/navigation discard late grades. Next disabled while grading;playback remains available;cancel permits continuation.",
+    "Missing key does not send;retell mode/reference remains distinct. Completed/historical takes never auto-upload.",
+    "One card per recording, separate practice-again panel, one primary Next;normal320/390/430/768/1280 and zoom200%,4themes,all action hits reachable with user-positioned mascot explicitly hidden.",
+    "Viewed success/loading/error mobile/desktop,score badge contrast4.5+,synthetic long correction;normal device viewports tested,clean artifact captures use tall viewport."
+  ],
+  "limits": [
+    "All raw audio/keys/provider responses synthetic; live Gemini and physical microphone behavior not exercised.",
+    "26 distinct browser cases passed across focused commands, not one full-suite run.",
+    "No database migration/model switch/roadmap/aggregate grade changes.",
+    "No commit/push/deploy/merge/reset/delegation; all prior/concurrent work preserved."
+  ],
+  "artifacts": [
+    ".local/shadowing-auto-grade/result-*-*.png",
+    ".local/shadowing-auto-grade/compare-*-*.png",
+    ".local/shadowing-auto-grade/pending-*.png",
+    ".local/shadowing-auto-grade/error-*.png"
+  ]
+}

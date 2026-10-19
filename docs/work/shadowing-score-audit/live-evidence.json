@@ -1,0 +1,167 @@
+{
+  "date": "2026-10-19",
+  "head": "c425081fa07938cd0f3cc1f500cfc44e9381bb14",
+  "runtime": {
+    "node": "24.14.1",
+    "npm": "11.11.0",
+    "next": "16.1.1"
+  },
+  "build": {
+    "command": "NEXT_DIST_DIR=.next-shadowing-live npm run build",
+    "id": "30FeoOkNk0RyP6la8ITIB",
+    "mode": "production Turbopack",
+    "result": "pass",
+    "log": ".local/shadowing-score-audit/live-build.log"
+  },
+  "files": {
+    "src/lib/cloud/shadow-recordings.ts": "1ccaf4eaa714e1051597b4024f89fc8521b4c62bfeb38618e080d48e29613c0d",
+    "src/lib/cloud/sync.ts": "cdecac0417969fa06792be656c6457dbb0c33caefaab044b8192d9dfc8c5d3e4",
+    "src/lib/cloud/types.ts": "d7b106027dd62d2fa4245bb1dea2d680657959358332ffefbea3445408945426",
+    "src/lib/cloud/validation.ts": "32ac1712e6e65be061200c45b2bd2cbe2a893ffda04d0f3a3f6d41c7cdd89c2f",
+    "src/lib/cloud/database.ts": "d6d8e7ca3541b8f3209c0067b203dbe8a8cf46818918ceecb0bbdea32abd7570",
+    "src/lib/cloud/sync-scheduler.ts": "e839ac04e75ce4f884934e32c94f05c661803be178f9001f1df78196871032cd",
+    "src/components/cloud/CloudProvider.tsx": "1435cc192f8b4c2f12f3711c9b81f9753c362b9cbeb16617f50e682ce29b13a5",
+    "src/components/cloud/AccountSettings.tsx": "851523f8c6d9ceda86ac20af43660194469cbab5408e4859bc3fe093504b1721",
+    "src/components/shadowing/ShadowLessonView.tsx": "320d47ddcf169376ca32ebbefacde85bf0dea72131d6c416372c25fb6ccd2baa",
+    "src/lib/microphone-recording.ts": "0334d9d728b30f07e855fa1c3c2159bdadbb52cc659730b9f07d747fbd43abae",
+    "src/lib/shadowing/audio-controller.ts": "5d4713f1ee833f2bcca08252e8baafa88fbac2be5dc890f9fdd58337e86ac5c3",
+    "src/lib/shadowing/assess.server.ts": "45c1e1305dba516f815bc47dc0bc20bc1615de89e223a28f15f8c673c82411fd",
+    "src/lib/shadowing/validation.ts": "cb506b6f27d475f8362ec1d3245c514cbb9e1e7743ded35ebd9c5091bb735136",
+    "src/lib/shadowing/audio-assessment.ts": "fc4f1e4b4a5a1d5ccf4a3ae9a09170740b71cd3a63632baa5c851cef2ff8bcfa",
+    "tests/cloud-shadow-recordings.test.ts": "237325a24f23640c44fa2fbf2916d6ba32cd194d112e420e832e7e263896ac78",
+    "tests/cloud-sync.test.ts": "d4c5ae0ab99f96ab3f3852185129f7ce6e26a6abbbab867b00c617447fa4f6d7",
+    "tests/shadowing-storage.test.ts": "dddb4147bca274d059b556743afd101992d5bc6101c2130213fb80a6acbb238a",
+    "tests/e2e/cloud-shadow-retention.spec.ts": "971fc65d2eb91738fbc204d41c067f9cadcdac87197bb7c5099523568d257027",
+    "tests/e2e/shadowing-capture-mode.spec.ts": "be6cf2c2d08afacef4c4eccc8b94ad1377d7cf241cc1415594303e0f0a760999",
+    "tests/e2e/shadowing.spec.ts": "3e43dcb5d9252051830288e3d15d5780321f001ed44670d425e98567d0c70e1f",
+    "tests/e2e/shadowing-fixture.ts": "311d9c5286583a778d052acc6193d0f8aff455c9a57fbca4de95ce6022f0decb",
+    "tests/e2e/cloud-learning.spec.ts": "9ae0083a3ab2872781cf2a0b0d624349d08b672f04cf53644e367abd8d5d0d39",
+    "playwright.config.ts": "7000274b5ed449a7f83c8c3a00a72ca6d2df376df101d4b05451b2a507c3998f",
+    "next.config.ts": "53f563c6952387419e586b758d7c36a26af9683d8f6df6886a21707845998bbd",
+    "package-lock.json": "31a0e48f79899979612ee55a069caa38e2ec06965d02ca0921c85ebb67f3bb8e",
+    "tsconfig.json": "14cd5cd2eb5c7fc713f3ea5f1e06c72bad1a8307546ba655ef42b113d2a0c501"
+  },
+  "liveProvider": {
+    "model": "gemini-3.5-flash-lite",
+    "client": "actual Chrome selected profile via approved CUA",
+    "source": "temporary dev-only app UI/API; configured Settings credentials used in browser/server memory only",
+    "initialTakeResults": [
+      {
+        "ordinal": 1,
+        "quality": "insufficient",
+        "score": null
+      },
+      {
+        "ordinal": 2,
+        "contentMatch": "wrong-language",
+        "score": 0
+      },
+      {
+        "ordinal": 3,
+        "contentMatch": "partial",
+        "score": 85
+      }
+    ],
+    "syntheticControls": [
+      {
+        "fixture": "vietnamese.wav",
+        "score": 0,
+        "contentMatch": "wrong-language"
+      },
+      {
+        "fixture": "unrelated-english.wav",
+        "score": 0,
+        "contentMatch": "mismatch"
+      },
+      {
+        "fixture": "matching-english.wav",
+        "score": 88,
+        "contentMatch": "partial"
+      },
+      {
+        "fixture": "synthetic reference + Vietnamese mixed at .65 each, .2s offset",
+        "score": 0
+      },
+      {
+        "fixture": "synthetic reference + unrelated English mixed at .65 each, .2s offset",
+        "score": 70
+      }
+    ],
+    "limits": [
+      "No human/agent direct listening API; model results are not verified acoustic ground truth.",
+      "Initial third take still earned85; no claim that original high-score symptom is fully resolved.",
+      "During interruption canonical data changed from three takes on the observed item to two takes on each of two answers; user denies edits. Exact prior writer/cause not proven, original third audio not recovered.",
+      "Diagnostic page/API never save/update learner records; normal app initialization sync still runs when opening a tab.",
+      "One current checkpoint observed; no matching legacy checkpoint or conflict recovery.",
+      "No original audio/transcripts/keys exported, logged to disk or placed in public files. Only synthetic WAV fixtures briefly served locally; diagnostic routes/public fixtures removed."
+    ]
+  },
+  "checks": [
+    {
+      "command": "node --import tsx --test tests/cloud-shadow-recordings.test.ts",
+      "result": "pre-fix3fail; post-fix4pass including new identity boundary",
+      "logs": [
+        ".local/shadowing-score-audit/cloud-red.log",
+        ".local/shadowing-score-audit/cloud-identity.log"
+      ]
+    },
+    {
+      "command": "node --import tsx --test tests/cloud-shadow-recordings.test.ts tests/cloud-sync.test.ts tests/shadowing-storage.test.ts",
+      "result": "19pass before adding fourth identity test;20 distinct cases pass across both runs",
+      "log": ".local/shadowing-score-audit/cloud-green.log"
+    },
+    {
+      "command": "npm run typecheck",
+      "result": "pass",
+      "log": ".local/shadowing-score-audit/live-typecheck-final.log"
+    },
+    {
+      "command": "npx eslint <changed source/tests>",
+      "result": "pass",
+      "logs": [
+        ".local/shadowing-score-audit/live-lint-final.log",
+        ".local/shadowing-score-audit/live-browser-lint.log"
+      ]
+    },
+    {
+      "command": "npm run check:docs",
+      "result": "pass",
+      "log": ".local/shadowing-score-audit/live-docs.log"
+    },
+    {
+      "command": "E2E_BASE_URL=http://127.0.0.1:3124 npx playwright test tests/e2e/shadowing-capture-mode.spec.ts --project=desktop",
+      "result": "pre-fix fail: default headphone true",
+      "log": ".local/shadowing-score-audit/capture-red.log"
+    },
+    {
+      "command": "E2E_BASE_URL=http://127.0.0.1:3124 npx playwright test tests/e2e/shadowing-capture-mode.spec.ts tests/e2e/shadowing.spec.ts tests/e2e/cloud-learning.spec.ts --grep \"speaker-safe|inner screens and options|practice controls|open editor preserves\"",
+      "result": "6 Shadowing pass;2 broader Writing cloud cases fail before conflict handling (stale guest adoption UI expectation)",
+      "log": ".local/shadowing-score-audit/live-e2e.log"
+    },
+    {
+      "command": "E2E_BASE_URL=http://127.0.0.1:3124 npx playwright test tests/e2e/cloud-shadow-retention.spec.ts",
+      "result": "2pass: both mobile/desktop pull, removed-take conflict, explicit remote resolution, recovery Blob verification",
+      "log": ".local/shadowing-score-audit/cloud-audio-browser.log"
+    },
+    {
+      "command": "focused broader Writing conflict journey with updated adoption/manual-sync/durable-save/foreground fixture attempts",
+      "result": "unresolved:2fail at remote pull predicate after45s. Temporary test edits reverted exactly to prior line; no unrelated app changes. Do not report cloud browser suite as passing.",
+      "logs": [
+        ".local/shadowing-score-audit/cloud-browser.log",
+        ".local/shadowing-score-audit/cloud-browser-final.log",
+        ".local/shadowing-score-audit/cloud-browser-verified.log",
+        ".local/shadowing-score-audit/cloud-foreground.log"
+      ]
+    }
+  ],
+  "artifacts": [
+    ".local/shadowing-score-audit/speaker-default-desktop.png",
+    ".local/shadowing-score-audit/speaker-default-mobile.png"
+  ],
+  "remaining": [
+    "Original third85 not certified, file unavailable in current canonical checkpoint.",
+    "Exact cause of observed user-data replacement unproven; no automatic restore/reset attempted.",
+    "Broader Writing remote-pull browser journey remains failing; focused Shadowing Blob retention passes.",
+    "Physical microphone/headphones/speaker quality not measured; default processing change is constraints-level evidence only."
+  ]
+}

@@ -1,3 +1,4 @@
+import {losesShadowRecordings,retainShadowRecordings} from './shadow-recordings';
 import {mergeConcurrentEntity} from './merge';
 import {pruneSavedNews} from './news-retention';
 import {countLearningResources} from './resource-count';
@@ -31,7 +32,7 @@ async function run():Promise<SyncStatus>{const scope=currentScope();try{
    if(result.status==='accepted'){await tx.objectStore('cloudEntities').put({...row,revision:result.revision});for(const job of await tx.objectStore('cloudOutbox').index('by-scope').getAll(scope))if(job.entityId===row.id){if(job.localVersion<=sent.localVersion)await tx.objectStore('cloudOutbox').delete(job.id);else await tx.objectStore('cloudOutbox').put({...job,baseRevision:result.revision})}}
    else if(result.status==='conflict'){
     const merged=!result.deleted?mergeConcurrentEntity(row.kind,row.key,cloudValue(row.value),result.value):null;
-    if(merged!==null){const version=row.localVersion+1;await tx.objectStore('cloudEntities').put({...row,value:merged,revision:result.revision,localVersion:version});for(const job of await tx.objectStore('cloudOutbox').index('by-scope').getAll(scope))if(job.entityId===row.id)await tx.objectStore('cloudOutbox').delete(job.id);await tx.objectStore('cloudOutbox').put({...sent,id:crypto.randomUUID(),value:cloudValue(merged),baseRevision:result.revision,localVersion:version});continue}
+    if(merged!==null){const version=row.localVersion+1;await tx.objectStore('cloudEntities').put({...row,value:retainShadowRecordings(row.value,merged),revision:result.revision,localVersion:version});for(const job of await tx.objectStore('cloudOutbox').index('by-scope').getAll(scope))if(job.entityId===row.id)await tx.objectStore('cloudOutbox').delete(job.id);await tx.objectStore('cloudOutbox').put({...sent,id:crypto.randomUUID(),value:cloudValue(merged),baseRevision:result.revision,localVersion:version});continue}
     await tx.objectStore('cloudConflicts').put({id:row.id,scope,entityId:row.id,kind:row.kind,key:row.key,local:cloudValue(row.value),remote:result.value,remoteRevision:result.revision,remoteDeleted:result.deleted,createdAt:Date.now()});for(const job of await tx.objectStore('cloudOutbox').index('by-scope').getAll(scope))if(job.entityId===row.id)await tx.objectStore('cloudOutbox').delete(job.id)}else throw Error('Unknown sync result');
   }await tx.done;}catch(error){try{tx.abort()}catch{}await tx.done.catch(()=>{});throw error}
  }
@@ -43,9 +44,9 @@ async function run():Promise<SyncStatus>{const scope=currentScope();try{
   const tx=db.transaction(['cloudEntities','cloudOutbox','cloudConflicts','cloudMeta'],'readwrite');
   try{const pending=await tx.objectStore('cloudOutbox').index('by-scope').getAll(scope);
   for(const change of batch.changes){const id=entityId(scope,change.kind,change.key),old=await tx.objectStore('cloudEntities').get(id);if(old&&old.revision>=change.revision)continue;
-   const conflict=await tx.objectStore('cloudConflicts').get(id);if(conflict||pending.some(j=>j.entityId===id)){await tx.objectStore('cloudConflicts').put({id,scope,entityId:id,kind:change.kind,key:change.key,local:cloudValue(old?.value),remote:change.value,remoteRevision:change.revision,remoteDeleted:change.deleted,createdAt:Date.now()});continue}
+   const conflict=await tx.objectStore('cloudConflicts').get(id);if(conflict||pending.some(j=>j.entityId===id)||losesShadowRecordings(old?.value,change.deleted?null:change.value)){await tx.objectStore('cloudConflicts').put({id,scope,entityId:id,kind:change.kind,key:change.key,local:cloudValue(old?.value),remote:change.value,remoteRevision:change.revision,remoteDeleted:change.deleted,createdAt:Date.now()});continue}
    // Keep local credentials and local-only recording blobs when hydrating a cloud snapshot.
-   let value=change.value;if(change.kind==='settings'&&old?.value){value={...old.value as object,...change.value,tts:{...((old.value as {tts?:object}).tts),...change.value?.tts}}}
+   let value=retainShadowRecordings(old?.value,change.value) as typeof change.value;if(change.kind==='settings'&&old?.value){value={...old.value as object,...change.value,tts:{...((old.value as {tts?:object}).tts),...change.value?.tts}}}
    await tx.objectStore('cloudEntities').put({id,scope,kind:change.kind,key:change.key,value,deleted:change.deleted,revision:change.revision,localVersion:(old?.localVersion||0)+1,updatedAt:Date.now()});
   }await tx.objectStore('cloudMeta').put({id:`cursor:${scope}`,value:batch.cursor});await tx.done;}catch(error){try{tx.abort()}catch{}await tx.done.catch(()=>{});throw error}if(!batch.hasMore)break;
  }
@@ -73,8 +74,8 @@ export async function adoptGuest(){
 export async function resolveConflict(id:string,choice:'local'|'remote'){
  const db=await getRawDB(),scope=currentScope(),tx=db.transaction(['cloudEntities','cloudConflicts','cloudOutbox'],'readwrite');const c=await tx.objectStore('cloudConflicts').get(id);if(!c||c.scope!==scope)throw Error('Không tìm thấy bản xung đột của tài khoản này.');assertScopeWritable(scope);const old=await tx.objectStore('cloudEntities').get(id);
  // Retain both snapshots as a separate recovery record before choosing the active branch.
- await tx.objectStore('cloudEntities').put({id:entityId(scope,'recovery',`${id}:${Date.now()}`),scope,kind:'recovery',key:id,value:c,deleted:false,revision:0,localVersion:1,updatedAt:Date.now()});
- const value=choice==='remote'?c.remote:c.local;const deleted=choice==='remote'?c.remoteDeleted:old?.deleted||false;const row:CloudEntity={id,scope,kind:c.kind,key:c.key,value,deleted,revision:c.remoteRevision,localVersion:(old?.localVersion||0)+1,updatedAt:Date.now()};await tx.objectStore('cloudEntities').put(row);for(const job of await tx.objectStore('cloudOutbox').index('by-scope').getAll(scope))if(job.entityId===id)await tx.objectStore('cloudOutbox').delete(job.id);if(choice==='local')await tx.objectStore('cloudOutbox').put({id:crypto.randomUUID(),scope,entityId:id,kind:row.kind,key:row.key,value:cloudValue(value),deleted,baseRevision:row.revision,localVersion:row.localVersion});await tx.objectStore('cloudConflicts').delete(id);await tx.done;await pruneSavedNews(db,scope);await reloadProjection(db);
+ await tx.objectStore('cloudEntities').put({id:entityId(scope,'recovery',`${id}:${Date.now()}`),scope,kind:'recovery',key:id,value:{...c,local:retainShadowRecordings(old?.value,c.local)},deleted:false,revision:0,localVersion:1,updatedAt:Date.now()});
+ const value=retainShadowRecordings(old?.value,choice==='remote'?c.remote:c.local);const deleted=choice==='remote'?c.remoteDeleted:old?.deleted||false;const row:CloudEntity={id,scope,kind:c.kind,key:c.key,value,deleted,revision:c.remoteRevision,localVersion:(old?.localVersion||0)+1,updatedAt:Date.now()};await tx.objectStore('cloudEntities').put(row);for(const job of await tx.objectStore('cloudOutbox').index('by-scope').getAll(scope))if(job.entityId===id)await tx.objectStore('cloudOutbox').delete(job.id);if(choice==='local')await tx.objectStore('cloudOutbox').put({id:crypto.randomUUID(),scope,entityId:id,kind:row.kind,key:row.key,value:cloudValue(value),deleted,baseRevision:row.revision,localVersion:row.localVersion});await tx.objectStore('cloudConflicts').delete(id);await tx.done;await pruneSavedNews(db,scope);await reloadProjection(db);
 }
 export interface AdoptPreview {
  guestWords: number;
