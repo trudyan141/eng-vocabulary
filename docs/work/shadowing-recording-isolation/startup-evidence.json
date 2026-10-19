@@ -1,0 +1,81 @@
+{
+  "task": "shadowing-recording-isolation/startup",
+  "date": "2026-10-19",
+  "head": "5f239de0c3125f026486190c29fb7fc4dc29d149",
+  "branch": "fix/shadowing-recording-isolation",
+  "runtime": {
+    "node": "24.14.1",
+    "npm": "11.11.0",
+    "browser": "Google Chrome155.0.8059.84",
+    "build": "Next16.1.1 Turbopack production",
+    "buildId": "G3Y2DuemSoy5jVwv5iy9S",
+    "url": "http://127.0.0.1:3141"
+  },
+  "inputs": {
+    "src/lib/microphone-recording.ts": "840ab964fe8a9877b4d9edf258dce36feafcee616f084fb2d08c0bfc382f20ba",
+    "src/lib/microphone-startup.ts": "b14f3993b79ca721340e575d8366b28a999c01804fe7cf3dd03461554aecc3cd",
+    "src/lib/shadowing/audio-controller.ts": "56c8fca46f5cc2998c735582804fe7d6142795f9012a8e58a0679c1629df1f1f",
+    "src/components/shadowing/ShadowLessonView.tsx": "c844847f30b5a0c781c53d353c021e73f14ca0b45396c7514e7ce63e005a0b35",
+    "src/services/recordingFeedback.ts": "66ffea9f2e1e28ed24eee8e8054fc31e53d59f886074c726ae0cef34242d21d7",
+    "src/lib/capture-quality.ts": "c3aa9cec1c83d2ab5dda3c2c4c5d569556e0f150ade11ea126a0c246ba42172b",
+    "tests/microphone-startup.test.ts": "cfb2ad6a2258d12eb1f73fa02af7d6379bef8aa15d8ed0ca300b8fa3e20d91cf",
+    "tests/microphone-recording.test.ts": "3b152d9a77a0d176b8aef428306b787dbe0235a534b21a704f9197efe62d9fdf",
+    "tests/shadowing-audio.test.ts": "391696da25d12027d4c942f7018dd72973326a7d76e051412111e51a970b2bf3",
+    "tests/speech-capture.test.ts": "476a331248f568c9ff9ea46617bf2b546797a08966da6bdb7517e485c6cb06a4",
+    "tests/e2e/shadowing-startup.spec.ts": "240076e392e1bbbde635d7ad6891799bbbf1db0bba685c6174b4213257c884f1",
+    "tests/e2e/shadowing-fixture.ts": "f4e68f70a1a787da31907176bc4ed1269a21b14450e80ab2ebabfb1577b4bd0a",
+    "tests/e2e/shadowing-capture-mode.spec.ts": "bf0bccf7e82cd1008e2d6bb23a842f1c24bd4c2aff3dc221239db1abb431f4c5",
+    "tests/e2e/shadowing.spec.ts": "0df4f528db64aaab8bfaa7dbd9dac3cb29e6ed3f292ad794faeb1be62a8befba",
+    "package.json": "47f052b63d083084df9db443c7f5440e4a75dc802946a89d05ab487ec6dea504",
+    "package-lock.json": "31a0e48f79899979612ee55a069caa38e2ec06965d02ca0921c85ebb67f3bb8e",
+    "tsconfig.json": "14cd5cd2eb5c7fc713f3ea5f1e06c72bad1a8307546ba655ef42b113d2a0c501",
+    "next.config.ts": "53f563c6952387419e586b758d7c36a26af9683d8f6df6886a21707845998bbd",
+    "playwright.config.ts": "7000274b5ed449a7f83c8c3a00a72ca6d2df376df101d4b05451b2a507c3998f"
+  },
+  "checks": [
+    {
+      "command": "node --import tsx --test --test-name-pattern='cold speaker session' tests/microphone-recording.test.ts",
+      "result": "RED before startup change: model playback already1, expected0 during cold startup",
+      "log": ".local/shadowing-recording-isolation/startup/red.log"
+    },
+    {
+      "command": "node --import tsx --test tests/microphone-startup.test.ts tests/microphone-recording.test.ts tests/shadowing-audio.test.ts tests/speech-capture.test.ts",
+      "result": "30 passed at final source inputs",
+      "log": ".local/shadowing-recording-isolation/startup/unit-final.log"
+    },
+    {
+      "command": "npx eslint src/lib/microphone-recording.ts src/lib/microphone-startup.ts tests/microphone-recording.test.ts tests/microphone-startup.test.ts tests/e2e/shadowing-fixture.ts tests/e2e/shadowing-startup.spec.ts",
+      "result": "pass exit0",
+      "log": ".local/shadowing-recording-isolation/startup/lint.log"
+    },
+    {
+      "command": "NEXT_DIST_DIR=.next-shadow-isolation npm run build",
+      "result": "pass exit0",
+      "log": ".local/shadowing-recording-isolation/startup/build.log"
+    },
+    {
+      "command": "npm run typecheck",
+      "result": "pass exit0 after restoring original tsconfig includes",
+      "log": ".local/shadowing-recording-isolation/startup/typecheck-final.log"
+    },
+    {
+      "command": "E2E_BASE_URL=http://127.0.0.1:3141 E2E_OUTPUT_DIR=.local/shadowing-recording-isolation/startup/playwright PLAYWRIGHT_HTML_OUTPUT_DIR=.local/shadowing-recording-isolation/startup/report npx playwright test tests/e2e/shadowing-startup.spec.ts tests/e2e/shadowing-capture-mode.spec.ts tests/e2e/shadowing.spec.ts --grep 'cold training|muted input warm-up|late recorder|speaker-safe|generated audio lowers|imported media lowers|confirmed unavailable|retell is a separate|Escape and a hidden|denied mic'",
+      "result": "20 passed; mobile and desktop; synthetic isolated fixtures",
+      "log": ".local/shadowing-recording-isolation/startup/browser.log"
+    },
+    {
+      "command": "npm run check:docs",
+      "result": "pass exit0",
+      "log": ".local/shadowing-recording-isolation/startup/docs.log"
+    }
+  ],
+  "reference": "https://www.w3.org/TR/mediastream-recording/#dom-mediarecorder-start",
+  "limits": [
+    "Demonstrates startup ordering, readiness/cancellation, not acoustic crackle elimination on physical hardware.",
+    "Read requested user lesson UI/quality popup only. No audio playback/download/export/upload/regrade, credentials or learner data modified.",
+    "Warm-up500ms is intentional device settling before recording; it does not classify audio or prove echo-canceller convergence.",
+    "CSS/components unchanged in this follow-up; previous UI layout evidence applies only to matching unchanged inputs.",
+    "Temporary owned3141 server stopped; existing3000server and all prior dirty changes preserved."
+  ],
+  "executionEnvironment": "PATH=/Users/trunglk/.nvm/versions/node/v24.14.1/bin:$PATH; output redirected to ignored named logs."
+}

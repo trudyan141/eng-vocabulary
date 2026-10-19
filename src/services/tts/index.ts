@@ -11,6 +11,7 @@ import * as edgeTTS from './edge';
 import { splitSpeechText } from './chunks';
 import { sanitizeSpeechText } from './speech-text';
 import { DEFAULT_EDGE_VOICE } from '@/lib/edge-voices';
+import type {ModelAudioRoute} from '@/lib/shadowing/reference-capture';
 import type { SpeakerGender } from '@/types/reading';
 
 // Conversation mode voice configuration (Edge TTS specific)
@@ -157,6 +158,7 @@ export function resumeCurrentAudio(): void {
 }
 
 // Real-time volume control for browser TTS and HTML5 audio
+export function getTTSVolume(): number { return globalVolume; }
 export function setTTSVolume(volume: number): void {
   globalVolume = Math.max(0, Math.min(1, volume)); // Clamp between 0 and 1
   
@@ -262,13 +264,13 @@ async function playEdgeChunks(text: string, config: VoiceConfig, audio: HTMLAudi
   }
 }
 
-export async function speakSentence(text: string, settings: TTSSettings, voiceConfig?: VoiceConfig, onStart?: () => void, allowFallback = false): Promise<void> {
+export async function speakSentence(text: string, settings: TTSSettings, voiceConfig?: VoiceConfig, onStart?: () => void, allowFallback = false, modelRoute?:ModelAudioRoute): Promise<void> {
   stopCurrentAudio();
   text = sanitizeSpeechText(text);
   if (!text) return;
   const epoch = playbackEpoch;
   publishAudioPlayback('loading', text);
-  try { await speakSentenceImpl(text, settings, voiceConfig, () => { if(epoch === playbackEpoch) { publishAudioPlayback('playing', text); onStart?.(); } }, allowFallback); }
+  try { await speakSentenceImpl(text, settings, voiceConfig, () => { if(epoch === playbackEpoch) { publishAudioPlayback('playing', text); onStart?.(); } }, allowFallback, modelRoute); }
   finally { if(epoch === playbackEpoch) publishAudioPlayback('idle'); }
 }
 
@@ -277,7 +279,8 @@ async function speakSentenceImpl(
   settings: TTSSettings,
   voiceConfig?: VoiceConfig,
   onStart?: () => void,
-  allowFallback = false
+  allowFallback = false,
+  modelRoute?:ModelAudioRoute
 ): Promise<void> {
   const epoch = playbackEpoch;
   const provider = settings.provider;
@@ -297,6 +300,7 @@ async function speakSentenceImpl(
   const cacheVoice=effectiveVoiceConfig.model||effectiveVoiceConfig.engine?`${effectiveVoiceConfig.voiceId||''}:model:${effectiveVoiceConfig.model||''}:engine:${effectiveVoiceConfig.engine||''}`:effectiveVoiceConfig.voiceId;
   // For browser TTS, speak directly (no caching needed)
   if (provider === 'browser') {
+    if(modelRoute)throw new Error('Giọng thiết bị chưa hỗ trợ tách tiếng mẫu khi dùng loa ngoài. Chọn giọng Edge trong Cài đặt hoặc dùng tai nghe.');
     // Ensure volume is set for browser TTS too
     browserTTS.setVolume(globalVolume);
     await browserTTS.speak(text, effectiveVoiceConfig, () => { ensureCurrent(epoch); onStart?.(); }, !allowFallback);
@@ -309,6 +313,8 @@ async function speakSentenceImpl(
   
   // Set volume immediately
   dedicatedAudio.volume = voiceConfig?.volume ?? globalVolume;
+  const releaseRoute=modelRoute?.connect(dedicatedAudio,dedicatedAudio.volume);
+  try {
   
   // CRITICAL FIX: Loop the silence so the audio element stays "active" (playing)
   // while we wait for the API. If it ends, some browsers revoke permission.
@@ -382,6 +388,7 @@ async function speakSentenceImpl(
     if(currentAudio===dedicatedAudio)currentAudio=null;
     throw error;
   }
+  } finally {releaseRoute?.();}
 }
 
 // Play audio from a URL (for dictionary API audio)

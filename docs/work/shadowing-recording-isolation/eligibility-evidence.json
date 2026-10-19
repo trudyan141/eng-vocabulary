@@ -1,0 +1,185 @@
+{
+  "task": "shadowing-recording-isolation/per-take-eligibility",
+  "date": "2026-10-20",
+  "branch": "fix/shadowing-recording-isolation",
+  "head": "5f239de0c3125f026486190c29fb7fc4dc29d149",
+  "status": "blanket block replaced; eligible speaker auto-grade and explicit legacy reference review implemented; physical source attribution remains heuristic",
+  "runtime": {
+    "node": "24.14.1",
+    "npm": "11.11.0",
+    "chrome": "155.0.8059.84",
+    "build": "Next16.1.1 Turbopack production",
+    "buildId": "iaSYcYbCD_TvueqfUT68K",
+    "output": ".next-shadow-isolation",
+    "preview": "owned3141 stopped; pre-existing user3000 untouched",
+    "tsconfig": "temporary includes removed, original retained"
+  },
+  "files": {
+    "docs/data-and-storage.md": "7d35567305b568bc2d2daf19b084a776e3a3c29ab13059f67094f4eb42629abf",
+    "docs/features/speaking.md": "b8001e6b45e41730ee39f54356b94bf3f744a8fac3e969f8515a66f045d3569a",
+    "docs/work/shadowing-recording-isolation/continuous-evidence.json": "27b502364f372229fb5006d2570f8d2729735c5547e3c335eb06c215455c9eb2",
+    "docs/work/shadowing-recording-isolation/continuous.md": "233cb2de13f8689db04678a7ef4c1decba51980f44bc618b2eed73376f16842b",
+    "docs/work/shadowing-recording-isolation/dtln-evidence.json": "885c36130ea395c8ab930ec14edf5035f95683412006a228bb92aef165c3feb3",
+    "docs/work/shadowing-recording-isolation/dtln.md": "9ad92491f52e65c226a227e1017d942eab14b3f14f60dfad1741f6a9e12840f9",
+    "docs/work/shadowing-recording-isolation/eligibility.md": "9b708927eccb0b2d851921701abc6f023f1b8fa2c542e96cdc9e1814f092b938",
+    "docs/work/shadowing-recording-isolation/evidence.json": "9c310ab781cd406efa2df39ee0d4dea2bbadb3f40d283ae75678467bdba679b1",
+    "docs/work/shadowing-recording-isolation/findings.md": "0277f28c8ef27bbc8821083c33ba3ea1f68bb3377717f5bfa2b4d85145cb1ee1",
+    "docs/work/shadowing-recording-isolation/paired-evidence.json": "151e1aad40e68f2c77510b6afd0aee10ab86dff292c0b89814bab6eefef2dacd",
+    "docs/work/shadowing-recording-isolation/paired-investigation.md": "00f9e8bfc511faae6ca988f33f483a5e1e50e7cbd82f2a3181311a706ca681dd",
+    "docs/work/shadowing-recording-isolation/progress.md": "d9869f00ae0a13f5ecac0d6e83b7b5df24a0b2827cd10bfeafc2006692493050",
+    "docs/work/shadowing-recording-isolation/research.md": "99a99ad3061326d6318ef22330c43f37d25d526db2622270d913bc0986f78565",
+    "docs/work/shadowing-recording-isolation/sample-evidence.json": "c4a92e1d6964c357ba44603c89f0d4b54b72c8e06357bf5e60d8e0ebb2618682",
+    "docs/work/shadowing-recording-isolation/sample-investigation.md": "91b6b437150a042624cab6ac9113fff1d9f317acea066796d72cafa679730a81",
+    "docs/work/shadowing-recording-isolation/second-sample-evidence.json": "cf1c7ea50c7a50e367050c6d4f820c060f311838b0628f807618348239e3d443",
+    "docs/work/shadowing-recording-isolation/second-sample.md": "9a7d25708d80dff2b6d7b3125bd0f395c534da7ad1da008203df2062078f962c",
+    "docs/work/shadowing-recording-isolation/source-evidence.json": "3e8345a8852f4f27bbd0c5ed8356fb2d61396dc1e8628e8abd2b3cf5103c1c03",
+    "docs/work/shadowing-recording-isolation/source-guard.md": "c6e4adb0368b725830a61e21b2e5eeac233c2f568ec1bea288771fd7b2cd2690",
+    "docs/work/shadowing-recording-isolation/startup-evidence.json": "51ea166bc7db2e1bfd2bdbe56e7de064564d12b4636242859d34a9d5efb6e61a",
+    "docs/work/shadowing-recording-isolation/startup.md": "c6415e051ee278df416176f50f9912cb7dbaea1839aa1c946491dc448e4564dc",
+    "docs/work/shadowing-recording-isolation/task_plan.md": "d6bcb3b48d5d348a6d4c0fd024160bd03b038c90a72ab51797f00afa4f3a9b05",
+    "next.config.ts": "53f563c6952387419e586b758d7c36a26af9683d8f6df6886a21707845998bbd",
+    "package-lock.json": "31a0e48f79899979612ee55a069caa38e2ec06965d02ca0921c85ebb67f3bb8e",
+    "package.json": "47f052b63d083084df9db443c7f5440e4a75dc802946a89d05ab487ec6dea504",
+    "playwright.config.ts": "7000274b5ed449a7f83c8c3a00a72ca6d2df376df101d4b05451b2a507c3998f",
+    "public/audio/shadow-aec/LICENSE-DTLN-web.txt": "b1f5cc0d401ec859f97060fef57d72ab93f914bba8aa5f08dd0c2cc89f5fd07f",
+    "public/audio/shadow-aec/LICENSE-DTLN.txt": "aa95acd8c8a7341bfcdb2823694dcbb27a2a4143e860bb52db1ff0f29c85e5a1",
+    "public/audio/shadow-aec/LICENSE-FFT.txt": "35da5a7a6aceea5afbefafe0edf6ec3226201f7f8fc3c852cacddc768f41a058",
+    "public/audio/shadow-aec/LICENSE-TFLite.txt": "6c3f6ee3067cb3d74ad4e8f2e39da8ffcd4560391a4a228a9a8c3bf872e89a32",
+    "public/audio/shadow-aec/LICENSE-XNNPACK.txt": "63f519e15726f4c4f830bd958f694c84fecb4e0a4cacc527d2696bb71ef95ada",
+    "public/audio/shadow-aec/README.md": "fd4fda6edb28829d7e0ea47716234125353959d63f7dbf250c824e230f8c8b85",
+    "public/audio/shadow-aec/THIRD-PARTY.md": "4472c6eb07d2083d449fa208ebbb45d6683f221a62aab8a1687a3ac522d3d5ae",
+    "public/audio/shadow-aec/assets.json": "d242d16849850fdc54c1825c8cb4d6b9aa7f064d752a7814f60d831da19c0e14",
+    "public/audio/shadow-aec/capture-worker.js": "0eb4665f995ae96459a4d93fd565b93cadb7465839b0f4e0e5c4fa829c17ef2b",
+    "public/audio/shadow-aec/capture-worklet.js": "9a497963ae81ea1a509285b23e49213c5f86faac125c12c0a1e425082ed6c116",
+    "public/audio/shadow-aec/dtln-processor.js": "326255154da51ea51049a7683a4e246428c0061798d349e3aa91922ac827b870",
+    "public/audio/shadow-aec/dtln_aec_128_quant_f16_1.tflite": "b37b89b7997cacf982c8779f8c833b566130ffca982181420c0a6c5f33e51996",
+    "public/audio/shadow-aec/dtln_aec_128_quant_f16_2.tflite": "41fe4c1a1e1a1f7e3dbcfe3bce5e821d127994b7ed19b90c8286a2da534a9816",
+    "public/audio/shadow-aec/fft-4.0.4.js": "9dd9c4e197a5efc3324a7d7c6d479c8b9a7f28532f323bf978c72adeb35339f3",
+    "public/audio/shadow-aec/source-check.js": "615b502706841117dedd2e370641359e612bbaf6bb465b4827bd8ba718c740b3",
+    "public/audio/shadow-aec/tflite_web_api_cc_simd.js": "8d3a90de8a04ecd62739b560467884c128ae698a337991a908ffea838d47996c",
+    "public/audio/shadow-aec/tflite_web_api_cc_simd.wasm": "79e783b365d3b968a8f55a66e8e0ffde848064c03bcb89ce8d11b1afa2ab45c2",
+    "src/app/globals.css": "34c6192372ead62491e2fbcd3a1502aa0f388c01bdbe8a66cba4da9b7dffcbc0",
+    "src/components/shadowing/ShadowFeedback.tsx": "8cb59be84092d2fa0419132893b3fe9731fac190e101eaf16873a90c221980fd",
+    "src/components/shadowing/ShadowLessonView.tsx": "b0ad818d8096bfa2e90061076e026c58a6d2cb48b945148d014794a7a96b5cb6",
+    "src/components/shadowing/ShadowMicComparison.tsx": "f88180a6fb504ecea8f3971182402175b0473fdf7e4e5cffc8346010eb25024c",
+    "src/components/shadowing/shadowing.css": "3de14c8245a63dbb151f0b3be9c8ff0eb007659699011c1483b4463870426d85",
+    "src/components/speaking/capture-review.css": "a81a91c075a11f994d89126eacdfe0597d459de737a8f8bcf0f931b8ed95a722",
+    "src/components/ui/Popup.tsx": "705b72781a5d2c0c47fc16145f29f167204333361431763c78113dc10fad72dd",
+    "src/components/ui/popup.css": "2623bb8c8e85e957c2e9590e0f45c108634907437051163a909ccd0cf0e3ec53",
+    "src/hooks/useShadowGrading.ts": "a3e39c7aff33837cba6acd7258567d923c3ad256f884f2191ea7ee533097fe5c",
+    "src/hooks/useShadowLesson.ts": "90e92d059ed9c3642e642398134e019f7abc8e077faee633bcd6230d3159bcb4",
+    "src/lib/capture-quality.ts": "cfbf5b5dc815fe7516b12223a60f8a0a6fca96f591cc99554cac13f9ef6e97d2",
+    "src/lib/learning/audio-feedback.server.ts": "d1efb2d7011758788bf661856a662388da22e5810530bcc1588191f2265ab11b",
+    "src/lib/learning/client.ts": "cdd0e1d7455a4e651b12c42915070d6aff3c69b4d3cebcc1c66bed4658f1e1a2",
+    "src/lib/learning/errors.ts": "142eb77642bd754dcebeb73c48c68f4b80c8ccdcefda97335a8571cdc1bba330",
+    "src/lib/learning/provider.server.ts": "9d788a8dec24abf46b9dc9cade1e78dfb4c7199e746334c6c778f8dc5d5b41c8",
+    "src/lib/learning/schema.ts": "3f95689555ba31f28dfcdfa6389e2a2143e787f87000e5b54fbed9d341adcd69",
+    "src/lib/microphone-startup.ts": "b3ee025e9d3069f5f4af44c6658a42f44282b611369f988a12ea285f072acc8a",
+    "src/lib/shadowing/assess.server.ts": "b40799d128be85df6198087499e3dd964821106667c8176b4ed4995ab63e493b",
+    "src/lib/shadowing/audio-assessment.ts": "120922247240ef0afe0bf89b9d7e0c9bf26e3da511a19231bd5b0d0718e241b4",
+    "src/lib/shadowing/audio-controller.ts": "10fbf31de8e36d8a0d2a7638cf1763899ad9de28458bdb9f9ad90e65714d6d6f",
+    "src/lib/shadowing/capture-policy.ts": "bcaf5bb908b503beebfa685fc2846009fd0b721b822b059d3812d1ea33a7bd3b",
+    "src/lib/shadowing/reference-capture.ts": "9b98c3baadc588132259f2b3ef1ec1f96b248d56db40de33a492b3459b08833a",
+    "src/lib/shadowing/types.ts": "3dc7f4135fced1b51eab2b6261badd8815bd8a32d9f86829c48cc653f765e882",
+    "src/lib/shadowing/validation.ts": "935fceec0ebd7b0b6f34efec698b1b617504f1cb799f1dc74775e35b29008731",
+    "src/services/tts/index.ts": "8291312c9e555dcf44e6bb065a917d857b74b6bf1f7f1ec3845f180e0aada190",
+    "tests/audio-lifecycle.test.ts": "8879eed4e9ac16a2d8cd1cb9f5b33a78440d1b8abc0a9ef724e5d808a039778c",
+    "tests/e2e/edge-audio-fixture.ts": "3875689c5b91aea816f87a4e333af713b358e0a9616a9afe18dbf77ec60a2356",
+    "tests/e2e/shadowing-auto-grade.spec.ts": "ae7a1e050bd635b8c4f0442f1c9b06c39ec489eb0cea3d14b3664cd4da7c4871",
+    "tests/e2e/shadowing-capture-mode.spec.ts": "eb1f4556feb4078b6f80776cc6329c53e1a122c36cd72a5f0a4ca4a258e08012",
+    "tests/e2e/shadowing-fixture.ts": "3e3668849fa1ca8a8a6b03b8bc897fa5282aa447b1f7bd3c0135e53e28a8228c",
+    "tests/e2e/shadowing-reference.spec.ts": "6b6b6be5b9ad55b96c30878410bb11d61cdb3e387bb47f2aef3fa08b02a3738f",
+    "tests/e2e/shadowing.spec.ts": "cb72f8f344e3cd2e1f91fdc802365eeb48b59009a35c702447b362f817968743",
+    "tests/fixtures/shadowing-synthetic/README.md": "e9a65f5a81cab8a159c130c3def2d3657ecb6255f94e1cb14d89164986a916cc",
+    "tests/fixtures/shadowing-synthetic/learner.wav": "cf4ab7fae758d34e37170b9373a2856e58fcde35dbbf15159ee96a04bb31360c",
+    "tests/fixtures/shadowing-synthetic/reference.wav": "3e39277c4ff967327840be1b1e6ae335533ec403d774ea311cf1d7567b82bd0c",
+    "tests/ipa-audio-feedback.test.ts": "d66e4096c0ed8c26417aee5ef96002d0880b722649a66edc2da11c09f67aafb0",
+    "tests/microphone-startup.test.ts": "d60b8a6b0457016bc7c45ed0dcee3d943c0e5448aeda1ec0fcaebcf2c005ade7",
+    "tests/shadowing-audio.test.ts": "5f47e17ba769b748d3a6122bf8fd5f566591bc5b873b875e1bbaadc815127452",
+    "tests/shadowing-content-guard.test.ts": "99aa8ee8792c8a9039991c500dc0b1d776eb53173c201d82d9900743d18d9da4",
+    "tests/shadowing-provider.test.ts": "dcd9a37e5ce7982894da73c134464bc1f53a73fc3b1eb64bcb3ab41cba372bc1",
+    "tests/shadowing-reference-dsp.test.ts": "ff108ce6196f30e1db3a4415adbc0f217ddcd601bb1fee3214a6524b7aca1a80",
+    "tests/shadowing-reference-worklet.test.ts": "9d8c443e319a3c81ff8da9e1ea74c9f6beb08ac405f6d7608390b6d9b445cbfa",
+    "tests/shadowing-source-guard.test.ts": "8c1fa3377a5c37fb0804e47579c54f06efb376366b8265ce258db494976d9a19",
+    "tests/shadowing-storage.test.ts": "d2568d74c394a03e994a696a607b1340275eba8cfbc7128a03f1eb9a8ae11c6e",
+    "tsconfig.json": "14cd5cd2eb5c7fc713f3ea5f1e06c72bad1a8307546ba655ef42b113d2a0c501"
+  },
+  "regression": {
+    "red": "old blanket guard returns null for independent speaker observations and explicit legacy review",
+    "green": "eligible speaker grades; model-dominated source cannot override; unknown source not automatically uploaded, manual result labelled reference",
+    "logs": [
+      "eligibility-red.log",
+      "eligibility-unit-accepted.log"
+    ]
+  },
+  "verification": [
+    {
+      "command": "node --import tsx --test tests/shadowing-source-guard.test.ts tests/shadowing-reference-dsp.test.ts tests/shadowing-storage.test.ts tests/shadowing-content-guard.test.ts tests/shadowing-provider.test.ts tests/ipa-audio-feedback.test.ts tests/shadowing-audio.test.ts",
+      "result": "62passed,0failed; actual DTLN models, synthetic speech and API/provider mocks, isolated storage",
+      "log": "eligibility-unit-accepted.log"
+    },
+    {
+      "command": "NEXT_DIST_DIR=.next-shadow-isolation npm run build",
+      "result": "exit0",
+      "log": "eligibility-build.log"
+    },
+    {
+      "command": "E2E_BASE_URL=http://127.0.0.1:3141 E2E_OUTPUT_DIR=.local/shadowing-recording-isolation/eligibility-browser-final npx playwright test tests/e2e/shadowing-reference.spec.ts tests/e2e/shadowing-auto-grade.spec.ts --grep 'independent near|old recording can be manually|speaker-only audio|solo readback cancels|saved takes are graded automatically once|worker failure during|missing neural|hidden tab during|imported media uses'",
+      "result": "18passed,0failed; actual locally served Worker/models + synthetic mic/reference; provider grading mocked; mobile/desktop",
+      "log": "eligibility-browser-final.log"
+    },
+    {
+      "command": "npm run typecheck",
+      "result": "exit0, matching final test sources/config",
+      "log": "eligibility-types-accepted.log"
+    },
+    {
+      "command": "npx eslint src/lib/shadowing src/hooks/useShadowGrading.ts src/components/shadowing/ShadowLessonView.tsx src/components/shadowing/ShadowFeedback.tsx src/lib/learning/audio-feedback.server.ts tests/shadowing-source-guard.test.ts tests/shadowing-reference-dsp.test.ts tests/shadowing-storage.test.ts tests/e2e/shadowing-reference.spec.ts tests/e2e/shadowing-auto-grade.spec.ts",
+      "result": "exit0",
+      "log": "eligibility-lint-final.log"
+    },
+    {
+      "command": "npx eslint tests/shadowing-reference-dsp.test.ts",
+      "result": "exit0 after final edge test expansion",
+      "log": "eligibility-test-lint.log"
+    },
+    {
+      "command": "npm run check:css",
+      "result": "exit0;19files1517rules5732declarations; no CSS changes",
+      "log": "eligibility-css.log"
+    },
+    {
+      "command": "node --check public/audio/shadow-aec/{source-check,capture-worker,dtln-processor}.js (three invocations)",
+      "result": "exit0"
+    },
+    {
+      "command": "git diff --check",
+      "result": "exit0"
+    },
+    {
+      "command": "npm run check:docs",
+      "result": "exit0;documentation/workflow zero errors and6workflow tests passed",
+      "log": "eligibility-docs.log"
+    }
+  ],
+  "ui": {
+    "skills": [
+      "ui-ux-pro-max",
+      "vercel-react-best-practices"
+    ],
+    "checks": "320/390/430/768/1280, four themes,zoom100/200%, manual review available then labelled score, speaker-only refusal, alternate solo capture, save/reload, no target badge for learner-confirmed reference score; existing shared owners reused",
+    "viewed": [
+      "eligibility-browser-final/shadowing-auto-grade-old-r-ae425-e-or-automatic-false-target-mobile/manual-review-available.png",
+      "eligibility-browser-final/shadowing-auto-grade-old-r-ae425-e-or-automatic-false-target-desktop/manual-reference-score.png"
+    ]
+  },
+  "data": "optional take.sourceCheck and feedback.sourceReview roundtrip in isolated checkpoint/backup/cloud metadata; only processed Blob persisted; raw/render16k PCM remains bounded Worker-local and cleared after analysis; no schema migration or original audio replacement",
+  "privateFile": "No user WAV copied/transcribed/exported/uploaded or included in tests; no audition. Prior read-only numerical inspection only. Legacy review request is performed by the learner in app with configured provider.",
+  "artifactsRoot": ".local/shadowing-recording-isolation/",
+  "limits": [
+    "No physical MacBook/room echo-separation or live Gemini accuracy claim",
+    "Source coherence/RMS is an engineering eligibility heuristic, not speech/identity proof or cryptographic attestation; forged metadata requests not prevented",
+    "Manual review explicitly acknowledges learner presence and yields reference score, not automatic target certification; measured likely echo cannot override",
+    "No new dependency, credential exposure, real DB edits, OS changes, publication or delegation"
+  ]
+}

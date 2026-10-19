@@ -8,3 +8,11 @@ test('late permission is released and cannot start audio after cancellation', as
 test('provider failure cancels mic; empty recording cannot become a take', async () => { const f = fixture(); f.ports.play = async () => { throw new Error('provider unavailable'); }; await assert.rejects(f.controller.run(true), /provider unavailable/); assert(f.calls.includes('cancel')); const g = fixture(); g.ports.capture = async () => ({stop: async () => new Blob([]), cancel: () => {}}); await assert.rejects(g.controller.run(true), /rỗng/); });
 
 test('already cancelled raw capture never requests microphone permission',async()=>{const {openRawCapture}=await import('../src/lib/shadowing/audio-controller');const c=new AbortController();c.abort();await assert.rejects(openRawCapture(c.signal),{name:'AbortError'});});
+
+test('continuous processor failure in the middle stops playback and cannot become a saved take',async()=>{
+ const f=fixture();let fail!:(error:Error)=>void,started!:()=>void;
+ const playing=new Promise<void>(r=>{started=r});
+ f.ports.capture=async()=>({stop:async()=>{throw new Error('must not save')},cancel:()=>f.calls.push('cancel'),failed:new Promise<never>((_,reject)=>{fail=reject})});
+ f.ports.play=async(signal,start)=>{start();started();await new Promise<void>((_,reject)=>signal.addEventListener('abort',()=>reject(new DOMException('stop','AbortError')),{once:true}))};
+ const run=f.controller.run(true);await playing;fail(new Error('processor failed'));await assert.rejects(run,/processor failed/);assert(f.calls.includes('cancel'));assert(f.calls.includes('stop-sample'));
+});

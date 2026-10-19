@@ -53,8 +53,16 @@
  .shadow-result-heading { display: flex; align-items: center; gap: 8px 12px; flex-wrap: wrap; }
  .shadow-score { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 8px; color: var(--muted); background: var(--panel); font-size: 15px; font-variant-numeric: tabular-nums; white-space: nowrap; }
  .shadow-score[data-tone=success] { color: var(--success); background: color-mix(in srgb, var(--success) 10%, var(--surface)); }
- .shadow-score[data-tone=review] { color: var(--foreground); background: color-mix(in srgb, var(--warning) 14%, var(--surface)); }
+ .shadow-score[data-tone=warning] { color: var(--warning); background: color-mix(in srgb, var(--warning) 10%, var(--surface)); }
+ .shadow-score[data-tone=danger] { color: var(--danger); background: color-mix(in srgb, var(--danger) 10%, var(--surface)); }
  .shadow-result-label { font-size: 13px; font-weight: 700; }
+ .shadow-score-help { min-height: 44px; padding: 8px 0; border: 0; background: transparent; color: var(--muted); font-size: 13px; text-decoration: underline; text-underline-offset: 3px; }
+ .shadow-score-guide dl { display: grid; gap: 16px; margin: 0 0 20px; }
+ .shadow-score-guide dt { font-size: 14px; font-weight: 800; }
+ .shadow-score-guide dt[data-tone=success] { color: var(--success); }
+ .shadow-score-guide dt[data-tone=warning] { color: var(--warning); }
+ .shadow-score-guide dt[data-tone=danger] { color: var(--danger); }
+ .shadow-score-guide dd { margin: 4px 0 0; font-size: 14px; line-height: 1.6; overflow-wrap: anywhere; }
  .shadow-corrections { display: grid; gap: 12px; margin: 0; padding-inline-start: 20px; }
  .shadow-corrections li > span { display: block; font-size: 13px; line-height: 1.6; color: var(--muted); }
  .shadow-practice-panel { display: grid; gap: 16px; min-width: 0; margin-top: 4px; padding: clamp(14px, 3vw, 20px); border: 1px solid var(--line); border-radius: 16px; background: var(--panel); }

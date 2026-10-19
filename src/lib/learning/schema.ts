@@ -1,3 +1,4 @@
+import {validStoredSpeechModel} from './speech-hint';
 import {assertFixedAssessment} from './assessment-fixed-schema';
 import {validSelectionBank} from './diagnostic-versions';
 import {validShadowPolicy,validShadowAnswer,validShadowCheckpoint,validShadowCue} from '@/lib/shadowing/validation';
@@ -50,6 +51,7 @@ export function assertStored<K extends SkillStore>(store:K,v:unknown): asserts v
  if(store==='skillRoadmapRevisions')requireValue(text(r.roadmapId)&&text(r.profileRevisionId)&&Array.isArray(r.days)&&r.days.length===56&&r.days.every(d=>object(d)&&text(d.id)&&finite(d.week,1,8)&&finite(d.number,1,56)&&strings(d.exerciseIds,4)&&d.exerciseIds.length===4),'Invalid 56-day revision');
  if(['skillAttempts','skillCheckpoints'].includes(store))requireValue(text(r.exerciseId)&&text(r.contentKey)&&Array.isArray(r.answers)&&r.answers.length<=20&&r.answers.every(a=>object(a)&&text(a.itemId)&&typeof a.text==='string'&&a.text.length<=20000&&['correct','incorrect','submitted','skipped'].includes(String(a.status))&&(a.score===null||finite(a.score,0,100))&&finite(a.activeMs)),'Invalid answer evidence');
  if(['skillAttempts','skillCheckpoints'].includes(store))for(const a of r.answers as Record<string,unknown>[])if(a.shadowing!==undefined)requireValue(validShadowAnswer(a.shadowing,String(a.itemId)),'Invalid shadowing evidence');
+ if(store==='skillCheckpoints'&&r.speechModels!==undefined)requireValue(object(r.speechModels)&&Object.keys(r.speechModels).length<=20&&Object.entries(r.speechModels).every(([id,m])=>text(id,300)&&validStoredSpeechModel(m)),'Invalid saved speaking model');
  if(store==='skillCheckpoints'&&r.shadowing!==undefined)requireValue(validShadowCheckpoint(r.shadowing),'Invalid shadowing checkpoint');
  if(store==='skillRoadmapRevisions'&&r.shadowingReview!==undefined)requireValue(object(r.shadowingReview)&&strings(r.shadowingReview.reviewedAttemptIds,5000)&&['echo','text','audio'].includes(String(r.shadowingReview.support))&&finite(r.shadowingReview.lengthScale,0.5,1.5),'Invalid shadowing adaptation');
  if(store==='skillAttempts')requireValue(['completed','incomplete'].includes(String(r.status))&&finite(r.activeMs)&&(r.score===null||finite(r.score,0,100))&&text(r.timezone),'Invalid attempt');

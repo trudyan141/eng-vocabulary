@@ -1,0 +1,152 @@
+{
+  "task": "shadowing-recording-isolation/sample-investigation",
+  "date": "2026-10-19",
+  "branch": "fix/shadowing-recording-isolation",
+  "head": "5f239de0c3125f026486190c29fb7fc4dc29d149",
+  "status": "diagnostic implemented and verified; physical distortion unresolved; awaiting same-hardware raw/processed comparison",
+  "runtime": {
+    "node": "24.14.1",
+    "npm": "11.11.0",
+    "chrome": "155.0.8059.84",
+    "build": "Next16.1.1 Turbopack production",
+    "buildId": "gcd9J9zI4y2fjCl_8Y3Ob",
+    "output": ".next-shadow-isolation",
+    "preview": "owned127.0.0.1:3141 stopped; pre-existing user3000 untouched",
+    "tsconfig": "temporary .next-shadow-isolation includes removed after build; remaining original configuration preserved"
+  },
+  "files": {
+    "docs/features/speaking.md": "2d608039573cf656ca3ecf183cfaecaf3df34c42114ccc421d16c4fa45e910a2",
+    "docs/work/shadowing-recording-isolation/progress.md": "42d90b5a06e2027a64c232be4f084396c15f9fc599b3a28b6150c9107a330c56",
+    "docs/work/shadowing-recording-isolation/sample-investigation.md": "91b6b437150a042624cab6ac9113fff1d9f317acea066796d72cafa679730a81",
+    "next.config.ts": "53f563c6952387419e586b758d7c36a26af9683d8f6df6886a21707845998bbd",
+    "package-lock.json": "19249b6dcd573140a9c7318fa2b5543864e918e02c71c381cc1c0e324dd33c76",
+    "package.json": "68a9718949174add8bcdceac67ae9f56d580619a387cf43357ae29efa4cdb517",
+    "playwright.config.ts": "7000274b5ed449a7f83c8c3a00a72ca6d2df376df101d4b05451b2a507c3998f",
+    "public/audio/shadow-aec/LICENSE.txt": "efb08e8cdc2c748681bad576b9d4084cbf44475fa19f2258a3fcc3702e6f130b",
+    "public/audio/shadow-aec/README.md": "f4979189b304b36a70b157e142c632a3b55b22fce27654d64b15d7143ca3d7ef",
+    "public/audio/shadow-aec/capture-worker.js": "aa56d433eb4823eeff2eee80d28aa9714026512e4854cfa21295bc1b03c6a86e",
+    "public/audio/shadow-aec/capture-worklet.js": "9a497963ae81ea1a509285b23e49213c5f86faac125c12c0a1e425082ed6c116",
+    "public/audio/shadow-aec/webrtcaec3-0.3.0.js": "2e90b0ab542eaff7f235f148fd5ae5df4608580ccba918dc01afe27d2880c4eb",
+    "src/components/shadowing/ShadowLessonView.tsx": "f444f3cc62403218bd59e60cc050080bece842d7a2bca81577fe6c7beb7deb3c",
+    "src/components/shadowing/ShadowMicComparison.tsx": "167ad61e63ea30c885480acaa988473b0f3902d0fd02a7cbdfcfc04eceb64426",
+    "src/components/speaking/capture-review.css": "a81a91c075a11f994d89126eacdfe0597d459de737a8f8bcf0f931b8ed95a722",
+    "src/components/ui/Popup.tsx": "705b72781a5d2c0c47fc16145f29f167204333361431763c78113dc10fad72dd",
+    "src/components/ui/popup.css": "2623bb8c8e85e957c2e9590e0f45c108634907437051163a909ccd0cf0e3ec53",
+    "src/hooks/useShadowGrading.ts": "5bf74c082650604687037001a3f104dc07e96a8077ae4e519f9d40ecde30ed09",
+    "src/lib/capture-quality.ts": "cfbf5b5dc815fe7516b12223a60f8a0a6fca96f591cc99554cac13f9ef6e97d2",
+    "src/lib/microphone-recording.ts": "0334d9d728b30f07e855fa1c3c2159bdadbb52cc659730b9f07d747fbd43abae",
+    "src/lib/microphone-startup.ts": "b3ee025e9d3069f5f4af44c6658a42f44282b611369f988a12ea285f072acc8a",
+    "src/lib/shadowing/assess.server.ts": "8cf46daa52061a04180319d0f37b6db5fe23fe859c6f21110898582359a20079",
+    "src/lib/shadowing/audio-assessment.ts": "0cbdbd0e862b743748f649cd0ae1dff909f240d031776e1daebbf4398062d93d",
+    "src/lib/shadowing/audio-controller.ts": "1d431ecbb0d1cb3dcfb2f94318340a0daf00d30dca6f882513a67ec94cbe9693",
+    "src/lib/shadowing/reference-capture.ts": "8ce11173cc69a98cb1a4dc714df834e5b6b7b1de5a3f872e4e4b92eba66fea5d",
+    "src/services/tts/index.ts": "8291312c9e555dcf44e6bb065a917d857b74b6bf1f7f1ec3845f180e0aada190",
+    "tests/audio-lifecycle.test.ts": "8879eed4e9ac16a2d8cd1cb9f5b33a78440d1b8abc0a9ef724e5d808a039778c",
+    "tests/e2e/shadowing-auto-grade.spec.ts": "ae96277baeaa02b5d2fd631974c58de1b2ac430f1ac376bdbc88f9b6f3bf1df2",
+    "tests/e2e/shadowing-capture-mode.spec.ts": "eb1f4556feb4078b6f80776cc6329c53e1a122c36cd72a5f0a4ca4a258e08012",
+    "tests/e2e/shadowing-fixture.ts": "3e3668849fa1ca8a8a6b03b8bc897fa5282aa447b1f7bd3c0135e53e28a8228c",
+    "tests/e2e/shadowing-reference.spec.ts": "2d613e44bb3a8488f33211279127eca3049c665f8fac39593ccd6f488cb16721",
+    "tests/e2e/shadowing.spec.ts": "cb72f8f344e3cd2e1f91fdc802365eeb48b59009a35c702447b362f817968743",
+    "tests/microphone-startup.test.ts": "d60b8a6b0457016bc7c45ed0dcee3d943c0e5448aeda1ec0fcaebcf2c005ade7",
+    "tests/shadowing-audio.test.ts": "5f47e17ba769b748d3a6122bf8fd5f566591bc5b873b875e1bbaadc815127452",
+    "tests/shadowing-reference-dsp.test.ts": "ab37a073ff68fe8e8492e56bf4f24bcdb120d15f39efae82f513cbab145ccadb",
+    "tests/shadowing-reference-worklet.test.ts": "9d8c443e319a3c81ff8da9e1ea74c9f6beb08ac405f6d7608390b6d9b445cbfa",
+    "tsconfig.json": "14cd5cd2eb5c7fc713f3ea5f1e06c72bad1a8307546ba655ef42b113d2a0c501"
+  },
+  "user_recording": {
+    "inspection": "read-only local numerical analysis; no direct audio audition available; no copy/content/transcript/waveform/upload retained",
+    "channels": 1,
+    "sampleRate": 16000,
+    "pcmBits": 16,
+    "samples": 77280,
+    "durationSeconds": 4.83,
+    "rmsDbfs": -20.1481,
+    "peak": 0.9503784,
+    "samplesAtAbsoluteLevelAtLeast0_99": 0,
+    "interpretation": "No saturation in final PCM or obvious10ms frame gap. This does not exclude upstream clipping, hardware/OS processing, echo or app DSP distortion. Processed-only recording cannot localize cause."
+  },
+  "synthetic_probe": {
+    "source": ".local/shadowing-recording-isolation/aec-short-speech-probe.cjs",
+    "sourceHash": "26dda9da043fe0573dd5a4eb8faa3fc1d15a4560442493c2835f3ad39d5962b6",
+    "fixture": "existing macOS synthetic Samantha/Daniel same sentence, near starts100ms after far, simulated80/96ms room echo,6seconds; no learner recording used",
+    "nearOnlyEarly": {
+      "correlation": 0.974,
+      "gain": 0.9306
+    },
+    "doubleTalkEarly": {
+      "correlation": 0.8272,
+      "gain": 0.6235,
+      "signalErrorImprovementDb": -0.9519
+    },
+    "limits": "Shows synthetic near-speech damage; not a physical root-cause proof or perceptual quality score"
+  },
+  "verification": [
+    {
+      "command": "node --import tsx --test --test-name-pattern=\"opt-in comparison\" tests/shadowing-reference-dsp.test.ts",
+      "result": "RED before comparison implementation; missing raw/reference assertion failed",
+      "log": "comparison-red.log"
+    },
+    {
+      "command": "node --import tsx --test tests/shadowing-reference-dsp.test.ts tests/shadowing-reference-worklet.test.ts tests/shadowing-audio.test.ts",
+      "result": "15passed,0failed; real pinned WASM, exact aligned raw/reference opt-in, no raw retention in normal take, warm-up exclusion,30sec bound, routing/cleanup",
+      "log": "comparison-unit.log"
+    },
+    {
+      "command": "NEXT_DIST_DIR=.next-shadow-isolation npm run build",
+      "result": "exit0",
+      "log": "comparison-build-handoff.log"
+    },
+    {
+      "command": "E2E_BASE_URL=http://127.0.0.1:3141 E2E_OUTPUT_DIR=.local/shadowing-recording-isolation/comparison-handoff npx playwright test tests/e2e/shadowing-reference.spec.ts tests/e2e/shadowing-auto-grade.spec.ts --grep 'opt-in comparison|diagnostic|continuous local|cancelling in the middle|worker failure during|imported media uses|hidden tab during|saved takes are graded automatically once'",
+      "result": "18passed,0failed; final source/build;6diagnostic cases+10reference lifecycle+2ordinary automatic-grading cases; mobile/desktop Chrome",
+      "log": "comparison-handoff.log"
+    },
+    {
+      "command": "npm run typecheck",
+      "result": "exit0 after restoring temporary generated-type includes",
+      "log": "comparison-typecheck-handoff.log"
+    },
+    {
+      "command": "npx eslint src/components/shadowing/ShadowMicComparison.tsx src/components/shadowing/ShadowLessonView.tsx src/lib/shadowing/reference-capture.ts tests/shadowing-reference-dsp.test.ts tests/e2e/shadowing-reference.spec.ts",
+      "result": "exit0",
+      "log": "comparison-lint-handoff.log"
+    },
+    {
+      "command": "npm run check:css",
+      "result": "exit0; no CSS changes, existing owners reused",
+      "log": "comparison-css.log"
+    },
+    {
+      "command": "npm run check:docs",
+      "result": "exit0; link/workflow checks and6workflow tests pass",
+      "log": "comparison-docs.log"
+    }
+  ],
+  "ui": {
+    "checked": "320/390/430/768/1280, sunshine/sakura/mint/dark;200%zoom scroll and primary-button hit test; exclusive audio playback; Escape cleanup and URL revocation",
+    "viewed": [
+      "comparison-handoff/shadowing-reference-opt-in-15ddf--and-revokes-audio-on-close-mobile/mic-comparison-mobile.png",
+      "comparison-handoff/shadowing-reference-opt-in-15ddf--and-revokes-audio-on-close-desktop/mic-comparison-dark-zoom.png"
+    ]
+  },
+  "artifactsRoot": ".local/shadowing-recording-isolation/",
+  "artifacts": [
+    "comparison-red.log",
+    "comparison-unit.log",
+    "comparison-build-handoff.log",
+    "comparison-handoff.log",
+    "comparison-typecheck-handoff.log",
+    "comparison-lint-handoff.log",
+    "comparison-css.log",
+    "comparison-docs.log",
+    "aec-short-speech-probe.cjs",
+    "aec-short-speech-metrics.jsonl"
+  ],
+  "limits": [
+    "No physical MacBook speaker/microphone acceptance or live grading accuracy claimed",
+    "No fourth speculative AEC/filter configuration added",
+    "Actual-device aligned input/reference/output comparison remains required",
+    "No real learner content in checked-in evidence or test fixtures",
+    "Local only; no publication, schema/data reset or user database modification"
+  ]
+}

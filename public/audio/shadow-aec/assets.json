@@ -1,0 +1,23 @@
+{
+  "sourcePackage": "@sapphi-red/dtln-web@0.1.4",
+  "sourcePackageShasum": "bfc751d9590d4a3dc3f2a88630de09a8dc71f284",
+  "fft": "fft.js@4.0.4; CommonJS export guarded for importScripts",
+  "files": {
+    "tflite_web_api_cc_simd.js": "8d3a90de8a04ecd62739b560467884c128ae698a337991a908ffea838d47996c",
+    "tflite_web_api_cc_simd.wasm": "79e783b365d3b968a8f55a66e8e0ffde848064c03bcb89ce8d11b1afa2ab45c2",
+    "dtln_aec_128_quant_f16_1.tflite": "b37b89b7997cacf982c8779f8c833b566130ffca982181420c0a6c5f33e51996",
+    "dtln_aec_128_quant_f16_2.tflite": "41fe4c1a1e1a1f7e3dbcfe3bce5e821d127994b7ed19b90c8286a2da534a9816",
+    "fft-4.0.4.js": "9dd9c4e197a5efc3324a7d7c6d479c8b9a7f28532f323bf978c72adeb35339f3"
+  },
+  "sourceRepositoryTree": "cd1257bc45b3439cf1c28196f276e6a18a8d1e2f",
+  "modelGithubProvenance": {
+    "dtln_aec_128_quant_f16_1.tflite": {
+      "githubBlob": "dcac6abc9afe120cdf19c2ef2112470e0cf5ab54",
+      "matchesNpmAndServedAsset": true
+    },
+    "dtln_aec_128_quant_f16_2.tflite": {
+      "githubBlob": "83163cc29375dbfa623432a5c07c52fa900e535a",
+      "matchesNpmAndServedAsset": true
+    }
+  }
+}

@@ -1,0 +1,111 @@
+{
+  "task": "shadowing-recording-isolation/second-sample",
+  "date": "2026-10-19",
+  "branch": "fix/shadowing-recording-isolation",
+  "head": "5f239de0c3125f026486190c29fb7fc4dc29d149",
+  "status": "unresolved; user has not run paired diagnostic; no application changes",
+  "inspection": {
+    "mode": "read-only numeric; no direct audition or external upload",
+    "seconds": 4.83,
+    "sampleRate": 16000,
+    "channels": 1,
+    "pcmBits": 16,
+    "samples": 77280,
+    "rmsDbfs": -21.07848414,
+    "peak": 1,
+    "samplesAtAbsoluteLevelAtLeast0_99": 1,
+    "clippedRatio": 1.2939958592132505e-05,
+    "clippedSampleTimeSeconds": 1.929375,
+    "limits": "Cannot localize cause from processed-only recording; single saturation sample does not establish sustained crackle cause"
+  },
+  "candidate": {
+    "runtime": "Chrome155.0.8059.84,Node24.14.1,Playwright isolated fake microphone, no physical input",
+    "constraints": {
+      "echoCancellation": {
+        "exact": "all"
+      },
+      "noiseSuppression": false,
+      "autoGainControl": false
+    },
+    "result": "not accepted; synthetic echo control works but near preservation insufficient; no production switch",
+    "artifacts": {
+      ".local/shadowing-recording-isolation/native-aec-capability.cjs": "3a7223f179f5acf61dba2b23046759f1a520a905ad0c80afc7cee9fa5b86058b",
+      ".local/shadowing-recording-isolation/native-aec-capability.json": "fc81df3dadd06631b8fd4feb9b93d4410c1154369d7b5e72609804308d2ad27c",
+      ".local/shadowing-recording-isolation/native-aec-corrected-probe.cjs": "3769d78b4c819c0f4093826ff12efcf04501fb948f0dd6a8239100c30768df87",
+      ".local/shadowing-recording-isolation/native-aec-corrected-metrics.json": "e61c65e1b49eabdc12d42a952aafe28b729e9c510fb549e7ad0b700e57c44d80",
+      ".local/shadowing-recording-isolation/aec-reference-synthetic.wav": "1614fee7e1be8233b9b69545c4fe97019bc95f876a49b9b3e5c014026d7b5185",
+      ".local/shadowing-recording-isolation/aec-learner-synthetic.wav": "ee494f7e23631e4fed30bc2b1d8f99ce149cdf059ffd8bdc8a2368b86ae57bf0"
+    },
+    "commands": [
+      "node .local/shadowing-recording-isolation/native-aec-capability.cjs",
+      "node .local/shadowing-recording-isolation/native-aec-corrected-probe.cjs"
+    ],
+    "metrics": {
+      "fixture": "isolated Chrome155 actual native AEC with fake synthetic file microphone and rendered model; render unmuted, not physical microphone",
+      "results": [
+        {
+          "requested": "all",
+          "kind": "double-talk",
+          "actual": "all",
+          "ns": false,
+          "agc": false,
+          "samples": 360064,
+          "rmsDbfs": -25.118854340543177,
+          "nearEarly": {
+            "correlation": 0.3638512045668074,
+            "lagMs": 242,
+            "gain": 0.1802845044818383
+          },
+          "nearLate": {
+            "correlation": 0.5582231323292421,
+            "lagMs": 242,
+            "gain": 0.428541509280564
+          }
+        },
+        {
+          "requested": false,
+          "kind": "echo-only",
+          "actual": false,
+          "ns": false,
+          "agc": false,
+          "samples": 360064,
+          "rmsDbfs": -27.74031893443448,
+          "nearEarly": null,
+          "nearLate": null
+        },
+        {
+          "requested": "all",
+          "kind": "echo-only",
+          "actual": "all",
+          "ns": false,
+          "agc": false,
+          "samples": 360064,
+          "rmsDbfs": -82.8416750834529,
+          "nearEarly": null,
+          "nearLate": null
+        }
+      ]
+    },
+    "excluded": "preliminary muted/unmuted probe variants used a fractional typed-array index; their metrics are not acceptance evidence",
+    "sources": [
+      "https://w3c.github.io/mediacapture-main/#dom-mediatrackconstraintset-echocancellation",
+      "https://chromium.googlesource.com/chromium/src/third_party/+/refs/heads/main/blink/renderer/modules/mediastream/user_media_client_test.cc"
+    ]
+  },
+  "reusedEvidence": {
+    "file": "sample-evidence.json",
+    "executableInputHashesMatch": true,
+    "buildId": "gcd9J9zI4y2fjCl_8Y3Ob",
+    "limits": "No rerun of unchanged app tests/build; no physical acceptance or live grading claim"
+  },
+  "docs": {
+    "files": {
+      "docs/work/shadowing-recording-isolation/progress.md": "7bbd32e2b8d96c30871f29f5670f3ba8cb0508336715fb08043a40d6725f97c5",
+      "docs/work/shadowing-recording-isolation/second-sample.md": "9a7d25708d80dff2b6d7b3125bd0f395c534da7ad1da008203df2062078f962c"
+    },
+    "command": "npm run check:docs",
+    "result": "exit0; documentation/workflow checks and6workflow tests pass",
+    "log": ".local/shadowing-recording-isolation/second-sample-docs.log"
+  },
+  "cleanup": "All isolated Chrome probes closed; no app server started; user3000 untouched"
+}

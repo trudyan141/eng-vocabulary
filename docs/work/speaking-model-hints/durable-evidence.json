@@ -1,0 +1,127 @@
+{
+  "task": "speaking-model-hints:dedicated-english-and-durable-cache",
+  "date": "2026-10-20",
+  "head": "5f239de0c3125f026486190c29fb7fc4dc29d149",
+  "branch": "fix/shadowing-recording-isolation",
+  "runtime": {
+    "node": "24.14.1",
+    "npm": "11.11.0",
+    "chrome": "155.0.8059.84",
+    "next": "16.1.1",
+    "build": "Vxn2LTi4cKouyG5ntOlM8",
+    "mode": "production Turbopack",
+    "origin": "http://127.0.0.1:3141"
+  },
+  "inputs": {
+    "src/components/skills/SpeechHint.tsx": "bcaed213e3af0f1e63d556be75db1b18e426b89f9de2c42d644a58046c9e7e26",
+    "src/components/skills/ExerciseRunner.tsx": "6aed76934b746d0708863e07879f601fb54f953956b9b94bde2f183528b76d5f",
+    "src/lib/learning/speech-hint.ts": "e7263c451d97abd531308969b1a08451d3020c06937d7437b551f3e5132ba60a",
+    "src/lib/learning/types.ts": "9203de6bf09d5e146c827bf91278f44884f06952fd9aece568de85875a53ecee",
+    "src/lib/learning/schema.ts": "2b3b74cb6f81db32489a0f65ebeedf40066842a15b3f0e31a78ef99d24741073",
+    "src/lib/learning/curated.ts": "fb26d1107c57d25b3d3127adf86e30c3b407dfd359d84de4f4980f3b725320d0",
+    "src/lib/learning/repository.ts": "78f6d4ee8d89e156042c229a4a0f6deb257d41f86285e839abac044fa8271e54",
+    "src/lib/learning/backup.ts": "011064555073ad478af7b32e14780a4a54adeddf66f35450e5b78a0703a09498",
+    "src/lib/learning/grade.ts": "813d5cc6f034e532f9099dbb3c81703ad653b822effc63b0615eb9d2fe9a7378",
+    "src/lib/learning/client.ts": "cdd0e1d7455a4e651b12c42915070d6aff3c69b4d3cebcc1c66bed4658f1e1a2",
+    "src/lib/learning/provider.server.ts": "9d788a8dec24abf46b9dc9cade1e78dfb4c7199e746334c6c778f8dc5d5b41c8",
+    "src/app/api/skills/hint/route.ts": "c723d85b97e0c61b447b3dd79c5cc181cb884eac11f3e251f62502ca2fdf642b",
+    "src/components/skills/AudioPlayer.tsx": "39e1074f35fce5b07cefdc31cae1ebf0237390e6de62947629bfe1b5d3118c51",
+    "src/components/ui/Popup.tsx": "705b72781a5d2c0c47fc16145f29f167204333361431763c78113dc10fad72dd",
+    "src/components/ui/popup.css": "2623bb8c8e85e957c2e9590e0f45c108634907437051163a909ccd0cf0e3ec53",
+    "src/components/ui/LessonAudioPlayer.tsx": "b0f8b770bfc15c158967eb651386bd77705ec06f903804235a32a8291d374e15",
+    "src/hooks/useTTS.ts": "3de54db50f1e9fd0e71133bff9d7950cd14d29298c0ff96e46564debf48d4726",
+    "src/lib/cloud/scope.ts": "e4e5e8c76ecbdb8212a12fbd6b5bd7b7ba232d4221d4da9e2033a8fbcf6f6ca2",
+    "src/lib/cloud/storage.ts": "51ffba04efc692bd0fb9afbe636f3c2b3d0c741d5f022d15bb817136608e1864",
+    "src/services/storage.ts": "c1859833491b772be9d15c48f4f9c6774820c77147d740bb92329a384dd3ab6f",
+    "tests/speech-hint.test.ts": "2814dcca24817168245745a018aef72b7e5341a3f2419f9fc67deebf96ed5958",
+    "tests/speech-hint-storage.test.ts": "bdd70797f228781b16740d3227f44572b7f5b1453aa921114279245e29c0da1b",
+    "tests/e2e/speaking-model-hints.spec.ts": "95415bdfdd070dbb14552f024425ad67b47f2e17d8b4f35b6d35b54d5b0635a2",
+    "tests/e2e/skills-dictation-parity.spec.ts": "a12419065c7bc92d67b4ef0fe226ba47fd11beb0215d108e8e8bc21e3b0744cc",
+    "playwright.config.ts": "7000274b5ed449a7f83c8c3a00a72ca6d2df376df101d4b05451b2a507c3998f",
+    "next.config.ts": "53f563c6952387419e586b758d7c36a26af9683d8f6df6886a21707845998bbd",
+    "package.json": "47f052b63d083084df9db443c7f5440e4a75dc802946a89d05ab487ec6dea504",
+    "package-lock.json": "31a0e48f79899979612ee55a069caa38e2ec06965d02ca0921c85ebb67f3bb8e",
+    "tsconfig.json": "14cd5cd2eb5c7fc713f3ea5f1e06c72bad1a8307546ba655ef42b113d2a0c501"
+  },
+  "cause": [
+    "Old helper treated any16+word script containing targets as an answer; Vietnamese task instructions passed and were spoken.",
+    "Old fallback played untrusted scripts and successful generated hints lived only in component memory.",
+    "Storage retry initially hid error before commit; final mobile test exposed reload triggering another model request."
+  ],
+  "changes": [
+    "Never reuse/play generic productive-task script. English paragraph rejects Vietnamese, instructional scaffolding, insufficient English/function/sentence evidence, missing targets and forbidden terms. API uses frozen Speaking level with accessible grammar and small expression stretch.",
+    "Show full English paragraph above selected-voice player. Explicit new curated-speech-3 bank is separately trusted/validated. Other old tasks require a dedicated model generated only on Hint.",
+    "Optional checkpoint.speechModels[itemId] stores version2 English sample, SHA256 task signature, level/model/source/time. Signature binds type,level,itemID,prompt,target/forbidden words. Existing scoped CAS checkpoint queue and original content/evidence preserved.",
+    "Generated model is normally shown after durable save. On save failure show valid sample with unsaved error and retain candidate for save-only retry. Retry error disappears only after successful commit. Reopen/reload/restart/backups reuse saved model.",
+    "No DB version bump/migration, reset, learner draft/audio uploads, credentials in logs or new dependency."
+  ],
+  "regression": {
+    "redUnit": "instructions-red.log: Vietnamese task containing every target was wrongly accepted",
+    "redBrowser": "durable-red.log: old build reused Vietnamese task instead of requesting a model",
+    "intermediate": "durable-browser.log:19passed,1mobile failure showed retry confirmation raced the durable write",
+    "green": "durable-final-browser.log:20passed,0failed after save confirmation fix"
+  },
+  "verification": [
+    {
+      "command": "node --import tsx --test tests/speech-hint.test.ts tests/speech-hint-storage.test.ts tests/learning-schema.test.ts tests/learning-backup.test.ts tests/learning-storage.test.ts tests/learning-provider.test.ts",
+      "result": "33passed,0failed; API, English/task guards, persisted reopen/restart, fingerprint changes, schema/upgrade/CAS and backup/import roundtrip",
+      "log": "durable-unit.log"
+    },
+    {
+      "command": "NEXT_DIST_DIR=.next-shadow-isolation npm run build",
+      "result": "exit0 final application sources",
+      "log": "durable-build.log"
+    },
+    {
+      "command": "E2E_BASE_URL=http://127.0.0.1:3141 E2E_OUTPUT_DIR=.local/speaking-model-hints/durable-final-browser npx playwright test tests/e2e/speaking-model-hints.spec.ts tests/e2e/skills-dictation-parity.spec.ts",
+      "result": "20passed,0failed final sources; mobile/desktop; vocabulary, authored sprint/forbidden, invalid Vietnamese response, cache reload/no-key reuse, quota save-only retry, own draft unaffected/assisted, audio cleanup, shared dictation hints/keyboard",
+      "log": "durable-final-browser.log"
+    },
+    {
+      "command": "npm run typecheck",
+      "result": "exit0 final sources and original tsconfig",
+      "log": "durable-types.log"
+    },
+    {
+      "command": "npx eslint src/components/skills/SpeechHint.tsx src/components/skills/ExerciseRunner.tsx src/lib/learning/speech-hint.ts src/lib/learning/types.ts src/lib/learning/schema.ts src/lib/learning/curated.ts src/app/api/skills/hint/route.ts tests/speech-hint.test.ts tests/speech-hint-storage.test.ts tests/e2e/speaking-model-hints.spec.ts",
+      "result": "exit0, no warnings on main run; final SpeechHint-only retry fix lint also exit0",
+      "logs": [
+        "durable-lint.log",
+        "durable-lint-fix.log"
+      ]
+    },
+    {
+      "command": "npm run check:css",
+      "result": "exit0; no CSS changes, existing Popup/player owner",
+      "log": "durable-css.log"
+    },
+    {
+      "command": "npm run check:docs",
+      "result": "exit0; docs/workflow plus6tests passed",
+      "log": "durable-docs.log"
+    },
+    {
+      "command": "git diff --check",
+      "result": "exit0"
+    }
+  ],
+  "ui": {
+    "skills": [
+      "ui-ux-pro-max",
+      "vercel-react-best-practices"
+    ],
+    "coverage": "320/390/430/768/1280, four themes,100/200% zoom,popup bounds/scroll, keyboard/focus, complete visible English paragraph and selected-voice player; loading/ready/invalid/error/cancel/retry/reopen/reload",
+    "viewed": [
+      "durable-final-browser/speaking-model-hints-ready-378da--all-themes-and-zoom-levels-mobile/model-hint-light.png",
+      "durable-final-browser/speaking-model-hints-ready-378da--all-themes-and-zoom-levels-desktop/model-hint-night.png"
+    ]
+  },
+  "artifactsRoot": ".local/speaking-model-hints/",
+  "limits": [
+    "Provider responses mocked; no real learner key/DB used or live Gemini quality claim.",
+    "English/instruction/token heuristics cannot certify nuanced semantic naturalness or CEFR calibration.",
+    "Legacy tasks without a saved/authored model and without a configured key show Settings guidance; never read the task as an answer.",
+    "No claim of cross-tab request coalescing; existing checkpoint CAS prevents stale saves.",
+    "Owned3141 stopped, original3000 untouched, temporary build includes removed."
+  ]
+}

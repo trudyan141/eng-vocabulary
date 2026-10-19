@@ -1,0 +1,110 @@
+{
+  "task": "shadowing-recording-isolation:score-colors",
+  "date": "2026-10-20",
+  "head": "5f239de0c3125f026486190c29fb7fc4dc29d149",
+  "branch": "fix/shadowing-recording-isolation",
+  "runtime": {
+    "node": "24.14.1",
+    "npm": "11.11.0",
+    "chrome": "155.0.8059.84",
+    "next": "16.1.1",
+    "mode": "production Turbopack",
+    "build": "hizfCKTcY0g6Gi8Awd5ev",
+    "origin": "http://127.0.0.1:3141"
+  },
+  "inputs": {
+    "src/components/shadowing/ShadowFeedback.tsx": "159fb22363e1e3894e77b5d00254b1ff8c5588bcb9896758e35057848e35f567",
+    "src/components/shadowing/shadowing.css": "47e21f8f697af272bddf4f7993f296245e5d2d86187b82d9b5e100944f4deee2",
+    "src/components/shadowing/ShadowLessonView.tsx": "b0ad818d8096bfa2e90061076e026c58a6d2cb48b945148d014794a7a96b5cb6",
+    "src/components/ui/Popup.tsx": "705b72781a5d2c0c47fc16145f29f167204333361431763c78113dc10fad72dd",
+    "src/components/ui/popup.css": "2623bb8c8e85e957c2e9590e0f45c108634907437051163a909ccd0cf0e3ec53",
+    "src/hooks/useDialogFocus.ts": "d0350f5f204f9c766845f2788fff79d2b09091364a4773154545bceac845cc1d",
+    "src/app/globals.css": "34c6192372ead62491e2fbcd3a1502aa0f388c01bdbe8a66cba4da9b7dffcbc0",
+    "src/lib/shadowing/capture-policy.ts": "bcaf5bb908b503beebfa685fc2846009fd0b721b822b059d3812d1ea33a7bd3b",
+    "src/lib/shadowing/assess.server.ts": "b40799d128be85df6198087499e3dd964821106667c8176b4ed4995ab63e493b",
+    "src/lib/shadowing/types.ts": "3dc7f4135fced1b51eab2b6261badd8815bd8a32d9f86829c48cc653f765e882",
+    "src/lib/shadowing/validation.ts": "935fceec0ebd7b0b6f34efec698b1b617504f1cb799f1dc74775e35b29008731",
+    "src/hooks/useShadowGrading.ts": "a3e39c7aff33837cba6acd7258567d923c3ad256f884f2191ea7ee533097fe5c",
+    "tests/e2e/shadowing-auto-grade.spec.ts": "01d13caa59fb89bfaf08bf3bba4b18e71d3d4ea5fbb7c7256b462dc81f51c1da",
+    "tests/e2e/shadowing-fixture.ts": "3e3668849fa1ca8a8a6b03b8bc897fa5282aa447b1f7bd3c0135e53e28a8228c",
+    "playwright.config.ts": "7000274b5ed449a7f83c8c3a00a72ca6d2df376df101d4b05451b2a507c3998f",
+    "next.config.ts": "53f563c6952387419e586b758d7c36a26af9683d8f6df6886a21707845998bbd",
+    "package.json": "47f052b63d083084df9db443c7f5440e4a75dc802946a89d05ab487ec6dea504",
+    "package-lock.json": "31a0e48f79899979612ee55a069caa38e2ec06965d02ca0921c85ebb67f3bb8e",
+    "tsconfig.json": "14cd5cd2eb5c7fc713f3ea5f1e06c72bad1a8307546ba655ef42b113d2a0c501"
+  },
+  "cause": "Manual learner-confirmed feedback forced neutral color regardless of numeric score; remaining below80 scores shared a non-orange ink and no red band. Score target was already80.",
+  "change": "Numeric score owns color:0-49danger,50-79warning,80-100success,nullneutral. Reference confidence stays separately labelled; green reference says Lam tot / Diem tham khao. Shared Popup explains ranges, actual criteria, content guard and AI estimate. No change to grade values, source eligibility or storage.",
+  "regression": {
+    "red": {
+      "command": "E2E_BASE_URL=http://127.0.0.1:3141 E2E_OUTPUT_DIR=.local/shadowing-recording-isolation/score-red npx playwright test tests/e2e/shadowing-auto-grade.spec.ts --grep 'old recording can be manually' --project=desktop",
+      "build": "iaSYcYbCD_TvueqfUT68K",
+      "result": "1failed: expected success for82 manual reference, received neutral",
+      "log": "score-red.log"
+    },
+    "green": "Same82 reference passes on corrected production build; scores persist without another grading call."
+  },
+  "verification": [
+    {
+      "command": "NEXT_DIST_DIR=.next-shadow-isolation npm run build",
+      "result": "exit0",
+      "log": "score-build.log"
+    },
+    {
+      "command": "E2E_BASE_URL=http://127.0.0.1:3141 E2E_OUTPUT_DIR=.local/shadowing-recording-isolation/score-browser npx playwright test tests/e2e/shadowing-auto-grade.spec.ts --grep 'old recording can be manually|score bands explain|saved takes are graded automatically once|failed, invalid and insufficient|grouped result panels'",
+      "result": "10passed,0failed; mobile/desktop isolated synthetic audio/storage/API mocks",
+      "log": "score-browser.log",
+      "testInput": "Before final manual-test-only popup assertions; all other cases unchanged"
+    },
+    {
+      "command": "E2E_BASE_URL=http://127.0.0.1:3141 E2E_OUTPUT_DIR=.local/shadowing-recording-isolation/score-reference-browser npx playwright test tests/e2e/shadowing-auto-grade.spec.ts --grep 'old recording can be manually'",
+      "result": "2passed,0failed final manual case including reference explanation popup",
+      "log": "score-reference-browser.log"
+    },
+    {
+      "command": "npm run typecheck",
+      "result": "exit0 final test inputs",
+      "log": "score-types.log"
+    },
+    {
+      "command": "npx eslint src/components/shadowing/ShadowFeedback.tsx tests/e2e/shadowing-auto-grade.spec.ts",
+      "result": "exit0 final inputs",
+      "log": "score-lint.log"
+    },
+    {
+      "command": "npm run check:css",
+      "result": "exit0;19files1525rules5754declarations",
+      "log": "score-css.log"
+    },
+    {
+      "command": "npm run check:docs",
+      "result": "exit0; docs/workflow zero errors,6tests passed",
+      "log": "score-docs.log"
+    },
+    {
+      "command": "git diff --check",
+      "result": "exit0"
+    }
+  ],
+  "ui": {
+    "skills": [
+      "ui-ux-pro-max",
+      "vercel-react-best-practices"
+    ],
+    "states": "0/49/50/79/80/82/100 and null, manual82, pending/error/retry, saved reload/summary/history; four themes,320/390/430/768/1280 widths,100/200% zoom; badge contrast >=4.5, popup viewport bounds/scroll,44px close, Enter/Escape/focus return; no extra provider calls",
+    "viewed": [
+      "score-browser/shadowing-auto-grade-score-90229-ference-confidence-separate-mobile/score-guide.png",
+      "score-browser/shadowing-auto-grade-score-90229-ference-confidence-separate-desktop/band-80-sunshine.png",
+      "score-browser/shadowing-auto-grade-score-90229-ference-confidence-separate-mobile/band-50-sunshine.png",
+      "score-browser/shadowing-auto-grade-score-90229-ference-confidence-separate-mobile/band-49-night.png",
+      "score-browser/shadowing-auto-grade-old-r-ae425-e-or-automatic-false-target-desktop/manual-reference-score.png",
+      "score-reference-browser/shadowing-auto-grade-old-r-ae425-e-or-automatic-false-target-mobile/manual-reference-guide.png"
+    ]
+  },
+  "artifactsRoot": ".local/shadowing-recording-isolation/",
+  "limits": [
+    "No new physical audio or live Gemini assessment; provider mocked for UI tests.",
+    "Previous source eligibility/DSP work preserved; no new claim of speaker identity or calibrated pronunciation.",
+    "User3000 untouched; owned3141 stopped after verification; no publication/data edits or migration."
+  ]
+}

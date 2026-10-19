@@ -1,0 +1,125 @@
+{
+  "task": "shadowing-recording-isolation",
+  "date": "2026-10-19",
+  "head": "5f239de0c3125f026486190c29fb7fc4dc29d149",
+  "branch": "fix/shadowing-recording-isolation",
+  "runtime": {
+    "node": "24.14.1",
+    "npm": "11.11.0",
+    "browser": "Google Chrome 155.0.8059.84",
+    "platform": "macOS",
+    "buildMode": "Next.js 16.1.1 Turbopack production",
+    "buildId": "DGXOxz7LJ26fQq6CUiDxh",
+    "output": ".next-shadow-isolation",
+    "url": "http://127.0.0.1:3141"
+  },
+  "inputs": {
+    "docs/features/speaking.md": "a1ab96a27cadb842e5167de788e3b417bb33282beae5ee640965f25d943bfd8b",
+    "next.config.ts": "53f563c6952387419e586b758d7c36a26af9683d8f6df6886a21707845998bbd",
+    "package-lock.json": "31a0e48f79899979612ee55a069caa38e2ec06965d02ca0921c85ebb67f3bb8e",
+    "package.json": "47f052b63d083084df9db443c7f5440e4a75dc802946a89d05ab487ec6dea504",
+    "playwright.config.ts": "7000274b5ed449a7f83c8c3a00a72ca6d2df376df101d4b05451b2a507c3998f",
+    "src/components/shadowing/ShadowLessonView.tsx": "c844847f30b5a0c781c53d353c021e73f14ca0b45396c7514e7ce63e005a0b35",
+    "src/hooks/useShadowGrading.ts": "5bf74c082650604687037001a3f104dc07e96a8077ae4e519f9d40ecde30ed09",
+    "src/lib/capture-quality.ts": "c3aa9cec1c83d2ab5dda3c2c4c5d569556e0f150ade11ea126a0c246ba42172b",
+    "src/lib/microphone-recording.ts": "abc330e13af1dcfe9ba90015d9a45d82a423c621a099d3e1dcfb1bf1b0210ea5",
+    "src/lib/shadowing/assess.server.ts": "8cf46daa52061a04180319d0f37b6db5fe23fe859c6f21110898582359a20079",
+    "src/lib/shadowing/audio-assessment.ts": "0cbdbd0e862b743748f649cd0ae1dff909f240d031776e1daebbf4398062d93d",
+    "src/lib/shadowing/audio-controller.ts": "56c8fca46f5cc2998c735582804fe7d6142795f9012a8e58a0679c1629df1f1f",
+    "src/services/tts/index.ts": "e8eae9f8e9870d10b7d4937c1a736632cde1f1947f54a25306d5d39f9d12f99f",
+    "tests/audio-lifecycle.test.ts": "1a21440a6f0b03157878abb8bce8e10d412956f3883e66f5d4a2e09fbdc3b261",
+    "tests/e2e/shadowing-capture-mode.spec.ts": "bf0bccf7e82cd1008e2d6bb23a842f1c24bd4c2aff3dc221239db1abb431f4c5",
+    "tests/e2e/shadowing-fixture.ts": "3533a5ed808c01551f8196d58ae269bd8eb27e31377a2d078e55b5ea3312aa24",
+    "tests/e2e/shadowing.spec.ts": "0df4f528db64aaab8bfaa7dbd9dac3cb29e6ed3f292ad794faeb1be62a8befba",
+    "tests/microphone-recording.test.ts": "3247b5c0abdb4390683ee5574a8eb8a196ce25bf62e29956c0f9dfbf54c02905",
+    "tests/shadowing-audio.test.ts": "391696da25d12027d4c942f7018dd72973326a7d76e051412111e51a970b2bf3",
+    "tests/shadowing-content-guard.test.ts": "284ce79e0096eb45ab1d7392321f807adbfd344b54fd7ca00dcb006adf39d551",
+    "tests/speech-capture.test.ts": "476a331248f568c9ff9ea46617bf2b546797a08966da6bdb7517e485c6cb06a4",
+    "tsconfig.json": "14cd5cd2eb5c7fc713f3ea5f1e06c72bad1a8307546ba655ef42b113d2a0c501"
+  },
+  "sourceTreeSha256": "80dc55664148a97185fff2780c3879d8217f26654942883e6c8230efe927f898",
+  "checks": [
+    {
+      "command": "node --import tsx --test tests/microphone-recording.test.ts tests/shadowing-audio.test.ts tests/speech-capture.test.ts tests/shadowing-content-guard.test.ts",
+      "result": "32 passed before final unsupported-AEC guard; unchanged content guard evidence retained",
+      "log": ".local/shadowing-recording-isolation/unit.log"
+    },
+    {
+      "command": "node --import tsx --test tests/microphone-recording.test.ts tests/shadowing-audio.test.ts tests/speech-capture.test.ts",
+      "result": "24 passed after final capture changes",
+      "log": ".local/shadowing-recording-isolation/capture-final.log"
+    },
+    {
+      "command": "node --import tsx --test tests/audio-lifecycle.test.ts",
+      "result": "12 passed; unchanged final TTS inputs",
+      "log": ".local/shadowing-recording-isolation/tts-unit.log"
+    },
+    {
+      "command": "node --import tsx --test tests/microphone-recording.test.ts; node --import tsx --test --test-name-pattern=\"confirms echo cancellation\" tests/microphone-recording.test.ts",
+      "result": "red before new capture profile, and red missing rejection before unsupported-AEC guard; both green in final capture run",
+      "logs": [
+        ".local/shadowing-recording-isolation/red-unit.log",
+        ".local/shadowing-recording-isolation/red-unsupported.log"
+      ]
+    },
+    {
+      "command": "NEXT_DIST_DIR=.next-shadow-isolation npm run build",
+      "result": "pass exit0",
+      "log": ".local/shadowing-recording-isolation/build-final.log"
+    },
+    {
+      "command": "npm run typecheck",
+      "result": "pass exit0 with original tsconfig restored after Next generated include additions",
+      "log": ".local/shadowing-recording-isolation/typecheck-restored.log"
+    },
+    {
+      "command": "npx eslint src/components/shadowing/ShadowLessonView.tsx src/lib/capture-quality.ts src/lib/microphone-recording.ts src/lib/shadowing/audio-controller.ts src/services/tts/index.ts tests/microphone-recording.test.ts tests/e2e/shadowing-fixture.ts tests/e2e/shadowing-capture-mode.spec.ts tests/e2e/shadowing.spec.ts; npx eslint tests/e2e/shadowing-capture-mode.spec.ts",
+      "result": "pass exit0; initial optional-chain assertion lint error corrected",
+      "logs": [
+        ".local/shadowing-recording-isolation/lint-final.log",
+        ".local/shadowing-recording-isolation/lint-browser-final.log"
+      ]
+    },
+    {
+      "command": "npm run check:css",
+      "result": "pass; CSS unchanged",
+      "log": ".local/shadowing-recording-isolation/css.log"
+    },
+    {
+      "command": "E2E_BASE_URL=http://127.0.0.1:3141 E2E_OUTPUT_DIR=.local/shadowing-recording-isolation/final-playwright PLAYWRIGHT_HTML_OUTPUT_DIR=.local/shadowing-recording-isolation/final-report npx playwright test tests/e2e/shadowing-capture-mode.spec.ts tests/e2e/shadowing.spec.ts --grep 'speaker-safe|generated audio lowers|imported media lowers|confirmed unavailable|speaker setup|retell is a separate|Escape and a hidden|denied mic|inner screens'",
+      "result": "18 passed, mobile + desktop, synthetic streams/voices/Edge PCM",
+      "log": ".local/shadowing-recording-isolation/browser-final.log"
+    },
+    {
+      "command": "npm run check:docs",
+      "result": "pass exit0; links/workflow and6 workflow tests",
+      "log": ".local/shadowing-recording-isolation/docs-final.log"
+    }
+  ],
+  "visualReview": "Viewed production mobile light practice, dark options, plus desktop/mobile options. Geometry checks at320/390/430/768/1280 and100/200% zoom, existing four-theme options matrix. No layout/CSS redesign.",
+  "artifacts": [
+    ".local/shadowing-recording-isolation/final-playwright/shadowing-capture-mode-spe-85e70-requires-an-explicit-choice-mobile/speaker-default.png",
+    ".local/shadowing-recording-isolation/final-playwright/shadowing-capture-mode-spe-46b42-omed-light-and-dark-screens-desktop/speaker-options-dark.png",
+    ".local/shadowing-recording-isolation/final-playwright/shadowing-capture-mode-spe-46b42-omed-light-and-dark-screens-desktop/speaker-shadow-light.png",
+    ".local/shadowing-recording-isolation/final-playwright/shadowing-capture-mode-spe-46b42-omed-light-and-dark-screens-desktop/speaker-shadow-dark.png",
+    ".local/shadowing-recording-isolation/final-playwright/shadowing-capture-mode-spe-46b42-omed-light-and-dark-screens-desktop/speaker-options-light.png",
+    ".local/shadowing-recording-isolation/final-playwright/shadowing-capture-mode-spe-46b42-omed-light-and-dark-screens-mobile/speaker-options-dark.png",
+    ".local/shadowing-recording-isolation/final-playwright/shadowing-capture-mode-spe-46b42-omed-light-and-dark-screens-mobile/speaker-shadow-light.png",
+    ".local/shadowing-recording-isolation/final-playwright/shadowing-capture-mode-spe-46b42-omed-light-and-dark-screens-mobile/speaker-shadow-dark.png",
+    ".local/shadowing-recording-isolation/final-playwright/shadowing-capture-mode-spe-46b42-omed-light-and-dark-screens-mobile/speaker-options-light.png",
+    ".local/shadowing-recording-isolation/final-playwright/shadowing-capture-mode-spe-85e70-requires-an-explicit-choice-desktop/speaker-default.png"
+  ],
+  "references": [
+    "https://w3c.github.io/mediacapture-main/",
+    "https://webrtc.googlesource.com/src/webrtc/+/aa687208a833f3ef9232512688c60d6a686e3ae2/modules/audio_processing/include/audio_processing.h"
+  ],
+  "limits": [
+    "Physical simultaneous learner+speaker capture was not reproduced/recorded in this turn; exact device acoustic cause and live score correctness remain unverified.",
+    "User confirmed computer external speakers. Constraints/volume changes are capture-risk mitigations, not proof of clean acoustic separation.",
+    "Browser/device may ignore processing/volume constraints; only explicit echoCancellation false is blocked.",
+    "No live Gemini calls, existing learner content, credentials or recordings accessed or changed.",
+    "Initial Edge browser checks timed out because5s PCM plus1.5s tail exceeded fixture helper5s; fixture shortened to1s, final same behavior passes.",
+    "No push/deploy/merge/reset/commit; user server3000 untouched."
+  ],
+  "executionEnvironment": "Commands used PATH=/Users/trunglk/.nvm/versions/node/v24.14.1/bin:$PATH; stdout/stderr redirected to named ignored logs."
+}

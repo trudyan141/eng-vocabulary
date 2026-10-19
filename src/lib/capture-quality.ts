@@ -29,7 +29,7 @@ export class SignalMeter {
             peak: this.peak, clippedRatio, level: !this.samples ? 'unknown' : clippedRatio > 0.01 ? 'clipping' : rms < 0.003 ? 'quiet' : rms < 0.012 ? 'low' : 'present' };
     }
 }
-export type CaptureProcessing = 'standard' | 'unprocessed';
+export type CaptureProcessing = 'standard' | 'unprocessed' | 'shadow-reference';
 export interface RecordingReport {
     version: 1;
     durationMs: number;

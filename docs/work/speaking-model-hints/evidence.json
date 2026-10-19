@@ -1,0 +1,131 @@
+{
+  "task": "speaking-model-hints",
+  "date": "2026-10-20",
+  "head": "5f239de0c3125f026486190c29fb7fc4dc29d149",
+  "branch": "fix/shadowing-recording-isolation",
+  "runtime": {
+    "node": "24.14.1",
+    "npm": "11.11.0",
+    "chrome": "155.0.8059.84",
+    "next": "16.1.1",
+    "build": "Uz95C5UODY9-VYqy95SO3",
+    "mode": "production Turbopack",
+    "origin": "http://127.0.0.1:3141"
+  },
+  "inputs": {
+    "src/components/skills/SpeechHint.tsx": "5b38ec2e608547e1667fb233820782dc24c92e6aa273f75644517d6195ebeded",
+    "src/components/skills/ExerciseRunner.tsx": "dfafb17d832a1e7670c013e57ab6de9af4db94e69a5f8222f4d7e360956c196c",
+    "src/lib/learning/speech-hint.ts": "039c724469493d24b13a7d948ed9c753bf9160b2c1388aadfc3e2886b4e4118e",
+    "src/lib/learning/curated.ts": "a8d483aea730ed8c105e5466091e8a8acaf71f9639df8ad39b7aae5cf399371a",
+    "src/app/api/skills/hint/route.ts": "a1a01b002661b8730f3f20ebad55e079a5c0b83f02b93ab0694b71569d506b66",
+    "src/app/api/skills/generate/route.ts": "11f790a022b1774bb3bcf4e218dc0e6dbd8caf5208e69d6a973028c0ac5984b0",
+    "src/lib/learning/grade.ts": "813d5cc6f034e532f9099dbb3c81703ad653b822effc63b0615eb9d2fe9a7378",
+    "src/lib/learning/generation.ts": "39a4de268f43d936e3b0b3a2fc5e09f9ca58bfd2fdadba1d431ef3a5d748ee0e",
+    "src/lib/learning/client.ts": "cdd0e1d7455a4e651b12c42915070d6aff3c69b4d3cebcc1c66bed4658f1e1a2",
+    "src/lib/learning/provider.server.ts": "9d788a8dec24abf46b9dc9cade1e78dfb4c7199e746334c6c778f8dc5d5b41c8",
+    "src/lib/learning/schema.ts": "3f95689555ba31f28dfcdfa6389e2a2143e787f87000e5b54fbed9d341adcd69",
+    "src/lib/learning/types.ts": "78e5a9d79e6063a33978dbad1fb21a61fe90fcba2ee7131ffcefd85172cef9a1",
+    "src/components/skills/AudioPlayer.tsx": "39e1074f35fce5b07cefdc31cae1ebf0237390e6de62947629bfe1b5d3118c51",
+    "src/components/ui/Popup.tsx": "705b72781a5d2c0c47fc16145f29f167204333361431763c78113dc10fad72dd",
+    "src/components/ui/popup.css": "2623bb8c8e85e957c2e9590e0f45c108634907437051163a909ccd0cf0e3ec53",
+    "src/components/ui/LessonAudioPlayer.tsx": "b0f8b770bfc15c158967eb651386bd77705ec06f903804235a32a8291d374e15",
+    "src/hooks/useDialogFocus.ts": "d0350f5f204f9c766845f2788fff79d2b09091364a4773154545bceac845cc1d",
+    "src/hooks/useTTS.ts": "3de54db50f1e9fd0e71133bff9d7950cd14d29298c0ff96e46564debf48d4726",
+    "src/services/tts/index.ts": "8291312c9e555dcf44e6bb065a917d857b74b6bf1f7f1ec3845f180e0aada190",
+    "src/app/globals.css": "34c6192372ead62491e2fbcd3a1502aa0f388c01bdbe8a66cba4da9b7dffcbc0",
+    "tests/speech-hint.test.ts": "5d7f74eec9c751bab0879e82501f2d5caa1ac95dfaa5b8193255293655b10ced",
+    "tests/e2e/speaking-model-hints.spec.ts": "1faf3d95987fd6e48453cb1b8f5d182d69068d038f7ec830dee874cbc856b528",
+    "tests/e2e/skills-dictation-parity.spec.ts": "a12419065c7bc92d67b4ef0fe226ba47fd11beb0215d108e8e8bc21e3b0744cc",
+    "playwright.config.ts": "7000274b5ed449a7f83c8c3a00a72ca6d2df376df101d4b05451b2a507c3998f",
+    "next.config.ts": "53f563c6952387419e586b758d7c36a26af9683d8f6df6886a21707845998bbd",
+    "tsconfig.json": "14cd5cd2eb5c7fc713f3ea5f1e06c72bad1a8307546ba655ef42b113d2a0c501",
+    "package.json": "47f052b63d083084df9db443c7f5440e4a75dc802946a89d05ab487ec6dea504",
+    "package-lock.json": "31a0e48f79899979612ee55a069caa38e2ec06965d02ca0921c85ebb67f3bb8e"
+  },
+  "cause": "Generic speech hint rendered rubric instead of a model answer. Legacy script can be short or vocabulary-incomplete.",
+  "implementation": "Shared native Popup, optional on-demand selected-model sample generation, client/server vocabulary constraints, future authored/generated model scripts. Existing assistance checkpoint, learner answer and content identities preserved; no new schema fields. Sample cache is question-local memory.",
+  "regression": {
+    "red": {
+      "build": "hizfCKTcY0g6Gi8Awd5ev",
+      "command": "E2E_BASE_URL=http://127.0.0.1:3141 E2E_OUTPUT_DIR=.local/speaking-model-hints/red npx playwright test tests/e2e/speaking-model-hints.spec.ts --grep 'legacy vocabulary hint' --project=desktop",
+      "result": "1failed as expected: rubric shown, model popup absent",
+      "log": "red.log"
+    },
+    "green": "Legacy vocabulary model appears, original draft unchanged, assisted result survives save/reload.",
+    "resolvedTestIssues": [
+      "Missing-key unit request now includes explicit model header, matching selected-model contract.",
+      "Audio fixture assertion trims browser TTS trailing space; spoken content matches, playback/close cancellation passes."
+    ]
+  },
+  "verification": [
+    {
+      "command": "NEXT_DIST_DIR=.next-shadow-isolation npm run build",
+      "result": "exit0 on final application sources",
+      "log": "build.log"
+    },
+    {
+      "command": "node --import tsx --test tests/speech-hint.test.ts tests/learning-provider.test.ts tests/learning-generation.test.ts tests/learning-grade.test.ts tests/learning-schema.test.ts",
+      "result": "23passed,0failed",
+      "log": "unit.log"
+    },
+    {
+      "command": "E2E_BASE_URL=http://127.0.0.1:3141 E2E_OUTPUT_DIR=.local/speaking-model-hints/browser npx playwright test tests/e2e/speaking-model-hints.spec.ts",
+      "result": "10passed,0failed; initial5cases on mobile/desktop before adding independent audio case",
+      "log": "browser.log"
+    },
+    {
+      "command": "E2E_BASE_URL=http://127.0.0.1:3141 E2E_OUTPUT_DIR=.local/speaking-model-hints/shared-browser npx playwright test tests/e2e/speaking-model-hints.spec.ts tests/e2e/skills-dictation-parity.spec.ts --grep 'model audio starts|Skills listening uses'",
+      "result": "2common-listening cases passed;2audio fixture comparisons failed on trailing whitespace only, corrected and rerun below",
+      "log": "shared-browser.log"
+    },
+    {
+      "command": "E2E_BASE_URL=http://127.0.0.1:3141 E2E_OUTPUT_DIR=.local/speaking-model-hints/audio-browser npx playwright test tests/e2e/speaking-model-hints.spec.ts --grep 'model audio starts'",
+      "result": "2passed,0failed final audio case;14unique production project-cases pass across scoped runs",
+      "log": "audio-browser.log"
+    },
+    {
+      "command": "npm run typecheck",
+      "result": "exit0 final test sources/original tsconfig",
+      "log": "types.log"
+    },
+    {
+      "command": "npx eslint src/components/skills/SpeechHint.tsx src/components/skills/ExerciseRunner.tsx src/lib/learning/speech-hint.ts src/lib/learning/curated.ts src/app/api/skills/hint/route.ts src/app/api/skills/generate/route.ts tests/speech-hint.test.ts tests/e2e/speaking-model-hints.spec.ts",
+      "result": "exit0",
+      "log": "lint.log"
+    },
+    {
+      "command": "npm run check:css",
+      "result": "exit0; no CSS changes, shared Popup/player owners reused",
+      "log": "css.log"
+    },
+    {
+      "command": "npm run check:docs",
+      "result": "exit0; docs/workflow checks and6tests passed",
+      "log": "docs.log"
+    },
+    {
+      "command": "git diff --check",
+      "result": "exit0"
+    }
+  ],
+  "ui": {
+    "skills": [
+      "ui-ux-pro-max",
+      "vercel-react-best-practices"
+    ],
+    "checked": "320/390/430/768/1280,fourthemes,zoom100/200%; popup bounds/scroll, Enter/Escape/focus return, filled/empty/loading/error/retry/cancel/reopen, old sample/new curated/sprint/forbidden, own draft unchanged, no unsolicited TTS; selected browser fixture playback stops on close",
+    "viewed": [
+      "browser/speaking-model-hints-ready-378da--all-themes-and-zoom-levels-mobile/model-hint-light.png",
+      "browser/speaking-model-hints-ready-378da--all-themes-and-zoom-levels-desktop/model-hint-night.png"
+    ]
+  },
+  "artifactsRoot": ".local/speaking-model-hints/",
+  "limits": [
+    "Gemini responses mocked; no live-key/provider generation or physical audio audition in this task.",
+    "Word-token constraints can be checked; semantic scenario relevance/naturalness is model-generated and can still be wrong.",
+    "For legacy incomplete examples without configured key, safe partial script is explicit with missing words and settings link; no fabricated full sample.",
+    "Generated model hints are transient per question and may be requested again after reload.",
+    "No real learner DB edits, draft/recording uploads, credentials in logs, new dependencies, publication or delegation.",
+    "User3000 untouched; owned3141 stopped; temporary build type includes removed."
+  ]
+}

@@ -1,0 +1,10 @@
+# Local reference-aware echo cancellation
+
+Pinned assets are served locally only when speaker recording starts. No CDN, inference service, telemetry, TFJS wrapper or main-thread ScriptProcessor.
+
+- **DTLN-AEC128**: [Westhausen/Meyer upstream](https://github.com/breizhn/DTLN-aec), MIT, `LICENSE-DTLN.txt`. Two128-unit models, float16 weight quantization. Original512-unit model was the challenge submission; no such ranking claim for this128-unit variant. Streaming512window/128hop follows upstream `run_aec.py`;24ms algorithmic delay plus2ms resampling delay.
+- Model conversions and single-thread SIMD **TensorFlow Lite WASM** copied unchanged from npm `@sapphi-red/dtln-web@0.1.4` (`dist/tflite_web_api_cc_simd.{js,wasm}`, `dist/dtln_aec_128_quant_f16_{1,2}.tflite`). [Browser port](https://github.com/sapphi-red/DTLN-web) is archived and has few stars; its deprecated application wrapper is **not used**. See `LICENSE-DTLN-web.txt` (MIT), `LICENSE-TFLite.txt` (Apache2, TensorFlow Authors) and `LICENSE-XNNPACK.txt` (BSD, optimized inference backend). Model/runtime provenance and SHA256 are in `assets.json`; served quantized models also match the browser repository Git blobs independently of npm. Converted model files are not byte-identical to the original unquantized upstream models.
+- **fft.js4.0.4**, [Fedor Indutny](https://github.com/indutny/fft.js), MIT, `LICENSE-FFT.txt`. Only modification to `lib/fft.js`: guard the CommonJS export so it can also be loaded with `importScripts`.
+- `dtln-processor.js`, `capture-worker.js`, `capture-worklet.js`, `source-check.js` are owned integration code. The Worker uses the low-level TFLite runner, recurrent states, matching FIR decimation for both channels, overlap-add and bounded volatile recordings. No browser AEC/NS/AGC or second suppression algorithm is stacked ahead of DTLN.
+
+Synthetic same-sentence speech regressions and actual Chrome Worker startup are required. These do not establish physical acoustic performance; MacBook speaker listening acceptance remains separate.

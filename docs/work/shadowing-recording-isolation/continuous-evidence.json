@@ -1,0 +1,131 @@
+{
+  "task": "shadowing-recording-isolation/continuous",
+  "date": "2026-10-19",
+  "head": "5f239de0c3125f026486190c29fb7fc4dc29d149",
+  "branch": "fix/shadowing-recording-isolation",
+  "runtime": {
+    "node": "24.14.1",
+    "npm": "11.11.0",
+    "chrome": "155.0.8059.84",
+    "mode": "Next16.1.1 Turbopack production",
+    "buildId": "0NJN4rbYJvVgNx1EKyYV1",
+    "output": ".next-shadow-isolation",
+    "preview": "127.0.0.1:3141"
+  },
+  "files": {
+    "docs/features/speaking.md": "5f0d9933651f8e5b2f3a88f5423c1b7c0d439a4eff86d889827fb451d11bacfd",
+    "next.config.ts": "53f563c6952387419e586b758d7c36a26af9683d8f6df6886a21707845998bbd",
+    "package-lock.json": "19249b6dcd573140a9c7318fa2b5543864e918e02c71c381cc1c0e324dd33c76",
+    "package.json": "68a9718949174add8bcdceac67ae9f56d580619a387cf43357ae29efa4cdb517",
+    "playwright.config.ts": "7000274b5ed449a7f83c8c3a00a72ca6d2df376df101d4b05451b2a507c3998f",
+    "public/audio/shadow-aec/LICENSE.txt": "efb08e8cdc2c748681bad576b9d4084cbf44475fa19f2258a3fcc3702e6f130b",
+    "public/audio/shadow-aec/README.md": "94d85ce1253aab13600a20100dc5b68cc68be3593d9c891d96dceac4aaa13835",
+    "public/audio/shadow-aec/capture-worker.js": "c027637f72f3d494ca0f54d354151e1262fd8375e2c16c936d495f5247cd0333",
+    "public/audio/shadow-aec/capture-worklet.js": "9a497963ae81ea1a509285b23e49213c5f86faac125c12c0a1e425082ed6c116",
+    "public/audio/shadow-aec/webrtcaec3-0.3.0.js": "2e90b0ab542eaff7f235f148fd5ae5df4608580ccba918dc01afe27d2880c4eb",
+    "src/components/shadowing/ShadowLessonView.tsx": "f8e614ff2a2be87e5d12fe8cac1881c9fb8b6902b5b6c5e36f865f0421c83f60",
+    "src/hooks/useShadowGrading.ts": "5bf74c082650604687037001a3f104dc07e96a8077ae4e519f9d40ecde30ed09",
+    "src/lib/capture-quality.ts": "cfbf5b5dc815fe7516b12223a60f8a0a6fca96f591cc99554cac13f9ef6e97d2",
+    "src/lib/microphone-recording.ts": "0334d9d728b30f07e855fa1c3c2159bdadbb52cc659730b9f07d747fbd43abae",
+    "src/lib/microphone-startup.ts": "b3ee025e9d3069f5f4af44c6658a42f44282b611369f988a12ea285f072acc8a",
+    "src/lib/shadowing/assess.server.ts": "8cf46daa52061a04180319d0f37b6db5fe23fe859c6f21110898582359a20079",
+    "src/lib/shadowing/audio-assessment.ts": "0cbdbd0e862b743748f649cd0ae1dff909f240d031776e1daebbf4398062d93d",
+    "src/lib/shadowing/audio-controller.ts": "1d431ecbb0d1cb3dcfb2f94318340a0daf00d30dca6f882513a67ec94cbe9693",
+    "src/lib/shadowing/reference-capture.ts": "b55b5abb5145e7038e839c86db733b6202c40587f84c37e409d90621f5185e30",
+    "src/services/tts/index.ts": "8291312c9e555dcf44e6bb065a917d857b74b6bf1f7f1ec3845f180e0aada190",
+    "tests/audio-lifecycle.test.ts": "8879eed4e9ac16a2d8cd1cb9f5b33a78440d1b8abc0a9ef724e5d808a039778c",
+    "tests/e2e/shadowing-auto-grade.spec.ts": "ae96277baeaa02b5d2fd631974c58de1b2ac430f1ac376bdbc88f9b6f3bf1df2",
+    "tests/e2e/shadowing-capture-mode.spec.ts": "eb1f4556feb4078b6f80776cc6329c53e1a122c36cd72a5f0a4ca4a258e08012",
+    "tests/e2e/shadowing-fixture.ts": "3e3668849fa1ca8a8a6b03b8bc897fa5282aa447b1f7bd3c0135e53e28a8228c",
+    "tests/e2e/shadowing-reference.spec.ts": "2c7f2a1e88c22749d1cf2cae978cd5bd7f7885c4301b3dc5b58499de430da568",
+    "tests/e2e/shadowing.spec.ts": "cb72f8f344e3cd2e1f91fdc802365eeb48b59009a35c702447b362f817968743",
+    "tests/microphone-startup.test.ts": "d60b8a6b0457016bc7c45ed0dcee3d943c0e5448aeda1ec0fcaebcf2c005ade7",
+    "tests/shadowing-audio.test.ts": "5f47e17ba769b748d3a6122bf8fd5f566591bc5b873b875e1bbaadc815127452",
+    "tests/shadowing-reference-dsp.test.ts": "362791e4ca99a15c0e1020da20c5d9facc7dee8781cfcbc2ffd37bbba719217f",
+    "tests/shadowing-reference-worklet.test.ts": "9d8c443e319a3c81ff8da9e1ea74c9f6beb08ac405f6d7608390b6d9b445cbfa",
+    "tsconfig.json": "14cd5cd2eb5c7fc713f3ea5f1e06c72bad1a8307546ba655ef42b113d2a0c501"
+  },
+  "checks": [
+    {
+      "command": "node --import tsx --test tests/shadowing-reference-dsp.test.ts tests/shadowing-reference-worklet.test.ts tests/shadowing-audio.test.ts tests/audio-lifecycle.test.ts tests/microphone-recording.test.ts tests/microphone-startup.test.ts tests/shadowing-content-guard.test.ts tests/shadowing-storage.test.ts",
+      "result": "52 passed;0failed",
+      "log": ".local/shadowing-recording-isolation/aec-unit-final.log"
+    },
+    {
+      "command": "node --import tsx --test tests/shadowing-reference-dsp.test.ts (temporary raw bypass control, restored original worker in finally)",
+      "result": "RED: sustained echo tests fail if cancellation is bypassed; restored original worker GREEN3passed; later asset-integrity case included in52tests",
+      "logs": [
+        ".local/shadowing-recording-isolation/aec-red-bypass.log",
+        ".local/shadowing-recording-isolation/aec-green.log"
+      ]
+    },
+    {
+      "command": "node .local/shadowing-recording-isolation/aec-speech-spike.cjs",
+      "result": "same-sentence synthetic macOS voices,80/96ms room echo: echo-only improvement36.68dB; middle improvement5.48dB/correlation.885/gain.710; later3.81dB/.773/.523. This shows measurable residual distortion/attenuation, not perfect separation. No learner/physical microphone data.",
+      "log": ".local/shadowing-recording-isolation/aec-speech-metrics.json"
+    },
+    {
+      "command": "NEXT_DIST_DIR=.next-shadow-isolation npm run build",
+      "result": "pass exit0 at final runtime source",
+      "log": ".local/shadowing-recording-isolation/aec-build-handoff.log"
+    },
+    {
+      "command": "npm run typecheck",
+      "result": "pass exit0 after removing only Next-generated temporary output include entries",
+      "log": ".local/shadowing-recording-isolation/aec-typecheck-handoff.log"
+    },
+    {
+      "command": "npx eslint src/lib/shadowing/reference-capture.ts src/lib/shadowing/audio-controller.ts src/lib/capture-quality.ts src/lib/microphone-startup.ts src/services/tts/index.ts src/components/shadowing/ShadowLessonView.tsx tests/shadowing-reference-dsp.test.ts tests/shadowing-reference-worklet.test.ts tests/microphone-startup.test.ts tests/shadowing-audio.test.ts tests/e2e/shadowing-reference.spec.ts tests/e2e/shadowing-capture-mode.spec.ts tests/e2e/shadowing-fixture.ts tests/e2e/shadowing.spec.ts; npx eslint src/lib/shadowing/reference-capture.ts tests/audio-lifecycle.test.ts tests/shadowing-reference-dsp.test.ts tests/e2e/shadowing-reference.spec.ts tests/e2e/shadowing-auto-grade.spec.ts",
+      "result": "pass exit0 across scoped runs; final core/test delta included",
+      "logs": [
+        ".local/shadowing-recording-isolation/aec-lint-final.log",
+        ".local/shadowing-recording-isolation/aec-lint-handoff.log"
+      ]
+    },
+    {
+      "command": "npm run check:css",
+      "result": "pass exit0; CSS unchanged, new JSX copy checked",
+      "log": ".local/shadowing-recording-isolation/aec-css.log"
+    },
+    {
+      "command": "npm run check:docs",
+      "result": "pass exit0; links/workflow and6workflow tests",
+      "log": ".local/shadowing-recording-isolation/aec-docs-handoff.log"
+    },
+    {
+      "command": "E2E_BASE_URL=http://127.0.0.1:3141 E2E_OUTPUT_DIR=.local/shadowing-recording-isolation/aec-final-playwright PLAYWRIGHT_HTML_OUTPUT_DIR=.local/shadowing-recording-isolation/aec-final-report npx playwright test tests/e2e/shadowing-reference.spec.ts tests/e2e/shadowing-capture-mode.spec.ts tests/e2e/shadowing-auto-grade.spec.ts tests/e2e/shadowing.spec.ts --grep 'continuous local|cancelling in the middle|worker failure|imported media uses|hidden tab during|device speech|retell is a separate|Escape and a hidden|denied mic|inner screens|automatic|auto grade|grades|grading'",
+      "result": "28passed/2failed; both failures were old device-voice fixture forgetting explicit headphone selection after reload. Corrected test selection and reran those2below; no product behavior loosened. Core reference cases later rerun at final idempotent-cleanup input.",
+      "log": ".local/shadowing-recording-isolation/aec-browser-final.log"
+    },
+    {
+      "command": "E2E_BASE_URL=http://127.0.0.1:3141 E2E_OUTPUT_DIR=.local/shadowing-recording-isolation/aec-rerun-playwright PLAYWRIGHT_HTML_OUTPUT_DIR=.local/shadowing-recording-isolation/aec-rerun-report npx playwright test tests/e2e/shadowing-auto-grade.spec.ts --grep 'saved takes are graded'",
+      "result": "2passed; explicit headphone mode selected after reload on browser device voice. Unchanged grading/headphone runtime input reused.",
+      "log": ".local/shadowing-recording-isolation/aec-browser-grade-rerun.log"
+    },
+    {
+      "command": "E2E_BASE_URL=http://127.0.0.1:3141 E2E_OUTPUT_DIR=.local/shadowing-recording-isolation/aec-handoff-playwright PLAYWRIGHT_HTML_OUTPUT_DIR=.local/shadowing-recording-isolation/aec-handoff-report npx playwright test tests/e2e/shadowing-reference.spec.ts",
+      "result": "10passed at final runtime; real Worker/WASM/AudioWorklet with synthetic WebAudio input/echo. Mobile+desktop: full processed capture, mid-cancel, processor failure, repeated imported-media takes, hidden tab.",
+      "log": ".local/shadowing-recording-isolation/aec-browser-handoff.log"
+    }
+  ],
+  "visualReview": "Viewed production mobile light compare and desktop dark options on final build; existing four-theme320/390/430/768/1280/200percent options checks pass. Auto-grade rerun exercised score layouts and hit testing across same matrix. Existing floating Pami visible; no unrelated layout changes.",
+  "artifacts": [
+    ".local/shadowing-recording-isolation/aec-handoff-playwright/shadowing-reference-contin-b5b2b-ack-then-releases-resources-desktop/reference-compare-light.png",
+    ".local/shadowing-recording-isolation/aec-handoff-playwright/shadowing-reference-contin-b5b2b-ack-then-releases-resources-desktop/reference-options-dark.png",
+    ".local/shadowing-recording-isolation/aec-handoff-playwright/shadowing-reference-contin-b5b2b-ack-then-releases-resources-mobile/reference-compare-light.png",
+    ".local/shadowing-recording-isolation/aec-handoff-playwright/shadowing-reference-contin-b5b2b-ack-then-releases-resources-mobile/reference-options-dark.png"
+  ],
+  "research": "docs/work/shadowing-recording-isolation/research.md",
+  "limits": [
+    "No physical microphone/speaker or live Gemini verification this turn. Do not claim crackle eliminated on user hardware.",
+    "Synthetic harmonic/double-talk fixtures and same-sentence TTS have residual voice attenuation/distortion; AEC is mitigation, not guaranteed perfect voice separation.",
+    "Native browser speech has no PCM reference; speaker recording stops with a provider/headphone recovery message, no silent provider switch.",
+    "Puter external URL route requires CORS for WebAudio; provider-specific live acceptance unverified. Edge and imported media verified via mocks/fixtures.",
+    "Selected0.3.0WASM wrapper has11GitHub stars; audited source/license and pinned npm integrity, not misrepresented as high-star or latest upstream WebRTC.",
+    "No third-party skill installed; no recognized widely-adopted AEC-specific skill found.",
+    "All previous recordings/history remain unmodified. No account keys/learner content accessed/exported. New DSP runs locally only.",
+    "Old flag/recorder-start experiments are superseded; shared microphone recorder restored to original behavior, speaker stream now has dedicated DSP owner.",
+    "No push/deploy/merge/commit/reset or delegation. User3000server untouched; temporary3141preview stopped after verification."
+  ],
+  "executionEnvironment": "All commands use PATH=/Users/trunglk/.nvm/versions/node/v24.14.1/bin:$PATH. Logs under ignored .local/."
+}

@@ -1,0 +1,11 @@
+# Durable findings
+
+-500ms warm-up addresses initialization only; the user reports distortion throughout simultaneous speech. Browser flags and AEC3 did not resolve physical acceptance.
+-The paired raw capture is a speaker+learner mixture, not isolated learner ground truth. User reports both it and the old processed output distorted. The later same-path solo control is reported clear. Sparse clipping also occurs in that clear file, so peak counts do not explain the sustained perceived issue or establish hardware failure.
+-Harmonic/noise echo tests missed a meaningful near-speech regression. A new synthetic same-sentence two-voice test fails the old worker at early overlap. DTLN passes that speech preservation/error test as well as echo attenuation. Architecture and source provenance: [DTLN decision](dtln.md).
+-Browser tone-only “microphone speech” was suppressed by the neural model; lifecycle tests now use generated speech fixtures. This fixture change does not weaken the separate DSP preservation thresholds. No real learner audio is in tests.
+-Physical listening remains the final unresolved boundary. Current code/test/build evidence: [checkpoint](progress.md), [evidence](dtln-evidence.json). Do not turn numerical correlation into a perceptual score or claim grading accuracy without corresponding physical/live evidence.
+
+-20/10 model-only false90 exposes an attribution gap, even with echo attenuation. A single intelligible residual model voice can satisfy the existing blind transcript/content checks. Do not introduce a guessed RMS/correlation threshold as proof of learner identity. [Source-safe grading/readback decision](source-guard.md) supersedes grading of concurrent speaker mixtures; DTLN remains a practice processor.
+
+-The latest follow-up establishes that blanket source blocking itself prevents usable attempts from being graded. [Per-take eligibility](eligibility.md) replaces it: coherence/RMS observations are only an eligibility heuristic plus existing speech/content checks, never proof of identity. Existing unknown recordings can explicitly request a labelled reference score without another recording. No synthetic metric supports a claim that all real-room echo is separated.

@@ -216,3 +216,11 @@ test('shared playback distinguishes provider wait from actual sound and ignores 
  const second=playURL('https://example.test/status-two.mp3');await rejected;assert.equal(getAudioPlayback().phase,'loading');assert.equal(getAudioPlayback().resource,'https://example.test/status-two.mp3');
  MockAudio.instances.at(-1)!.onended!();await second;assert.equal(getAudioPlayback().phase,'idle');
 });
+
+test('reference route receives exact selected playback element/volume and is released on cancel',async()=>{
+ const old=globalThis.fetch;globalThis.fetch=async()=>new Response('synthetic selected audio');let released=0,connected:HTMLMediaElement|undefined,volume:number|undefined;
+ try{const speech=speakSentence('Reference routing fixture',{provider:'edge',selectedVoice:'reference-route-voice'},{volume:.23},undefined,false,{connect(el,v){connected=el;volume=v;return()=>{released++}}});const rejected=assert.rejects(speech,{name:'AbortError'});await until(()=>MockAudio.instances[0]?.src.startsWith('blob:'));assert.equal(connected,MockAudio.instances[0]);assert.equal(volume,.23);stopCurrentAudio();await rejected;assert.equal(released,1);}finally{stopCurrentAudio();globalThis.fetch=old}
+});
+test('device speech cannot silently bypass a required PCM reference route',async()=>{
+ await assert.rejects(speakSentence('Device reference fixture',{provider:'browser'},undefined,undefined,false,{connect(){throw new Error('must never connect')}}),/Giọng thiết bị/);assert.equal(utterances,0);
+});

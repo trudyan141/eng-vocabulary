@@ -1,7 +1,7 @@
 import test from 'node:test';import assert from 'node:assert/strict';
 import {POST} from '../src/app/api/shadowing/assess/route';
 const reference='I practise English with my friends every Saturday.';
-const req=(mode='shadow')=>new Request('http://localhost/api/shadowing/assess',{method:'POST',headers:{'x-gemini-api-key':'synthetic-key','x-gemini-model':'gemini-2.5-flash'},body:JSON.stringify({consent:true,audio:'eA==',mimeType:'audio/wav',durationMs:3000,referenceText:reference,mode})});
+const req=(mode='shadow')=>new Request('http://localhost/api/shadowing/assess',{method:'POST',headers:{'x-gemini-api-key':'synthetic-key','x-gemini-model':'gemini-2.5-flash'},body:JSON.stringify({captureMode:'headphones',consent:true,audio:'eA==',mimeType:'audio/wav',durationMs:3000,referenceText:reference,mode})});
 const envelope=(output:unknown)=>Response.json({candidates:[{content:{parts:[{text:JSON.stringify(output)}]}}]});
 const grade={language:'en',contentRelation:'target-attempt',quality:'usable',practiceScore:90,feedback:'Synthetic overly generous feedback',corrections:[]};
 async function fixture(transcript:string,language='en',options:{quality?:string;speakers?:string;mode?:string;relation?:string}={}){
