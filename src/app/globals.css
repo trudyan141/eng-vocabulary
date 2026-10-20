@@ -2151,8 +2151,15 @@
     }
     .club-topbar {
       margin-left: 0;
-      height: 64px;
-      padding-inline: 20px;
+      height: auto;
+      min-height: 64px;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 8px 20px;
+    }
+    .club-top-actions {
+      flex-wrap: wrap;
+      max-width: 100%;
     }
     .club-grid {
       grid-template-columns: minmax(0,1fr) 250px;

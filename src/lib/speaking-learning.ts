@@ -1,3 +1,7 @@
+import type {SpeakingAssessment,AssessmentRecap} from '@/lib/speaking-assessment/types';
+import {assertAssessment,assertRecap} from '@/lib/speaking-assessment/validation';
+import {validSpeakingAudioRef} from '@/lib/speaking-assessment/validation';
+import type {SpeakingAudioRef} from '@/lib/speaking-assessment/types';
 import type { RoleplaySession, SpeakingType } from '@/types/roleplay';
 export type QuestionStatus = 'new' | 'answered' | 'skipped' | 'review';
 export interface SpeakingQuestion {
@@ -36,6 +40,7 @@ export interface TextFeedback {
     };
 }
 export interface SpeakingAttempt {
+    assessment?:SpeakingAssessment;assessmentStatus?:'pending'|'done'|'unavailable';assessmentError?:string;audioRef?:SpeakingAudioRef;
     id: string;
     sessionId: string;
     questionId: string;
@@ -50,6 +55,7 @@ export interface SpeakingAttempt {
     feedback?: TextFeedback;
 }
 export interface SpeakingLearning {
+    recap?:AssessmentRecap;
     questions: SpeakingQuestion[];
     currentQuestionId: string;
     attempts: SpeakingAttempt[];
@@ -85,18 +91,20 @@ export function sessionSummary(session: SpeakingSession) {
         pending: attempts.filter(a => a.feedbackStatus === 'pending').length,
         ungraded: attempts.filter(a => a.feedbackStatus !== 'done' && a.feedbackStatus !== 'pending').length };
 }
-export function addAttempt(session: SpeakingSession, text: string, source: 'typed' | 'speech', originalText = text): SpeakingSession {
+export function addAttempt(session: SpeakingSession, text: string, source: 'typed' | 'speech', originalText = text, attemptId = speakingId()): SpeakingSession {
     const question = currentQuestion(session);
-    const attempt: SpeakingAttempt = { id: speakingId(), sessionId: session.id, questionId: question.id,
+    const attempt: SpeakingAttempt = { id: attemptId, sessionId: session.id, questionId: question.id,
         text, originalText, source, hintLevel: session.learning.hintLevel, createdAt: Date.now(), replyStatus: 'pending', feedbackStatus: 'ungraded' };
-    return { ...session, learning: { ...session.learning, questions: session.learning.questions.map(q => q.id === question.id ? { ...q, draft: '', draftOriginal: '', draftSource: 'typed', status: 'answered' } : q),
+    const learning={...session.learning};delete learning.recap;
+    return { ...session, learning: { ...learning, questions: session.learning.questions.map(q => q.id === question.id ? { ...q, draft: '', draftOriginal: '', draftSource: 'typed', status: 'answered' } : q),
             attempts: [...session.learning.attempts, attempt] }, messages: [...session.messages, { id: attempt.id, role: 'user', content: text, timestamp: attempt.createdAt }] };
 }
 /** Attach by identity, never by whichever question happens to be visible. */
-export function patchAttempt(session: SpeakingSession, id: string, patch: Partial<Pick<SpeakingAttempt, 'reply' | 'replyStatus' | 'feedback' | 'feedbackStatus'>>): SpeakingSession {
+export function patchAttempt(session: SpeakingSession, id: string, patch: Partial<Pick<SpeakingAttempt, 'reply' | 'replyStatus' | 'feedback' | 'feedbackStatus' | 'assessment' | 'assessmentStatus' | 'assessmentError' | 'audioRef'>>): SpeakingSession {
     if (!session.learning.attempts.some(a => a.id === id && a.sessionId === session.id))
         return session;
-    return { ...session, learning: { ...session.learning, attempts: session.learning.attempts.map(a => a.id === id ? { ...a, ...patch } : a) } };
+    const learning={...session.learning};if(patch.assessment)delete learning.recap;
+    return { ...session, learning: { ...learning,attempts: session.learning.attempts.map(a => a.id === id ? { ...a, ...patch } : a) } };
 }
 export function initLearning(session: RoleplaySession, lines: string[], support: SpeakingLearning['support'] = 'guided'): SpeakingSession {
     const questions = makeQuestions(lines.length ? lines : [session.topic || 'Conversation']);
@@ -141,6 +149,7 @@ export function assertSpeakingSession(value: unknown): asserts value is Speaking
     }
     if (!ids.has(String(l.currentQuestionId)))
         throw new Error('Invalid active speaking question');
+    if(l.recap!==undefined)assertRecap(l.recap);
     const attempts = new Set<string>();
     for (const a of l.attempts) {
         if (!obj(a) || typeof a.id !== 'string' || !a.id || attempts.has(a.id) || a.sessionId !== value.id || !ids.has(String(a.questionId)) || typeof a.text !== 'string' ||
@@ -149,6 +158,10 @@ export function assertSpeakingSession(value: unknown): asserts value is Speaking
             !['pending', 'done', 'unavailable'].includes(String(a.replyStatus)) || !['ungraded', 'pending', 'done', 'unavailable'].includes(String(a.feedbackStatus)) ||
             (a.reply !== undefined && typeof a.reply !== 'string'))
             throw new Error('Invalid speaking attempt');
+        if(a.assessment!==undefined){assertAssessment(a.assessment);if(a.assessment.subject.attemptId!==a.id||a.assessment.subject.sessionId!==value.id||a.assessment.subject.questionId!==a.questionId)throw Error('Mismatched speaking assessment');}
+        if(a.assessmentStatus!==undefined&&!['pending','done','unavailable'].includes(String(a.assessmentStatus)))throw Error('Invalid assessment state');
+        if(a.assessmentError!==undefined&&(typeof a.assessmentError!=='string'||a.assessmentError.length>3000))throw Error('Invalid assessment recovery');
+        if(a.audioRef!==undefined&&!validSpeakingAudioRef(a.audioRef))throw Error('Invalid audio reference');
         if (a.feedback !== undefined) {
             assertTextFeedback(a.feedback);
             if (a.feedback.criteria.some(c => c.evidence && !String(a.text).includes(c.evidence)))

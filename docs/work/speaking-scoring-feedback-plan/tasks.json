@@ -1,0 +1,507 @@
+{
+  "schemaVersion": 1,
+  "feature": "speaking-scoring-feedback",
+  "entry": "START.md",
+  "checkpoint": "progress.md",
+  "authorization": {
+    "mode": "implementation",
+    "designAccepted": true,
+    "implementationAuthorized": true,
+    "delegationAuthorized": false,
+    "publicationAuthorized": false,
+    "note": "User authorized local implementation on2026-10-20; always finish actual assessment with selected Gemini when needed, preserve inputs and provide Đánh giá lại on errors; no terminal ungradable screen. No publication/delegation/reset."
+  },
+  "statusDefinitions": {
+    "pending": "Implementation not started; documentation can already be complete.",
+    "in_progress": "One task under an explicit implementation request.",
+    "done": "Deliverable plus required local acceptance evidence; external live/device status is separate.",
+    "blocked": "Specific missing dependency or external condition recorded in remaining; never used just for pending authorization in a docs-only turn."
+  },
+  "selectionRule": "When implementation is directly requested, resume the one in_progress task; otherwise choose the first pending task whose dependencies are done. Use this array order, not rebuild workflow IDs.",
+  "scopeRule": "Data tests belong to every integration task; S11 is cross-feature verification, not permission to defer data validation. No publication, data reset, engine/AEC migration or delegation.",
+  "tasks": [
+    {
+      "id": "SPK-S01",
+      "title": "Chuẩn kết quả, rubric, công thức, level và adapters",
+      "dependencies": [],
+      "reads": [
+        "rubric-contract.md",
+        "data-contract.md"
+      ],
+      "sourcePaths": [
+        "src/lib/speaking-learning.ts",
+        "src/lib/speaking-progress.ts",
+        "src/lib/learning/types.ts",
+        "src/lib/learning/assessment-fixed-types.ts",
+        "src/lib/shadowing/types.ts",
+        "src/lib/ipa-audio-feedback.ts"
+      ],
+      "plannedPaths": [
+        "src/lib/speaking-assessment/types.ts",
+        "src/lib/speaking-assessment/rubrics.ts",
+        "src/lib/speaking-assessment/validation.ts",
+        "src/lib/speaking-assessment/scoring.ts",
+        "src/lib/speaking-assessment/adapters.ts",
+        "tests/speaking-assessment.test.ts"
+      ],
+      "acceptance": [
+        "SCORE",
+        "LEVEL"
+      ],
+      "card": "tasks.md#spk-s01",
+      "status": "done",
+      "owner": "current-chat",
+      "evidence": [
+        "evidence/SPK-S01.json"
+      ],
+      "remaining": [],
+      "externalVerification": "not_run; see evidence limits"
+    },
+    {
+      "id": "SPK-S02",
+      "title": "Audio transport, versioned API và vòng request",
+      "dependencies": [
+        "SPK-S01"
+      ],
+      "reads": [
+        "api-contract.md",
+        "data-contract.md"
+      ],
+      "sourcePaths": [
+        "src/lib/learning/provider.server.ts",
+        "src/lib/learning/client.ts",
+        "src/app/api/skills/exercise/route.ts",
+        "src/app/api/speaking-coach/route.ts",
+        "src/lib/learning/audio-feedback.server.ts",
+        "tests/learning-provider.test.ts",
+        "tests/speaking-coach-api.test.ts"
+      ],
+      "plannedPaths": [
+        "src/lib/speaking-assessment/client.ts",
+        "src/lib/speaking-assessment/server.ts",
+        "tests/speaking-assessment-api.test.ts"
+      ],
+      "acceptance": [
+        "API",
+        "LIFECYCLE"
+      ],
+      "card": "tasks.md#spk-s02",
+      "status": "done",
+      "owner": "current-chat",
+      "evidence": [
+        "evidence/SPK-S02.json"
+      ],
+      "remaining": [],
+      "externalVerification": "not_run; see evidence limits"
+    },
+    {
+      "id": "SPK-S05",
+      "title": "Component kết quả và trạng thái dùng chung",
+      "dependencies": [
+        "SPK-S01"
+      ],
+      "reads": [
+        "ui-contract.md",
+        "rubric-contract.md",
+        "../../design/system.md",
+        "../../design/css-ownership.md"
+      ],
+      "sourcePaths": [
+        "src/components/skills/ExerciseRunner.tsx",
+        "src/components/roleplay/SpeakingFeedback.tsx",
+        "src/components/roleplay/SpeakingSummary.tsx",
+        "src/components/ui/Popup.tsx",
+        "src/components/skills/lesson-feedback.css"
+      ],
+      "plannedPaths": [
+        "src/components/speaking/SpeakingAssessmentResult.tsx",
+        "src/components/speaking/speaking-assessment-result.css",
+        "tests/e2e/speaking-scoring.spec.ts"
+      ],
+      "acceptance": [
+        "UI"
+      ],
+      "card": "tasks.md#spk-s05",
+      "status": "done",
+      "owner": "current-chat",
+      "evidence": [
+        "evidence/SPK-S05.json"
+      ],
+      "remaining": [],
+      "externalVerification": "not_run; see evidence limits"
+    },
+    {
+      "id": "SPK-S03",
+      "title": "Skills: chấm audio, lưu structured result, feedback và completion",
+      "dependencies": [
+        "SPK-S01",
+        "SPK-S02",
+        "SPK-S05"
+      ],
+      "reads": [
+        "api-contract.md",
+        "data-contract.md",
+        "ui-contract.md",
+        "../../features/training.md"
+      ],
+      "sourcePaths": [
+        "src/components/skills/ExerciseRunner.tsx",
+        "src/hooks/usePracticeRecording.ts",
+        "src/lib/learning/types.ts",
+        "src/lib/learning/schema.ts",
+        "src/lib/learning/grade.ts",
+        "src/lib/learning/repository.ts",
+        "src/app/api/skills/exercise/route.ts",
+        "src/lib/learning/backup.ts",
+        "tests/learning-grade.test.ts",
+        "tests/learning-schema.test.ts",
+        "tests/learning-storage.test.ts",
+        "tests/learning-backup.test.ts",
+        "tests/e2e/learning.spec.ts"
+      ],
+      "plannedPaths": [],
+      "acceptance": [
+        "SKILLS",
+        "DATA",
+        "UI",
+        "LIFECYCLE"
+      ],
+      "card": "tasks.md#spk-s03",
+      "status": "done",
+      "owner": "current-chat",
+      "evidence": [
+        "evidence/SPK-S03.json"
+      ],
+      "remaining": [],
+      "externalVerification": "not_run; see evidence limits"
+    },
+    {
+      "id": "SPK-S04",
+      "title": "Sprint/Activator/Forbidden đúng đặc thù và luyện tiếp",
+      "dependencies": [
+        "SPK-S03"
+      ],
+      "reads": [
+        "rubric-contract.md",
+        "ui-contract.md"
+      ],
+      "sourcePaths": [
+        "src/components/skills/ExerciseRunner.tsx",
+        "src/lib/learning/curated.ts",
+        "src/lib/learning/generation.ts",
+        "src/lib/learning/grade.ts",
+        "src/lib/learning/progress.ts",
+        "src/lib/learning/curriculum.ts",
+        "tests/learning-grade.test.ts",
+        "tests/learning-progress.test.ts"
+      ],
+      "plannedPaths": [],
+      "acceptance": [
+        "SKILLS",
+        "PROGRESS",
+        "LEVEL"
+      ],
+      "card": "tasks.md#spk-s04",
+      "status": "done",
+      "owner": "current-chat",
+      "evidence": [
+        "evidence/SPK-S04.json"
+      ],
+      "remaining": [],
+      "externalVerification": "not_run; see evidence limits"
+    },
+    {
+      "id": "SPK-S06",
+      "title": "Audio sidecar chat local-only, scope và crash recovery",
+      "dependencies": [
+        "SPK-S02",
+        "SPK-S04"
+      ],
+      "reads": [
+        "data-contract.md",
+        "api-contract.md",
+        "../../data-and-storage.md"
+      ],
+      "sourcePaths": [
+        "src/components/roleplay/SpeakingWorkspace.tsx",
+        "src/hooks/useSpeakingCapture.ts",
+        "src/lib/speech-capture.ts",
+        "src/lib/speaking-learning.ts",
+        "src/services/speakingStorage.ts",
+        "src/lib/cloud/types.ts",
+        "src/lib/cloud/storage.ts",
+        "src/lib/cloud/sync.ts",
+        "src/lib/cloud/merge.ts",
+        "src/lib/cloud/validation.ts",
+        "src/lib/backup.ts",
+        "src/services/storage.ts"
+      ],
+      "plannedPaths": [
+        "src/services/speakingAudioStorage.ts",
+        "tests/speaking-audio-storage.test.ts"
+      ],
+      "acceptance": [
+        "DATA",
+        "LIFECYCLE",
+        "CHAT"
+      ],
+      "card": "tasks.md#spk-s06",
+      "status": "done",
+      "owner": "current-chat",
+      "evidence": [
+        "evidence/SPK-S06.json"
+      ],
+      "remaining": [],
+      "externalVerification": "not_run; see evidence limits"
+    },
+    {
+      "id": "SPK-S07",
+      "title": "Ba mode chat chấm cuối buổi và recap toàn bài",
+      "dependencies": [
+        "SPK-S06",
+        "SPK-S05"
+      ],
+      "reads": [
+        "rubric-contract.md",
+        "api-contract.md",
+        "data-contract.md",
+        "ui-contract.md",
+        "../../features/speaking.md"
+      ],
+      "sourcePaths": [
+        "src/components/roleplay/SpeakingWorkspace.tsx",
+        "src/components/roleplay/SpeakingFeedback.tsx",
+        "src/components/roleplay/SpeakingSummary.tsx",
+        "src/lib/speaking-learning.ts",
+        "src/lib/speaking-progress.ts",
+        "src/lib/speaking-history.ts",
+        "src/app/api/speaking-coach/route.ts",
+        "src/services/speakingStorage.ts",
+        "tests/speaking-learning.test.ts",
+        "tests/speaking-progress.test.ts",
+        "tests/speaking-history.test.ts",
+        "tests/e2e/speaking-audio-finish.spec.ts"
+      ],
+      "plannedPaths": [],
+      "acceptance": [
+        "CHAT",
+        "SCORE",
+        "LEVEL",
+        "DATA",
+        "UI",
+        "LIFECYCLE"
+      ],
+      "card": "tasks.md#spk-s07",
+      "status": "done",
+      "owner": "current-chat",
+      "evidence": [
+        "evidence/SPK-S07.json"
+      ],
+      "remaining": [],
+      "externalVerification": "not_run; see evidence limits"
+    },
+    {
+      "id": "SPK-S08",
+      "title": "Fixed assessment tách grammar/vocabulary và tổng kết",
+      "dependencies": [
+        "SPK-S07"
+      ],
+      "reads": [
+        "rubric-contract.md",
+        "api-contract.md",
+        "data-contract.md",
+        "ui-contract.md",
+        "../../features/assessment.md"
+      ],
+      "sourcePaths": [
+        "src/app/api/skills/assessment/route.ts",
+        "src/lib/learning/assessment-fixed-types.ts",
+        "src/lib/learning/assessment-fixed-schema.ts",
+        "src/lib/learning/assessment-fixed-client.ts",
+        "src/lib/learning/assessment-fixed.ts",
+        "src/components/skills/FixedDiagnostic.tsx",
+        "src/components/skills/DiagnosticUI.tsx",
+        "tests/assessment-fixed-api.test.ts",
+        "tests/assessment-fixed.test.ts",
+        "tests/e2e/assessment-fixed.spec.ts"
+      ],
+      "plannedPaths": [],
+      "acceptance": [
+        "PLACEMENT",
+        "DATA",
+        "LEVEL",
+        "UI"
+      ],
+      "card": "tasks.md#spk-s08",
+      "status": "done",
+      "owner": "current-chat",
+      "evidence": [
+        "evidence/SPK-S08.json"
+      ],
+      "remaining": [],
+      "externalVerification": "not_run; see evidence limits"
+    },
+    {
+      "id": "SPK-S09",
+      "title": "Shadowing/Echo/retell có tiêu chí và giữ guards",
+      "dependencies": [
+        "SPK-S08"
+      ],
+      "reads": [
+        "rubric-contract.md",
+        "api-contract.md",
+        "data-contract.md",
+        "ui-contract.md",
+        "../../features/speaking.md"
+      ],
+      "sourcePaths": [
+        "src/lib/shadowing/assess.server.ts",
+        "src/lib/shadowing/types.ts",
+        "src/lib/shadowing/validation.ts",
+        "src/lib/shadowing/audio-assessment.ts",
+        "src/lib/shadowing/capture-policy.ts",
+        "src/lib/shadowing/repository.ts",
+        "src/hooks/useShadowGrading.ts",
+        "src/components/shadowing/ShadowFeedback.tsx",
+        "src/components/shadowing/ShadowAttemptHistory.tsx",
+        "tests/shadowing-provider.test.ts",
+        "tests/shadowing-source-guard.test.ts",
+        "tests/shadowing-content-guard.test.ts",
+        "tests/shadowing-storage.test.ts",
+        "tests/e2e/shadowing-auto-grade.spec.ts"
+      ],
+      "plannedPaths": [],
+      "acceptance": [
+        "SHADOW",
+        "DATA",
+        "UI"
+      ],
+      "card": "tasks.md#spk-s09",
+      "status": "done",
+      "owner": "current-chat",
+      "evidence": [
+        "evidence/SPK-S09.json"
+      ],
+      "remaining": [],
+      "externalVerification": "not_run; see evidence limits"
+    },
+    {
+      "id": "SPK-S10",
+      "title": "IPA chi tiết lỗi/cách luyện và điểm trên100",
+      "dependencies": [
+        "SPK-S09"
+      ],
+      "reads": [
+        "rubric-contract.md",
+        "api-contract.md",
+        "data-contract.md",
+        "ui-contract.md"
+      ],
+      "sourcePaths": [
+        "src/lib/learning/audio-feedback.server.ts",
+        "src/lib/ipa-audio-feedback.ts",
+        "src/lib/ipa-progress.ts",
+        "src/components/speaking/IPAPracticeModal.tsx",
+        "src/components/speaking/IpaProgress.tsx",
+        "tests/ipa-audio-feedback.test.ts",
+        "tests/ipa-progress.test.ts",
+        "tests/ipa-auto-stop.test.ts",
+        "tests/e2e/ipa-audio-feedback.spec.ts"
+      ],
+      "plannedPaths": [],
+      "acceptance": [
+        "IPA",
+        "DATA",
+        "UI",
+        "LIFECYCLE"
+      ],
+      "card": "tasks.md#spk-s10",
+      "status": "done",
+      "owner": "current-chat",
+      "evidence": [
+        "evidence/SPK-S10.json"
+      ],
+      "remaining": [],
+      "externalVerification": "not_run; see evidence limits"
+    },
+    {
+      "id": "SPK-S11",
+      "title": "History/progress/backup/cloud/legacy xuyên feature",
+      "dependencies": [
+        "SPK-S10"
+      ],
+      "reads": [
+        "data-contract.md",
+        "rubric-contract.md",
+        "../../data-and-storage.md"
+      ],
+      "sourcePaths": [
+        "src/lib/learning/progress.ts",
+        "src/app/skills/progress/page.tsx",
+        "src/lib/speaking-history.ts",
+        "src/lib/speaking-progress.ts",
+        "src/lib/learning/backup.ts",
+        "src/lib/backup.ts",
+        "src/lib/cloud/types.ts",
+        "src/lib/cloud/merge.ts",
+        "src/lib/cloud/sync.ts",
+        "src/lib/cloud/validation.ts",
+        "tests/learning-backup.test.ts",
+        "tests/cloud-sync.test.ts",
+        "tests/cloud-progress.test.ts",
+        "tests/cloud-shadow-recordings.test.ts",
+        "tests/e2e/backup.spec.ts"
+      ],
+      "plannedPaths": [],
+      "acceptance": [
+        "DATA",
+        "PROGRESS"
+      ],
+      "card": "tasks.md#spk-s11",
+      "status": "done",
+      "owner": "current-chat",
+      "evidence": [
+        "evidence/SPK-S11.json"
+      ],
+      "remaining": [],
+      "externalVerification": "not_run; see evidence limits"
+    },
+    {
+      "id": "SPK-S12",
+      "title": "Production UI/local integration/evidence và bàn giao",
+      "dependencies": [
+        "SPK-S11"
+      ],
+      "reads": [
+        "validation.md",
+        "ui-contract.md",
+        "../../ai/VALIDATION.md"
+      ],
+      "sourcePaths": [
+        "docs/features/speaking.md",
+        "docs/features/training.md",
+        "docs/features/assessment.md",
+        "docs/data-and-storage.md",
+        "docs/design/css-ownership.md",
+        "playwright.config.ts",
+        "package.json"
+      ],
+      "plannedPaths": [
+        "docs/work/speaking-scoring-feedback-plan/manual-test.md",
+        "docs/work/speaking-scoring-feedback-plan/implementation-evidence.json"
+      ],
+      "acceptance": [
+        "HANDOFF",
+        "UI"
+      ],
+      "card": "tasks.md#spk-s12",
+      "status": "done",
+      "owner": "current-chat",
+      "evidence": [
+        "evidence/SPK-S12.json"
+      ],
+      "remaining": [],
+      "externalVerification": "not_run; see evidence limits"
+    }
+  ]
+}

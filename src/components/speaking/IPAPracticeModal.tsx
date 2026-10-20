@@ -1,4 +1,5 @@
 'use client';
+import SpeakingAssessmentResult from './SpeakingAssessmentResult';
 import { useEffect, useRef, useState } from 'react';
 import { Volume2, Mic, Square, LoaderCircle } from 'lucide-react';
 import Link from 'next/link';
@@ -56,12 +57,12 @@ export default function IPAPracticeModal({ sound, targetWord, isOpen, onClose, o
         const abort = new AbortController(); request.current = abort;
         setJob({ id: take.id, word: take.word, status: 'pending' });
         try {
-            const feedback = await requestIpaAudioFeedback({ audio: state.audio, durationMs: state.report.durationMs, word: take.word, targetSound: sound.symbol, consent: true }, take.key, take.model, abort.signal);
+            const feedback = await requestIpaAudioFeedback({ audio: state.audio, durationMs: state.report.durationMs, word: take.word, targetSound: sound.symbol, consent: true,attemptId:take.attemptId }, take.key, take.model, abort.signal);
             if (abort.signal.aborted || run.current !== take || !alive.current) return;
             if (feedback.quality === 'insufficient') setJob({ id: take.id, word: take.word, status: 'insufficient', feedback });
             else await save(take, feedback);
         } catch (failure) {
-            if (!abort.signal.aborted && run.current === take && alive.current) setJob({ id: take.id, word: take.word, status: 'error', error: failure instanceof Error ? failure.message : 'Chưa chấm được bản thu. Thử lại nhé.' });
+            if (!abort.signal.aborted && run.current === take && alive.current) setJob({ id: take.id, word: take.word, status: 'error', error: failure instanceof Error ? failure.message : 'Bấm Đánh giá lại với bản thu đang giữ.' });
         } finally { if (request.current === abort) request.current = null; }
     };
     // Exactly one automatic assessment for a completed, user-started take; no regrade on render/reopen.
@@ -86,14 +87,14 @@ export default function IPAPracticeModal({ sound, targetWord, isOpen, onClose, o
     };
     const feedback = activeJob?.feedback;
     const showPrevious = !activeJob && !capture.active && previousResult;
-    const retry = () => { if (run.current) void process(run.current); };
+    const retry=()=>{if(run.current){const next={...run.current,key:settings.geminiApiKey||'',model:settings.geminiSkillsModel||''};run.current=next;void process(next)}};
     return <Popup open={isOpen} onClose={close} title="Luyện phát âm IPA">
         <div className="ipa-practice" aria-label="Pronunciation practice">
             <div><h2 className="ipa-practice-word" lang="en">{word}</h2><p className="ipa-practice-phonetics">{transcription}</p></div>
             <p>Chạm micro rồi đọc một từ. Mic tự dừng khi bạn ngừng nói.</p>
             <div className="ipa-practice-actions">
                 <button data-intent="secondary" aria-label="Nghe mẫu" title="Nghe mẫu" disabled={pending} onClick={() => void listen()}><Volume2 size={20} aria-hidden="true"/></button>
-                <button data-intent={activeJob?.status === 'error' || activeJob?.status === 'save-error' ? 'secondary' : 'primary'} className="record-control" data-recording={capture.recording} aria-label={capture.recording ? 'Dừng ghi âm phát âm' : 'Thu và chấm phát âm'} title={capture.recording ? 'Dừng ghi âm' : 'Thu và chấm · Gửi bản thu tới Gemini, dùng hạn mức trong Cài đặt'} aria-busy={capture.phase === 'preparing' || capture.finalizing || pending} disabled={!capture.supported || !settings.geminiApiKey || capture.phase === 'preparing' || capture.finalizing || pending} onClick={() => capture.recording ? void capture.finish() : begin()}>
+                <button data-intent={activeJob?.status === 'error' || activeJob?.status === 'save-error' ? 'secondary' : 'primary'} className="record-control" data-recording={capture.recording} aria-label={capture.recording ? 'Dừng ghi âm phát âm' : 'Thu và chấm phát âm'} title={capture.recording ? 'Dừng ghi âm' : 'Thu và chấm · Gửi bản thu tới Gemini, dùng hạn mức trong Cài đặt'} aria-busy={capture.phase === 'preparing' || capture.finalizing || pending} disabled={!capture.supported || capture.phase === 'preparing' || capture.finalizing || pending} onClick={() => capture.recording ? void capture.finish() : begin()}>
                     {capture.phase === 'preparing' || capture.finalizing || pending ? <LoaderCircle size={20} aria-hidden="true"/> : capture.recording ? <Square size={20} aria-hidden="true"/> : <Mic size={20} aria-hidden="true"/>}
                 </button>
                 <CaptureReview iconOnly audio={capture.audio} report={capture.report} phase={capture.phase}/>
@@ -101,14 +102,14 @@ export default function IPAPracticeModal({ sound, targetWord, isOpen, onClose, o
             {pending ? <p role="status">{activeJob?.status === 'saving' ? 'Đang lưu tiến độ…' : 'Đang chấm bản thu…'}</p> : null}
             {activeJob?.status === 'pending' ? <button data-intent="secondary" onClick={() => { invalidate(); setJob(null); }}>Hủy chấm</button> : null}
             {feedback ? <section className="ipa-audio-feedback" aria-label="Kết quả luyện IPA" aria-live="polite">
-                {feedback.quality === 'usable' && feedback.practiceScore !== null ? <><h3 title="Điểm AI là ước lượng để luyện tập">Điểm luyện tập · {feedback.practiceScore}%</h3><IpaProgress score={feedback.practiceScore} label={word}/></> : <h3>Chưa nghe đủ rõ để chấm</h3>}
+                {feedback.assessment?<SpeakingAssessmentResult assessment={feedback.assessment}/>:feedback.quality === 'usable' && feedback.practiceScore !== null ? <><h3 title="Điểm AI là ước lượng để luyện tập">Điểm luyện tập · {feedback.practiceScore}/100</h3><IpaProgress score={feedback.practiceScore} label={word}/></> : <h3>Thu lại hoặc đánh giá lại bản nói</h3>}
                 <p>{feedback.reason}</p>
                 {activeJob?.status === 'saved' ? <span role="status" className="sr-only">Đã lưu tiến độ</span> : null}
-            </section> : showPrevious ? <section className="ipa-audio-feedback" aria-label="Kết quả lần trước"><h3>Lần luyện trước</h3><IpaProgress score={previousResult.score} label={word} legacy={!previousResult.evaluationSource}/>{previousResult.feedback ? <p>{previousResult.feedback}</p> : null}</section> : null}
+            </section> : showPrevious ? <section className="ipa-audio-feedback" aria-label="Kết quả lần trước"><h3>Lần luyện trước</h3>{previousResult.assessment&&<SpeakingAssessmentResult assessment={previousResult.assessment}/>}<IpaProgress score={previousResult.score} label={word} legacy={!previousResult.evaluationSource}/>{previousResult.feedback ? <p>{previousResult.feedback}</p> : null}</section> : null}
             {capture.phase === 'ready' && !capture.audio ? <p role="alert">Chưa có bản thu để chấm. Hãy thu lại.</p> : null}
             {capture.error || error || activeJob?.error ? <p role="alert">{capture.error ? 'Không thu được âm thanh. Kiểm tra micro và quyền trình duyệt rồi thử lại.' : error || activeJob?.error}</p> : null}
-            {activeJob?.status === 'error' ? <button data-intent="primary" onClick={retry}>Thử chấm lại bản thu</button> : null}
-            {activeJob?.status === 'save-error' ? <button data-intent="primary" onClick={() => { if (run.current && feedback) void save(run.current, feedback); }}>Thử lưu lại</button> : null}
+            {activeJob?.status === 'error'||activeJob?.status==='insufficient' ? <button data-intent="primary" onClick={retry}>Đánh giá lại</button> : null}
+            {activeJob?.status === 'save-error' ? <button data-intent="primary" onClick={() => { if (run.current && feedback) void save(run.current, feedback); }}>Lưu kết quả</button> : null}
             {!settings.geminiApiKey ? <p>Thêm Gemini key trong <Link href="/settings" onClick={close}>Cài đặt</Link> để thu và chấm.</p> : null}
         </div>
     </Popup>;

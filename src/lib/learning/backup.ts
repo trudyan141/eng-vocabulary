@@ -45,6 +45,22 @@ export async function mergeSkills(incoming:SkillsBackup){
   if(s==='skillContents')r.id=`${r.exerciseId}:v${r.specVersion}`;
   if(s==='skillActivity')r.id=`complete:${r.attemptId}`;
   if(s==='skillCheckpoints')r.id=`session:${r.exerciseId}`;
+  // Imported immutable collisions may fork parent IDs. Preserve the source fingerprint/lineage,
+  // while updating the references used to attach the saved result to its imported parent.
+  function assessmentReferences(value:unknown):void{
+   if(Array.isArray(value)){value.forEach(assessmentReferences);return}
+   if(!object(value))return;
+   if(value.version==='speaking-assessment-1'&&object(value.subject)){
+    const original={...value.subject},subject={...original};
+    if(subject.feature==='skills')subject.attemptId=map('skillAttempts',subject.attemptId);
+    if(subject.assessmentId!==undefined)subject.assessmentId=map('skillAssessments',subject.assessmentId);
+    if(subject.exerciseId!==undefined)subject.exerciseId=map('skillExercises',subject.exerciseId);
+    if(subject.contentKey!==undefined)subject.contentKey=map('skillContents',subject.contentKey);
+    if(JSON.stringify(subject)!==JSON.stringify(original)){value.originSubject=value.originSubject||original;value.subject=subject}
+   }
+   for(const child of Object.values(value))assessmentReferences(child);
+  }
+  assessmentReferences(r);
   if(s==='skillRoadmapRevisions')r.days=(r.days as {id:string;exerciseIds:string[]}[]).map(d=>({...d,id:days.get(d.id)||d.id,exerciseIds:d.exerciseIds.map(id=>map('skillExercises',id))}));
   return r;
  }

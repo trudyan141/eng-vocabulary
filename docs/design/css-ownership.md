@@ -25,9 +25,10 @@ The order is declared once, before Tailwind import in globals.css. All authored 
 | src/app/reading/today-news/news-sources.css | News toolbar spacing, source items, selection and destructive source actions |
 | src/components/ui/popup.css | Shared native dialog popup for settings/tips, visible-viewport overlay geometry, zoom/keyboard bounds and scrolling |
 | src/components/speaking/capture-review.css | Shared local recording review/measurements/status and IPA practice/progress bars in modal, word and sound cards; shared Popup and Switch keep their owners |
+| src/components/speaking/speaking-assessment-result.css | Shared Speaking scores, criterion disclosures, corrections, recovery actions and rubric summary groups across Skills, chat, placement, Shadowing and IPA |
 | src/components/reading/article/vocabulary-list.css | Shared Vocabulary Review panel, inline heading and separated word actions; imported directly by VocabularyList |
 | src/components/reading/reading-learning.css | Reading setup selectors, learning views, shared ArticleReader typography custom properties, assistance/quiz/review surfaces |
-| src/components/manga/floating-pami.css | All floating Pami geometry, menus, bubbles and gestures; shared archive visibility state prevents history action occlusion |
+| src/components/manga/floating-pami.css | All floating Pami geometry, menus, bubbles and gestures; shared archive/result visibility state prevents history or grading-feedback occlusion |
 | src/components/feature-link.css | Illustrated feature links |
 | src/components/example-sentence.css | Shared vocabulary example row: centered speaker/copy, wrapping and spacing |
 | src/app/practice/practice.css | Practice hub |

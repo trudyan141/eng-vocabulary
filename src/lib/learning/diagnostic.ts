@@ -1,3 +1,5 @@
+import type {SpeakingAssessment} from '@/lib/speaking-assessment/types';
+import {assertAssessment} from '@/lib/speaking-assessment/validation';
 import {fixedForm} from './assessment-fixed-bank';
 import {createFixedDiagnostic,beginFixedDiagnostic,isFixed} from './assessment-fixed';
 import {FORM_ITEMS,TEST_FORMS,LEGACY_FORM_ITEMS,LEGACY_TEST_FORMS,V3_ITEMS,V4_ITEMS,V5_ITEMS,diagnosticForm} from './diagnostic-forms';
@@ -65,10 +67,12 @@ export async function answerDiagnostic(id:string,itemId:string,response:string){
  const row:DiagnosticResponse={itemId,tag:item.tag,level:item.level,correct:normalize(response)===normalize(item.answer),response};a.responses.push(row);const upgradedBank=nextSelectionBank(a.selectionBankVersion||a.bankVersion);if(upgradedBank)a.selectionBankVersion=upgradedBank;const next=nextDiagnostic(a);a.currentItemId=next?.id||null;if(!next)a.step='speaking';a.updatedAt=Date.now();await tx.store.put(a);await tx.done;return a;
 }
 export async function saveSpeaking(id:string,draft:string,recording?:Blob,recordedMs?:number){if(draft.length>20000)throw new Error('Transcript quá dài.');const db=await learningDB(),tx=db.transaction('skillAssessments','readwrite'),a=await tx.store.get(id);if(!a||a.state!=='draft'||a.step!=='speaking')throw new Error('Phiên nói đã thay đổi. Tải lại trang.');a.speakingDraft=draft;if(recording){a.recording=recording;a.recordedMs=recordedMs}a.updatedAt=Date.now();await tx.store.put(a);await tx.done;return a}
-export async function finalizeDiagnostic(id:string,feedback:string,estimated:CEFRLevel|null,expectedDraft?:string){
+export async function finalizeDiagnostic(id:string,feedback:string,estimated:CEFRLevel|null,expectedDraft?:string,assessment?:SpeakingAssessment){
+ if(assessment){assertAssessment(assessment);if(assessment.subject.assessmentId!==id)throw Error('Kết quả không thuộc bài hiện tại.');}
  const db=await learningDB(),tx=db.transaction(['skillAssessments','skillProfiles'],'readwrite'),a=await tx.objectStore('skillAssessments').get(id);if(!a)throw new Error('Không tìm thấy đánh giá.');if(a.state==='finalized'){const p=await tx.objectStore('skillProfiles').get(a.profileId!);await tx.done;return p!}
  if(retiredDiagnosticBank(a.bankVersion))throw Error(RETIRED_BANK_MESSAGE);if(expectedDraft!==undefined&&a.speakingDraft!==expectedDraft)throw new Error('Transcript đã đổi ở tab khác. Tải lại trước khi đánh giá.');
- if(a.step!=='speaking'||!a.speakingDraft.trim())throw new Error('Cần có câu trả lời thật trước khi hoàn thành.');const state=diagnosticState(a);
+ if(a.step!=='speaking'||!a.speakingDraft.trim()&&!(assessment?.source==='audio'&&assessment.overallScore!==null&&a.recording))throw new Error('Cần có câu trả lời thật trước khi hoàn thành.');const state=diagnosticState(a);
  const p:Profile={...base(`profile:${id}`),assessmentId:id,listening:state.level,speaking:estimated,subscores:state.subscores,source:'diagnostic',confidence:state.confidence,acoustic:{pronunciation:null,fluency:null},targetListening:'B2',targetSpeaking:'B2'};
+ if(assessment){a.speakingAssessment=assessment;if(assessment.source==='audio')p.acoustic={pronunciation:assessment.criteria.find(c=>c.id==='pronunciation')?.score??null,fluency:assessment.criteria.find(c=>c.id==='fluency')?.score??null};}
  a.state='finalized';a.step='results';a.profileId=p.id;a.speakingFeedback=feedback;a.speakingLevel=estimated;a.updatedAt=Date.now();await tx.objectStore('skillProfiles').put(p);await tx.objectStore('skillAssessments').put(a);await tx.done;return p;
 }

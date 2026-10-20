@@ -1,4 +1,11 @@
 'use client';
+import {currentScope} from '@/lib/cloud/scope';
+import {saveSpeakingAudio,loadSpeakingAudio} from '@/services/speakingAudioStorage';
+import {makeAssessmentRequest,assessmentFromResponse} from '@/lib/speaking-assessment/client';
+import {assertRecap} from '@/lib/speaking-assessment/validation';
+import {recapHash} from '@/lib/speaking-assessment/hashing';
+import {runAssessmentQueue} from '@/lib/speaking-assessment/queue';
+import type {SpeakingAssessment,AssessmentRecap} from '@/lib/speaking-assessment/types';
 import {useStudyActivity} from '@/hooks/useStudyActivity';
 import { learningStorage } from '@/lib/cloud/storage';
 
@@ -15,7 +22,7 @@ import { useSettings } from '@/hooks/useSettings';
 import { useSpeakingSession } from '@/hooks/useSpeakingSession';
 import { useSpeakingCapture } from '@/hooks/useSpeakingCapture';
 import { createEmptySession, QUICK_PROMPTS, QUICK_PROMPTS_OPINIONS } from './utils';
-import { addAttempt, currentQuestion, initLearning, patchAttempt, sessionSummary, assertTextFeedback, speakingHintContext, speakingHints, type SpeakingSession, type SpeakingAttempt } from '@/lib/speaking-learning';
+import { addAttempt, currentQuestion, initLearning, patchAttempt, sessionSummary, speakingHintContext, speakingHints, type SpeakingSession, type SpeakingAttempt } from '@/lib/speaking-learning';
 import { readSpeaking, activateSpeaking } from '@/services/speakingStorage';
 import { completedObjectives, isClosingReply, isEndConversationRequest, isEndConversationCommand, objectivesFinished } from '@/lib/speaking-progress';
 import { validateRoleplayResponse, roleplayTextList } from '@/lib/roleplay-response';
@@ -42,6 +49,8 @@ export default function SpeakingWorkspace() {
     const { session, current, select, update, editDraft, acceptDraft, persist, saveState } = useSpeakingSession();
     const router = useRouter();
     const gradeJobs = useRef(new Map<string, Promise<void>>());
+    const stagedGrades=useRef(new Map<string,SpeakingAssessment>()),stagedRecap=useRef<AssessmentRecap|null>(null),recapJob=useRef<Promise<void>|null>(null);
+    const [recapError,setRecapError]=useState(''),[recapPending,setRecapPending]=useState(false);
     const [type, setType] = useState<SpeakingType>('roleplay'), [mode, setMode] = useState<RoleplayMode>('CEFR');
     const [level, setLevel] = useState<CEFRLevel | IELTSBand>('B1');
     const support = 'independent' as const;
@@ -81,7 +90,7 @@ export default function SpeakingWorkspace() {
         stopAudio();
         setBusy(false);
         setHintBusy(false);
-        update(s => s.learning.attempts.some(a => a.replyStatus === 'pending' || a.feedbackStatus === 'pending') ? ({ ...s, learning: { ...s.learning, attempts: s.learning.attempts.map(a => ({ ...a, replyStatus: a.replyStatus === 'pending' ? 'unavailable' : a.replyStatus, feedbackStatus: a.feedbackStatus === 'pending' ? 'unavailable' : a.feedbackStatus })) } }) : s);
+        update(s => s.learning.attempts.some(a => a.replyStatus === 'pending' || a.feedbackStatus === 'pending' || a.assessmentStatus==='pending') ? ({ ...s, learning: { ...s.learning, attempts: s.learning.attempts.map(a => ({ ...a, replyStatus: a.replyStatus === 'pending' ? 'unavailable' : a.replyStatus, assessmentStatus:a.assessmentStatus==='pending'?'unavailable':a.assessmentStatus, feedbackStatus: a.feedbackStatus === 'pending' ? 'unavailable' : a.feedbackStatus })) } }) : s);
     }, [captureStop, stopAudio, update]);
     useEffect(() => {
         mounted.current = true;
@@ -94,9 +103,9 @@ export default function SpeakingWorkspace() {
             if (saved && id && learningStorage.getItem(`roleplay_session_${id}`)) saved = await activateSpeaking(id);
             if (!active) return;
             if (saved) {
-                const interrupted = saved.learning.attempts.some(a => a.replyStatus === 'pending' || a.feedbackStatus === 'pending');
+                const interrupted = saved.learning.attempts.some(a => a.replyStatus === 'pending' || a.feedbackStatus === 'pending' || a.assessmentStatus==='pending');
                 entrySpeech.current = { id: saved.id, operation: operation.current };
-                select({ ...saved, learning: { ...saved.learning, attempts: saved.learning.attempts.map(a => ({ ...a, replyStatus: a.replyStatus === 'pending' ? 'unavailable' : a.replyStatus, feedbackStatus: a.feedbackStatus === 'pending' ? 'unavailable' : a.feedbackStatus })) } });
+                select({ ...saved, learning: { ...saved.learning, attempts: saved.learning.attempts.map(a => ({ ...a, replyStatus: a.replyStatus === 'pending' ? 'unavailable' : a.replyStatus, assessmentStatus:a.assessmentStatus==='pending'?'unavailable':a.assessmentStatus, feedbackStatus: a.feedbackStatus === 'pending' ? 'unavailable' : a.feedbackStatus })) } });
                 if (interrupted)
                     setError('Buổi trước bị gián đoạn. Các câu đã lưu vẫn còn; có thể thử phản hồi/chấm lại.');
             }
@@ -159,6 +168,7 @@ export default function SpeakingWorkspace() {
         old?.abort();
         const controller = new AbortController();
         controllers.current.set(key, controller);
+        const deadline=setTimeout(()=>controller.abort(),100000);
         try {
             const response = await fetch(path, { method: 'POST', signal: controller.signal, headers: { 'Content-Type': 'application/json', 'x-gemini-api-key': settings.geminiApiKey || '', 'x-gemini-model': settings.geminiSkillsModel || '' }, body: JSON.stringify(onPartial && safeObject(body)?{...body,stream:true}:body) });
             if(response.ok && response.headers.get('Content-Type')?.includes('text/event-stream')) {
@@ -171,12 +181,13 @@ export default function SpeakingWorkspace() {
             if (controller.signal.aborted)
                 throw new DOMException('Cancelled', 'AbortError');
             if (!response.ok)
-                throw new Error(safeObject(value) && typeof value.error === 'string' ? value.error : 'Chưa nhận được phản hồi. Thử lại sau.');
+                throw new Error(safeObject(value) && typeof value.error === 'string' ? value.error : safeObject(value)&&safeObject(value.error)&&typeof value.error.message==='string'?value.error.message:'Bấm Đánh giá lại để tiếp tục.');
             if (!safeObject(value))
                 throw new Error('Phản hồi chưa đúng định dạng.');
             return value;
         }
         finally {
+            clearTimeout(deadline);
             if (controllers.current.get(key) === controller)
                 controllers.current.delete(key);
         }
@@ -269,41 +280,56 @@ export default function SpeakingWorkspace() {
     const payload = (s: SpeakingSession, a?: SpeakingAttempt) => ({ speakingType: s.speakingType, mode: s.mode, targetLevel: s.targetLevel,
         replyTo: ((a ? s.messages.slice(0, s.messages.findIndex(m => m.id === a.id)) : s.messages).filter(m => m.role === 'ai').at(-1)?.content || (a ? s.learning.questions.find(q => q.id === a.questionId)!.text : currentQuestion(s).text)), question: a ? s.learning.questions.find(q => q.id === a.questionId)!.text : currentQuestion(s).text, answer: a?.text || '', scenario: s.scenario, completedObjectiveIds:s.completedObjectiveIds,
         source: a?.source || 'typed', transcriptEdited: !!a && a.source === 'speech' && a.text !== a.originalText, history: (a ? s.messages.slice(0, Math.max(0, s.messages.findIndex(m => m.id === a.id))) : s.messages).slice(-8).map(m => ({ role: m.role, content: m.content })) });
-    const runAssessment = async (attempt: SpeakingAttempt) => {
-        const s = current.current;
-        if (!s || s.id !== attempt.sessionId)
-            return;
-        update(v => patchAttempt(v, attempt.id, { feedbackStatus: 'pending' }));
-        const started = performance.now();
-        try {
-            const result = await request('/api/speaking-coach', { action: 'feedback', ...payload(s, attempt) }, `grade:${attempt.id}`);
-            assertTextFeedback(result.feedback);
-            if (current.current?.id === s.id) {
-                update(v => patchAttempt(v, attempt.id, { feedbackStatus: 'done', feedback: result.feedback as SpeakingAttempt['feedback'] }));
-                setMetrics(m => ({ ...m, feedback: Math.round(performance.now() - started) }));
+    const runAssessment = async (attempt:SpeakingAttempt) => {
+        const s=current.current;if(!s||s.id!==attempt.sessionId)return;
+        const owner=currentScope(),ticket=operation.current;
+        const valid=()=>mounted.current&&owner===currentScope()&&ticket===operation.current&&current.current?.id===s.id&&current.current.learning.attempts.some(a=>a.id===attempt.id&&a.text===attempt.text&&a.originalText===attempt.originalText);
+        update(v=>patchAttempt(v,attempt.id,{assessmentStatus:'pending',assessmentError:''}));
+        try{
+            let assessment=stagedGrades.current.get(attempt.id);
+            if(!assessment){
+                const audio=attempt.audioRef?await loadSpeakingAudio(attempt.audioRef,s.id,attempt.id,owner):null;
+                if(attempt.audioRef&&!audio)throw Error('Mở trên thiết bị đã thu hoặc thu lại lượt nói, rồi bấm Đánh giá lại.');
+                if(!valid())return;
+                const context=payload(s,attempt);
+                const input=await makeAssessmentRequest({subject:{feature:'chat',sessionId:s.id,questionId:attempt.questionId,attemptId:attempt.id,submissionId:attempt.audioRef?.submissionId||attempt.id},task:{...context,targetLevel:String(s.targetLevel)},transcript:attempt.text,transcriptEdited:attempt.text!==attempt.originalText,audio:audio||undefined,takeId:attempt.audioRef?.takeId,durationMs:attempt.audioRef?.durationMs},settings.geminiSkillsModel||'');
+                const response=await request('/api/speaking-coach',{...context,...input,action:'feedback'},`grade:${attempt.id}`);
+                assessment=assessmentFromResponse(response,input,settings.geminiSkillsModel||'');
+                stagedGrades.current.set(attempt.id,assessment);
             }
-        }
-        catch (e) {
-            if (current.current?.id === s.id) {
-                update(v => patchAttempt(v, attempt.id, { feedbackStatus: 'unavailable' }));
-                if (!(e instanceof DOMException && e.name === 'AbortError'))
-                    setError(e instanceof Error ? e.message : 'Chưa chấm được.');
-            }
-        }
+            if(!valid())return;
+            update(v=>patchAttempt(v,attempt.id,{assessmentStatus:'done',assessment,assessmentError:''}));
+            if(!await persist())throw Error('Kết quả vẫn được giữ. Bấm Lưu kết quả để thử lưu lại.');
+            stagedGrades.current.delete(attempt.id);
+        }catch(e){if(valid())update(v=>patchAttempt(v,attempt.id,{assessmentStatus:'unavailable',assessmentError:e instanceof Error?e.message:'Bấm Đánh giá lại để tiếp tục.'}))}
     };
-    const assess = (attempt: SpeakingAttempt): Promise<void> => {
-        const existing = gradeJobs.current.get(attempt.id);
-        if (existing) return existing;
-        const job = runAssessment(attempt).finally(() => gradeJobs.current.delete(attempt.id));
-        gradeJobs.current.set(attempt.id, job);
-        return job;
+    const assess=(attempt:SpeakingAttempt):Promise<void>=>{
+        const old=gradeJobs.current.get(attempt.id);if(old)return old;
+        const job=runAssessment(attempt).finally(()=>gradeJobs.current.delete(attempt.id));gradeJobs.current.set(attempt.id,job);return job;
     };
-    const finishSession = (reason: 'learner_end' | 'objectives' = 'learner_end') => {
-        const active = current.current;
-        if (!active) return;
-        captureStop(); setAutoSend(false); setShowHints(false);
-        update(v => ({...v,isCompleted:true,completedAt:Date.now(),completionReason:reason}));
-        void Promise.all(active.learning.attempts.filter(a => !a.feedback || a.feedback.criteria.some(c => c.score === null)).map(assess)).then(() => persist());
+    const summarizeSession=():Promise<void>=>{
+        if(recapJob.current)return recapJob.current;
+        const active=current.current;if(!active)return Promise.resolve();
+        const owner=currentScope(),ticket=operation.current;
+        const work=async()=>{setRecapError('');setRecapPending(true);try{
+            const snapshot=current.current;if(!snapshot||snapshot.id!==active.id)return;
+            const results=snapshot.learning.attempts.flatMap(a=>a.assessment?[a.assessment]:[]);if(!results.length)throw Error('Bấm Đánh giá lại để chấm các lượt đã trả lời.');
+            const hash=await recapHash(results);let recap=stagedRecap.current?.inputHash===hash?stagedRecap.current:null;
+            if(!recap){const out=await request('/api/speaking-coach',{assessmentVersion:'speaking-assessment-1',action:'summary',sessionId:active.id,mode:active.mode,results},`summary:${active.id}`);assertRecap(out.recap);recap=out.recap;if(recap.inputHash!==hash||recap.model!==settings.geminiSkillsModel)throw Error('Bấm Đánh giá lại tổng kết để dùng các lượt hiện tại.');stagedRecap.current=recap;}
+            if(!mounted.current||owner!==currentScope()||ticket!==operation.current||current.current?.id!==active.id)return;
+            const latest=current.current.learning.attempts.flatMap(a=>a.assessment?[a.assessment]:[]);if(await recapHash(latest)!==hash)return;
+            update(v=>({...v,learning:{...v.learning,recap:recap!}}));if(!await persist())throw Error('Bấm Đánh giá lại tổng kết để lưu kết quả đang giữ.');stagedRecap.current=null;
+        }catch(e){if(mounted.current&&current.current?.id===active.id)setRecapError(e instanceof Error?e.message:'Bấm Đánh giá lại tổng kết.')}finally{if(mounted.current)setRecapPending(false)}};
+        recapJob.current=work().finally(()=>{recapJob.current=null});return recapJob.current;
+    };
+    const gradeAll=async()=>{
+        const active=current.current;if(!active)return;
+        const ticket=operation.current;await runAssessmentQueue(active.learning.attempts.filter(a=>!a.assessment||a.assessment.overallScore===null||a.assessmentStatus==='unavailable'),async a=>{if(ticket===operation.current&&current.current?.id===active.id)await assess(a)},2);
+        if(ticket===operation.current&&current.current?.id===active.id)await summarizeSession();
+    };
+    const finishSession=(reason:'learner_end'|'objectives'='learner_end')=>{
+        if(!current.current)return;captureStop();setAutoSend(false);setShowHints(false);
+        update(v=>({...v,isCompleted:true,completedAt:Date.now(),completionReason:reason}));void gradeAll();
     };
     const reply = async (attempt: SpeakingAttempt) => {
         const s = current.current;
@@ -370,7 +396,10 @@ export default function SpeakingWorkspace() {
             sending.current = false; setBusy(false); finishSession(); return;
         }
         const q = currentQuestion(s);
-        update(v => addAttempt(v, text, q.draftSource || source, q.draftOriginal || text));
+        const attemptId=crypto.randomUUID();let audioRef:SpeakingAttempt['audioRef'];
+        try{if(finalized.audio)audioRef=await saveSpeakingAudio(s.id,attemptId,finalized.audio,finalized.report?.durationMs||0)}catch(e){setError(e instanceof Error?e.message:'Bản thu được giữ. Thử gửi lại.');sending.current=false;setBusy(false);return;}
+        if(token!==operation.current||current.current?.id!==s.id){sending.current=false;setBusy(false);return;}
+        update(v=>{const next=addAttempt(v,text,q.draftSource||source,q.draftOriginal||text,attemptId);return audioRef?patchAttempt(next,attemptId,{audioRef}):next});
         setSource('typed'); original.current = '';
         const a = current.current!.learning.attempts.at(-1)!;
         if (!await persist()) {
@@ -379,6 +408,7 @@ export default function SpeakingWorkspace() {
             sending.current = false; setBusy(false); return;
         }
         if (token !== operation.current || current.current?.id !== s.id) return;
+        capture.clear();
         void reply(a);
     };
     // Auto-send stays opt-in. A stopped text stream alone is not evidence of acoustic silence.
@@ -463,7 +493,7 @@ export default function SpeakingWorkspace() {
         if(active.isCompleted && !validEnd && !active.learning.legacy) { update(v=>({...v,isCompleted:false})); return; }
         if(!active.isCompleted && validEnd && isClosingReply(lastAI)) {
             update(v => ({...v,isCompleted:true,completionReason:isEndConversationRequest(lastUser)?'learner_end':'objectives'}));
-            void Promise.all(active.learning.attempts.filter(a=>!a.feedback||a.feedback.criteria.some(c=>c.score===null)).map(assess)).then(()=>persist());
+            // Restored results wait for the explicit Đánh giá lại action.
         }
     // Inspect only the selected session; Continue must be able to reopen it.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -513,7 +543,7 @@ export default function SpeakingWorkspace() {
         {session.speakingType !== 'roleplay' && <SpeakingMessage key={`${session.id}:${question!.id}`} className="sp-current-question" label={`AI · Câu ${index + 1}`} text={question!.text} playLabel="Nghe câu hỏi" onPlay={text => void play(text)}/>}
         {session.speakingType === 'roleplay' && session.messages.filter(m => m.role === 'ai' && !m.id.startsWith('reply:')).map(m => <SpeakingMessage key={`${session.id}:${m.id}`} label={session.scenario?.aiRole || 'AI'} text={m.content.replace(/\*+/g, '')} playLabel="Nghe lại" onPlay={text => void play(text)}/>)}
         {attempts.map((a, i) => <SpeakingChatTurn key={`${session.id}:${a.id}`} attempt={a} index={i} session={session} busy={busy} onPlay={text => void play(text)} onAssess={() => void assess(a)} onRetry={() => void reply(a)} onReview={() => update(s => ({ ...s, learning: { ...s.learning, questions: s.learning.questions.map(q => q.id === a.questionId ? { ...q, status: q.status === 'review' ? 'answered' : 'review' } : q) } }))}/>)}
-        {session.isCompleted && <article className="sp-bubble sp-final-coach" aria-label="AI tổng kết buổi học"><small className="sp-speaker">AI · Góp ý cuối buổi</small><h2>Cùng nhìn lại buổi luyện nhé</h2><p>{summary!.attempts} lượt trả lời{session.scenario ? ` · ${completedObjectives(session.scenario.objectives,session.completedObjectiveIds).length}/${session.scenario.objectives.length} mục tiêu` : ''}.</p><SpeakingSummary session={session} onAssess={a => void assess(a)}/><div className="sp-actions"><button data-intent="secondary" onClick={() => update(s => ({ ...s, isCompleted: false, completedAt:undefined, completionReason:'continued' }))}>Tiếp tục buổi này</button><button data-intent="secondary" onClick={() => void review()}>Tạo buổi ôn câu đã chọn</button></div></article>}
+        {session.isCompleted && <article className="sp-bubble sp-final-coach" aria-label="AI tổng kết buổi học"><small className="sp-speaker">AI · Góp ý cuối buổi</small><h2>Cùng nhìn lại buổi luyện nhé</h2><p>{summary!.attempts} lượt trả lời{session.scenario ? ` · ${completedObjectives(session.scenario.objectives,session.completedObjectiveIds).length}/${session.scenario.objectives.length} mục tiêu` : ''}.</p><SpeakingSummary session={session} onAssess={a=>void assess(a).then(summarizeSession)} onRetryAll={()=>void gradeAll()} recapPending={recapPending} recapError={recapError} onRetryRecap={()=>void summarizeSession()}/><div className="sp-actions"><button data-intent="secondary" onClick={() => update(s => ({ ...s, isCompleted: false, completedAt:undefined, completionReason:'continued',learning:{...s.learning,recap:undefined} }))}>Tiếp tục buổi này</button><button data-intent="secondary" onClick={() => void review()}>Tạo buổi ôn câu đã chọn</button></div></article>}
       </div>
       {!session.isCompleted && <div className="sp-composer">
         {showHints && <div id="speaking-hints" className="sp-hints" aria-label="Ba cách trả lời gợi ý"><div className="sp-hint-toolbar"><button data-intent="ghost" aria-label="Đổi gợi ý" title="Đổi gợi ý" disabled={hintBusy} onClick={() => void hints()}><RefreshCw size={17}/></button></div><ol>{speakingHints(session).map((s,i)=><li key={i}><span className="sp-hint-number">{i+1}</span><button data-intent="secondary" className="sp-hint-answer" aria-label={`Dùng gợi ý ${i+1}: ${s}`} onClick={()=>{captureStop();update(v=>({...v,learning:{...v.learning,hintLevel:3,questions:v.learning.questions.map(q=>q.id===v.learning.currentQuestionId?{...q,draft:s,draftSource:'typed',draftOriginal:s,hintLevel:3}:q)}}));setShowHints(false);answerRef.current?.focus()}}>{s}</button><button data-intent="secondary" className="sp-hint-listen" aria-label={`Nghe gợi ý ${i+1}`} title={`Nghe gợi ý ${i+1}`} onClick={()=>void play(s)}><PlaybackIcon text={s} size={16}/></button></li>)}</ol></div>}

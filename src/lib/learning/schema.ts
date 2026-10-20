@@ -1,3 +1,4 @@
+import {assertAssessment} from '@/lib/speaking-assessment/validation';
 import {validStoredSpeechModel} from './speech-hint';
 import {assertFixedAssessment} from './assessment-fixed-schema';
 import {validSelectionBank} from './diagnostic-versions';
@@ -54,10 +55,12 @@ export function assertStored<K extends SkillStore>(store:K,v:unknown): asserts v
  if(store==='skillCheckpoints'&&r.speechModels!==undefined)requireValue(object(r.speechModels)&&Object.keys(r.speechModels).length<=20&&Object.entries(r.speechModels).every(([id,m])=>text(id,300)&&validStoredSpeechModel(m)),'Invalid saved speaking model');
  if(store==='skillCheckpoints'&&r.shadowing!==undefined)requireValue(validShadowCheckpoint(r.shadowing),'Invalid shadowing checkpoint');
  if(store==='skillRoadmapRevisions'&&r.shadowingReview!==undefined)requireValue(object(r.shadowingReview)&&strings(r.shadowingReview.reviewedAttemptIds,5000)&&['echo','text','audio'].includes(String(r.shadowingReview.support))&&finite(r.shadowingReview.lengthScale,0.5,1.5),'Invalid shadowing adaptation');
+ if(['skillAttempts','skillCheckpoints'].includes(store)&&Array.isArray(r.answers))for(const answer of r.answers){if(object(answer)&&answer.assessment!==undefined){assertAssessment(answer.assessment);requireValue(answer.assessment.subject.itemId===answer.itemId&&answer.assessment.subject.attemptId===(store==='skillAttempts'?r.id:r.attemptId),'Mismatched speaking assessment')}}
  if(store==='skillAttempts')requireValue(['completed','incomplete'].includes(String(r.status))&&finite(r.activeMs)&&(r.score===null||finite(r.score,0,100))&&text(r.timezone),'Invalid attempt');
  if(store==='skillCheckpoints')requireValue(text(r.attemptId)&&finite(r.cursor,0,20)&&typeof r.draft==='string'&&r.draft.length<=20000&&finite(r.epoch)&&finite(r.activeMs)&&typeof r.completed==='boolean'&&strings(r.hints,100),'Invalid checkpoint');
  if(store==='skillActivity')requireValue(text(r.attemptId)&&text(r.exerciseId)&&r.type==='completion'&&finite(r.activeMs)&&text(r.timezone),'Invalid activity');
  if(store==='skillGeneration')requireValue(text(r.exerciseId)&&text(r.owner)&&finite(r.epoch)&&finite(r.leaseUntil)&&['running','ready','failed','cancelled'].includes(String(r.state)),'Invalid generation job');
+ if(store==='skillAssessments'&&r.speakingAssessment!==undefined){assertAssessment(r.speakingAssessment);requireValue(r.speakingAssessment.subject.assessmentId===r.id,'Mismatched diagnostic feedback')}
  if(store==='skillAssessments'&&r.assessmentFormat!==undefined){assertFixedAssessment(v);return;}
  if(store==='skillAssessments'&&r.selectionBankVersion!==undefined)requireValue(validSelectionBank(r.bankVersion,r.selectionBankVersion),'Invalid assessment selection bank');
  if(store==='skillAssessments')requireValue(['draft','finalized'].includes(String(r.state))&&['device','listening','speaking','results'].includes(String(r.step))&&Array.isArray(r.responses)&&r.responses.length<=20&&r.responses.every(a=>object(a)&&text(a.itemId)&&['gist','detail','connected','context'].includes(String(a.tag))&&level(a.level)&&typeof a.correct==='boolean'&&typeof a.response==='string')&&typeof r.speakingDraft==='string'&&r.speakingDraft.length<=20000,'Invalid assessment');

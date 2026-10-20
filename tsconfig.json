@@ -44,7 +44,9 @@
     ".next-vocabulary-ui/types/**/*.ts",
     ".next-vocabulary-ui/dev/types/**/*.ts",
     ".next-assessment-fixed/types/**/*.ts",
-    ".next-assessment-fixed/dev/types/**/*.ts"
+    ".next-assessment-fixed/dev/types/**/*.ts",
+    ".next-speaking-scoring/types/**/*.ts",
+    ".next-speaking-scoring/dev/types/**/*.ts"
   ],
   "exclude": [
     "node_modules"

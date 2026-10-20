@@ -1,0 +1,135 @@
+{
+  "taskId": "SPK-S03",
+  "kind": "local-implementation-with-synthetic-provider-browser-acceptance",
+  "result": "pass",
+  "scope": "Required local implementation/acceptance; external provider/device acceptance not claimed",
+  "acceptance": [
+    "SKILLS",
+    "DATA",
+    "UI",
+    "LIFECYCLE"
+  ],
+  "evidence": "../evidence.json",
+  "inputs": {
+    "next.config.ts": "53f563c6952387419e586b758d7c36a26af9683d8f6df6886a21707845998bbd",
+    "package-lock.json": "31a0e48f79899979612ee55a069caa38e2ec06965d02ca0921c85ebb67f3bb8e",
+    "package.json": "47f052b63d083084df9db443c7f5440e4a75dc802946a89d05ab487ec6dea504",
+    "playwright.config.ts": "7000274b5ed449a7f83c8c3a00a72ca6d2df376df101d4b05451b2a507c3998f",
+    "src/app/api/shadowing/assess/route.ts": "238d16c2a1e95bc8bc2faffa6d5b577ff5fa4e4bd6dce7ae9e780d0554ff1b32",
+    "src/app/api/skills/assess/route.ts": "13e29251fd6e31eabb868fec1d067592c4f3acb0a63ecd8eb5a62c85a959e0b9",
+    "src/app/api/skills/assessment/route.ts": "8e4e3c7379c920a7424b13c281bcb54b4d338a194a653f488a43d46d6c2ee06d",
+    "src/app/api/skills/exercise/route.ts": "930bd9b473a91ed340c31b5045d670d9c1fc8c95f35f92e34485a3d14a242423",
+    "src/app/api/speaking-coach/route.ts": "0c246be52b4a2892317fcefb42c0aee0217e81f0871cbc129d4aec2b40a5e38b",
+    "src/app/api/speaking/ipa/assess/route.ts": "e2695b95c9bb2b15e56c081b53167c4e96c688cbafab05fdafe093e178d1f175",
+    "src/app/globals.css": "cc6c7fd8904074235ffd62f901cca6f1560388893d4b12dacd61857f3821a8e0",
+    "src/components/manga/floating-pami.css": "05cb34ed0381c8ca3646066f331e3df5cc07ab57907ef026a4d0e58780e4112f",
+    "src/components/roleplay/SpeakingFeedback.tsx": "8f91ae635ae37da7c750a01d888829b6523f2cbe0f075530316f6d7ca5706d29",
+    "src/components/roleplay/SpeakingSummary.tsx": "b3d1cc191abbb6d875c4fb0d757a8e301e1b8fb9f8f6eeb08debca5c96150a8c",
+    "src/components/roleplay/SpeakingWorkspace.tsx": "ef198741418ba87b603caa778fe394be22546be1f868223e17dbb89ab38b5181",
+    "src/components/shadowing/ShadowFeedback.tsx": "9b25826875fdd000c7990713583585038e810f581fd79152a783923ff959d69f",
+    "src/components/shadowing/ShadowLessonView.tsx": "4285d561688a7d95827c9af3dd2593add6db12c6c652f9b78f6a622b40f90417",
+    "src/components/skills/DiagnosticUI.tsx": "c1a9a8ccb1631cba393fca5039a3a964c44ae962947fbf08b313e0ae861986fc",
+    "src/components/skills/ExerciseRunner.tsx": "0ae7cd66221b52c8921a4d76122d366dc1dfbd6bb701e719d0e4cf7bf5dbaeb0",
+    "src/components/skills/FixedDiagnostic.tsx": "fc9fb131586606767da7757fbe5267e3df6d37201143e7fd2fc3149622e96aaa",
+    "src/components/speaking/IPAPracticeModal.tsx": "d5429faa3974eb93e98ab98d9155ac5863d23742b93186d81f68ca234dc594c7",
+    "src/components/speaking/IpaProgress.tsx": "52c48d1b69e2ab77ae4631312d3c2cf09d0dc8ee61f8597d2067611acbec8618",
+    "src/components/speaking/SpeakingAssessmentResult.tsx": "a45a9ca28770da01d4568c9a06da66f45f9eb1806fe042cdcd0a9c77d70c5f57",
+    "src/components/speaking/speaking-assessment-result.css": "e1c7c7142d0f0cc8f6c5f66523c747b452de1e3c869e24386b04de430502a595",
+    "src/hooks/useShadowGrading.ts": "93fddfd7bbcef34fec3aef648d3450356830dd5329eabd91350d62415581aa65",
+    "src/hooks/useShadowLesson.ts": "1c3362892e6922b26a889e27918a20d7adb95f0f727bff1d0c4d8951832354bf",
+    "src/lib/backup.ts": "5d39d5fa5aa0efed796c5f3d38480e3addc3801fad1780251e566d0d6ec36372",
+    "src/lib/cloud/merge.ts": "a649ce75abfa19f770b50333eacd06f14e42df9787a6de3cd464538fa3cb92dc",
+    "src/lib/cloud/types.ts": "82e5d66cf3d1515e95c0dea003bed4d69d00d70d1321b6b642bb86568e1b8ca1",
+    "src/lib/cloud/validation.ts": "368f6dc848e55bfe291f578a2f61aeb02e920204fa558d4417c0971be3ffc7d8",
+    "src/lib/ipa-audio-feedback.ts": "47044214a518f0a6881d34b8cde02e07ee844af321cd286dcb045edee8f70dd4",
+    "src/lib/ipa-progress.ts": "756e24a97ff6ecc9c8e986182e30867f97b27e04fb13e4b4ec7fcf33d4f9da9a",
+    "src/lib/learning/assessment-fixed-client.ts": "d1bb8606a9fed6765c3a2dd6c9cf610c4080bc8db849e5139b267097281823c6",
+    "src/lib/learning/assessment-fixed-schema.ts": "e40aa123ee9679fa018bca818cc8be4bcf6160c4d1de1cbc924297d3808261f8",
+    "src/lib/learning/assessment-fixed-types.ts": "5804d76ec802a972160cf1321c773eb68884c4b7873603d587e75e735cd42b44",
+    "src/lib/learning/audio-feedback.server.ts": "30d62696c29f0b3f325d2872f437c7e620e823f2a15b7a2fd662d4b353ca153a",
+    "src/lib/learning/backup.ts": "460fdd009fb6a5d67ad3ab13e062a0baf03c25ae54e4ef61bbf2d32fcc494742",
+    "src/lib/learning/diagnostic.ts": "859fcfb03a9555666e1a5b124e2984f5ecc212756ba9ebba3f5487504be841a5",
+    "src/lib/learning/repository.ts": "9e39a31be8d080343b148be7c4b067ea262429d589242c9bc796cf1b019f736d",
+    "src/lib/learning/schema.ts": "0b045e05ae8e8c10face2defb9de56175475c356dacc319a115e4a8d5d6e4225",
+    "src/lib/learning/types.ts": "435fdf8e1fb3f32d6ca4b4bcfec7a70e411b7c78383ebd8c46c3136e57d1b1ea",
+    "src/lib/shadowing/assess.server.ts": "14c19d56de2d567a7555c26538fdeef7f71eda0bad88cbb6dae4823dc0958943",
+    "src/lib/shadowing/audio-assessment.ts": "bd3da0afc0a8f6b6d2115483224333deb09a5da50029c5c637323cdb456738e9",
+    "src/lib/shadowing/repository.ts": "854f900b41448e97aa88424efced59c2137fefe53c43bbbb31f9b24ac2e1743f",
+    "src/lib/shadowing/types.ts": "e2079170af487e8b1bc49c901589bf67c049567afc1e3383229c3d26a9fdfc30",
+    "src/lib/shadowing/validation.ts": "36e1f69f09951dd3ea8a47b5e086b905b62aa75453a30d4338afcaac22146950",
+    "src/lib/speaking-assessment/client.ts": "6b1d4ff241a01fc55397588aab80321ed607f2062890f19bf76d2a473e7b062a",
+    "src/lib/speaking-assessment/hashing.ts": "12428d02f14adc54cbe5e42893ba6571e40ba8f8d290cfb0899fc64616031767",
+    "src/lib/speaking-assessment/queue.ts": "76a976ac95235f5ed70011393beaa5289f8d29eb69fa52cedd2aa0ce11e396ca",
+    "src/lib/speaking-assessment/rubrics.ts": "16034cbe7946703936f57e627384911c3806a7a722eed217aac68dd74da9b87d",
+    "src/lib/speaking-assessment/scoring.ts": "53ddacbcc1ab385f44084bd94f7398e7b28eed85bced61b9fccc8180f8d24c2a",
+    "src/lib/speaking-assessment/server.ts": "990a125beded5fdf67812bc5625661b0809c614935f898048ee8788f5ad1e3d1",
+    "src/lib/speaking-assessment/summary.server.ts": "ca1b89d1b5b5c131e1aae4debb839d5925e8e47c2f6fa7e03d91ba15d59d36aa",
+    "src/lib/speaking-assessment/types.ts": "901bbc1b39e22db0f924498fac6c45d49bc966352fd380cd2cc42d156f70b3af",
+    "src/lib/speaking-assessment/validation.ts": "9c4a6db22497ba7b79f0cb171f8744aeb396a0699bd3944eb724206c0fb56469",
+    "src/lib/speaking-learning.ts": "903231b53074f8dc2dd76baf3b362db469915b584bf639d4dad67d6ad710251d",
+    "src/services/speakingAudioStorage.ts": "d686fcb6a684f3fdbd11eaa49fd78f1238c7b63a5aed9de92b4065b9c031276a",
+    "src/services/speakingStorage.ts": "9712ae267b144b252a201704deb13e001772c0885245535cd820d517feb56c41",
+    "tests/e2e/assessment-fixed.spec.ts": "bf831bd3b9030ae7c5d92ac9b93ea5c7e73c6ac50e565a06d470583549ef05ef",
+    "tests/e2e/speaking-assessment-fixture.ts": "05d62cc6c6e0a6231916fca5eb415bd9ba83af8519ffd7d27e28c358d7ededf0",
+    "tests/e2e/speaking-scoring.spec.ts": "459a39c76a0bcb87d4cf3b042b180e5c7627d18a97e1d44ec5bf7178694acf23",
+    "tests/shadowing-storage.test.ts": "a2836344b97bfa03a1c2aa733f7ff8ab3daa82f79dcb27a6c3ac3678e27accf9",
+    "tests/speaking-assessment-api.test.ts": "ade44a4f7359716bace1a52a0673d36124c56970d041215f06ac993ce701c8c6",
+    "tests/speaking-assessment-data.test.ts": "6263f9a2d674bc4c5103daac3ee7ab251371dd429f196656bc955542e70a5335",
+    "tests/speaking-assessment-summary.test.ts": "0c0251782a0a26ee1bcb2a187ad2ed9c12e2c8f1738cef83f84ac64a361f319a",
+    "tests/speaking-assessment.test.ts": "8ac94a46a50232024cd9e70b0dd705e8e03a0a78cf50273484209f42d2f68762",
+    "tests/speaking-audio-storage.test.ts": "b58dbe30d7795a9abdd0e62bc9e3b553a44724a2e0b145b8b67ba096c6396493",
+    "tsconfig.json": "30de0ddc9983d48cc461967404cffdfa1e363c03546d956ab430025215b5b664"
+  },
+  "checks": [
+    {
+      "command": "npx tsx --test tests/speaking*.test.ts tests/shadowing*.test.ts tests/ipa*.test.ts tests/assessment-fixed*.test.ts tests/learning-backup.test.ts tests/data-contracts.test.ts tests/cloud-*.test.ts tests/button-intents.test.ts",
+      "result": "pass",
+      "summary": "223tests:221pass,2skip,0fail",
+      "log": ".local/speaking-scoring-feedback-plan/affected-final.log"
+    },
+    {
+      "command": "E2E_BASE_URL=http://127.0.0.1:3157 E2E_OUTPUT_DIR=.local/speaking-scoring-feedback-plan/e2e-final npx playwright test tests/e2e/speaking-scoring.spec.ts tests/e2e/assessment-fixed.spec.ts --grep 'Speaking records|speaking-scoring.spec' --workers=2",
+      "result": "pass",
+      "summary": "26passed; mobile390/desktop1280 projects; geometry320/390/430/768/1280,4themes,zoom100/200; long expanded/error/retry/reload/save-only/end/Continue/retell/archive; mobile header six-route sweep",
+      "log": ".local/speaking-scoring-feedback-plan/e2e-final.log"
+    },
+    {
+      "command": "NEXT_DIST_DIR=.next-speaking-scoring npm run build",
+      "result": "pass",
+      "log": ".local/speaking-scoring-feedback-plan/build-final.log"
+    },
+    {
+      "command": "npm run typecheck",
+      "result": "pass",
+      "log": ".local/speaking-scoring-feedback-plan/typecheck-final.log"
+    },
+    {
+      "command": "npm run lint",
+      "result": "pass",
+      "log": ".local/speaking-scoring-feedback-plan/lint-all.log"
+    },
+    {
+      "command": "npm run check:css",
+      "result": "pass",
+      "summary": "20files1551rules5827declarations; no duplicate ownership/unlayered/importance issues",
+      "log": ".local/speaking-scoring-feedback-plan/css-final.log"
+    },
+    {
+      "command": "npm run check:docs",
+      "result": "pass",
+      "summary": "See final log for current docs count and6workflow tests",
+      "log": ".local/speaking-scoring-feedback-plan/docs-final.log"
+    },
+    {
+      "command": "git diff --check; git check-ignore .next-speaking-scoring .local/speaking-scoring-feedback-plan",
+      "result": "pass"
+    }
+  ],
+  "limits": [
+    "No successful live Gemini evaluation or real key used; provider behavior tested with synthetic stubs.",
+    "No physical microphone/Safari/iOS/Android/PWA offline acceptance; browser emulation is not device proof.",
+    "Whole-repo npm test is not green: the earlier run had495tests489pass2skip4fail; two introduced regressions were fixed and covered; unchanged curated Forbidden Word diversity and Reading CSS-loader tests remain outside scope.",
+    "Older E2E suites asserting superseded UI text/protocols were not globally rewritten or claimed passing; new versioned acceptance suite and fixed-placement flow are recorded.",
+    "No publication, push, merge, commit, data reset, learner content or delegation."
+  ]
+}

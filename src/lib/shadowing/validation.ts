@@ -1,3 +1,4 @@
+import {assertAssessment} from '@/lib/speaking-assessment/validation';
 import { MAX_RECORDING_BYTES, MAX_TAKES_PER_ITEM } from './audio-controller';
 import {validShadowCaptureMode,validShadowSourceCheck} from './capture-policy';
 const obj=(v:unknown):v is Record<string,unknown>=>!!v&&typeof v==='object'&&!Array.isArray(v);
@@ -8,9 +9,10 @@ export function validShadowPolicy(v:unknown):boolean { return obj(v)&&v.version=
 export function validShadowAudioFeedback(f:unknown):boolean {
  if(!obj(f)||!str(f.provider,100)||!str(f.model,150)||!str(f.reason,3000)||!num(f.assessedAt)||f.pronunciation!==null||f.fluency!==null||f.prosody!==null)return false;
  if(f.sourceReview!==undefined&&f.sourceReview!=='learner-confirmed')return false;
+ if(f.assessment!==undefined){try{assertAssessment(f.assessment);if(f.assessment.overallScore!==f.practiceScore||f.assessment.model!==f.model)return false}catch{return false}}
  if(f.rubricVersion==='qualitative-audio-1')return true;
- if(['shadow-audio-3','shadow-audio-4'].includes(String(f.rubricVersion))&&(!['matched','partial','mismatch','wrong-language','unavailable'].includes(String(f.contentMatch))||(['mismatch','wrong-language'].includes(String(f.contentMatch))&&f.practiceScore!==0)||(f.quality==='insufficient'&&f.contentMatch!=='unavailable')||(f.quality==='usable'&&f.contentMatch==='unavailable')))return false;
- return ['shadow-audio-2','shadow-audio-3','shadow-audio-4'].includes(String(f.rubricVersion))&&['usable','insufficient'].includes(String(f.quality))&&(f.quality==='usable'?Number.isInteger(f.practiceScore)&&num(f.practiceScore)&&Number(f.practiceScore)<=100:f.practiceScore===null)&&Array.isArray(f.corrections)&&f.corrections.length<=3&&f.corrections.every(c=>obj(c)&&str(c.expected,500)&&str(c.heard,500)&&str(c.tip,1000))&&(f.quality!=='insufficient'||f.corrections.length===0);
+ if(['shadow-audio-3','shadow-audio-4','shadow-audio-5'].includes(String(f.rubricVersion))&&(!['matched','partial','mismatch','wrong-language','unavailable'].includes(String(f.contentMatch))||(['mismatch','wrong-language'].includes(String(f.contentMatch))&&f.practiceScore!==0)||(f.quality==='insufficient'&&f.contentMatch!=='unavailable')||(f.quality==='usable'&&f.contentMatch==='unavailable')))return false;
+ return ['shadow-audio-2','shadow-audio-3','shadow-audio-4','shadow-audio-5'].includes(String(f.rubricVersion))&&['usable','insufficient'].includes(String(f.quality))&&(f.quality==='usable'?Number.isInteger(f.practiceScore)&&num(f.practiceScore)&&Number(f.practiceScore)<=100:f.practiceScore===null)&&Array.isArray(f.corrections)&&f.corrections.length<=3&&f.corrections.every(c=>obj(c)&&str(c.expected,500)&&str(c.heard,500)&&str(c.tip,1000))&&(f.quality!=='insufficient'||f.corrections.length===0);
 }
 export function validShadowAnswer(v:unknown,itemId:string):boolean {
  if(!obj(v)||v.version!==1||!Array.isArray(v.takes)||v.takes.length>MAX_TAKES_PER_ITEM||typeof v.difficult!=='boolean'||![null,'comfortable','okay','too-hard'].includes(v.rating as null|string)||typeof v.retell!=='string'||v.retell.length>20000)return false;

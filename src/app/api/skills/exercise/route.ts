@@ -1,9 +1,17 @@
-import {NextResponse} from 'next/server';import {generateJSON,requestKey,requestModel,boundedBody} from '@/lib/learning/provider.server';import {LearningError,failure} from '@/lib/learning/errors';import {object,text,finite,level} from '@/lib/learning/schema';import {matchingWords} from '@/lib/learning/grade';
+import {NextResponse} from 'next/server';import {generateJSON,requestKey,requestModel} from '@/lib/learning/provider.server';import {LearningError,failure} from '@/lib/learning/errors';import {object,text,finite,level} from '@/lib/learning/schema';import {matchingWords} from '@/lib/learning/grade';
+import {readAssessmentBody,assessWithGemini} from '@/lib/speaking-assessment/server';
+import type {AssessmentRequest} from '@/lib/speaking-assessment/types';
 const schema={type:'object',properties:{vocabularyRange:{type:'number'},grammarAccuracy:{type:'number'},taskCompletion:{type:'number'},level:{type:'string',enum:['A1','A2','B1','B2','C1','C2']},feedback:{type:'string'},evidence:{type:'array',items:{type:'string'}},contextChecks:{type:'array',items:{type:'object',properties:{word:{type:'string'},excerpt:{type:'string'},appropriate:{type:'boolean'}},required:['word','excerpt','appropriate']}}},required:['vocabularyRange','grammarAccuracy','taskCompletion','level','feedback','evidence']};
-export const maxDuration=45;
+export const maxDuration=110;
 export async function POST(request:Request){
  try{
-  const b=await boundedBody(request);if(!object(b)||!text(b.transcript,20000))throw new LearningError('invalid_content','Cần câu trả lời có nội dung trước khi đánh giá.',422);
+  const b=await readAssessmentBody(request);
+  if(object(b)&&b.assessmentVersion!==undefined){
+   if(!object(b.task)||!['speaking_sprint_432','vocab_activator','forbidden_word','diagnostic_speaking'].includes(String(b.task.exerciseType)))throw new LearningError('invalid_content','Chọn đúng bài nói để đánh giá lại.',422);
+   const assessment=await assessWithGemini(b as unknown as AssessmentRequest,b.source==='audio'?'productive':'content',requestKey(request),requestModel(request),AbortSignal.any([request.signal,AbortSignal.timeout(95000)]));
+   return NextResponse.json({success:true,data:{assessment,score:assessment.overallScore,level:assessment.estimatedLevel,feedback:[assessment.strength,...assessment.priorities.map(p=>p.action)].filter(Boolean).join(' '),evaluationSource:'ai',contextWords:assessment.contextWords||[]}},{headers:{'Cache-Control':'no-store'}});
+  }
+  if(!object(b)||!text(b.transcript,20000))throw new LearningError('invalid_content','Cần câu trả lời có nội dung trước khi đánh giá.',422);
   const words=(v:unknown)=>Array.isArray(v)&&v.length<=20&&v.every(w=>text(w,100))?v as string[]:[];
   const targets=words(b.targetWords),forbidden=words(b.forbiddenWords),violations=matchingWords(b.transcript,forbidden),used=matchingWords(b.transcript,targets);
   if(!requestKey(request))return NextResponse.json({success:true,isFallback:true,data:{score:null,level:null,pronunciation:null,fluency:null,vocabularyRange:null,grammarAccuracy:null,taskCompletion:null,evaluationSource:'unscored',rubricVersion:'text-evaluation-1',usedWords:used,violatedWords:violations,feedback:violations.length?`Từ cần tránh: ${violations.join(', ')}. Hãy diễn đạt lại nhé.`:'Đã nhận nội dung luyện tập. Chưa đánh giá bằng AI; phát âm và độ trôi chảy chưa đo. Thêm Gemini key trong Cài đặt nếu muốn đánh giá ngôn ngữ.'}},{headers:{'Cache-Control':'no-store'}});

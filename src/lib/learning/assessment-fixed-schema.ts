@@ -1,3 +1,4 @@
+import {assertAssessment,assertRecap} from '@/lib/speaking-assessment/validation';
 import type { Assessment } from './types';
 import {LEVELS} from './types';
 import {fixedForm,manifestFor} from './assessment-fixed-bank';
@@ -6,8 +7,8 @@ const obj=(v:unknown):v is Record<string,unknown>=>!!v&&typeof v==='object'&&!Ar
 const bounded=(v:unknown,max=3000)=>typeof v==='string'&&v.trim().length>0&&v.length<=max;
 const number=(v:unknown,min=0,max=100)=>typeof v==='number'&&Number.isFinite(v)&&v>=min&&v<=max;
 const integer=(v:unknown,min:number,max:number)=>number(v,min,max)&&Number.isInteger(v);
-export function validFixedSummary(v:unknown):v is FixedSummary{return obj(v)&&LEVELS.includes(v.level as never)&&bounded(v.feedback)&&bounded(v.suggestion)&&['rules','gemini'].includes(String(v.source))&&(v.source!=='gemini'||bounded(v.model,200))&&['pronunciation','fluency'].every(k=>v[k]===undefined||number(v[k]))}
-export function validFixedTaskResult(v:unknown):v is FixedTaskResult{return obj(v)&&bounded(v.taskId,300)&&Array.isArray(v.attemptIds)&&v.attemptIds.length<=2&&v.attemptIds.every(id=>bounded(id,300))&&obj(v.scores)&&SCORE_FIELDS.every(k=>number((v.scores as Record<string,unknown>)[k]))&&bounded(v.feedback)&&bounded(v.suggestion)&&bounded(v.model,200)}
+export function validFixedSummary(v:unknown):v is FixedSummary{if(obj(v)&&v.recap!==undefined){try{assertRecap(v.recap);if(v.recap.estimatedLevel!==v.level||v.recap.model!==v.model)return false}catch{return false}}return obj(v)&&LEVELS.includes(v.level as never)&&bounded(v.feedback)&&bounded(v.suggestion)&&['rules','gemini'].includes(String(v.source))&&(v.source!=='gemini'||bounded(v.model,200))&&['pronunciation','fluency'].every(k=>v[k]===undefined||number(v[k]))}
+export function validFixedTaskResult(v:unknown):v is FixedTaskResult{if(obj(v)&&v.assessment!==undefined){try{assertAssessment(v.assessment);if(v.assessment.preset!=='placement'||v.assessment.subject.taskId!==v.taskId||v.assessment.model!==v.model||JSON.stringify(v.assessment.subject.attemptIds)!==JSON.stringify(v.attemptIds))return false}catch{return false}}return obj(v)&&bounded(v.taskId,300)&&Array.isArray(v.attemptIds)&&v.attemptIds.length<=2&&v.attemptIds.every(id=>bounded(id,300))&&obj(v.scores)&&SCORE_FIELDS.every(k=>number((v.scores as Record<string,unknown>)[k]))&&bounded(v.feedback)&&bounded(v.suggestion)&&bounded(v.model,200)}
 function matchingManifest(value:unknown,expected:FixedManifest){if(!obj(value)||value.formVersion!==expected.formVersion||value.rubricVersion!==expected.rubricVersion)return false;return (['passageIds','questionIds','taskIds','turnIds','audioHashes'] as const).every(key=>Array.isArray(value[key])&&JSON.stringify(value[key])===JSON.stringify(expected[key]));}
 export type FixedAssessment=Assessment&{assessmentFormat:typeof FIXED_FORMAT;fixedForm:FixedState};
 export function isFixed(a:Assessment|undefined|null):a is FixedAssessment{return a?.assessmentFormat===FIXED_FORMAT&&!!a.fixedForm}

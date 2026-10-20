@@ -1,3 +1,4 @@
+import {assertAssessment} from './speaking-assessment/validation';
 import { assertReadingBackup } from './reading/schema';
 import { assertReadingPreferences } from './reading/spec';
 import { assertSpeakingSession } from './speaking-learning';
@@ -83,6 +84,7 @@ export function assertBackup(value: unknown): void {
   }
   for (const field of ['ipaScores', 'wordPronunciationScores']) {
     if (value[field] !== undefined && !record(value[field])) throw new Error(`Invalid ${field}`);
+    if(object(value[field]))for(const row of Object.values(value[field]))if(object(row)&&row.assessment!==undefined){assertAssessment(row.assessment);if(row.assessment.preset!=='ipa'||row.assessment.overallScore!==row.score)throw Error('Invalid IPA assessment projection');}
   }
   if (value.reading !== undefined && (!object(value.reading) || !namedRows(value.reading.history) ||
     !namedRows(value.reading.stories))) throw new Error('Invalid reading data');

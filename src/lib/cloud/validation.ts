@@ -1,3 +1,4 @@
+import {assertAssessment} from '@/lib/speaking-assessment/validation';
 import {assertCloudValue,LEGACY_KEYS,localOnly} from './types';
 import {assertSpeakingSession} from '@/lib/speaking-learning';
 import {parseDictationSession} from '@/lib/dictation/schema';
@@ -24,6 +25,7 @@ export function validateSyncEntity(kind:string,key:string,value:unknown,deleted:
  if(kind==='local'&&key==='custom_news_sources'){if(!Array.isArray(value)||value.some(s=>!s||typeof s.id!=='string'||typeof s.name!=='string'||!safeHttp(s.url)))throw Error('Invalid sources')}
  if(kind==='words'&&(v.id!==key||typeof v.word!=='string'||!Array.isArray(v.meanings)))throw Error('Invalid word');
  if(kind==='flashcards'&&(v.wordId!==key||!Number.isFinite(v.dueDate)))throw Error('Invalid flashcard');
+ if(kind==='local'&&key==='ipa-pronunciation-scores')for(const row of Object.values(v)){if(row&&typeof row==='object'&&'assessment' in row&&row.assessment!==undefined){assertAssessment(row.assessment);if(row.assessment.preset!=='ipa'||row.assessment.overallScore!==(row as {score?:number}).score)throw Error('Invalid IPA assessment');}}
  if(kind==='local'&&key.startsWith('roleplay_session')&&v.schemaVersion!==undefined)assertSpeakingSession(v);
  if(kind==='local'&&key.startsWith('dictation_sessions_'))parseDictationSession(v);
 }

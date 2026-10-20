@@ -76,3 +76,7 @@ V6 keeps the720question scripts/prompts/keys/supporting quotes and adds a scene-
 This bank is authored practice content with an explicit CEFR heuristic, not an official exam or a psychometrically calibrated placement measure. Four options reduce uniform random guessing from1/3to1/4but do not prove difficulty or CEFR validity. [Basis, official format references and limits](../work/assessment-four-choices/findings.md), [checkpoint](../work/assessment-four-choices/progress.md).
 
 After the Listening section is complete, results offer the shared “Xem lời thoại” icon to review that saved form’s full scripts in a scrollable Popup. Active test passages never expose this icon; legacy completed results use only the scripts for submitted questions.
+
+## Structured Speaking assessment · 20/10/2026
+
+New fixed task results include `fixed-speaking-2` with separate vocabulary and grammar, while immutable form manifests stay `fixed-speaking-1`. Both actual recordings are graded; six task results feed a Gemini CEFR recap and0–100 criterion breakdown. Legacy diagnostic speaking also uses the common audio/content assessment and retry flow. Recording/history/listening/explicit roadmap application remain separate. Failed requests keep recordings and expose **Đánh giá lại**; failed saves keep the validated result for storage retry. [Implementation and limits](../work/speaking-scoring-feedback-plan/implementation.md).

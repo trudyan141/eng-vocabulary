@@ -27,7 +27,7 @@ export function useShadowLesson(query:string,ready:boolean,key:string,model:stri
   void task.then(()=>{if(alive.current&&queue.current===task)setSaved(true)}).catch(e=>{if(alive.current&&e.name!=='AbortError')setError(e instanceof Error?e.message:'Chưa lưu được. Giữ nguyên lượt thu và thử lại.');});return task;
  },[]);
  const reload=()=>{setStage('opening');setLoading(true);setError('');setRetry(n=>n+1)};
- const refresh=async()=>{if(!current.current)return;const c=await getRecord('skillCheckpoints',current.current.checkpoint.id);if(c&&alive.current){current.current={...current.current,checkpoint:c};setLesson(current.current)}};
+ const refresh=useCallback(async()=>{const state=current.current;if(!state)return;const owner=currentScope();const attempt=state.historical?await getRecord('skillAttempts',state.checkpoint.attemptId):null;const c=attempt?{...state.checkpoint,answers:attempt.answers,updatedAt:attempt.updatedAt}:await getRecord('skillCheckpoints',state.checkpoint.id);if(c&&alive.current&&owner===currentScope()&&current.current?.checkpoint.attemptId===state.checkpoint.attemptId){current.current={...current.current,checkpoint:c};setLesson(current.current)}},[]);
  const hasId=new URLSearchParams(query).has('exerciseId');
  return {lesson:hasId&&!loading&&resolvedQuery===query?lesson:null,current,persist,refresh,error:resolvedQuery===query?error:'',setError,loading:hasId&&(loading||resolvedQuery!==query),stage,saved,reload,queue};
 }

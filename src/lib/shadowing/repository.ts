@@ -1,7 +1,9 @@
 import {base,type Exercise,type CEFRLevel,type Checkpoint,type Content,type Answer,type Attempt} from '@/lib/learning/types';
-import {getRecord,putRecord,latestProfile,saveCheckpoint,commitAttempt} from '@/lib/learning/repository';
+import {getRecord,putRecord,latestProfile,saveCheckpoint,commitAttempt,learningDB} from '@/lib/learning/repository';
 import {practiceProfile} from '@/lib/learning/curriculum';
-import {assertContent} from '@/lib/learning/schema';
+import {assertContent,assertStored} from '@/lib/learning/schema';
+import {validShadowAudioFeedback} from './validation';
+import type {ShadowAudioFeedback} from './types';
 import {shadowPolicy} from './policy';
 import {getDB,getRawDB} from '@/services/storage';
 import {currentScope,assertScopeWritable} from '@/lib/cloud/scope';
@@ -30,6 +32,20 @@ export async function finishShadow(exercise:Exercise,content:Content,checkpoint:
  const answers:Answer[]=content.items.map(item=>checkpoint.answers.find(a=>a.itemId===item.id)||{itemId:item.id,text:'',choice:null,status:'skipped',score:null,explanation:'Chưa luyện câu này.',assisted:false,activeMs:0});
  const attempt:Attempt={...base(checkpoint.attemptId),exerciseId:exercise.id,contentKey:content.id,roadmapId:exercise.roadmapId,revisionId:exercise.revisionId,dayId:exercise.dayId,answers,status:answers.some(a=>a.status==='skipped')?'incomplete':'completed',score:null,activeMs:checkpoint.activeMs,activeIntervals:checkpoint.activeIntervals,timezone:Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC'};
  await commitAttempt(attempt,{...checkpoint,answers});return {...checkpoint,answers,epoch:checkpoint.epoch+1,completed:true};
+}
+/** An explicit regrade updates only that immutable take's feedback, never its recording or study event. */
+export async function saveArchivedShadowFeedback(attemptId:string,takeId:string,feedback:ShadowAudioFeedback,expectedScope=currentScope()){
+ if(!validShadowAudioFeedback(feedback))throw Error('Bấm Đánh giá lại với bản thu hiện tại.');
+ const db=await learningDB();assertScopeWritable(expectedScope);const tx=db.transaction(['skillAttempts','skillCheckpoints'],'readwrite');
+ try{
+  const attempt=await tx.objectStore('skillAttempts').get(attemptId);const take=attempt?.answers.flatMap(a=>a.shadowing?.takes||[]).find(t=>t.id===takeId);
+  if(!attempt||!take||!(take.recording instanceof Blob)||feedback.assessment&&(feedback.assessment.subject.attemptId!==takeId||feedback.assessment.subject.itemId!==take.itemId))throw Error('Bản thu đã đổi. Mở lại bài trước khi đánh giá lại.');
+  const answers=attempt.answers.map(a=>!a.shadowing?a:{...a,shadowing:{...a.shadowing,takes:a.shadowing.takes.map(t=>t.id===takeId?{...t,audioFeedback:feedback}:t)}});
+  const next={...attempt,answers,updatedAt:Date.now()};assertStored('skillAttempts',next);assertScopeWritable(expectedScope);await tx.objectStore('skillAttempts').put(next);
+  const checkpoint=await tx.objectStore('skillCheckpoints').get(`session:${attempt.exerciseId}`);
+  if(checkpoint?.attemptId===attemptId&&checkpoint.completed){const patch={...checkpoint,answers,epoch:checkpoint.epoch+1,updatedAt:Date.now()};assertStored('skillCheckpoints',patch);await tx.objectStore('skillCheckpoints').put(patch)}
+  await tx.done;return next;
+ }catch(error){try{tx.abort()}catch{}await tx.done.catch(()=>{});throw error}
 }
 export interface ShadowHistoryCursor {at:number;key:string}
 /** Cursor at DB boundary; never load the whole history to slice it in React. */

@@ -1,3 +1,4 @@
+import {deleteSpeakingAudio} from './speakingAudioStorage';
 import { learningStorage, flushLearningStorage } from '@/lib/cloud/storage';
 import { speakingHistoryRow, type SpeakingHistoryRow } from '@/lib/speaking-history';
 import { assertSpeakingSession, restoreSpeaking, type SpeakingSession } from '@/lib/speaking-learning';
@@ -139,6 +140,6 @@ export function deleteSpeakingRecord(storage:Storage,id:string) {
     try{for(const [k,value] of changes){if(value===null)storage.removeItem(k);else storage.setItem(k,value)}}catch{for(let i=changes.length-1;i>=0;i--){try{if(originals[i]===null)storage.removeItem(changes[i][0]);else storage.setItem(changes[i][0],originals[i]!)}catch{}}throw new SpeakingStorageError('write')}
 }
 export async function deleteSpeaking(id:string) {
- const work=async()=>{deleteSpeakingRecord(learningStorage,id);await flushLearningStorage()};
+ const work=async()=>{deleteSpeakingRecord(learningStorage,id);await flushLearningStorage();await deleteSpeakingAudio(id)};
  return typeof navigator!=='undefined'&&navigator.locks?navigator.locks.request('coachmyenglish-speaking-write',work):work();
 }
