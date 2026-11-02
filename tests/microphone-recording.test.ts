@@ -41,11 +41,11 @@ test('inactive recorder still awaits queued final bytes instead of discarding th
     const result = await recording.stop(); assert.equal(await result.audio?.text(), 'last bytes');
 }));
 
-test('headphone shadow capture bypasses playback cancellation and automatic gain; standard callers keep defaults',async()=>{
+test('headphone shadow capture balances quiet input without playback cancellation; raw and standard callers keep defaults',async()=>{
  const nav=Object.getOwnPropertyDescriptor(globalThis,'navigator'),mr=Object.getOwnPropertyDescriptor(globalThis,'MediaRecorder');
  const requests:MediaStreamConstraints[]=[];
  Object.defineProperty(globalThis,'navigator',{configurable:true,value:{mediaDevices:{getUserMedia:async(options:MediaStreamConstraints)=>{requests.push(options);return {getTracks:()=>[{stop(){}}]}}}}});
  Object.defineProperty(globalThis,'MediaRecorder',{configurable:true,value:FakeRecorder});
- try{const {openRawCapture}=await import('../src/lib/shadowing/audio-controller');const capture=await openRawCapture(new AbortController().signal,'unprocessed');await capture.stop();assert.deepEqual(requests[0].audio,{echoCancellation:false,noiseSuppression:false,autoGainControl:false});const standard=await openMicrophoneRecording(new AbortController().signal,{maxDurationMs:1000});await standard.stop();assert.deepEqual(requests[1].audio,{echoCancellation:true,noiseSuppression:true});}
+ try{const {openRawCapture}=await import('../src/lib/shadowing/audio-controller');const capture=await openRawCapture(new AbortController().signal,'headphones');await capture.stop();assert.deepEqual(requests[0].audio,{echoCancellation:false,noiseSuppression:false,autoGainControl:true});assert.equal(capture.report?.()?.processing,'headphones');const raw=await openRawCapture(new AbortController().signal,'unprocessed');await raw.stop();assert.deepEqual(requests[1].audio,{echoCancellation:false,noiseSuppression:false,autoGainControl:false});const standard=await openMicrophoneRecording(new AbortController().signal,{maxDurationMs:1000});await standard.stop();assert.deepEqual(requests[2].audio,{echoCancellation:true,noiseSuppression:true});}
  finally{if(nav)Object.defineProperty(globalThis,'navigator',nav);if(mr)Object.defineProperty(globalThis,'MediaRecorder',mr);else Reflect.deleteProperty(globalThis,'MediaRecorder');}
 });

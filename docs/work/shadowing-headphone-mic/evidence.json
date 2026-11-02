@@ -1,0 +1,40 @@
+{
+  "baselineHead": "0a9080353c238a86ee763cd48ff7e8ce7cee6546",
+  "branch": "codex/shadowing-headphone-mic",
+  "runtime": "Node 24.22.1; local Next dev preview; Playwright Chrome",
+  "sha256": {
+    "src/lib/capture-quality.ts": "4848e6bd38b36cd27b792ecf2093a44ccd105c99c7e13d1efdbfb1ed07cf7409",
+    "src/lib/microphone-recording.ts": "cc9fe07ad383198dea5f2f08baa36a7f81b51efaba1c641c70546a49fcd55c48",
+    "src/components/shadowing/ShadowLessonView.tsx": "cc73fccd3b36af401d23da78b7234eea31d1c5e375a90b67069ac14e9c2cad94",
+    "tests/microphone-recording.test.ts": "01f9b573287e3711c477a29d0b14de55c37018edf699f06258988aebe83b1abc",
+    "tests/e2e/shadowing-fixture.ts": "eec6603b7683553f775f4e534fb9c259fe6cbd747f2ecedc76cbce90c3df8330",
+    "tests/e2e/shadowing-capture-mode.spec.ts": "5fcbc33b3e50b8e7ad7ce292f08807f6ba99ace18f9bf69ca145aa6cd2e1cbd4",
+    "tests/e2e/shadowing.spec.ts": "0218392e382f3629b146655df993f63ed23a23737bce7befc20404e3f651c3b9",
+    "src/lib/shadowing/capture-preferences.ts": "83bf67b36979902f4fb5e8ab338288160407bb1b2c8ab05b670a079d0502a4ff"
+  },
+  "checks": {
+    "unit": "node --import tsx --test tests/microphone-recording.test.ts tests/microphone-startup.test.ts tests/shadowing-audio.test.ts: 14 passed",
+    "red": "microphone regression fails before profile implementation; old ShadowLessonView route reproduces low-signal warning in Chrome",
+    "browser": "new low-gain fixture passes mobile+desktop, including speaker-provider guard, saved recording, no quiet warning/self-report fallback; retell recheck 2 passed after updating expected headphone AGC constraint",
+    "wider": "Initial 26 cases: 21 pass / 5 fail. Two retell expected-constraint failures corrected and both pass. Legacy-history duplicate locator reproduced with old route. New-history mobile visibility failure remains (also on rerun); desktop passes. No blanket suite pass.",
+    "lint": "all affected TS/TSX passed scoped eslint",
+    "docs": "node scripts/check-docs.mjs: 326 active docs validated",
+    "diff": "git diff --check passed"
+  },
+  "limits": [
+    "Synthetic fixtures only, no actual Mac headphone mic recording or live provider validation.",
+    "Browser may ignore AGC request when unsupported; no forced fallback or OS setting changes.",
+    "Explicit headphones opt-in remains; now remembered in same browser and available via in-lesson recovery. Browser profiles do not share preferences."
+  ],
+  "logs": ".local/shadowing-headphone-mic/",
+  "followUp": {
+    "trigger": "User screenshots: actual local app rejects speaker capture with browser TTS before getUserMedia. Headphones useState(false) was lost across reload/browser; selecting USB input in macOS does not change app output mode.",
+    "change": "browser-local explicit output preference plus in-lesson headphone-and-record recovery; single primary action on error; no automatic output/device detection",
+    "red": "new recovery browser test fails on prior source because recovery action is missing",
+    "production": "Build OEjT2AnlMb6KJ-tUz1CA3; Next16.1.1 Turbopack; focused production browser 8 passed in17.3s (mobile+desktop, persistence on/off, blocked storage, keyboard, widths320/390/430/768/1280, four themes, zoom200%).",
+    "static": "final typecheck, scoped lint, CSS ownership, docs validation and diff check passed",
+    "visual": "Viewed final mobile/light and desktop/dark recovery screenshots under .local/shadowing-headphone-mic/recovery-production-final/. Removed duplicate start action after initial visual review.",
+    "manual": "Actual user IAB page at3152 headphones was off. Agent toggled it on through shared Switch, reloaded, and verified headphone instruction remains. No microphone capture/permission/real learner recording was triggered. User must test actual USB audio.",
+    "previews": "Manual dev3152 kept running; test production3153 stopped; temporary tsconfig includes removed."
+  }
+}

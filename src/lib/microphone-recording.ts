@@ -12,8 +12,10 @@ export async function openMicrophoneRecording(signal: AbortSignal, options: Reco
     if (signal.aborted) throw aborted();
     if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') throw new Error('Thiết bị chưa hỗ trợ bản thu nghe lại.');
     const processing = options.processing || 'standard';
+    // Headsets can have low native gain. Keep gain balancing independent of
+    // echo/noise filtering, which can suppress speech spoken along with a model.
     let stream: MediaStream;
-    try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: processing === 'standard', noiseSuppression: processing === 'standard', ...(processing === 'unprocessed' ? { autoGainControl: false } : {}) } }); }
+    try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: processing === 'standard', noiseSuppression: processing === 'standard', ...(processing === 'unprocessed' ? { autoGainControl: false } : processing === 'headphones' ? { autoGainControl: true } : {}) } }); }
     catch (error) { if (error instanceof Error && ['NotAllowedError', 'SecurityError'].includes(error.name)) throw new DOMException('Bạn chưa cho phép micro. Bạn vẫn có thể luyện bằng cách gõ.', 'NotAllowedError'); throw new Error('Không mở được micro. Hãy kiểm tra thiết bị rồi thử lại.'); }
     const release = () => stream.getTracks().forEach(track => track.stop());
     if (signal.aborted) { release(); throw aborted(); }
