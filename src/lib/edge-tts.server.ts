@@ -31,6 +31,7 @@ export interface EdgeSpeechResult {
   audio: Buffer;
   timings: { connectMs: number; firstAudioMs: number; totalMs: number };
 }
+export interface EdgeSpeechSegment { text: string; voiceId: string }
 
 const abortError = () => new DOMException('Speech cancelled.', 'AbortError');
 const signed = (value: number, unit: string) => `${value >= 0 ? '+' : ''}${value}${unit}`;
@@ -39,7 +40,6 @@ const buffer = (data: RawData) => Buffer.isBuffer(data) ? data : Array.isArray(d
 
 /** One complete clip directly from Microsoft; abort/deadline closes the actual socket. */
 export async function synthesizeEdge(text: string, config: EdgeSpeechConfig = {}, options: EdgeSpeechOptions = {}): Promise<EdgeSpeechResult> {
-  if (options.signal?.aborted) throw abortError();
   const { voiceId = DEFAULT_EDGE_VOICE, speed = 1, pitch = 1 } = config;
   if (typeof text !== 'string' || !text.trim() || text.length > 12000 ||
     typeof voiceId !== 'string' || !/^[a-z]{2,3}-[A-Z]{2}-[A-Za-z]+Neural$/.test(voiceId) ||
@@ -50,6 +50,35 @@ export async function synthesizeEdge(text: string, config: EdgeSpeechConfig = {}
   const tone = signed(Math.round((pitch - 1) * 50), 'Hz');
   const ssml = `<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="${voiceId.split('-').slice(0, 2).join('-')}"><voice name="${voiceId}"><prosody rate="${rate}" pitch="${tone}" volume="+0%">${xml(text)}</prosody></voice></speak>`;
   if (Buffer.byteLength(ssml, 'utf8') > 60000) throw new EdgeSpeechError('invalid_input');
+  return synthesizeSsml(ssml, options);
+}
+
+/** Two ordered single-voice Edge MP3 streams combined into one raw MP3 frame stream. */
+export async function synthesizeEdgeSegments(segments: EdgeSpeechSegment[], options: EdgeSpeechOptions = {}): Promise<EdgeSpeechResult> {
+  if (options.signal?.aborted) throw abortError();
+  if (!Array.isArray(segments) || segments.length !== 2 || segments.some(segment =>
+    !segment || typeof segment !== 'object' ||
+    typeof segment.text !== 'string' || typeof segment.voiceId !== 'string' ||
+    !segment.text.trim() || segment.text.length > 12000 ||
+    !/^[a-z]{2,3}-[A-Z]{2}-[A-Za-z]+Neural$/.test(segment.voiceId))) {
+    throw new EdgeSpeechError('invalid_input');
+  }
+  const question = await synthesizeEdge(segments[0].text, { voiceId: segments[0].voiceId }, options);
+  const answer = await synthesizeEdge(segments[1].text, { voiceId: segments[1].voiceId }, options);
+  // Edge Read Aloud rejects multi-voice SSML; its audio-24khz MP3 responses
+  // contain raw MPEG frames without per-clip tags, so the ordered streams join directly.
+  return {
+    audio: Buffer.concat([question.audio, answer.audio]),
+    timings: {
+      connectMs: question.timings.connectMs + answer.timings.connectMs,
+      firstAudioMs: question.timings.firstAudioMs,
+      totalMs: question.timings.totalMs + answer.timings.totalMs,
+    },
+  };
+}
+
+async function synthesizeSsml(ssml: string, options: EdgeSpeechOptions): Promise<EdgeSpeechResult> {
+  if (options.signal?.aborted) throw abortError();
 
   const started = performance.now();
   const requestId = randomBytes(16).toString('hex');

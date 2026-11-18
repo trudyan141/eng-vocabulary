@@ -11,6 +11,43 @@ export async function getVoices(): Promise<Voice[]> {
   return EDGE_VOICES;
 }
 
+/** Generate an MP3 for export without taking ownership of shared TTS playback. */
+export async function generateMp3(text: string, voiceId: string, signal?: AbortSignal): Promise<Blob> {
+  const response = await fetch('/api/tts/edge', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ text, voiceId, speed: 1, pitch: 1 }),
+    signal,
+  });
+  if (!response.ok) {
+    const error = await response.json().catch(() => ({ error: 'Chưa tạo được MP3. Thử lại.' }));
+    throw new Error(typeof error.error === 'string' ? error.error : 'Chưa tạo được MP3. Thử lại.');
+  }
+  const audio = await response.blob();
+  if (audio.type !== 'audio/mpeg' || audio.size === 0) throw new Error('Dịch vụ chưa trả file MP3 hợp lệ. Thử lại.');
+  return audio;
+}
+
+/** Generate one MP3 with an ordered question and answer, each using its selected voice. */
+export async function generateInterviewMp3(question: string, questionVoiceId: string, answer: string, answerVoiceId: string, signal?: AbortSignal): Promise<Blob> {
+  const response = await fetch('/api/tts/edge', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ segments: [
+      { text: question, voiceId: questionVoiceId },
+      { text: answer, voiceId: answerVoiceId },
+    ] }),
+    signal,
+  });
+  if (!response.ok) {
+    const error = await response.json().catch(() => ({ error: 'Chưa tạo được MP3. Thử lại.' }));
+    throw new Error(typeof error.error === 'string' ? error.error : 'Chưa tạo được MP3. Thử lại.');
+  }
+  const audio = await response.blob();
+  if (audio.type !== 'audio/mpeg' || audio.size === 0) throw new Error('Dịch vụ chưa trả file MP3 hợp lệ. Thử lại.');
+  return audio;
+}
+
 // Cancel any pending Edge TTS request
 export function cancel(): void {
   if (currentAbortController) {

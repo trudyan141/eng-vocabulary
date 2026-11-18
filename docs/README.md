@@ -18,6 +18,7 @@ Read only the row relevant to the task. Code defines current implementation; doc
 | Reading setup gọn theo Speaking | [Checkpoint](work/reading-compact-setup/progress.md) |
 | Reading upgrade: setup, reader, comprehension, context review and local acceptance | [Reading START](work/reading-learning-upgrade/START.md), [feature ledger](work/reading-learning-upgrade/tasks.json) |
 | YouTube dictation | [features/listening.md](features/listening.md) |
+| Kế hoạch tạo MP3 hỏi–đáp và playlist file nghe (chưa code) | [Kết quả tra cứu](work/listening-mp3-playlist/findings.md), [plan Codex/Antigravity](work/listening-mp3-playlist/plan.md), [flow review](work/listening-mp3-playlist/review-flow.md) |
 | Dictation tạo bài theo CEFR, nghe–chép, nháp/tổng kết/luyện lại | [Implementation START](work/dictation-generated-practice/START.md), [checkpoint](work/dictation-generated-practice/progress.md) |
 | Roleplay, opinions, custom Q&A, IPA | [features/speaking.md](features/speaking.md), [IPA Gemini audio feedback](work/ipa-gemini-feedback/progress.md) |
 | Chấm Speaking toàn bộ: điểm 0–100/CEFR, tiêu chí/cách sửa và Đánh giá lại — triển khai local | [Codex START](work/speaking-scoring-feedback-plan/START.md), [thay đổi thực tế](work/speaking-scoring-feedback-plan/implementation.md), [plan](work/speaking-scoring-feedback-plan/plan.md), [task ledger](work/speaking-scoring-feedback-plan/tasks.json), [checkpoint](work/speaking-scoring-feedback-plan/progress.md) |

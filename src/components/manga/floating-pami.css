@@ -1,5 +1,5 @@
 @layer app-components {
-  body:has(.practice-history-archive, .assessment-listening, .assessment-speaking,.assessment-fixed, .reading-quiz, .reading-summary, .sa-result, .sa-groups) .floating-pami { display: none; }
+  body:has(.practice-history-archive, .assessment-listening, .assessment-speaking,.assessment-fixed, .reading-quiz, .reading-summary, .sa-result, .sa-groups, .local-audio-playlist) .floating-pami { display: none; }
   .floating-pami {
     position: fixed;
     top: 0;

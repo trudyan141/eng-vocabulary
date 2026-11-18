@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import WebSocket, { WebSocketServer } from 'ws';
-import { synthesizeEdge, type EdgeSpeechOptions } from '../src/lib/edge-tts.server';
+import { synthesizeEdge, synthesizeEdgeSegments, type EdgeSpeechOptions } from '../src/lib/edge-tts.server';
 
 async function server(run: (url: string, wss: WebSocketServer) => Promise<void>) {
   const wss = new WebSocketServer({ host: '127.0.0.1', port: 0 });
@@ -56,6 +56,47 @@ test('direct Edge preserves voice/rate/pitch/text, connects only to Microsoft an
     assert.ok(result.timings.connectMs <= result.timings.firstAudioMs);
     assert.ok(result.timings.firstAudioMs <= result.timings.totalMs);
   });
+});
+
+test('interview segments make ordered single-voice requests and combine their MP3 frames', async () => {
+  await server(async (url, wss) => {
+    const ssmlMessages: string[] = [];
+    wss.on('connection', socket => socket.on('message', data => {
+      const message = data.toString();
+      if (!message.includes('Path:ssml')) return;
+      ssmlMessages.push(message);
+      socket.send(audioFrame(Buffer.from(ssmlMessages.length === 1 ? [1, 2] : [3, 4])));
+      socket.send(end);
+    }));
+    const result = await synthesizeEdgeSegments([
+      { text: 'Tell me about yourself?', voiceId: 'en-GB-RyanNeural' },
+      { text: 'I lead frontend teams & build products.', voiceId: 'en-US-AvaNeural' },
+    ], { createSocket: (_target, options) => {
+      assert.match(String(options.headers?.['User-Agent']), /Edg\//);
+      return new WebSocket(url);
+    } });
+    assert.deepEqual(result.audio, Buffer.from([1, 2, 3, 4]));
+    assert.equal(ssmlMessages.length, 2);
+    assert.match(ssmlMessages[0], /name="en-GB-RyanNeural"/);
+    assert.match(ssmlMessages[0], /Tell me about yourself\?/);
+    assert.doesNotMatch(ssmlMessages[0], /<voice[^>]+>.*<voice/);
+    assert.doesNotMatch(ssmlMessages[0], /<break/);
+    assert.match(ssmlMessages[1], /name="en-US-AvaNeural"/);
+    assert.match(ssmlMessages[1], /I lead frontend teams &amp; build products\./);
+    assert.doesNotMatch(ssmlMessages[1], /<break/);
+    assert.ok(result.timings.connectMs >= 0);
+  });
+});
+
+test('interview segments reject blank or invalid content before opening the Edge socket', async () => {
+  const options: EdgeSpeechOptions = { createSocket: () => { throw Error('must not connect'); } };
+  for (const segments of [
+    [{ text: 'Question', voiceId: 'en-US-EmmaNeural' }],
+    [null, { text: 'Answer', voiceId: 'en-US-AndrewNeural' }],
+    [{ text: ' ', voiceId: 'en-US-EmmaNeural' }, { text: 'Answer', voiceId: 'en-US-AndrewNeural' }],
+    [{ text: 'Question', voiceId: 'bad' }, { text: 'Answer', voiceId: 'en-US-AndrewNeural' }],
+    [{ text: 'q'.repeat(12001), voiceId: 'en-US-EmmaNeural' }, { text: 'Answer', voiceId: 'en-US-AndrewNeural' }],
+  ] as const) await assert.rejects(synthesizeEdgeSegments([...segments] as unknown as Parameters<typeof synthesizeEdgeSegments>[0], options), { code: 'invalid_input' });
 });
 
 test('a binary frame without turn.end is never accepted as a successful clip', async () => {

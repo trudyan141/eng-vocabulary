@@ -80,6 +80,31 @@
       "evidencePolicy": "Attach route+state-specific evidence to owner task; no independent status here. For dynamic routes choose real catalogue values."
     },
     {
+      "route": "/listening/create-mp3",
+      "source": "src/app/listening/create-mp3/page.tsx",
+      "ownerTask": "W4-READ",
+      "dynamic": false,
+      "journey": "Listening hub → independent Edge MP3 generation/download → local playlist import/relink/playback",
+      "requiredStates": [
+        "empty",
+        "ready",
+        "generation-error/retry",
+        "playlist-reload/relink",
+        "keyboard/focus"
+      ],
+      "visualChecks": [
+        "320",
+        "390",
+        "430",
+        "768",
+        "desktop",
+        "palettes",
+        "dark/system",
+        "reduced-motion"
+      ],
+      "evidencePolicy": "Covered by the listening-mp3-playlist task checkpoint; synthetic audio and metadata only."
+    },
+    {
       "route": "/news",
       "source": "src/app/news/page.tsx",
       "ownerTask": "W4-READ",

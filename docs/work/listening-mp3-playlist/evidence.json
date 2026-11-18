@@ -1,0 +1,141 @@
+{
+  "taskId": "listening-mp3-playlist",
+  "baseHead": "44168b4",
+  "branch": "codex/listening-interview-mp3",
+  "runtime": {
+    "node": "24.14.1",
+    "npm": "11.11.0",
+    "next": "16.1.1",
+    "browser": "Google Chrome via Playwright"
+  },
+  "build": {
+    "command": "NEXT_DIST_DIR=.next-listening-interview-mp3 npm run build -- --webpack",
+    "result": "pass",
+    "buildId": "5GGn2_AyMc7ceM1Eers65",
+    "route": "/listening/create-mp3"
+  },
+  "checks": [
+    {
+      "command": "NEXT_DIST_DIR=.next-listening-interview-mp3 npm run build -- --webpack",
+      "result": "pass, build ID 5GGn2_AyMc7ceM1Eers65"
+    },
+    {
+      "command": "npm run typecheck",
+      "result": "pass"
+    },
+    {
+      "command": "npx eslint <affected TypeScript files>",
+      "result": "pass, 0 warnings/errors"
+    },
+    {
+      "command": "npm run check:css",
+      "result": "pass, no ownership/declaration/layer conflicts"
+    },
+    {
+      "command": "npm run check:docs",
+      "result": "pass, 330 active docs; workflow 6/6"
+    },
+    {
+      "command": "npx tsx --test tests/interview-mp3-download.test.ts tests/edge-tts-provider.test.ts tests/edge-tts-api.test.ts tests/listening-playlist.test.ts",
+      "result": "pass, 19/19"
+    },
+    {
+      "command": "E2E_BASE_URL=http://127.0.0.1:3103 E2E_OUTPUT_DIR=.local/listening-mp3-playlist/project-save-animation-results npx playwright test tests/e2e/listening-interview-mp3.spec.ts",
+      "result": "pass, 16/16 production browser cases across mobile and desktop"
+    },
+    {
+      "command": "git check-ignore -v local-mp3-downloads/synthetic-check.mp3",
+      "result": "pass, root folder is ignored"
+    },
+    {
+      "command": "git diff --check",
+      "result": "pass"
+    }
+  ],
+  "browserEvidence": {
+    "fixture": "synthetic question/answer text, synthetic WAV playlist files, synthetic MP3 response, isolated browser storage",
+    "projects": [
+      "mobile 390x844",
+      "desktop 1280x900"
+    ],
+    "overflowWidths": [
+      320,
+      390,
+      430,
+      640,
+      768,
+      1280
+    ],
+    "themeStates": [
+      "sunshine/light",
+      "sakura/light",
+      "mint/light",
+      "sunshine/dark"
+    ],
+    "acceptance": [
+      "One generate action returns one ordered Question/Answer MP3 while each segment uses its selected voice.",
+      "One combined preview and one download appear; filename follows the question slug.",
+      "Voice audition uses the selected voice and exact text in the related section; editing invalidates its preview.",
+      "The themed player has a cover and transport controls beside a searchable queue, plus a bottom playback bar with seek and volume.",
+      "The playlist icon shows/hides the queue; file/folder, drag/drop, JSON import/export, playlist clear/delete and relink still work.",
+      "Explicit track selection starts playback; page/reload does not autoplay; previous/next and end-of-track advance work.",
+      "Playback bar remains above the mobile app dock after scrolling; the floating Pami is hidden on this focused player surface.",
+      "Playlist localStorage survives reload; reselected files relink; exported manifest contains no audio bytes.",
+      "No horizontal overflow at 320, 390, 430, 640, 768 and 1280 CSS pixels across the checked theme states.",
+      "Combined generation exposes provider errors, can be retried, and aborts stale requests when text changes.",
+      "Clicking Tải MP3 starts the browser download and saves an extra unique copy under local-mp3-downloads/ on loopback; failed project save leaves browser download available.",
+      "Playing track waveform runs local-player-wave; reduced-motion changes computed animation to none.",
+      "Clicking Tải MP3 starts browser download and saves an extra unique copy under local-mp3-downloads/ on loopback; failed project save leaves browser download available.",
+      "Playing track waveform runs local-player-wave; pause removes playing state, resume restores it, and reduced-motion changes computed animation to none.",
+      "After reload/import, entries without a current File handle render no queue row and are not playable; selecting matching files relinks and restores playable rows."
+    ],
+    "screenshots": [
+      ".local/listening-mp3-playlist/desktop-final.png",
+      ".local/listening-mp3-playlist/mobile-final.png",
+      ".local/listening-mp3-playlist/mobile-dock-review.png"
+    ],
+    "playwrightArtifacts": ".local/listening-mp3-playlist/project-save-animation-results/",
+    "visualReview": "Production Chrome: 1280x900 desktop; 390x1200 full player; 390x844 scrolled to the playback bar, which ends above the fixed dock."
+  },
+  "limits": [
+    "Edge Read Aloud intermittently returned a generic connection failure during earlier live probes; one full synthetic combined request succeeded and decoded in Chrome. Live voice naturalness was not evaluated.",
+    "Folder selection was checked through webkitdirectory; native operating-system folder selection and physical devices were not automated.",
+    "The 640 CSS-pixel case represents a 200%-zoom-equivalent content width, not browser chrome zoom.",
+    "Playback E2E and screenshots use synthetic WAV files and isolated local browser storage."
+  ],
+  "inputs": {
+    ".gitignore": "127911e9089b9cbc8c46eb3aed9ff540705eb2df71a9d943532a6c2d5ed39dbe",
+    "src/app/listening/page.tsx": "e0867b531b1585887bab65b3316c48fc405a456e4966ea93a8a3a68453faa34e",
+    "src/app/listening/create-mp3/page.tsx": "5d6007c86f7a5ae4ca9a7eceaf8fc4de51a85746a6ab58ffc96e66d7f20f3b22",
+    "src/app/api/tts/edge/route.ts": "26971261369823471cc6d6f3a1bfaa5e74217f2a2986b0ca2428f0c4bbc4308c",
+    "src/app/api/listening/interview-mp3/save/route.ts": "e19e0702158cae834c8b79cda539b10bba710718d815abfc3c03f2261efc4897",
+    "src/components/listening/interview-mp3/InterviewMp3Workspace.tsx": "666b97fd87edc30e62065e4f0d006f056cd0a78b104585665acfacd0aa672c36",
+    "src/components/listening/interview-mp3/LocalAudioPlaylist.tsx": "bc7a22a23533c3e98b55bda0fa4618afc93c09f0909a775a83717be90b42a83c",
+    "src/components/listening/interview-mp3/interview-mp3.css": "b00a697004cf13956f388fd6c7eda6c67ca1cad2a463e7f4c7e0ef681c1a35aa",
+    "src/lib/interview-mp3-download.server.ts": "7cff07e083e7fc74ca589e5f6712e6c0818f001eb69f4914870cc74b0638f111",
+    "src/lib/listening-playlist.ts": "226fedecbd2562651ed0b9cff297d954cf19ba14861c02b33c617d2afef555f3",
+    "src/lib/edge-tts.server.ts": "2866dcfea92ece45b5c4f4e35c4b5263bda87823cf6d0aee82e857556964e660",
+    "src/services/tts/edge.ts": "4519dda8fb8307502c45c063147a2c27fd348ea4471b3642c5a0692a7ee2e02f",
+    "src/components/manga/floating-pami.css": "771cb34ca271d75fa7c0a0719cfea7c1fae8c9b1bb340c439f35a0953e38f155",
+    "tests/edge-tts-provider.test.ts": "4a9b6052bfaf935fd51989dd3e4a8924d6398a5e460c4ae2ce5209e8ab8c47d2",
+    "tests/interview-mp3-download.test.ts": "60bd07f2151b35e80ef554131e87399f2b76542fab515497be248af9822cd06e",
+    "tests/listening-playlist.test.ts": "ab7e8b0cb4b149d909a04158c7522604f66e6242906e086ae926897bd4ff7304",
+    "tests/e2e/listening-interview-mp3.spec.ts": "ca75796c40866a9a30a09ee3bf75539a1a192b9896cd05058381486c57244713",
+    "docs/README.md": "de4e2a7b7a34ec153cfa35e6963c5b4b48615f296c3a3476b1c17eb15d296e3d",
+    "docs/data-and-storage.md": "be5da1aa6fe95bd68e26c7ffa15ab38f666a1d6243d4d43e309ad96a9b02b2f8",
+    "docs/features/listening.md": "7f67eed71b22bb0fcd7c206648155fab2007dfed693be753c6e992ee5190ac34",
+    "docs/work/approved-rebuild-v3/route-coverage.json": "f1a6518d4551c84d950bd341f193cd1b0a3576bcce7ecd9577509849aaf22055",
+    "docs/work/listening-mp3-playlist/findings.md": "0a2e2e886c001bf585be4f48069b8aa97cdb3cf33e59aa034fe833b3c4a705e6",
+    "docs/work/listening-mp3-playlist/plan.md": "7975f4a4f731e6f79b8828c56d5eac01701a35bc10df09f561bcbf1e5a92a960",
+    "docs/work/listening-mp3-playlist/review-flow.md": "87721d6a65634a33c3e30f555710d95be772757174d77beffb7e7fe773876dbf",
+    "docs/work/listening-mp3-playlist/progress.md": "39d1af35986f78e3c0dc17fd612f4ef1110b733016d54f859b4acb22978b8571"
+  },
+  "liveSyntheticEdgeProbe": {
+    "request": "Question + Answer, different Edge Neural voices, synthetic text only",
+    "status": 200,
+    "contentType": "audio/mpeg",
+    "bytes": 23904,
+    "chromeDecodedDurationSeconds": 3.984,
+    "note": "Repeated live probes intermittently returned generic 502 connection errors; a full combined MP3 request succeeded and decoded."
+  }
+}

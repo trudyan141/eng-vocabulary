@@ -44,6 +44,7 @@ next-env.d.ts
 
 # Local reports and retired agent installation
 .local/
+/local-mp3-downloads/
 playwright-report/
 test-results/
 
