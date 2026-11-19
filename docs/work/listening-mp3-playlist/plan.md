@@ -28,12 +28,13 @@ Trong `/listening`, cung cấp công cụ tạo một MP3 cho cặp câu hỏi p
 2. Cho phép chọn nhiều file audio; thêm chọn folder khi browser hỗ trợ `webkitdirectory`, luôn có fallback chọn nhiều file. File đầu tiên được chọn/thả tự tạo playlist mặc định.
 3. Hỗ trợ lưu/import/export manifest playlist qua localStorage/JSON: tên danh sách, tên tương đối/thứ tự file. Binary file không thể lưu trong localStorage; khi mở manifest cũ người dùng cần chọn lại file trên thiết bị để ghép với từng mục. Chỉ file đã link trong phiên hiện tại mới render thành hàng trong queue; mục chưa link vẫn được giữ trong manifest và player hướng dẫn mở lại file/folder. Không upload hoặc lưu audio sang IndexedDB/cloud.
 4. Một audio element sở hữu playback; có play/pause, previous/next, seek, volume, remove item, clear queue. Waveform cover/track nhịp theo playback; `prefers-reduced-motion` và setting giảm chuyển động tắt loop. Chọn track là thao tác phát có chủ ý; không tự phát khi mở trang hoặc sau reload. Khi đổi danh sách/rời màn, dừng và thu hồi object URL.
-5. Báo riêng file không phát được/định dạng không hỗ trợ; không loại bỏ file im lặng. Không trộn file import với lịch sử học.
+5. Interview MP3 generation embeds Question + Answer in the MP3's ID3v2.4 USLT lyrics tag and Edge Neural word positions in an app-owned PRIV frame. Importing/adding an MP3 reads those tags and shows whether each queue item has a karaoke script; no manual script editor or automatic speech recognition. The selected track shows the script below the player with the provider-timed current word highlighted; seeking updates the highlight. Older files and synthesis responses without word boundaries keep the estimated playback-time fallback. Extracted text also persists in the playlist manifest/export, capped at 24,000 characters per track; timing metadata stays in the MP3. Audio is never uploaded for transcript/timing.
+6. Báo riêng file không phát được/định dạng không hỗ trợ; không loại bỏ file im lặng. Không trộn file import với lịch sử học.
 
 ## Scope không làm
 
 - Không chỉnh chất lượng/engine của các feature TTS khác, không thêm provider mới, không biến Browser speech thành MP3.
-- Không lưu MP3 tạo ra tự động; chỉ tạo bản project sau thao tác `Tải MP3`. Không cloud sync/backup, không xử lý hàng loạt câu, không trích xuất câu hỏi từ file, không tạo transcript/AI/chấm điểm. Playlist localStorage chỉ chứa manifest, không audio bytes.
+- Không lưu MP3 tạo ra tự động; chỉ tạo bản project sau thao tác `Tải MP3`. Không cloud sync/backup, không xử lý hàng loạt câu, không trích xuất câu hỏi từ file, không tạo transcript tự động/AI/chấm điểm. Playlist localStorage chỉ chứa manifest và script text, không audio bytes.
 - Không thay đổi YouTube Dictation, Shadowing media import, lịch sử học, IndexedDB hoặc dữ liệu đã lưu.
 
 ## Files/contracts đã triển khai
@@ -53,7 +54,8 @@ Trong `/listening`, cung cấp công cụ tạo một MP3 cho cặp câu hỏi p
 - Voice source luôn rõ; provider Browser không được mô tả là đã tạo MP3.
 - Nút nghe thử voice dùng đúng nội dung đang nhập và voice đã chọn.
 - Tải MP3 kích hoạt browser download, lưu thêm một bản vào `local-mp3-downloads/` trên loopback, chọn tên trùng không ghi đè; write failure không chặn browser download.
-- Playlist có bố cục music app theo theme; chọn file/folder và drag-drop thêm file mà không cần tạo playlist trống trước; import/export tiếp tục hoạt động. Queue có icon hiện/ẩn, tìm kiếm, playback bar seek/volume và điều khiển đúng track; file lỗi được nhận biết, không tự phát khi mở lại trang.
+- Playlist có bố cục music app theo theme; chọn file/folder và drag-drop thêm file mà không cần tạo playlist trống trước; import/export tiếp tục hoạt động. Queue có icon hiện/ẩn, tìm kiếm, playback bar seek/volume và điều khiển đúng track; shuffle chọn ngẫu nhiên và Previous đi ngược lịch sử đã nghe; repeat cycle tắt/lặp playlist/lặp một bài, kể cả playlist chỉ có một file. File lỗi được nhận biết, không tự phát khi mở lại trang.
+- MP3 tạo từ form mang lời Question + Answer trong ID3 lyrics tag và word-boundary timestamps do Edge Neural trả về; thêm file vào playlist tự đọc cả lời và timing từ MP3, không phụ thuộc tên hoặc phiên tạo. Queue hiện nhãn có/không có script. Từ hiện tại đổi theo play/pause/seek và cuộn vào vùng nhìn thấy. File cũ hoặc thiếu provider timestamps dùng ước lượng theo duration.
 - Icon waveform cover và bài đang phát chuyển động theo audio, dừng khi pause; reduced-motion tắt loop.
 - Responsive mobile/desktop/zoom200%, keyboard/focus, text dài, loading/error/expanded; 4 theme, không overflow/clipping/overlap/lost scroll.
 - Không phát sinh upload tới bên ngoài; project copy chỉ do endpoint loopback ghi vào Git-ignored folder. Playlist manifest lưu metadata vào `listening_audio_playlists_v1`; không lưu audio vào IndexedDB/cloud/backup hoặc log audio/text/credentials.

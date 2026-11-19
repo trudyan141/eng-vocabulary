@@ -22,6 +22,7 @@ const audioFrame = (audio: Buffer, headers = 'Path:audio\r\nContent-Type:audio/m
   return Buffer.concat([size, head, audio]);
 };
 const end = 'Path:turn.end\r\n\r\n';
+const word = (text: string, offset: number) => `Path:audio.metadata\r\nContent-Type:application/json; charset=utf-8\r\n\r\n${JSON.stringify({ Metadata: [{ Type: 'WordBoundary', Data: { Offset: offset, Duration: 5000000, text: { Text: text } } }] })}`;
 const fixture = 'A synthetic sentence with <tags> & punctuation.';
 const settings = { voiceId: 'en-US-EmmaNeural', speed: 0.8, pitch: 1.1 };
 
@@ -31,6 +32,7 @@ test('direct Edge preserves voice/rate/pitch/text, connects only to Microsoft an
     wss.on('connection', socket => socket.on('message', data => {
       messages.push(data.toString());
       if (!data.toString().includes('Path:ssml')) return;
+      socket.send(word('Hello,', 12500000));
       socket.send(audioFrame(Buffer.from([1, 2])));
       socket.send(audioFrame(Buffer.from([3, 4])));
       socket.send(end);
@@ -47,8 +49,10 @@ test('direct Edge preserves voice/rate/pitch/text, connects only to Microsoft an
       },
     });
     assert.deepEqual(result.audio, Buffer.from([1, 2, 3, 4]));
+    assert.deepEqual(result.wordBoundaries, [{ text: 'Hello,', start: 1.25, end: 1.75 }]);
     assert.equal(messages.length, 2);
     assert.match(messages[0], /audio-24khz-48kbitrate-mono-mp3/);
+    assert.match(messages[0], /"wordBoundaryEnabled":"true"/);
     assert.match(messages[1], /name="en-US-EmmaNeural"/);
     assert.match(messages[1], /rate="-20%"/);
     assert.match(messages[1], /pitch="\+5Hz"/);
@@ -65,6 +69,7 @@ test('interview segments make ordered single-voice requests and combine their MP
       const message = data.toString();
       if (!message.includes('Path:ssml')) return;
       ssmlMessages.push(message);
+      socket.send(word(ssmlMessages.length === 1 ? 'Tell' : 'I', 0));
       socket.send(audioFrame(Buffer.from(ssmlMessages.length === 1 ? [1, 2] : [3, 4])));
       socket.send(end);
     }));
@@ -76,6 +81,10 @@ test('interview segments make ordered single-voice requests and combine their MP
       return new WebSocket(url);
     } });
     assert.deepEqual(result.audio, Buffer.from([1, 2, 3, 4]));
+    assert.deepEqual(result.wordBoundaries, [
+      { text: 'Tell', start: 0, end: 0.5 },
+      { text: 'I', start: 2 / 6000, end: 0.5 + 2 / 6000 },
+    ]);
     assert.equal(ssmlMessages.length, 2);
     assert.match(ssmlMessages[0], /name="en-GB-RyanNeural"/);
     assert.match(ssmlMessages[0], /Tell me about yourself\?/);

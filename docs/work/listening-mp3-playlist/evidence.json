@@ -1,7 +1,7 @@
 {
   "taskId": "listening-mp3-playlist",
-  "baseHead": "44168b4",
-  "branch": "codex/listening-interview-mp3",
+  "baseHead": "90b167a",
+  "branch": "codex/listening-karaoke-transcript",
   "runtime": {
     "node": "24.14.1",
     "npm": "11.11.0",
@@ -11,17 +11,17 @@
   "build": {
     "command": "NEXT_DIST_DIR=.next-listening-interview-mp3 npm run build -- --webpack",
     "result": "pass",
-    "buildId": "5GGn2_AyMc7ceM1Eers65",
+    "buildId": "Phtgj-2B-BGRza9Mu_ziW",
     "route": "/listening/create-mp3"
   },
   "checks": [
     {
       "command": "NEXT_DIST_DIR=.next-listening-interview-mp3 npm run build -- --webpack",
-      "result": "pass, build ID 5GGn2_AyMc7ceM1Eers65"
+      "result": "pass, build ID dGSj41Ix9h5A1tVCjwDSd"
     },
     {
       "command": "npm run typecheck",
-      "result": "pass"
+      "result": "pass, build ID dGSj41Ix9h5A1tVCjwDSd"
     },
     {
       "command": "npx eslint <affected TypeScript files>",
@@ -36,20 +36,76 @@
       "result": "pass, 330 active docs; workflow 6/6"
     },
     {
-      "command": "npx tsx --test tests/interview-mp3-download.test.ts tests/edge-tts-provider.test.ts tests/edge-tts-api.test.ts tests/listening-playlist.test.ts",
-      "result": "pass, 19/19"
+      "command": "npx tsx --test tests/listening-karaoke.test.ts tests/listening-playlist.test.ts tests/interview-mp3-download.test.ts tests/edge-tts-provider.test.ts tests/edge-tts-api.test.ts",
+      "result": "pass, 22/22"
     },
     {
-      "command": "E2E_BASE_URL=http://127.0.0.1:3103 E2E_OUTPUT_DIR=.local/listening-mp3-playlist/project-save-animation-results npx playwright test tests/e2e/listening-interview-mp3.spec.ts",
+      "command": "E2E_BASE_URL=http://127.0.0.1:3103 E2E_OUTPUT_DIR=.local/listening-mp3-playlist/karaoke-results npx playwright test tests/e2e/listening-interview-mp3.spec.ts",
       "result": "pass, 16/16 production browser cases across mobile and desktop"
-    },
-    {
-      "command": "git check-ignore -v local-mp3-downloads/synthetic-check.mp3",
-      "result": "pass, root folder is ignored"
     },
     {
       "command": "git diff --check",
       "result": "pass"
+    },
+    {
+      "command": "node --import tsx --test tests/listening-karaoke.test.ts (Node 24.14.1 arm64)",
+      "result": "pass, 3/3"
+    },
+    {
+      "command": "E2E_OUTPUT_DIR=.local/listening-mp3-playlist/karaoke-followup-results npm run test:e2e -- tests/e2e/listening-interview-mp3.spec.ts (Node 24.14.1)",
+      "result": "pass, 16/16 production browser cases across mobile and desktop; generated filename with whitespace before .mp3 relinks with script; visible script shortcut and editor flow pass"
+    },
+    {
+      "command": "node --import tsx --test tests/mp3-lyrics.test.ts tests/listening-karaoke.test.ts tests/listening-playlist.test.ts (Node 24.14.1 arm64)",
+      "result": "pass, 9/9"
+    },
+    {
+      "command": "E2E_OUTPUT_DIR=.local/listening-mp3-playlist/id3-lyrics-results npm run test:e2e -- tests/e2e/listening-interview-mp3.spec.ts (Node 24.14.1)",
+      "result": "pass, 16/16 production browser cases across mobile and desktop; downloaded MP3 ID3 lyrics were extracted after adding the file; untagged audio reports no script"
+    },
+    {
+      "command": "Final production E2E rerun: E2E_OUTPUT_DIR=.local/listening-mp3-playlist/id3-lyrics-results npm run test:e2e -- tests/e2e/listening-interview-mp3.spec.ts (Node 24.14.1)",
+      "result": "pass, 16/16 across mobile and desktop after embedded-script confirmation was added"
+    },
+    {
+      "command": "E2E_CAPTURE_KARAOKE=1 E2E_OUTPUT_DIR=.local/listening-mp3-playlist/paragraph-results npm run test:e2e -- tests/e2e/listening-interview-mp3.spec.ts -g \"question and answer generate as one ordered MP3\" (Node 24.14.1)",
+      "result": "pass, 2/2 desktop/mobile; blank lines survive ID3 embedding, file import, and playback display"
+    },
+    {
+      "command": "node --import tsx --test tests/edge-tts-provider.test.ts tests/edge-tts-api.test.ts tests/mp3-lyrics.test.ts tests/listening-karaoke.test.ts (Node 24.14.1 arm64; localhost socket fixture approved)",
+      "result": "pass, 20/20; Edge word metadata parsed and combined question/answer offsets shifted by exact CBR byte duration"
+    },
+    {
+      "command": "npx eslint src/lib/edge-tts.server.ts src/lib/listening-karaoke.ts src/lib/mp3-lyrics.ts src/app/api/tts/edge/route.ts src/components/listening/interview-mp3/LocalAudioPlaylist.tsx tests/edge-tts-provider.test.ts tests/listening-karaoke.test.ts tests/mp3-lyrics.test.ts tests/e2e/listening-interview-mp3.spec.ts",
+      "result": "pass, 0 warnings/errors"
+    },
+    {
+      "command": "npm run check:css",
+      "result": "pass, no ownership/declaration/layer conflicts"
+    },
+    {
+      "command": "NEXT_DIST_DIR=.next-listening-interview-mp3 npm run build -- --webpack (Node 24.14.1 arm64)",
+      "result": "pass; build ID odLExHuEl1QVQtsZiYU3I; compiled and TypeScript check passed"
+    },
+    {
+      "command": "E2E_BASE_URL=http://127.0.0.1:3103 E2E_OUTPUT_DIR=.local/listening-mp3-playlist/timing-results npx playwright test tests/e2e/listening-interview-mp3.spec.ts -g \"question and answer generate as one ordered MP3\"",
+      "result": "pass, 2/2 production browser cases (mobile + desktop); exact timing tag survives lyrics embedding, file import, and word highlight follows the synthetic 0.5s boundary"
+    },
+    {
+      "command": "npx eslint src/components/listening/interview-mp3/LocalAudioPlaylist.tsx tests/e2e/listening-interview-mp3.spec.ts",
+      "result": "pass, 0 warnings/errors"
+    },
+    {
+      "command": "npm run check:css",
+      "result": "pass, 21 owned CSS files, no duplicate owners/properties, unlayered rules or !important"
+    },
+    {
+      "command": "NEXT_DIST_DIR=.next-listening-interview-mp3 npm run build -- --webpack (Node 24.14.1 arm64)",
+      "result": "pass; build ID Phtgj-2B-BGRza9Mu_ziW; compilation and TypeScript check pass"
+    },
+    {
+      "command": "E2E_CAPTURE_LOOP_SHUFFLE=1 E2E_BASE_URL=http://127.0.0.1:3103 E2E_OUTPUT_DIR=.local/listening-mp3-playlist/loop-shuffle-results npx playwright test tests/e2e/listening-interview-mp3.spec.ts -g \"playlist manifest persists, imports and relinks selected local files\"",
+      "result": "pass, 2/2 production browser cases (desktop + mobile); shuffle next/previous history, repeat-one replay, repeat-off advance all pass after final mobile layout change"
     }
   ],
   "browserEvidence": {
@@ -87,48 +143,63 @@
       "Playing track waveform runs local-player-wave; reduced-motion changes computed animation to none.",
       "Clicking Tải MP3 starts browser download and saves an extra unique copy under local-mp3-downloads/ on loopback; failed project save leaves browser download available.",
       "Playing track waveform runs local-player-wave; pause removes playing state, resume restores it, and reduced-motion changes computed animation to none.",
-      "After reload/import, entries without a current File handle render no queue row and are not playable; selecting matching files relinks and restores playable rows."
+      "After reload/import, entries without a current File handle render no queue row and are not playable; selecting matching files relinks and restores playable rows.",
+      "Generated MP3 embeds Question + Answer in an ID3v2.4 USLT lyrics tag; playlist extracts the script from the file after download/reopen without filename or session matching.",
+      "Generated script word highlighting follows Edge Neural word-boundary timing after file import/relink; legacy or unaligned audio uses weighted estimated timing. Script remains in localStorage and playlist JSON export.",
+      "Script storage validates at 24,000 characters per track and 400,000 total across playlists; no audio upload or speech recognition/alignment is used.",
+      "Queue rows show whether a linked file has an embedded karaoke script; selecting a tagged file shows the karaoke panel, while untagged audio has no script editor.",
+      "Duplicate browser download names and file renames do not affect karaoke because the lyrics are embedded in the MP3.",
+      "Generated audio embeds its script in ID3v2.4 USLT lyrics metadata; adding the downloaded MP3 reads the text locally, persists it in the playlist manifest/export, and displays playback highlighting.",
+      "Shuffle chooses a different random track, Previous follows the shuffle listening history, and repeat cycles between off, whole playlist, and current track; one-file repeat restarts the current track."
     ],
     "screenshots": [
-      ".local/listening-mp3-playlist/desktop-final.png",
-      ".local/listening-mp3-playlist/mobile-final.png",
-      ".local/listening-mp3-playlist/mobile-dock-review.png"
+      ".local/listening-mp3-playlist/paragraph-results/karaoke-desktop.png",
+      ".local/listening-mp3-playlist/paragraph-results/karaoke-mobile.png",
+      ".local/listening-mp3-playlist/loop-shuffle-results/player-desktop.png",
+      ".local/listening-mp3-playlist/loop-shuffle-results/player-mobile.png"
     ],
-    "playwrightArtifacts": ".local/listening-mp3-playlist/project-save-animation-results/",
-    "visualReview": "Production Chrome: 1280x900 desktop; 390x1200 full player; 390x844 scrolled to the playback bar, which ends above the fixed dock."
+    "playwrightArtifacts": ".local/listening-mp3-playlist/karaoke-results/",
+    "visualReview": "Production Chrome screenshots at 1280x900 and 390x844 show generated Question/Answer paragraphs separated by blank lines in both the source input and imported karaoke script. E2E verifies pre-wrap rendering after ID3 embedding and reimport. Focused timing E2E confirms the highlighted word switches at the embedded 0.5-second boundary in generated output after lyrics embedding and file relink. Final player captures at desktop and mobile show the shuffle/repeat buttons fully visible; the mobile controls sit in a separate row with no clipping."
   },
   "limits": [
     "Edge Read Aloud intermittently returned a generic connection failure during earlier live probes; one full synthetic combined request succeeded and decoded in Chrome. Live voice naturalness was not evaluated.",
     "Folder selection was checked through webkitdirectory; native operating-system folder selection and physical devices were not automated.",
     "The 640 CSS-pixel case represents a 200%-zoom-equivalent content width, not browser chrome zoom.",
-    "Playback E2E and screenshots use synthetic WAV files and isolated local browser storage."
+    "Playback E2E and screenshots use synthetic WAV files and isolated local browser storage.",
+    "Generated MP3 karaoke prefers Edge Neural word-boundary metadata embedded in ID3; older or unaligned files still estimate word position from token length, punctuation and total media duration. MP3s created before embedded lyrics support and other files without a USLT lyrics tag have no automatic script; no manual script input or speech recognition is provided.",
+    "No new live Edge Neural synthesis was run for this timing change because provider connectivity was intermittent in earlier probes; word-boundary integration used isolated synthetic metadata fixtures.",
+    "Shuffle/repeat mode is held in player component state for the current session; it is not serialized into playlist localStorage or export."
   ],
   "inputs": {
     ".gitignore": "127911e9089b9cbc8c46eb3aed9ff540705eb2df71a9d943532a6c2d5ed39dbe",
     "src/app/listening/page.tsx": "e0867b531b1585887bab65b3316c48fc405a456e4966ea93a8a3a68453faa34e",
     "src/app/listening/create-mp3/page.tsx": "5d6007c86f7a5ae4ca9a7eceaf8fc4de51a85746a6ab58ffc96e66d7f20f3b22",
-    "src/app/api/tts/edge/route.ts": "26971261369823471cc6d6f3a1bfaa5e74217f2a2986b0ca2428f0c4bbc4308c",
+    "src/app/api/tts/edge/route.ts": "7c458648f9d3cb06232c39b3061ddcaeb3ab3513ea227cfbb168d9ae0e762b28",
     "src/app/api/listening/interview-mp3/save/route.ts": "e19e0702158cae834c8b79cda539b10bba710718d815abfc3c03f2261efc4897",
-    "src/components/listening/interview-mp3/InterviewMp3Workspace.tsx": "666b97fd87edc30e62065e4f0d006f056cd0a78b104585665acfacd0aa672c36",
-    "src/components/listening/interview-mp3/LocalAudioPlaylist.tsx": "bc7a22a23533c3e98b55bda0fa4618afc93c09f0909a775a83717be90b42a83c",
-    "src/components/listening/interview-mp3/interview-mp3.css": "b00a697004cf13956f388fd6c7eda6c67ca1cad2a463e7f4c7e0ef681c1a35aa",
+    "src/components/listening/interview-mp3/InterviewMp3Workspace.tsx": "3d9838c62918883d33ac8970bc0a1da65d25d894f889b5a6bbd51ba2a7b0a9f6",
+    "src/components/listening/interview-mp3/LocalAudioPlaylist.tsx": "e0c4e1ff666b1e8c285e75e4f950f761e568ee9c26de7d563900c0badf01a42b",
+    "src/components/listening/interview-mp3/interview-mp3.css": "15360084e7b99627ccdf33accf40c64390cce78349f15c52a4934bfdb4fe96eb",
     "src/lib/interview-mp3-download.server.ts": "7cff07e083e7fc74ca589e5f6712e6c0818f001eb69f4914870cc74b0638f111",
-    "src/lib/listening-playlist.ts": "226fedecbd2562651ed0b9cff297d954cf19ba14861c02b33c617d2afef555f3",
-    "src/lib/edge-tts.server.ts": "2866dcfea92ece45b5c4f4e35c4b5263bda87823cf6d0aee82e857556964e660",
+    "src/lib/listening-playlist.ts": "d939d0a3630675e2897539688edf78195b9e242884d0551630ed161f57c58972",
+    "src/lib/edge-tts.server.ts": "e8ebb65d7434f640678cf048043bef03bfae5663b74badcb687259205a9d0e82",
     "src/services/tts/edge.ts": "4519dda8fb8307502c45c063147a2c27fd348ea4471b3642c5a0692a7ee2e02f",
     "src/components/manga/floating-pami.css": "771cb34ca271d75fa7c0a0719cfea7c1fae8c9b1bb340c439f35a0953e38f155",
-    "tests/edge-tts-provider.test.ts": "4a9b6052bfaf935fd51989dd3e4a8924d6398a5e460c4ae2ce5209e8ab8c47d2",
+    "tests/edge-tts-provider.test.ts": "1187a615dfa89bef74ecd3392e94fcbc513275d5b8fce3e248a3cfabfb71c035",
     "tests/interview-mp3-download.test.ts": "60bd07f2151b35e80ef554131e87399f2b76542fab515497be248af9822cd06e",
-    "tests/listening-playlist.test.ts": "ab7e8b0cb4b149d909a04158c7522604f66e6242906e086ae926897bd4ff7304",
-    "tests/e2e/listening-interview-mp3.spec.ts": "ca75796c40866a9a30a09ee3bf75539a1a192b9896cd05058381486c57244713",
+    "tests/listening-playlist.test.ts": "a5a259da2d74ff715777ac32eda31a2fd39d8d92615a7179933c14198135284c",
+    "tests/e2e/listening-interview-mp3.spec.ts": "819e0837249b39b141ab364885244cdcda05f09d4f36914c5926b9ad50a85d61",
     "docs/README.md": "de4e2a7b7a34ec153cfa35e6963c5b4b48615f296c3a3476b1c17eb15d296e3d",
-    "docs/data-and-storage.md": "be5da1aa6fe95bd68e26c7ffa15ab38f666a1d6243d4d43e309ad96a9b02b2f8",
-    "docs/features/listening.md": "7f67eed71b22bb0fcd7c206648155fab2007dfed693be753c6e992ee5190ac34",
+    "docs/data-and-storage.md": "086e1a825250e142bbb8bbb16e9b571e4a01f59c449c4159908c0ea6997b87de",
+    "docs/features/listening.md": "5a24f9470247021a9723fc0ff33f70d1960965207ca04c548ddb1c58259943f0",
     "docs/work/approved-rebuild-v3/route-coverage.json": "f1a6518d4551c84d950bd341f193cd1b0a3576bcce7ecd9577509849aaf22055",
     "docs/work/listening-mp3-playlist/findings.md": "0a2e2e886c001bf585be4f48069b8aa97cdb3cf33e59aa034fe833b3c4a705e6",
-    "docs/work/listening-mp3-playlist/plan.md": "7975f4a4f731e6f79b8828c56d5eac01701a35bc10df09f561bcbf1e5a92a960",
-    "docs/work/listening-mp3-playlist/review-flow.md": "87721d6a65634a33c3e30f555710d95be772757174d77beffb7e7fe773876dbf",
-    "docs/work/listening-mp3-playlist/progress.md": "39d1af35986f78e3c0dc17fd612f4ef1110b733016d54f859b4acb22978b8571"
+    "docs/work/listening-mp3-playlist/plan.md": "92ce108df0c2c13f4dbe3fe2bd4491c3dd6fa33533c889944eb72aea41f16857",
+    "docs/work/listening-mp3-playlist/review-flow.md": "e210ba54542bb1b016e25687d8de7719d13cef9328a7c715d3fff6ae62d1a395",
+    "docs/work/listening-mp3-playlist/progress.md": "c9eee58e1f1eb42b0a2f1f8d0871ee11f4f33ab8d6a0dd9e1dd9d87c2ef1fe67",
+    "src/lib/listening-karaoke.ts": "ae7a3828d5bf92fc638b6695be04a367ee8a6e1adb7cd0372a5871fb37caad05",
+    "tests/listening-karaoke.test.ts": "c4534e0ec26a297d30af3392f85707a9bc693a1f9f9c80e4f4c70005cb96d539",
+    "src/lib/mp3-lyrics.ts": "42e701d82abaa4dacadbc9efc8a3cc2891fd6a9cb04ee60bd528dc1309eeef0d",
+    "tests/mp3-lyrics.test.ts": "1ab676b1889af21d4233c9fbe1cb767990d9d33459d2ac4b961f9bb385c6c708"
   },
   "liveSyntheticEdgeProbe": {
     "request": "Question + Answer, different Edge Neural voices, synthetic text only",

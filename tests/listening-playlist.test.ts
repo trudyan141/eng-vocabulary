@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  LISTENING_PLAYLISTS_KEY, parseListeningPlaylistExport, readListeningPlaylistStore,
+  LISTENING_PLAYLISTS_KEY, MAX_PLAYLIST_SCRIPT_CHARS, parseListeningPlaylistExport, readListeningPlaylistStore,
   validPlaylistManifest, writeListeningPlaylistStore,
 } from '../src/lib/listening-playlist';
 
@@ -25,6 +25,8 @@ test('playlist metadata persists and reloads without any file bytes', () => {
 
 test('playlist import accepts the manifest export envelope and rejects malformed entries', () => {
   assert.deepEqual(parseListeningPlaylistExport({ version: 1, playlist: manifest }), manifest);
+  assert.equal(validPlaylistManifest({ ...manifest, items: [{ ...item, script: 'Interview script.' }] }), true);
+  assert.equal(validPlaylistManifest({ ...manifest, items: [{ ...item, script: 'x'.repeat(24001) }] }), false);
   assert.equal(validPlaylistManifest({ ...manifest, items: [{ ...item, size: -1 }] }), false);
   assert.throws(() => parseListeningPlaylistExport({ version: 1, playlist: { ...manifest, items: 'bad' } }));
 });
@@ -32,6 +34,22 @@ test('playlist import accepts the manifest export envelope and rejects malformed
 test('oversized manifests are refused before localStorage write', () => {
   const storage = new MemoryStorage();
   const oversized = { version: 1 as const, activeId: null, playlists: Array.from({ length: 41 }, (_, index) => ({ ...manifest, id: `p-${index}` })) };
+  assert.throws(() => writeListeningPlaylistStore(storage, oversized));
+  assert.equal(storage.getItem(LISTENING_PLAYLISTS_KEY), null);
+});
+
+test('playlist script text is capped across saved playlists', () => {
+  const storage = new MemoryStorage();
+  const count = Math.floor(MAX_PLAYLIST_SCRIPT_CHARS / 24000) + 1;
+  const oversized = {
+    version: 1 as const,
+    activeId: null,
+    playlists: Array.from({ length: count }, (_, index) => ({
+      ...manifest,
+      id: `script-${index}`,
+      items: [{ ...item, id: `item-${index}`, script: 'x'.repeat(24000) }],
+    })),
+  };
   assert.throws(() => writeListeningPlaylistStore(storage, oversized));
   assert.equal(storage.getItem(LISTENING_PLAYLISTS_KEY), null);
 });

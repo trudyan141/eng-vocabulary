@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server';
 import { EDGE_VOICES } from '@/lib/edge-voices';
 import { EdgeSpeechError, synthesizeEdge, synthesizeEdgeSegments } from '@/lib/edge-tts.server';
+import { mapKaraokeBoundaries } from '@/lib/listening-karaoke';
+import { createId3KaraokeTimingTag } from '@/lib/mp3-lyrics';
 
 export const runtime = 'nodejs';
 
@@ -21,8 +23,11 @@ export async function POST(request: Request) {
         !EDGE_VOICES.some(voice => voice.id === segment.voiceId))) {
         return NextResponse.json({ error: 'Nội dung hoặc giọng Edge chưa hợp lệ.' }, { status: 400 });
       }
-      const { audio, timings } = await synthesizeEdgeSegments(segments as { text: string; voiceId: string }[], { signal: request.signal });
-      return mp3Response(audio, timings);
+      const parts = segments as { text: string; voiceId: string }[];
+      const { audio, timings, wordBoundaries } = await synthesizeEdgeSegments(parts, { signal: request.signal });
+      const wordTimings = mapKaraokeBoundaries(parts.map(part => part.text).join('\n\n'), wordBoundaries);
+      const timingTag = wordTimings.some(Boolean) ? createId3KaraokeTimingTag(wordTimings) : new Uint8Array();
+      return mp3Response(Buffer.concat([timingTag, audio]), timings);
     }
     if (typeof text !== 'string' || (voiceId !== undefined && typeof voiceId !== 'string') ||
       (speed !== undefined && typeof speed !== 'number') || (pitch !== undefined && typeof pitch !== 'number') ||

@@ -2,8 +2,8 @@
 
 import { ChangeEvent, DragEvent, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  AudioLines, Download, FolderOpen, ListMusic, Music2, Pause, Play, Plus,
-  Search, SkipBack, SkipForward, Trash2, Upload, Volume2, VolumeX,
+  AudioLines, Download, FileText, FolderOpen, ListMusic, Music2, Pause, Play, Plus,
+  Repeat, Repeat1, Search, Shuffle, SkipBack, SkipForward, Trash2, Upload, Volume2, VolumeX,
 } from 'lucide-react';
 import Button from '@/components/ui/Button';
 import Card, { CardContent } from '@/components/ui/Card';
@@ -12,8 +12,10 @@ import {
   MAX_PLAYLIST_ITEMS, MAX_PLAYLISTS, parseListeningPlaylistExport,
   readListeningPlaylistStore, writeListeningPlaylistStore,
 } from '@/lib/listening-playlist';
+import { activeKaraokeWord, buildKaraokeTokens, type KaraokeWordTiming } from '@/lib/listening-karaoke';
+import { readMp3KaraokeTimings, readMp3Lyrics } from '@/lib/mp3-lyrics';
 
-interface LocalTrack extends ListeningPlaylistItem { file?: File }
+interface LocalTrack extends ListeningPlaylistItem { file?: File; karaokeTimings?: Array<KaraokeWordTiming | null> }
 const audioAccept = 'audio/*,.mp3,.m4a,.mp4,.wav,.ogg,.opus,.aac,.flac,.webm';
 const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
 const filePath = (file: File) => (file as File & { webkitRelativePath?: string }).webkitRelativePath || file.name;
@@ -53,17 +55,25 @@ export default function LocalAudioPlaylist({ onAudioPlay }: { onAudioPlay: (audi
   const [duration, setDuration] = useState(0);
   const [volume, setVolume] = useState(0.85);
   const [isPlaying, setIsPlaying] = useState(false);
+  const [shuffle, setShuffle] = useState(false);
+  const [repeatMode, setRepeatMode] = useState<'off' | 'all' | 'one'>('off');
+  const [shuffleHistory, setShuffleHistory] = useState<string[]>([]);
+  const [shuffleHistoryIndex, setShuffleHistoryIndex] = useState(-1);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const fileInput = useRef<HTMLInputElement | null>(null);
   const folderInput = useRef<HTMLInputElement | null>(null);
   const importInput = useRef<HTMLInputElement | null>(null);
+  const scriptPanelRef = useRef<HTMLElement | null>(null);
   const fileCache = useRef(new Map<string, File>());
+  const activeKaraokeRef = useRef<HTMLSpanElement | null>(null);
   const resumeAfterChange = useRef(false);
 
   const activePlaylist = store.playlists.find(item => item.id === store.activeId) || null;
   const playableTracks = useMemo(() => tracks.filter(track => !!track.file), [tracks]);
   const selectedIndex = playableTracks.findIndex(track => track.id === selectedId);
   const selectedTrack = tracks.find(track => track.id === selectedId) || null;
+  const karaokeTokens = useMemo(() => buildKaraokeTokens(selectedTrack?.script || ''), [selectedTrack?.script]);
+  const activeWord = activeKaraokeWord(karaokeTokens, currentTime, duration, selectedTrack?.karaokeTimings);
   const readyTracks = useMemo(() => tracks.filter(track => !!track.file).length, [tracks]);
   const visibleTracks = useMemo(() => {
     const query = search.trim().toLocaleLowerCase();
@@ -84,6 +94,10 @@ export default function LocalAudioPlaylist({ onAudioPlay }: { onAudioPlay: (audi
     return undefined;
     // Initialize once; storage changes from this screen go through commit().
   }, []);
+
+  useEffect(() => {
+    if (isPlaying && activeWord >= 0) activeKaraokeRef.current?.scrollIntoView({ block: 'nearest' });
+  }, [activeWord, isPlaying]);
 
   useEffect(() => {
     if (!selectedTrack?.file) { setPlayerUrl(''); setIsPlaying(false); setCurrentTime(0); setDuration(0); return; }
@@ -127,7 +141,7 @@ export default function LocalAudioPlaylist({ onAudioPlay }: { onAudioPlay: (audi
     const updated: ListeningPlaylistManifest = {
       ...manifest,
       updatedAt: Date.now(),
-      items: next.map(item => ({ id: item.id, path: item.path, name: item.name, type: item.type, size: item.size, lastModified: item.lastModified })),
+      items: next.map(item => ({ id: item.id, path: item.path, name: item.name, type: item.type, size: item.size, lastModified: item.lastModified, ...(item.script ? { script: item.script } : {}) })),
     };
     commit({ ...current, playlists: current.playlists.map(item => item.id === updated.id ? updated : item) });
   };
@@ -172,11 +186,19 @@ export default function LocalAudioPlaylist({ onAudioPlay }: { onAudioPlay: (audi
     setPlayerError('');
   };
 
-  const addFiles = (files: File[]) => {
+  const addFiles = async (files: File[]) => {
     const selectedFiles = files.filter(isAudio);
     if (!selectedFiles.length) { setPlaylistError('Chọn file audio được trình duyệt hỗ trợ.'); return; }
     if (!ensureActivePlaylist()) return;
     setPlaylistError('');
+    const sorted = selectedFiles.sort((a, b) => collator.compare(filePath(a), filePath(b)));
+    const entries = await Promise.all(sorted.map(async file => {
+      let script: string | null = null;
+      try { script = await readMp3Lyrics(file); } catch { /* Non-MP3 and malformed tags simply have no embedded script. */ }
+      let karaokeTimings: Array<KaraokeWordTiming | null> | null = null;
+      try { karaokeTimings = await readMp3KaraokeTimings(file); } catch { /* Invalid or absent alignment falls back to estimated timing. */ }
+      return { ...trackFromFile(file), ...(script ? { script } : {}), ...(karaokeTimings ? { karaokeTimings } : {}) };
+    }));
     const byPath = new Map(tracks.map(track => [track.path, track]));
     const uniqueByName = new Map<string, LocalTrack>();
     const ambiguousNames = new Set<string>();
@@ -184,15 +206,13 @@ export default function LocalAudioPlaylist({ onAudioPlay }: { onAudioPlay: (audi
       if (uniqueByName.has(track.name)) ambiguousNames.add(track.name);
       else uniqueByName.set(track.name, track);
     }
-    const sorted = selectedFiles.sort((a, b) => collator.compare(filePath(a), filePath(b)));
-    for (const file of sorted) {
-      const entry = trackFromFile(file);
+    for (const entry of entries) {
       const pathMatch = byPath.get(entry.path);
       const nameMatch = !pathMatch && !ambiguousNames.has(entry.name) ? uniqueByName.get(entry.name) : undefined;
       const existing = pathMatch || nameMatch;
       const targetPath = existing?.path || entry.path;
-      fileCache.current.set(targetPath, file);
-      byPath.set(targetPath, existing ? { ...entry, id: existing.id, path: targetPath } : entry);
+      fileCache.current.set(targetPath, entry.file!);
+      byPath.set(targetPath, existing ? { ...entry, id: existing.id, path: targetPath, script: entry.script || existing.script } : entry);
     }
     const next = Array.from(byPath.values());
     if (next.length > MAX_PLAYLIST_ITEMS) { setPlaylistError(`Playlist tối đa ${MAX_PLAYLIST_ITEMS} file.`); return; }
@@ -200,14 +220,14 @@ export default function LocalAudioPlaylist({ onAudioPlay }: { onAudioPlay: (audi
   };
 
   const onFilesSelected = (event: ChangeEvent<HTMLInputElement>) => {
-    addFiles(Array.from(event.target.files || []));
+    void addFiles(Array.from(event.target.files || []));
     event.target.value = '';
   };
 
   const onDropFiles = (event: DragEvent<HTMLDivElement>) => {
     event.preventDefault();
     setDragging(false);
-    addFiles(Array.from(event.dataTransfer.files || []));
+    void addFiles(Array.from(event.dataTransfer.files || []));
   };
 
   const removeTrack = (id: string) => {
@@ -261,22 +281,54 @@ export default function LocalAudioPlaylist({ onAudioPlay }: { onAudioPlay: (audi
     setSelectedId('');
   };
 
-  const selectTrack = (track: LocalTrack, shouldPlay = true) => {
+  const selectTrack = (track: LocalTrack, shouldPlay = true, recordShuffle = true) => {
     setPlayerError('');
     if (!track.file) { setPlayerError('File này chưa được liên kết. Mở lại file hoặc folder để phát.'); return; }
     if (track.id === selectedId && audioRef.current) {
       if (shouldPlay) { onAudioPlay(audioRef.current); void audioRef.current.play().catch(() => setPlayerError('Không phát được file này trên trình duyệt.')); }
       return;
     }
+    if (shuffle && recordShuffle) {
+      setShuffleHistory(history => {
+        const currentPath = history.slice(0, shuffleHistoryIndex + 1);
+        if (!currentPath.length && selectedId) currentPath.push(selectedId);
+        if (currentPath.at(-1) === track.id) return currentPath;
+        return [...currentPath, track.id];
+      });
+      setShuffleHistoryIndex(index => index + 1);
+    }
     resumeAfterChange.current = shouldPlay;
     setSelectedId(track.id);
   };
 
+  const pickRandomTrack = () => {
+    const candidates = playableTracks.filter(track => track.id !== selectedId);
+    return candidates.length ? candidates[Math.floor(Math.random() * candidates.length)] : null;
+  };
+
   const moveTrack = (direction: -1 | 1) => {
     if (selectedIndex < 0) {
+      if (shuffle) {
+        const random = playableTracks[Math.floor(Math.random() * playableTracks.length)];
+        if (random) selectTrack(random);
+        return;
+      }
       const first = direction < 0 ? tracks.at(-1) : tracks[0];
       if (first) selectTrack(first);
       return;
+    }
+    if (shuffle && direction > 0) {
+      const random = pickRandomTrack();
+      if (random) selectTrack(random, !!audioRef.current && !audioRef.current.paused);
+      return;
+    }
+    if (shuffle && direction < 0 && shuffleHistoryIndex > 0) {
+      const previous = playableTracks.find(track => track.id === shuffleHistory[shuffleHistoryIndex - 1]);
+      if (previous) {
+        setShuffleHistoryIndex(index => index - 1);
+        selectTrack(previous, !!audioRef.current && !audioRef.current.paused, false);
+        return;
+      }
     }
     const nextIndex = Math.max(0, Math.min(playableTracks.length - 1, selectedIndex + direction));
     if (nextIndex === selectedIndex) return;
@@ -301,8 +353,30 @@ export default function LocalAudioPlaylist({ onAudioPlay }: { onAudioPlay: (audi
   };
 
   const canImport = store.playlists.length < MAX_PLAYLISTS;
+  const repeatLabel = repeatMode === 'off' ? 'Lặp lại: tắt' : repeatMode === 'all' ? 'Lặp playlist' : 'Lặp một bài';
+  const cycleRepeat = () => setRepeatMode(mode => mode === 'off' ? 'all' : mode === 'all' ? 'one' : 'off');
+  const restartCurrent = () => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    audio.currentTime = 0;
+    onAudioPlay(audio);
+    void audio.play().catch(() => { setIsPlaying(false); setPlayerError('Không phát được file này trên trình duyệt.'); });
+  };
   const advanceOnEnded = () => {
+    if (repeatMode === 'one' && selectedTrack?.file && audioRef.current) {
+      restartCurrent();
+      return;
+    }
+    if (shuffle) {
+      const random = pickRandomTrack();
+      if (random) { selectTrack(random); return; }
+      if (repeatMode === 'all' && selectedTrack?.file) { restartCurrent(); return; }
+      setIsPlaying(false);
+      return;
+    }
     if (selectedIndex >= 0 && selectedIndex < playableTracks.length - 1) selectTrack(playableTracks[selectedIndex + 1]);
+    else if (repeatMode === 'all' && playableTracks.length === 1) restartCurrent();
+    else if (repeatMode === 'all' && playableTracks.length) selectTrack(playableTracks[0]);
     else setIsPlaying(false);
   };
 
@@ -359,16 +433,31 @@ export default function LocalAudioPlaylist({ onAudioPlay }: { onAudioPlay: (audi
             <div className="local-player-current">
               <strong title={selectedTrack?.name || undefined}>{selectedTrack?.name || 'Chưa chọn file audio'}</strong>
               <span>{selectedTrack?.file ? selectedTrack.path : tracks.length ? 'Chọn lại file để phát playlist đã lưu' : 'Mở file, folder hoặc kéo MP3 vào đây'}</span>
+              {selectedTrack?.file ? selectedTrack.script
+                ? <button type="button" className="local-player-script-shortcut" aria-controls="local-player-karaoke" onClick={() => scriptPanelRef.current?.scrollIntoView({ block: 'center' })}><FileText size={15} aria-hidden="true"/> Xem script</button>
+                : <span className="local-player-script-missing">MP3 này không có script</span>
+                : null}
             </div>
             <div className="local-player-deck-controls">
-              <button type="button" className="local-player-icon-button" aria-label="Bài trước" onClick={() => moveTrack(-1)} disabled={!readyTracks || selectedIndex <= 0}>
+              <button type="button" className="local-player-icon-button" aria-label={shuffle ? 'Tắt phát ngẫu nhiên' : 'Bật phát ngẫu nhiên'} title={shuffle ? 'Tắt phát ngẫu nhiên' : 'Bật phát ngẫu nhiên'} aria-pressed={shuffle} onClick={() => {
+                const next = !shuffle;
+                setShuffle(next);
+                setShuffleHistory(next && selectedId ? [selectedId] : []);
+                setShuffleHistoryIndex(next && selectedId ? 0 : -1);
+              }} disabled={playableTracks.length < 2}>
+                <Shuffle size={19} aria-hidden="true"/>
+              </button>
+              <button type="button" className="local-player-icon-button" aria-label="Bài trước" onClick={() => moveTrack(-1)} disabled={!readyTracks || (shuffle ? shuffleHistoryIndex <= 0 : selectedIndex <= 0)}>
                 <SkipBack size={21} aria-hidden="true"/>
               </button>
               <button type="button" className="local-player-play-button" aria-label={isPlaying ? 'Tạm dừng' : 'Phát'} onClick={togglePlayback} disabled={!readyTracks}>
                 {isPlaying ? <Pause size={24} fill="currentColor" aria-hidden="true"/> : <Play size={24} fill="currentColor" aria-hidden="true"/>}
               </button>
-              <button type="button" className="local-player-icon-button" aria-label="Bài tiếp theo" onClick={() => moveTrack(1)} disabled={!readyTracks || selectedIndex >= playableTracks.length - 1}>
+              <button type="button" className="local-player-icon-button" aria-label="Bài tiếp theo" onClick={() => moveTrack(1)} disabled={!readyTracks || (shuffle ? playableTracks.length < 2 : selectedIndex >= playableTracks.length - 1)}>
                 <SkipForward size={21} aria-hidden="true"/>
+              </button>
+              <button type="button" className="local-player-icon-button" aria-label={repeatLabel} title={`${repeatLabel} · Nhấn để đổi chế độ`} aria-pressed={repeatMode !== 'off'} onClick={cycleRepeat} disabled={!readyTracks}>
+                {repeatMode === 'one' ? <Repeat1 size={19} aria-hidden="true"/> : <Repeat size={19} aria-hidden="true"/>}
               </button>
             </div>
             <p className="local-player-ready">{readyTracks} / {tracks.length} file sẵn sàng phát</p>
@@ -389,7 +478,7 @@ export default function LocalAudioPlaylist({ onAudioPlay }: { onAudioPlay: (audi
               {visibleTracks.map(({ track, index }) => <li key={track.id} className={`${track.id === selectedId ? 'is-current' : ''}${track.id === selectedId && isPlaying ? ' is-playing' : ''}`}>
                 <button type="button" className="local-playlist-track-select" aria-current={track.id === selectedId ? 'true' : undefined} onClick={() => selectTrack(track)}>
                   <span className="local-player-track-number">{track.id === selectedId && isPlaying ? <AudioLines size={16} aria-hidden="true"/> : String(index + 1).padStart(2, '0')}</span>
-                  <span className="local-player-track-label"><strong>{track.name}</strong><small>{track.file ? track.path : 'Chọn lại file để phát'}</small></span>
+                  <span className="local-player-track-label"><strong>{track.name}</strong><small>{track.file ? track.path : 'Chọn lại file để phát'}</small>{track.file ? <small className={`local-player-track-script${track.script ? ' has-script' : ''}`}><FileText size={13} aria-hidden="true"/>{track.script ? 'Có script karaoke' : 'Không có script karaoke'}</small> : null}</span>
                   {track.id === selectedId ? <span className="local-player-track-state">{isPlaying ? 'Đang phát' : 'Đang chọn'}</span> : null}
                 </button>
                 <button type="button" className="local-playlist-remove" aria-label={`Bỏ ${track.name} khỏi playlist`} onClick={() => removeTrack(track.id)}><Trash2 size={17} aria-hidden="true"/></button>
@@ -421,6 +510,14 @@ export default function LocalAudioPlaylist({ onAudioPlay }: { onAudioPlay: (audi
             <input className="local-player-volume" type="range" min={0} max={1} step={0.05} value={volume} aria-label="Âm lượng" onChange={event => setVolume(Number(event.target.value))}/>
           </div>
         </footer>
+        {selectedTrack?.file && selectedTrack.script ? <section id="local-player-karaoke" ref={scriptPanelRef} className="local-player-karaoke" aria-label="Script karaoke">
+          <div className="local-player-karaoke-heading"><h3><FileText size={18} aria-hidden="true"/> Script karaoke</h3></div>
+          <p className="local-player-karaoke-text" lang="en">
+            {karaokeTokens.map((token, index) => token.wordIndex === null
+              ? <span key={index}>{token.text}</span>
+              : <span key={index} ref={token.wordIndex === activeWord ? activeKaraokeRef : undefined} className={token.wordIndex === activeWord ? 'is-active' : token.wordIndex < activeWord ? 'is-spoken' : undefined} aria-current={token.wordIndex === activeWord ? 'true' : undefined}>{token.text}</span>)}
+          </p>
+        </section> : null}
         <audio ref={audioRef} className="local-player-audio" preload="metadata" src={playerUrl || undefined} aria-label={selectedTrack ? `Phát ${selectedTrack.name}` : 'Trình phát playlist'}
           onPlay={event => { onAudioPlay(event.currentTarget); setIsPlaying(true); }}
           onPause={() => setIsPlaying(false)}

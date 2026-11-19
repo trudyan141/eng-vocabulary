@@ -2,12 +2,13 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, FileText } from 'lucide-react';
 import PageHeader from '@/components/PageHeader';
 import Card, { CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
 import Button from '@/components/ui/Button';
 import { EDGE_VOICES } from '@/lib/edge-voices';
 import type { Voice } from '@/types';
+import { embedId3Lyrics } from '@/lib/mp3-lyrics';
 import { generateInterviewMp3, generateMp3 } from '@/services/tts/edge';
 import LocalAudioPlaylist from './LocalAudioPlaylist';
 import './interview-mp3.css';
@@ -72,12 +73,15 @@ export default function InterviewMp3Workspace() {
     controller.current = request;
     setBusy(true);
     try {
-      const blob = await generateInterviewMp3(question, questionVoice, answer, answerVoice, request.signal);
+      const synthesized = await generateInterviewMp3(question, questionVoice, answer, answerVoice, request.signal);
+      if (request.signal.aborted) return;
+      const blob = await embedId3Lyrics(synthesized, `${question}\n\n${answer}`);
       if (request.signal.aborted) return;
       generatedBlob.current = blob;
       currentUrl.current = URL.createObjectURL(blob);
       setAudioUrl(currentUrl.current);
-      setDownloadName(`${fileStem(question)}-interview.mp3`);
+      const filename = `${fileStem(question)}-interview.mp3`;
+      setDownloadName(filename);
     } catch (cause) {
       if (!request.signal.aborted) setError(cause instanceof Error ? cause.message : 'Chưa tạo được MP3. Thử lại.');
     } finally {
@@ -133,6 +137,7 @@ export default function InterviewMp3Workspace() {
       </Button>
       {audioUrl ? <div className="interview-mp3-result">
         <audio ref={audioElement} controls preload="metadata" src={audioUrl} aria-label="Nghe thử câu hỏi và câu trả lời" onPlay={event => playAudio(event.currentTarget)} />
+        <p className="interview-mp3-script-status" role="status"><FileText size={16} aria-hidden="true"/> Script Question + Answer đã nhúng vào MP3.</p>
         <button type="button" className="interview-mp3-download" onClick={() => void downloadGenerated()} disabled={downloadBusy}>
           {downloadBusy ? 'Đang lưu MP3…' : 'Tải MP3'}
         </button>

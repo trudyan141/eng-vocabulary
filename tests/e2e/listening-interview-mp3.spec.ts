@@ -1,9 +1,13 @@
 import { expect, test } from '@playwright/test';
 import { randomUUID } from 'node:crypto';
-import { readFile, rm, rmdir } from 'node:fs/promises';
+import { mkdir, readFile, rm, rmdir } from 'node:fs/promises';
 import path from 'node:path';
+import { createId3KaraokeTimingTag } from '../../src/lib/mp3-lyrics';
 
-const clip = Buffer.from([0x49, 0x44, 0x33, 0x04, 0x00, 0x00]);
+const clip = Buffer.concat([createId3KaraokeTimingTag([
+  { start: 0, end: 0.4 }, { start: 0.4, end: 0.8 }, { start: 0.8, end: 1.2 }, { start: 1.2, end: 1.6 },
+  { start: 1.6, end: 2 }, { start: 2, end: 2.4 }, { start: 2.4, end: 2.8 }, { start: 2.8, end: 3.2 },
+]), Buffer.from([0xff, 0xfb, 0x90, 0x64, 1, 2, 3])]);
 const silentWav = () => {
   const pcm = Buffer.alloc(8_000 * 2 * 30);
   const header = Buffer.alloc(44);
@@ -41,7 +45,11 @@ test('local project MP3 endpoint writes the file inside the ignored folder', asy
   }
 });
 
-test('question and answer generate as one ordered MP3 with their selected Edge voices', async ({ page }) => {
+test('question and answer generate as one ordered MP3 with their selected Edge voices', async ({ page }, testInfo) => {
+  await page.addInitScript(() => {
+    HTMLMediaElement.prototype.play = function () { this.dispatchEvent(new Event('play')); return Promise.resolve(); };
+    HTMLMediaElement.prototype.pause = function () { this.dispatchEvent(new Event('pause')); };
+  });
   const requests: Array<{ segments: Array<{ text: string; voiceId: string }> }> = [];
   await page.route('**/api/tts/edge', async route => {
     const body = route.request().postDataJSON();
@@ -64,21 +72,70 @@ test('question and answer generate as one ordered MP3 with their selected Edge v
   await expect(answer.getByLabel('Giọng đọc câu trả lời')).toHaveValue('en-US-AndrewNeural');
   await question.getByLabel('Nội dung').fill('Synthetic prompt.');
   await question.getByLabel('Giọng đọc câu hỏi').selectOption('en-GB-RyanNeural');
-  await answer.getByLabel('Nội dung').fill('Synthetic interview answer.');
+  await answer.getByLabel('Nội dung').fill('Synthetic interview answer.\n\nSecond answer paragraph.');
   await answer.getByLabel('Giọng đọc câu trả lời').selectOption('en-US-AvaNeural');
   await expect(page.getByRole('button', { name: 'Tạo MP3' })).toHaveCount(1);
   await page.getByRole('button', { name: 'Tạo MP3' }).click();
   await expect(page.locator('.interview-mp3-output audio')).toBeVisible();
+  await expect(page.getByRole('status').filter({ hasText: 'Script Question + Answer đã nhúng vào MP3.' })).toBeVisible();
   const downloadPromise = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Tải MP3' }).click();
   const download = await downloadPromise;
   expect(download.suggestedFilename()).toBe('synthetic-prompt-interview.mp3');
-  await expect(page.getByRole('status')).toHaveText('Đã lưu bản project: local-mp3-downloads/synthetic-prompt-interview.mp3');
-  expect(savedMp3Requests).toEqual([{ filename: 'synthetic-prompt-interview.mp3', body: clip }]);
+  await expect(page.locator('.interview-mp3-download-feedback')).toHaveText('Đã lưu bản project: local-mp3-downloads/synthetic-prompt-interview.mp3');
+  expect(savedMp3Requests).toHaveLength(1);
+  expect(savedMp3Requests[0].filename).toBe('synthetic-prompt-interview.mp3');
+  expect(savedMp3Requests[0].body?.subarray(0, 3).toString()).toBe('ID3');
+  expect(savedMp3Requests[0].body?.toString()).toContain('Synthetic prompt.');
+  expect(savedMp3Requests[0].body?.toString()).toContain('Synthetic interview answer.');
   expect(requests).toEqual([{ segments: [
     { text: 'Synthetic prompt.', voiceId: 'en-GB-RyanNeural' },
-    { text: 'Synthetic interview answer.', voiceId: 'en-US-AvaNeural' },
+    { text: 'Synthetic interview answer.\n\nSecond answer paragraph.', voiceId: 'en-US-AvaNeural' },
   ] }]);
+  await page.locator('.local-player-action').nth(0).locator('input[type=file]').setInputFiles({
+    name: 'synthetic-prompt-interview .mp3', mimeType: 'audio/mpeg', buffer: savedMp3Requests[0].body!,
+  });
+  const generatedTrack = page.locator('.local-playlist-track-select').filter({ hasText: 'synthetic-prompt-interview .mp3' });
+  await expect(generatedTrack).toBeVisible();
+  await expect(generatedTrack).toContainText('Có script karaoke');
+  await generatedTrack.click();
+  await page.getByRole('button', { name: 'Xem script' }).click();
+  const script = page.locator('.local-player-karaoke-text');
+  await expect(script).toBeInViewport();
+  await expect(script).toHaveCSS('white-space', 'pre-wrap');
+  await expect(script).toContainText('Synthetic prompt.');
+  await expect(script).toContainText('Synthetic interview answer.');
+  await expect.poll(() => script.evaluate(element => (element as HTMLElement).innerText)).toContain('Synthetic interview answer.\n\nSecond answer paragraph.');
+  const player = page.locator('.local-player-audio');
+  await player.evaluate(element => {
+    const audio = element as HTMLAudioElement;
+    Object.defineProperty(audio, 'duration', { configurable: true, value: 20 });
+    Object.defineProperty(audio, 'currentTime', { configurable: true, writable: true, value: 0.5 });
+    audio.dispatchEvent(new Event('loadedmetadata'));
+    audio.dispatchEvent(new Event('timeupdate'));
+  });
+  await expect(script.locator('[aria-current="true"]')).toHaveText('prompt.');
+  await player.evaluate(element => {
+    const audio = element as HTMLAudioElement;
+    audio.currentTime = 19;
+    audio.dispatchEvent(new Event('timeupdate'));
+  });
+  await expect(script.locator('[aria-current="true"]')).toHaveText('paragraph.');
+  const storedPlaylist = await page.evaluate(() => localStorage.getItem('listening_audio_playlists_v1'));
+  expect(storedPlaylist).toContain('Second answer paragraph.');
+  if (process.env.E2E_CAPTURE_KARAOKE === '1') {
+    const captureDirectory = process.env.E2E_OUTPUT_DIR || '.local/listening-mp3-playlist/karaoke-results';
+    await mkdir(path.resolve(process.cwd(), captureDirectory), { recursive: true });
+    await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+    await page.screenshot({ path: path.resolve(process.cwd(), captureDirectory, `karaoke-${testInfo.project.name}.png`), fullPage: true });
+  }
+  await page.reload();
+  await expect(page.locator('.local-playlist-track-select')).toHaveCount(0);
+  await page.locator('.local-player-action').nth(0).locator('input[type=file]').setInputFiles({
+    name: 'synthetic-prompt-interview .mp3', mimeType: 'audio/mpeg', buffer: savedMp3Requests[0].body!,
+  });
+  await page.locator('.local-playlist-track-select').click();
+  await expect(page.locator('.local-player-karaoke-text')).toContainText('Second answer paragraph.');
 });
 
 test('browser download still works when the project folder is not writable', async ({ page }) => {
@@ -97,7 +154,7 @@ test('browser download still works when the project folder is not writable', asy
   const downloadPromise = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Tải MP3' }).click();
   expect((await downloadPromise).suggestedFilename()).toBe('synthetic-download-fallback-question-interview.mp3');
-  await expect(page.getByRole('status')).toContainText('File vẫn được tải xuống máy');
+  await expect(page.locator('.interview-mp3-download-feedback')).toContainText('File vẫn được tải xuống máy');
 });
 
 test('voice audition uses the selected Edge voice and the text in that section', async ({ page }) => {
@@ -198,6 +255,10 @@ test('playlist manifest persists, imports and relinks selected local files', asy
   const queueRows = page.locator('.local-playlist-track-select');
   await expect(page.locator('.local-player-audio')).toHaveAttribute('aria-label', 'Trình phát playlist');
   await queueRows.nth(0).click();
+  await expect(page.locator('.local-player-script-missing')).toHaveText('MP3 này không có script');
+  await expect(queueRows.nth(0)).toContainText('Không có script karaoke');
+  await expect(page.locator('#local-player-script')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Thêm lời đọc' })).toHaveCount(0);
   const audioPlayer = page.locator('.local-player-audio');
   await expect(audioPlayer).toHaveCount(1);
   await expect(audioPlayer).not.toHaveAttribute('controls', '');
@@ -224,12 +285,28 @@ test('playlist manifest persists, imports and relinks selected local files', asy
   const volume = page.getByRole('slider', { name: 'Âm lượng' });
   await volume.fill('0.4');
   await expect(volume).toHaveValue('0.4');
+  const shuffleButton = page.getByRole('button', { name: 'Bật phát ngẫu nhiên' });
+  await shuffleButton.click();
+  await expect(page.getByRole('button', { name: 'Tắt phát ngẫu nhiên' })).toHaveAttribute('aria-pressed', 'true');
   await page.getByRole('button', { name: 'Bài tiếp theo' }).click();
   await expect(queueRows.nth(1)).toHaveAttribute('aria-current', 'true');
   await page.getByRole('button', { name: 'Bài trước' }).click();
   await expect(queueRows.nth(0)).toHaveAttribute('aria-current', 'true');
+  await page.getByRole('button', { name: 'Lặp lại: tắt' }).click();
+  await expect(page.getByRole('button', { name: 'Lặp playlist' })).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('button', { name: 'Lặp playlist' }).click();
+  await expect(page.getByRole('button', { name: 'Lặp một bài' })).toHaveAttribute('aria-pressed', 'true');
+  await audioPlayer.dispatchEvent('ended');
+  await expect(queueRows.nth(0)).toHaveAttribute('aria-current', 'true');
+  await page.getByRole('button', { name: 'Lặp một bài' }).click();
+  await expect(page.getByRole('button', { name: 'Lặp lại: tắt' })).toHaveAttribute('aria-pressed', 'false');
   await audioPlayer.dispatchEvent('ended');
   await expect(queueRows.nth(1)).toHaveAttribute('aria-current', 'true');
+  if (process.env.E2E_CAPTURE_LOOP_SHUFFLE === '1') {
+    const captureDirectory = process.env.E2E_OUTPUT_DIR || '.local/listening-mp3-playlist/loop-shuffle-results';
+    await mkdir(path.resolve(process.cwd(), captureDirectory), { recursive: true });
+    await page.locator('.local-player-layout').screenshot({ path: path.resolve(process.cwd(), captureDirectory, `player-${test.info().project.name}.png`) });
+  }
   await page.getByRole('button', { name: 'Export', exact: true }).click();
   const download = await downloadPromise;
   expect(download.suggestedFilename()).toBe('interview-practice.playlist.json');
@@ -238,6 +315,7 @@ test('playlist manifest persists, imports and relinks selected local files', asy
   for await (const chunk of stream || []) exported += chunk.toString();
   const exportedManifest = JSON.parse(exported);
   expect(exportedManifest.playlist.items).toHaveLength(2);
+  expect(exportedManifest.playlist.items[0].script).toBeUndefined();
   expect(JSON.stringify(exportedManifest)).not.toContain(silentWav().toString('base64'));
   await page.reload();
   await expect(page.getByText('0 / 2 file sẵn sàng phát')).toBeVisible();
@@ -246,6 +324,8 @@ test('playlist manifest persists, imports and relinks selected local files', asy
   await expect(page.locator('.interview-mp3-error[role="alert"]')).toHaveCount(0);
   await audioInput.setInputFiles([audioFile, { name: '02-synthetic.wav', mimeType: 'audio/wav', buffer: silentWav() }]);
   await expect(page.getByText('2 / 2 file sẵn sàng phát')).toBeVisible();
+  await page.locator('.local-playlist-track-select').first().click();
+  await expect(page.locator('.local-player-script-missing')).toHaveText('MP3 này không có script');
   await page.getByRole('button', { name: 'Bỏ 02-synthetic.wav khỏi playlist' }).click();
   await expect(page.getByText('1 / 1 file sẵn sàng phát')).toBeVisible();
   await page.getByRole('button', { name: 'Xóa file', exact: true }).click();

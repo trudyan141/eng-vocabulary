@@ -30,12 +30,22 @@ export interface EdgeSpeechOptions {
 export interface EdgeSpeechResult {
   audio: Buffer;
   timings: { connectMs: number; firstAudioMs: number; totalMs: number };
+  wordBoundaries: { text: string; start: number; end: number }[];
 }
 export interface EdgeSpeechSegment { text: string; voiceId: string }
 
 const abortError = () => new DOMException('Speech cancelled.', 'AbortError');
 const signed = (value: number, unit: string) => `${value >= 0 ? '+' : ''}${value}${unit}`;
 const xml = (value: string) => value.replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' }[char]!));
+const unxml = (value: string) => value.replace(/&(?:amp|lt|gt|quot|apos|#39|#x27|#(\d+)|#x([\da-f]+));/giu, (entity, decimal: string | undefined, hex: string | undefined) => {
+  if (entity === '&amp;') return '&';
+  if (entity === '&lt;') return '<';
+  if (entity === '&gt;') return '>';
+  if (entity === '&quot;') return '"';
+  if (entity === '&apos;' || entity === '&#39;' || entity === '&#x27;') return "'";
+  const code = decimal ? Number(decimal) : hex ? Number.parseInt(hex, 16) : -1;
+  return code >= 0 && code <= 0x10ffff ? String.fromCodePoint(code) : entity;
+});
 const buffer = (data: RawData) => Buffer.isBuffer(data) ? data : Array.isArray(data) ? Buffer.concat(data) : Buffer.from(data);
 
 /** One complete clip directly from Microsoft; abort/deadline closes the actual socket. */
@@ -67,8 +77,13 @@ export async function synthesizeEdgeSegments(segments: EdgeSpeechSegment[], opti
   const answer = await synthesizeEdge(segments[1].text, { voiceId: segments[1].voiceId }, options);
   // Edge Read Aloud rejects multi-voice SSML; its audio-24khz MP3 responses
   // contain raw MPEG frames without per-clip tags, so the ordered streams join directly.
+  const questionDuration = question.audio.length * 8 / 48000; // Edge output is constant 48 kbit/s MP3.
   return {
     audio: Buffer.concat([question.audio, answer.audio]),
+    wordBoundaries: [
+      ...question.wordBoundaries,
+      ...answer.wordBoundaries.map(boundary => ({ ...boundary, start: boundary.start + questionDuration, end: boundary.end + questionDuration })),
+    ],
     timings: {
       connectMs: question.timings.connectMs + answer.timings.connectMs,
       firstAudioMs: question.timings.firstAudioMs,
@@ -96,6 +111,7 @@ async function synthesizeSsml(ssml: string, options: EdgeSpeechOptions): Promise
     let settled = false, bytes = 0, connectMs = 0;
     let firstAudioMs: number | undefined;
     const chunks: Buffer[] = [];
+    const wordBoundaries: EdgeSpeechResult['wordBoundaries'] = [];
     const elapsed = () => Math.round(performance.now() - started);
     const finish = (error?: Error) => {
       if (settled) return;
@@ -107,7 +123,7 @@ async function synthesizeSsml(ssml: string, options: EdgeSpeechOptions): Promise
         reject(error);
       } else {
         socket?.close();
-        resolve({ audio: Buffer.concat(chunks, bytes), timings: { connectMs, firstAudioMs: firstAudioMs!, totalMs: elapsed() } });
+        resolve({ audio: Buffer.concat(chunks, bytes), timings: { connectMs, firstAudioMs: firstAudioMs!, totalMs: elapsed() }, wordBoundaries });
       }
     };
     const abort = () => finish(abortError());
@@ -127,7 +143,7 @@ async function synthesizeSsml(ssml: string, options: EdgeSpeechOptions): Promise
       socket.on('open', () => {
         if (settled) return;
         connectMs = elapsed();
-        const audio = { metadataoptions: { sentenceBoundaryEnabled: false, wordBoundaryEnabled: false }, outputFormat: 'audio-24khz-48kbitrate-mono-mp3' };
+        const audio = { metadataoptions: { sentenceBoundaryEnabled: 'false', wordBoundaryEnabled: 'true' }, outputFormat: 'audio-24khz-48kbitrate-mono-mp3' };
         try {
         socket!.send(`Content-Type:application/json; charset=utf-8\r\nPath:speech.config\r\n\r\n${JSON.stringify({ context: { synthesis: { audio } } })}`);
         socket!.send(`X-RequestId:${requestId}\r\nContent-Type:application/ssml+xml\r\nPath:ssml\r\n\r\n${ssml}`);
@@ -137,7 +153,21 @@ async function synthesizeSsml(ssml: string, options: EdgeSpeechOptions): Promise
         if (settled) return;
         const frame = buffer(data);
         if (!isBinary) {
-          const path = /^Path:([^\r\n]+)/m.exec(frame.toString('utf8'))?.[1];
+          const message = frame.toString('utf8');
+          const path = /^Path:([^\r\n]+)/m.exec(message)?.[1];
+          if (path === 'audio.metadata') {
+            const payload = message.slice(message.indexOf('\r\n\r\n') + 4);
+            try {
+              const metadata = JSON.parse(payload) as { Metadata?: Array<{ Type?: unknown; Data?: { Offset?: unknown; Duration?: unknown; text?: { Text?: unknown } } }> };
+              for (const item of metadata.Metadata || []) {
+                const data = item.Data;
+                const offset = Number(data?.Offset), duration = Number(data?.Duration), text = data?.text?.Text;
+                if (item.Type === 'WordBoundary' && typeof text === 'string' && text.trim() && Number.isFinite(offset) && offset >= 0 && Number.isFinite(duration) && duration > 0) {
+                  wordBoundaries.push({ text: unxml(text), start: offset / 10_000_000, end: (offset + duration) / 10_000_000 });
+                }
+              }
+            } catch { /* Ignore malformed optional timing metadata; playback retains the heuristic fallback. */ }
+          }
           if (path === 'turn.end') finish(bytes ? undefined : new EdgeSpeechError('empty_audio'));
           return;
         }

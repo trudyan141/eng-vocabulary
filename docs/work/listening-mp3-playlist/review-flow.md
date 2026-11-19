@@ -23,6 +23,7 @@
 3. Tìm track bằng ô tìm kiếm; tua bằng thanh tiến trình, chỉnh âm lượng ở thanh dưới. Icon danh sách phát trên header ẩn/hiện queue.
 4. Dùng **Tạo playlist** để đặt tên danh sách mới, chọn playlist trong dropdown, hoặc **Import / Export** manifest JSON. File audio không nằm trong manifest.
 5. Khi import manifest cũ/reload trang, chọn lại các file trên thiết bị để liên kết với tên file trong danh sách; localStorage không thể giữ file hoặc quyền đọc folder sau khi đóng trang. Các mục chưa liên kết được giữ trong manifest nhưng không hiện thành hàng có thể bấm; queue chỉ hiện file đã mở được và player hướng dẫn chọn lại file/folder để khôi phục.
+6. MP3 tạo từ form chứa Question + Answer trong ID3 lyrics tag, giữ cả dòng trống giữa các đoạn. Mở hoặc kéo chính file đó vào playlist: app đọc script từ metadata, hàng bài báo **Có script karaoke**, và panel lời hiện dưới player với từng đoạn xuống dòng. Chọn **Xem script** để tới panel. File MP3 khác không có lyrics tag được báo **Không có script karaoke**; không có ô nhập lời hay nhận dạng giọng nói. Từ đang đọc được tô sáng theo tiến độ audio, và tua cũng đổi từ được tô sáng. Nhịp chữ là ước lượng theo độ dài từ/dấu câu trên tổng thời lượng file.
 
 ## Quyết định đã duyệt và hành vi hiện tại
 
