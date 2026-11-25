@@ -23,7 +23,7 @@ import {
 import { toast } from 'sonner';
 import '@/components/toeic/toeic.css';
 import { getToeicTestById } from '@/data/toeic';
-import { getToeicAttempt } from '@/lib/toeic/storage';
+import { getToeicAttempt, ensureToeicCloudSynced } from '@/lib/toeic/storage';
 import { saveWord } from '@/services/storage';
 import {
   toeicAudio,
@@ -180,6 +180,8 @@ export default function ToeicResultPage({
       }
     };
     const timer = setTimeout(loadAttempt, 0);
+    // Immediately reconcile & pull latest TOEIC history from Cloud
+    void ensureToeicCloudSynced().then(loadAttempt);
     window.addEventListener('cloud-remote-change', loadAttempt);
     window.addEventListener('storage', loadAttempt);
     return () => {
@@ -775,8 +777,12 @@ export default function ToeicResultPage({
                     <strong style={{ display: 'block', marginBottom: 4, color: 'var(--ink)' }}>
                       🎙️ Lời thoại Audio (Transcript):
                     </strong>
-                    <p style={{ margin: 0, whiteSpace: 'pre-wrap', color: 'var(--muted)', lineHeight: 1.6 }}>
-                      {q.transcript}
+                    <p style={{ margin: 0, whiteSpace: 'pre-line', color: 'var(--muted)', lineHeight: 1.65 }}>
+                      {q.transcript
+                        .replace(/\\n/g, '\n')
+                        .replace(/\r\n/g, '\n')
+                        .replace(/([^\n])\s+(\([A-D]\)\s+)/g, '$1\n$2')
+                        .replace(/([^\n])\s+((?:Man|Woman|Speaker\s*\d+|Nam|Nữ)(?:\s*\d+)?\s*:)/gi, '$1\n$2')}
                     </p>
                   </div>
                 )}
@@ -784,7 +790,14 @@ export default function ToeicResultPage({
                 {/* Vietnamese Translation */}
                 {q.vietnameseTranslation && (
                   <div className="toeic-translation-text">
-                    <strong>Bản dịch tiếng Việt:</strong> {q.vietnameseTranslation}
+                    <strong style={{ display: 'block', marginBottom: 4, fontStyle: 'normal', color: 'var(--ink)' }}>
+                      Bản dịch tiếng Việt:
+                    </strong>
+                    {q.vietnameseTranslation
+                      .replace(/\\n/g, '\n')
+                      .replace(/\r\n/g, '\n')
+                      .replace(/([^\n])\s+(\([A-D]\)\s+)/g, '$1\n$2')
+                      .replace(/([^\n])\s+((?:Man|Woman|Speaker\s*\d+|Nam|Nữ)(?:\s*\d+)?\s*:)/gi, '$1\n$2')}
                   </div>
                 )}
 

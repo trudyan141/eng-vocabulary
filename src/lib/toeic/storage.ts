@@ -1,5 +1,6 @@
 import type { ToeicDraft, ToeicAttempt } from '@/types/toeic';
-import { learningStorage, flushLearningStorage } from '@/lib/cloud/storage';
+import { learningStorage, flushLearningStorage, storageReady } from '@/lib/cloud/storage';
+import { syncNow } from '@/lib/cloud/sync';
 import { currentScope } from '@/lib/cloud/scope';
 
 const DRAFT_PREFIX = 'toeic_draft_';
@@ -91,8 +92,41 @@ export async function saveToeicAttempt(attempt: ToeicAttempt): Promise<void> {
 
   try {
     await flushLearningStorage();
+    if (currentScope().startsWith('user:')) {
+      void syncNow().catch(() => {});
+    }
   } catch (err) {
     console.warn('[toeic] flushLearningStorage error:', err);
+  }
+}
+
+/**
+ * Ensures any locally saved TOEIC attempts (including legacy/pre-sync attempts)
+ * are promoted into Cloud Storage and immediately synced with Supabase.
+ */
+export async function ensureToeicCloudSynced(): Promise<void> {
+  if (typeof window === 'undefined') return;
+  try {
+    if (storageReady() && currentScope().startsWith('user:')) {
+      const localRaw = localStorage.getItem(HISTORY_KEY);
+      const cloudRaw = learningStorage.getItem(HISTORY_KEY);
+      const localList: ToeicAttempt[] = localRaw ? JSON.parse(localRaw) : [];
+      const cloudList: ToeicAttempt[] = cloudRaw ? JSON.parse(cloudRaw) : [];
+
+      if (Array.isArray(localList) && localList.length > 0) {
+        const cloudIds = new Set(Array.isArray(cloudList) ? cloudList.map(a => a.id) : []);
+        const missingFromCloud = localList.filter(a => a && a.id && !cloudIds.has(a.id));
+        if (missingFromCloud.length > 0) {
+          const merged = [...(Array.isArray(cloudList) ? cloudList : []), ...missingFromCloud]
+            .sort((a, b) => (b.completedAt || 0) - (a.completedAt || 0));
+          learningStorage.setItem(HISTORY_KEY, JSON.stringify(merged));
+          await flushLearningStorage();
+        }
+      }
+      await syncNow();
+    }
+  } catch (err) {
+    console.warn('[toeic] ensureToeicCloudSynced error:', err);
   }
 }
 
