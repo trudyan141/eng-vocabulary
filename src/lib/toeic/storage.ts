@@ -1,7 +1,9 @@
 import type { ToeicDraft, ToeicAttempt } from '@/types/toeic';
 import { learningStorage, flushLearningStorage, storageReady } from '@/lib/cloud/storage';
+import { savePractice, loadPractice, type PracticeDraft } from '@/lib/cloud/practice';
 import { syncNow } from '@/lib/cloud/sync';
 import { currentScope } from '@/lib/cloud/scope';
+import { getRawDB } from '@/services/storage';
 
 const DRAFT_PREFIX = 'toeic_draft_';
 const HISTORY_KEY = 'toeic_history';
@@ -91,39 +93,99 @@ export async function saveToeicAttempt(attempt: ToeicAttempt): Promise<void> {
   clearToeicDraft(attempt.testId);
 
   try {
-    await flushLearningStorage();
     if (currentScope().startsWith('user:')) {
+      await savePractice({
+        id: `toeic:${attempt.id}`,
+        updatedAt: attempt.completedAt || Date.now(),
+        feature: 'toeic',
+        href: `/toeic/${attempt.testId}/result/${attempt.id}`,
+        title: attempt.testTitle || attempt.testId,
+        data: attempt,
+      });
       void syncNow().catch(() => {});
     }
   } catch (err) {
-    console.warn('[toeic] flushLearningStorage error:', err);
+    console.warn('[toeic] savePractice cloud sync error:', err);
   }
 }
 
 /**
- * Ensures any locally saved TOEIC attempts (including legacy/pre-sync attempts)
- * are promoted into Cloud Storage and immediately synced with Supabase.
+ * Purges any stuck invalid legacy 'toeic_history'/'toeic_draft_*' outbox rows,
+ * promotes local TOEIC attempts into valid `kind: 'practice'` cloud entities,
+ * syncs with Supabase, and projects remote attempts back into local history.
  */
 export async function ensureToeicCloudSynced(): Promise<void> {
   if (typeof window === 'undefined') return;
   try {
-    if (storageReady() && currentScope().startsWith('user:')) {
-      const localRaw = localStorage.getItem(HISTORY_KEY);
-      const cloudRaw = learningStorage.getItem(HISTORY_KEY);
-      const localList: ToeicAttempt[] = localRaw ? JSON.parse(localRaw) : [];
-      const cloudList: ToeicAttempt[] = cloudRaw ? JSON.parse(cloudRaw) : [];
+    const scope = currentScope();
+    if (!scope.startsWith('user:')) return;
 
-      if (Array.isArray(localList) && localList.length > 0) {
-        const cloudIds = new Set(Array.isArray(cloudList) ? cloudList.map(a => a.id) : []);
-        const missingFromCloud = localList.filter(a => a && a.id && !cloudIds.has(a.id));
-        if (missingFromCloud.length > 0) {
-          const merged = [...(Array.isArray(cloudList) ? cloudList : []), ...missingFromCloud]
-            .sort((a, b) => (b.completedAt || 0) - (a.completedAt || 0));
-          learningStorage.setItem(HISTORY_KEY, JSON.stringify(merged));
-          await flushLearningStorage();
+    // 1. Clean up any stuck 'local' toeic_history / toeic_draft_* outbox jobs
+    // that would otherwise trigger `invalid_learning_key` in Supabase RPC.
+    try {
+      const db = await getRawDB();
+      const outboxJobs = await db.getAllFromIndex('cloudOutbox', 'by-scope', scope);
+      const badJobs = outboxJobs.filter(
+        j => j.kind === 'local' && (j.key === HISTORY_KEY || j.key.startsWith(DRAFT_PREFIX))
+      );
+      if (badJobs.length > 0) {
+        const tx = db.transaction('cloudOutbox', 'readwrite');
+        for (const job of badJobs) {
+          await tx.store.delete(job.id);
+        }
+        await tx.done;
+      }
+    } catch {
+      // ignore IDB cleanup issues
+    }
+
+    // 2. Promote any local attempts not yet stored as `practice` cloud entities
+    const localList = getToeicHistory();
+    for (const attempt of localList) {
+      if (!attempt?.id) continue;
+      const key = `toeic:${attempt.id}`;
+      const existing = await loadPractice(key);
+      if (!existing) {
+        await savePractice({
+          id: key,
+          updatedAt: attempt.completedAt || Date.now(),
+          feature: 'toeic',
+          href: `/toeic/${attempt.testId}/result/${attempt.id}`,
+          title: attempt.testTitle || attempt.testId,
+          data: attempt,
+        });
+      }
+    }
+
+    // 3. Pull & push via Supabase sync
+    await syncNow();
+
+    // 4. Merge all remote `practice` toeic:* entities back into local history
+    if (storageReady()) {
+      const db = await getRawDB();
+      const practiceRows = await db.getAllFromIndex('cloudEntities', 'by-scope-kind', [scope, 'practice']);
+      const remoteAttempts: ToeicAttempt[] = [];
+      for (const row of practiceRows) {
+        if (row.deleted || !row.key.startsWith('toeic:')) continue;
+        const draft = row.value as PracticeDraft | undefined;
+        const attempt = draft?.data as ToeicAttempt | undefined;
+        if (attempt && attempt.id && attempt.testId) {
+          remoteAttempts.push(attempt);
         }
       }
-      await syncNow();
+
+      if (remoteAttempts.length > 0) {
+        const currentLocal = getToeicHistory();
+        const byId = new Map<string, ToeicAttempt>();
+        for (const a of currentLocal) {
+          if (a?.id) byId.set(a.id, a);
+        }
+        for (const a of remoteAttempts) {
+          byId.set(a.id, a);
+        }
+        const merged = [...byId.values()].sort((a, b) => (b.completedAt || 0) - (a.completedAt || 0));
+        writeRaw(HISTORY_KEY, JSON.stringify(merged));
+      }
     }
   } catch (err) {
     console.warn('[toeic] ensureToeicCloudSynced error:', err);
