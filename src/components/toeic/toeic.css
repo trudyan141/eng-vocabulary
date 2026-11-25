@@ -1308,6 +1308,145 @@
     margin-top: 16px;
   }
 
+  /* Result Answer Sheet (Phiếu làm bài tổng kết) */
+  .toeic-answer-sheet-card {
+    background: var(--surface);
+    border: 2px solid var(--outline);
+    border-radius: 18px;
+    padding: 24px;
+    margin-bottom: 24px;
+  }
+
+  .toeic-answer-sheet-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--outline);
+  }
+
+  .toeic-answer-sheet-legend {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 14px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+  }
+
+  .toeic-answer-sheet-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 4px;
+    display: inline-block;
+    flex-shrink: 0;
+  }
+
+  .toeic-answer-sheet-dot.correct {
+    background: var(--success);
+  }
+
+  .toeic-answer-sheet-dot.incorrect {
+    background: #E53E3E;
+  }
+
+  .toeic-answer-sheet-dot.unanswered {
+    background: var(--paper);
+    border: 1.5px dashed var(--muted);
+  }
+
+  .toeic-answer-sheet-parts {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .toeic-answer-sheet-part-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--ink);
+    margin-bottom: 10px;
+  }
+
+  .toeic-answer-sheet-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+    gap: 8px;
+  }
+
+  .toeic-answer-sheet-cell {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    border: 1.5px solid var(--outline);
+    background: var(--paper);
+    cursor: pointer;
+    text-align: left;
+    transition: transform 0.12s ease, box-shadow 0.12s ease;
+  }
+
+  .toeic-answer-sheet-cell:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 3px 10px rgba(48, 38, 66, 0.08);
+  }
+
+  .toeic-answer-sheet-cell.correct {
+    border-color: var(--success);
+    background: rgba(20, 118, 87, 0.09);
+  }
+
+  .toeic-answer-sheet-cell.incorrect {
+    border-color: #E53E3E;
+    background: rgba(229, 62, 62, 0.08);
+  }
+
+  .toeic-answer-sheet-cell.unanswered {
+    border-style: dashed;
+    border-color: var(--outline-strong);
+    background: var(--paper);
+  }
+
+  .toeic-sheet-qnum {
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--ink);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+  }
+
+  .toeic-sheet-choices {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 800;
+    flex-wrap: wrap;
+  }
+
+  .toeic-sheet-ans.right {
+    color: var(--success);
+  }
+
+  .toeic-sheet-ans.wrong {
+    color: #DC2626;
+  }
+
+  .toeic-sheet-ans.empty {
+    color: var(--muted);
+  }
+
   .toeic-subscore-box {
     padding: 12px 24px;
     background: var(--paper);

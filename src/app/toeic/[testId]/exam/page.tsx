@@ -107,6 +107,7 @@ export default function ToeicExamRoomPage({
   const autoplayCheckTimerRef = useRef<NodeJS.Timeout | null>(null);
   const isYouTubeReadyRef = useRef<boolean>(false);
   const pendingPlayRef = useRef<{ timestamp: number; duration?: number } | null>(null);
+  const officialClipRef = useRef<{ startTime: number; endTime: number } | null>(null);
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
@@ -154,8 +155,22 @@ export default function ToeicExamRoomPage({
 
         if (data.event === 'infoDelivery' && data.info) {
           const state = data.info.playerState;
+          const currentTime = typeof data.info.currentTime === 'number' ? data.info.currentTime : null;
+
+          const armStopTimer = (delayMs: number) => {
+            if (audioDurationTimerRef.current) {
+              clearTimeout(audioDurationTimerRef.current);
+            }
+            audioDurationTimerRef.current = setTimeout(() => {
+              officialClipRef.current = null;
+              sendYouTubeCommand('pauseVideo', []);
+              setAudioPlaying(false);
+              setAudioPaused(false);
+            }, Math.max(150, delayMs));
+          };
+
           if (state === 1) {
-            // YouTube is Playing
+            // YouTube is actively Playing (buffering/seeking finished)
             if (autoplayCheckTimerRef.current) {
               clearTimeout(autoplayCheckTimerRef.current);
               autoplayCheckTimerRef.current = null;
@@ -164,8 +179,28 @@ export default function ToeicExamRoomPage({
             setAudioPlaying(true);
             setAudioPaused(false);
             setAudioLoading(false);
+
+            const clip = officialClipRef.current;
+            if (clip) {
+              const effectiveStart = (currentTime !== null && currentTime >= clip.startTime - 2)
+                ? currentTime
+                : clip.startTime;
+              const remaining = clip.endTime - effectiveStart;
+              if (remaining <= 0.05) {
+                officialClipRef.current = null;
+                sendYouTubeCommand('pauseVideo', []);
+                setAudioPlaying(false);
+                setAudioPaused(false);
+              } else {
+                armStopTimer(remaining * 1000);
+              }
+            }
           } else if (state === 2) {
-            // YouTube is Paused
+            // YouTube is Paused — clear stop timer so pause time never eats into playback
+            if (audioDurationTimerRef.current) {
+              clearTimeout(audioDurationTimerRef.current);
+              audioDurationTimerRef.current = null;
+            }
             // Only transition to paused if an audio session was actually playing
             setAudioPlaying(wasPlaying => {
               if (wasPlaying) {
@@ -176,6 +211,7 @@ export default function ToeicExamRoomPage({
             setAudioLoading(false);
           } else if (state === 0) {
             // YouTube Ended
+            officialClipRef.current = null;
             if (audioDurationTimerRef.current) {
               clearTimeout(audioDurationTimerRef.current);
               audioDurationTimerRef.current = null;
@@ -183,6 +219,22 @@ export default function ToeicExamRoomPage({
             setAudioPlaying(false);
             setAudioPaused(false);
             setAudioLoading(false);
+          } else if (currentTime !== null && officialClipRef.current) {
+            // Periodic currentTime update while playing
+            const clip = officialClipRef.current;
+            if (currentTime >= clip.endTime) {
+              officialClipRef.current = null;
+              if (audioDurationTimerRef.current) {
+                clearTimeout(audioDurationTimerRef.current);
+                audioDurationTimerRef.current = null;
+              }
+              sendYouTubeCommand('pauseVideo', []);
+              setAudioPlaying(false);
+              setAudioPaused(false);
+            } else if (currentTime >= clip.startTime - 2 && audioDurationTimerRef.current) {
+              // Keep timer accurately synced to real YouTube currentTime
+              armStopTimer((clip.endTime - currentTime) * 1000);
+            }
           }
         }
       } catch {
@@ -199,6 +251,7 @@ export default function ToeicExamRoomPage({
       localStorage.setItem('toeic_audio_source_mode', mode);
     }
     toeicAudio.stop();
+    officialClipRef.current = null;
     sendYouTubeCommand('pauseVideo', []);
     setAudioPlaying(false);
     setAudioPaused(false);
@@ -209,6 +262,9 @@ export default function ToeicExamRoomPage({
     if (currentQuestion && currentPartNumber <= 4) {
       setTimeout(() => {
         if (mode === 'official' && officialAudioInfo) {
+          officialClipRef.current = officialAudioInfo.duration
+            ? { startTime: officialAudioInfo.timestamp, endTime: officialAudioInfo.timestamp + officialAudioInfo.duration }
+            : null;
           sendYouTubeCommand('unMute', []);
           sendYouTubeCommand('setVolume', [100]);
           sendYouTubeCommand('seekTo', [officialAudioInfo.timestamp, true]);
@@ -229,6 +285,7 @@ export default function ToeicExamRoomPage({
     }
     if (!enabled) {
       toeicAudio.stop();
+      officialClipRef.current = null;
       setAudioPlaying(false);
       setAudioPaused(false);
       setAudioLoading(false);
@@ -300,6 +357,9 @@ export default function ToeicExamRoomPage({
 
     if (audioSourceMode === 'official' && officialAudioInfo) {
       setAudioLoading(true);
+      officialClipRef.current = officialAudioInfo.duration
+        ? { startTime: officialAudioInfo.timestamp, endTime: officialAudioInfo.timestamp + officialAudioInfo.duration }
+        : null;
 
       // Send seekTo and playVideo commands
       sendYouTubeCommand('unMute', []);
@@ -334,14 +394,6 @@ export default function ToeicExamRoomPage({
           return currentPlaying;
         });
       }, 2500);
-
-      if (officialAudioInfo.duration && officialAudioInfo.duration > 0) {
-        audioDurationTimerRef.current = setTimeout(() => {
-          sendYouTubeCommand('pauseVideo', []);
-          setAudioPlaying(false);
-          setAudioPaused(false);
-        }, officialAudioInfo.duration * 1000);
-      }
       return;
     }
 
@@ -385,6 +437,7 @@ export default function ToeicExamRoomPage({
 
     // Always stop previous audio immediately on question navigation!
     toeicAudio.stop();
+    officialClipRef.current = null;
     sendYouTubeCommand('pauseVideo', []);
 
     // If Reading section (> 4), stop audio immediately
@@ -473,6 +526,9 @@ export default function ToeicExamRoomPage({
           clearTimeout(autoplayCheckTimerRef.current);
           autoplayCheckTimerRef.current = null;
         }
+        officialClipRef.current = officialAudioInfo.duration
+          ? { startTime: officialAudioInfo.timestamp, endTime: officialAudioInfo.timestamp + officialAudioInfo.duration }
+          : null;
         sendYouTubeCommand('unMute', []);
         sendYouTubeCommand('setVolume', [100]);
         sendYouTubeCommand('seekTo', [officialAudioInfo.timestamp, true]);
@@ -480,17 +536,6 @@ export default function ToeicExamRoomPage({
         setAudioPlaying(true);
         setAudioPaused(false);
         setAudioLoading(false);
-
-        if (officialAudioInfo.duration && officialAudioInfo.duration > 0) {
-          if (audioDurationTimerRef.current) {
-            clearTimeout(audioDurationTimerRef.current);
-          }
-          audioDurationTimerRef.current = setTimeout(() => {
-            sendYouTubeCommand('pauseVideo', []);
-            setAudioPlaying(false);
-            setAudioPaused(false);
-          }, officialAudioInfo.duration * 1000);
-        }
       }
       return;
     }
@@ -524,20 +569,15 @@ export default function ToeicExamRoomPage({
     setAudioPaused(false);
 
     if (audioSourceMode === 'official' && officialAudioInfo) {
+      officialClipRef.current = officialAudioInfo.duration
+        ? { startTime: officialAudioInfo.timestamp, endTime: officialAudioInfo.timestamp + officialAudioInfo.duration }
+        : null;
       sendYouTubeCommand('unMute', []);
       sendYouTubeCommand('setVolume', [100]);
       sendYouTubeCommand('seekTo', [officialAudioInfo.timestamp, true]);
       sendYouTubeCommand('playVideo', []);
       setAudioPlaying(true);
       setAudioPaused(false);
-
-      if (officialAudioInfo.duration && officialAudioInfo.duration > 0) {
-        audioDurationTimerRef.current = setTimeout(() => {
-          sendYouTubeCommand('pauseVideo', []);
-          setAudioPlaying(false);
-          setAudioPaused(false);
-        }, officialAudioInfo.duration * 1000);
-      }
       return;
     }
 

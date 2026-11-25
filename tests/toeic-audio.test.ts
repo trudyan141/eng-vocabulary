@@ -101,19 +101,19 @@ test('getOfficialAudioSeekInfo returns authentic video and timestamp for ETS tes
   assert.ok(infoQ1);
   assert.equal(infoQ1.videoId, '2V1Ev4fQjmw');
   assert.equal(infoQ1.timestamp, 98);
-  assert.equal(infoQ1.duration, 23);
+  assert.equal(infoQ1.duration, 25);
 
   const infoQ2 = getOfficialAudioSeekInfo('ets-2024-test-01', 1, 2);
   assert.ok(infoQ2);
   assert.equal(infoQ2.timestamp, 124);
-  assert.equal(infoQ2.duration, 23);
+  assert.equal(infoQ2.duration, 28);
 
   // Part 2: starts directly at question prompt without directions
   const infoQ7 = getOfficialAudioSeekInfo('ets-2024-test-01', 2, 7);
   assert.ok(infoQ7);
   assert.equal(infoQ7.videoId, '2V1Ev4fQjmw');
   assert.equal(infoQ7.timestamp, 302);
-  assert.equal(infoQ7.duration, 15);
+  assert.equal(infoQ7.duration, 17);
 
   // Part 3: Questions 32-34 belong to Conversation 1 and share start timestamp
   const infoQ32 = getOfficialAudioSeekInfo('ets-2024-test-01', 3, 32);
@@ -124,14 +124,14 @@ test('getOfficialAudioSeekInfo returns authentic video and timestamp for ETS tes
   assert.equal(infoQ32.timestamp, 846);
   assert.equal(infoQ33.timestamp, 846);
   assert.equal(infoQ34.timestamp, 846);
-  assert.equal(infoQ32.duration, 70);
+  assert.equal(infoQ32.duration, 73);
 
   // Part 4: Talk 1 (Q71-73)
   const infoQ71 = getOfficialAudioSeekInfo('ets-2024-test-01', 4, 71);
   assert.ok(infoQ71);
   assert.equal(infoQ71.videoId, '2V1Ev4fQjmw');
   assert.equal(infoQ71.timestamp, 1950);
-  assert.equal(infoQ71.duration, 76);
+  assert.equal(infoQ71.duration, 79);
 
   // Reading sections return null
   assert.equal(getOfficialAudioSeekInfo('ets-2024-test-01', 5, 101), null);

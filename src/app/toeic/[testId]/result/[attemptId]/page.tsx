@@ -1,6 +1,6 @@
 'use client';
 
-import { use, useState, useEffect, useMemo } from 'react';
+import { use, useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { 
@@ -12,14 +12,28 @@ import {
   Lightbulb, 
   ChevronRight,
   Headphones,
-  BookOpen
+  BookOpen,
+  Volume2,
+  Square,
+  Loader2,
+  Radio,
+  Bot,
+  ExternalLink
 } from 'lucide-react';
 import { toast } from 'sonner';
 import '@/components/toeic/toeic.css';
 import { getToeicTestById } from '@/data/toeic';
 import { getToeicAttempt } from '@/lib/toeic/storage';
 import { saveWord } from '@/services/storage';
-import type { ToeicAttempt, ToeicQuestion, ToeicPart } from '@/types/toeic';
+import {
+  toeicAudio,
+  buildToeicSpeechText,
+  buildToeicSpeechSegments,
+  getOfficialAudioSeekInfo,
+  getToeicVoice,
+  ETS_OFFICIAL_TEST_VIDEOS
+} from '@/lib/toeic/audio-player';
+import type { ToeicAttempt, ToeicQuestion, ToeicPart, ToeicQuestionGroup } from '@/types/toeic';
 
 export default function ToeicResultPage({
   params
@@ -33,30 +47,163 @@ export default function ToeicResultPage({
   const [attempt, setAttempt] = useState<ToeicAttempt | null>(null);
   const [filter, setFilter] = useState<'all' | 'incorrect' | 'flagged'>('all');
   const [savingWord, setSavingWord] = useState<string | null>(null);
+  const [playingReviewAudio, setPlayingReviewAudio] = useState<{
+    qNum: number;
+    mode: 'official' | 'tts';
+    loading: boolean;
+  } | null>(null);
+  const [embedOrigin, setEmbedOrigin] = useState<string>('');
+  const officialVideoId = ETS_OFFICIAL_TEST_VIDEOS[testId]?.videoId ?? null;
+  const isYouTubeReadyRef = useRef<boolean>(false);
+  const pendingReviewPlayRef = useRef<{ timestamp: number } | null>(null);
+  const officialClipRef = useRef<{ startTime: number; endTime: number } | null>(null);
+  const officialStopTimerRef = useRef<NodeJS.Timeout | null>(null);
 
   useEffect(() => {
-    const timer = setTimeout(() => {
+    if (typeof window !== 'undefined') {
+      setEmbedOrigin(window.location.origin);
+    }
+  }, []);
+
+  const sendYouTubeCommand = useCallback((func: 'playVideo' | 'pauseVideo' | 'seekTo' | 'unMute' | 'setVolume', args: unknown[] = []) => {
+    if (typeof document === 'undefined') return;
+    const iframes = document.querySelectorAll<HTMLIFrameElement>('iframe.toeic-official-embed-frame');
+    iframes.forEach(iframe => {
+      iframe.contentWindow?.postMessage(JSON.stringify({ event: 'command', func, args }), '*');
+    });
+  }, []);
+
+  const handleIframeLoaded = useCallback(() => {
+    if (typeof document === 'undefined') return;
+    const iframes = document.querySelectorAll<HTMLIFrameElement>('iframe.toeic-official-embed-frame');
+    iframes.forEach(iframe => {
+      iframe.contentWindow?.postMessage(JSON.stringify({ event: 'listening' }), '*');
+    });
+  }, []);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const handleMsg = (e: MessageEvent) => {
+      try {
+        const data = typeof e.data === 'string' ? JSON.parse(e.data) : e.data;
+        if (!data) return;
+
+        if (data.event === 'onReady' || data.event === 'initialDelivery') {
+          isYouTubeReadyRef.current = true;
+          if (pendingReviewPlayRef.current) {
+            const { timestamp } = pendingReviewPlayRef.current;
+            pendingReviewPlayRef.current = null;
+            sendYouTubeCommand('unMute', []);
+            sendYouTubeCommand('setVolume', [100]);
+            sendYouTubeCommand('seekTo', [timestamp, true]);
+            sendYouTubeCommand('playVideo', []);
+          }
+        }
+
+        if (data.event === 'infoDelivery' && data.info) {
+          const state = data.info.playerState;
+          const currentTime = typeof data.info.currentTime === 'number' ? data.info.currentTime : null;
+
+          const armStopTimer = (delayMs: number) => {
+            if (officialStopTimerRef.current) {
+              clearTimeout(officialStopTimerRef.current);
+            }
+            officialStopTimerRef.current = setTimeout(() => {
+              officialClipRef.current = null;
+              sendYouTubeCommand('pauseVideo', []);
+              setPlayingReviewAudio(prev => (prev?.mode === 'official' ? null : prev));
+            }, Math.max(150, delayMs));
+          };
+
+          if (state === 1) {
+            isYouTubeReadyRef.current = true;
+            setPlayingReviewAudio(prev => (prev?.mode === 'official' ? { ...prev, loading: false } : prev));
+            const clip = officialClipRef.current;
+            if (clip) {
+              const effectiveStart = (currentTime !== null && currentTime >= clip.startTime - 2)
+                ? currentTime
+                : clip.startTime;
+              const remaining = clip.endTime - effectiveStart;
+              if (remaining <= 0.05) {
+                officialClipRef.current = null;
+                sendYouTubeCommand('pauseVideo', []);
+                setPlayingReviewAudio(prev => (prev?.mode === 'official' ? null : prev));
+              } else {
+                armStopTimer(remaining * 1000);
+              }
+            }
+          } else if (state === 2) {
+            if (officialStopTimerRef.current) {
+              clearTimeout(officialStopTimerRef.current);
+              officialStopTimerRef.current = null;
+            }
+          } else if (state === 0) {
+            officialClipRef.current = null;
+            if (officialStopTimerRef.current) {
+              clearTimeout(officialStopTimerRef.current);
+              officialStopTimerRef.current = null;
+            }
+            setPlayingReviewAudio(prev => (prev?.mode === 'official' ? null : prev));
+          } else if (currentTime !== null && officialClipRef.current) {
+            const clip = officialClipRef.current;
+            if (currentTime >= clip.endTime) {
+              officialClipRef.current = null;
+              if (officialStopTimerRef.current) {
+                clearTimeout(officialStopTimerRef.current);
+                officialStopTimerRef.current = null;
+              }
+              sendYouTubeCommand('pauseVideo', []);
+              setPlayingReviewAudio(prev => (prev?.mode === 'official' ? null : prev));
+            } else if (currentTime >= clip.startTime - 2 && officialStopTimerRef.current) {
+              armStopTimer((clip.endTime - currentTime) * 1000);
+            }
+          }
+        }
+      } catch {
+        // Ignore non-json messages
+      }
+    };
+    window.addEventListener('message', handleMsg);
+    return () => {
+      window.removeEventListener('message', handleMsg);
+      if (officialStopTimerRef.current) clearTimeout(officialStopTimerRef.current);
+      toeicAudio.stop();
+      sendYouTubeCommand('pauseVideo', []);
+    };
+  }, [sendYouTubeCommand]);
+
+  useEffect(() => {
+    const loadAttempt = () => {
       const loaded = getToeicAttempt(attemptId);
       if (loaded) {
         setAttempt(loaded);
       }
-    }, 0);
-    return () => clearTimeout(timer);
+    };
+    const timer = setTimeout(loadAttempt, 0);
+    window.addEventListener('cloud-remote-change', loadAttempt);
+    window.addEventListener('storage', loadAttempt);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener('cloud-remote-change', loadAttempt);
+      window.removeEventListener('storage', loadAttempt);
+    };
   }, [attemptId]);
 
-  // Flatten all questions
-  const allQuestions = useMemo(() => {
-    if (!test) return [];
+  // Flatten all questions & map questionNumber -> group
+  const { allQuestions, questionGroupMap } = useMemo(() => {
+    if (!test) return { allQuestions: [] as ToeicQuestion[], questionGroupMap: new Map<number, ToeicQuestionGroup>() };
     const list: ToeicQuestion[] = [];
+    const map = new Map<number, ToeicQuestionGroup>();
     for (const part of test.parts) {
       if (attempt?.selectedPart && part.partNumber !== attempt.selectedPart) continue;
       for (const group of part.groups) {
         for (const q of group.questions) {
           list.push(q);
+          map.set(q.questionNumber, group);
         }
       }
     }
-    return list;
+    return { allQuestions: list, questionGroupMap: map };
   }, [test, attempt]);
 
   // Filtered questions
@@ -86,8 +233,85 @@ export default function ToeicResultPage({
   }
 
   const { score, partStats } = attempt;
-  const incorrectCount = allQuestions.filter(q => attempt.answers[q.questionNumber] !== q.correctAnswer).length;
+  const correctCount = allQuestions.filter(q => attempt.answers[q.questionNumber] === q.correctAnswer).length;
+  const incorrectOnlyCount = allQuestions.filter(q => {
+    const ans = attempt.answers[q.questionNumber];
+    return Boolean(ans) && ans !== q.correctAnswer;
+  }).length;
+  const unansweredCount = allQuestions.filter(q => !attempt.answers[q.questionNumber]).length;
+  const incorrectCount = allQuestions.length - correctCount;
   const flaggedCount = attempt.flags.length;
+
+  const jumpToReviewQuestion = (qNum: number) => {
+    const ans = attempt.answers[qNum];
+    const qObj = allQuestions.find(q => q.questionNumber === qNum);
+    const isCorrect = qObj ? ans === qObj.correctAnswer : false;
+    const isFlagged = attempt.flags.includes(qNum);
+
+    if ((filter === 'incorrect' && isCorrect) || (filter === 'flagged' && !isFlagged)) {
+      setFilter('all');
+    }
+
+    setTimeout(() => {
+      const el = document.getElementById(`review-q-${qNum}`);
+      el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, 60);
+  };
+
+  const stopAllReviewAudio = useCallback(() => {
+    if (officialStopTimerRef.current) {
+      clearTimeout(officialStopTimerRef.current);
+      officialStopTimerRef.current = null;
+    }
+    officialClipRef.current = null;
+    pendingReviewPlayRef.current = null;
+    toeicAudio.stop();
+    sendYouTubeCommand('pauseVideo', []);
+    setPlayingReviewAudio(null);
+  }, [sendYouTubeCommand]);
+
+  const handleToggleReviewAudio = useCallback((q: ToeicQuestion, mode: 'official' | 'tts') => {
+    const isSamePlaying = playingReviewAudio?.qNum === q.questionNumber && playingReviewAudio?.mode === mode;
+    stopAllReviewAudio();
+    if (isSamePlaying) return;
+
+    if (mode === 'official') {
+      const info = getOfficialAudioSeekInfo(testId, q.part, q.questionNumber);
+      if (!info) return;
+      officialClipRef.current = info.duration
+        ? { startTime: info.timestamp, endTime: info.timestamp + info.duration }
+        : null;
+      setPlayingReviewAudio({ qNum: q.questionNumber, mode: 'official', loading: !isYouTubeReadyRef.current });
+      sendYouTubeCommand('unMute', []);
+      sendYouTubeCommand('setVolume', [100]);
+      sendYouTubeCommand('seekTo', [info.timestamp, true]);
+      sendYouTubeCommand('playVideo', []);
+      if (!isYouTubeReadyRef.current) {
+        pendingReviewPlayRef.current = { timestamp: info.timestamp };
+        handleIframeLoaded();
+      }
+      return;
+    }
+
+    const group = questionGroupMap.get(q.questionNumber);
+    const segments = buildToeicSpeechSegments(q.part, q, group);
+    const text = buildToeicSpeechText(q.part, q, group);
+    if (!text.trim() && segments.length === 0) return;
+
+    const voiceId = getToeicVoice(q.questionNumber, q.part);
+    setPlayingReviewAudio({ qNum: q.questionNumber, mode: 'tts', loading: true });
+    void toeicAudio.play(text, {
+      voiceId,
+      segments: q.part <= 4 ? segments : undefined,
+      onLoading: () => setPlayingReviewAudio({ qNum: q.questionNumber, mode: 'tts', loading: true }),
+      onStart: () => setPlayingReviewAudio({ qNum: q.questionNumber, mode: 'tts', loading: false }),
+      onEnd: () => setPlayingReviewAudio(prev => (prev?.qNum === q.questionNumber && prev?.mode === 'tts' ? null : prev)),
+      onError: () => {
+        setPlayingReviewAudio(prev => (prev?.qNum === q.questionNumber && prev?.mode === 'tts' ? null : prev));
+        toast.error('Không thể phát audio câu này.');
+      },
+    });
+  }, [playingReviewAudio, stopAllReviewAudio, testId, sendYouTubeCommand, handleIframeLoaded, questionGroupMap]);
 
   const handleSaveWordToVocabulary = async (text: string, meaning: string) => {
     setSavingWord(text);
@@ -259,6 +483,94 @@ export default function ToeicResultPage({
         </div>
       </div>
 
+      {/* Answer Sheet Overview (Phiếu làm bài tổng kết) */}
+      <div className="toeic-answer-sheet-card">
+        <div className="toeic-answer-sheet-header">
+          <div>
+            <h3 style={{ fontSize: 18, fontWeight: 800, margin: 0, color: 'var(--ink)' }}>
+              Phiếu làm bài ({correctCount}/{allQuestions.length} câu đúng)
+            </h3>
+            <p style={{ fontSize: 13, color: 'var(--muted)', margin: '4px 0 0' }}>
+              Bấm vào từng câu để nhảy nhanh đến lời giải chi tiết bên dưới.
+            </p>
+          </div>
+          <div className="toeic-answer-sheet-legend">
+            <span className="toeic-legend-item">
+              <span className="toeic-answer-sheet-dot correct" /> Đúng ({correctCount})
+            </span>
+            <span className="toeic-legend-item">
+              <span className="toeic-answer-sheet-dot incorrect" /> Sai ({incorrectOnlyCount})
+            </span>
+            <span className="toeic-legend-item">
+              <span className="toeic-answer-sheet-dot unanswered" /> Bỏ trống ({unansweredCount})
+            </span>
+          </div>
+        </div>
+
+        <div className="toeic-answer-sheet-parts">
+          {([1, 2, 3, 4, 5, 6, 7] as ToeicPart[]).map(partNum => {
+            const partQuestions = allQuestions.filter(q => q.part === partNum);
+            if (partQuestions.length === 0) return null;
+            const partCorrect = partQuestions.filter(q => attempt.answers[q.questionNumber] === q.correctAnswer).length;
+
+            return (
+              <div key={partNum}>
+                <div className="toeic-answer-sheet-part-head">
+                  <span>Part {partNum}</span>
+                  <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--muted)' }}>
+                    {partCorrect}/{partQuestions.length} đúng
+                  </span>
+                </div>
+                <div className="toeic-answer-sheet-grid">
+                  {partQuestions.map(q => {
+                    const userAnswer = attempt.answers[q.questionNumber];
+                    const isCorrect = userAnswer === q.correctAnswer;
+                    const isUnanswered = !userAnswer;
+                    const statusClass = isCorrect ? 'correct' : (isUnanswered ? 'unanswered' : 'incorrect');
+
+                    return (
+                      <button
+                        key={q.id}
+                        type="button"
+                        className={`toeic-answer-sheet-cell ${statusClass}`}
+                        onClick={() => jumpToReviewQuestion(q.questionNumber)}
+                        title={
+                          isCorrect
+                            ? `Câu ${q.questionNumber}: Chọn đúng ${q.correctAnswer}`
+                            : isUnanswered
+                            ? `Câu ${q.questionNumber}: Bỏ trống • Đáp án đúng: ${q.correctAnswer}`
+                            : `Câu ${q.questionNumber}: Chọn ${userAnswer} • Đáp án đúng: ${q.correctAnswer}`
+                        }
+                      >
+                        <span className="toeic-sheet-qnum">
+                          <span>Câu {q.questionNumber}</span>
+                          {attempt.flags.includes(q.questionNumber) && <Flag size={11} color="#EA580C" />}
+                        </span>
+                        <span className="toeic-sheet-choices">
+                          {isCorrect ? (
+                            <span className="toeic-sheet-ans right">✓ {q.correctAnswer}</span>
+                          ) : isUnanswered ? (
+                            <>
+                              <span className="toeic-sheet-ans empty">—</span>
+                              <span className="toeic-sheet-ans right">✓ {q.correctAnswer}</span>
+                            </>
+                          ) : (
+                            <>
+                              <span className="toeic-sheet-ans wrong">✗ {userAnswer}</span>
+                              <span className="toeic-sheet-ans right">✓ {q.correctAnswer}</span>
+                            </>
+                          )}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
       {/* Answer Review Section */}
       <div>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16, flexWrap: 'wrap', gap: 12 }}>
@@ -308,7 +620,7 @@ export default function ToeicResultPage({
             const isFlagged = attempt.flags.includes(q.questionNumber);
 
             return (
-              <div key={q.id} className="toeic-review-item">
+              <div key={q.id} id={`review-q-${q.questionNumber}`} className="toeic-review-item">
                 <div className="toeic-review-meta">
                   <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                     <span style={{ fontSize: 16, fontWeight: 800, color: 'var(--ink)' }}>
@@ -325,6 +637,76 @@ export default function ToeicResultPage({
                     </span>
                   )}
                 </div>
+
+                {/* Inline Listening Replay Bar (for Part 1 - 4) */}
+                {q.part <= 4 && (() => {
+                  const officialInfo = getOfficialAudioSeekInfo(testId, q.part, q.questionNumber);
+                  const isOfficialActive = playingReviewAudio?.qNum === q.questionNumber && playingReviewAudio?.mode === 'official';
+                  const isTtsActive = playingReviewAudio?.qNum === q.questionNumber && playingReviewAudio?.mode === 'tts';
+
+                  return (
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                      {officialInfo && (
+                        <button
+                          type="button"
+                          className="club-btn"
+                          data-intent={isOfficialActive ? 'primary' : 'secondary'}
+                          onClick={() => handleToggleReviewAudio(q, 'official')}
+                          style={{ padding: '6px 12px', fontSize: 12.5, minHeight: 34 }}
+                        >
+                          {isOfficialActive && playingReviewAudio?.loading ? (
+                            <Loader2 size={14} className="animate-spin" />
+                          ) : isOfficialActive ? (
+                            <Square size={13} />
+                          ) : (
+                            <Radio size={14} />
+                          )}
+                          <span>{isOfficialActive ? 'Dừng băng gốc ETS' : 'Nghe lại băng gốc ETS'}</span>
+                        </button>
+                      )}
+
+                      <button
+                        type="button"
+                        className="club-btn"
+                        data-intent={isTtsActive ? 'primary' : 'secondary'}
+                        onClick={() => handleToggleReviewAudio(q, 'tts')}
+                        style={{ padding: '6px 12px', fontSize: 12.5, minHeight: 34 }}
+                      >
+                        {isTtsActive && playingReviewAudio?.loading ? (
+                          <Loader2 size={14} className="animate-spin" />
+                        ) : isTtsActive ? (
+                          <Square size={13} />
+                        ) : officialInfo ? (
+                          <Bot size={14} />
+                        ) : (
+                          <Volume2 size={14} />
+                        )}
+                        <span>
+                          {isTtsActive
+                            ? 'Dừng giọng AI'
+                            : officialInfo
+                            ? 'Nghe giọng AI'
+                            : 'Nghe lại bài nghe (Giọng AI)'}
+                        </span>
+                      </button>
+
+                      {officialInfo && (
+                        <a
+                          href={`https://www.youtube.com/watch?v=${officialInfo.videoId}&t=${officialInfo.timestamp}s`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="club-btn"
+                          data-intent="ghost"
+                          style={{ padding: '6px 10px', fontSize: 12, minHeight: 34, textDecoration: 'none' }}
+                          title="Mở đoạn này trên YouTube"
+                        >
+                          <ExternalLink size={13} />
+                          <span>YouTube ({Math.floor(officialInfo.timestamp / 60)}:{String(officialInfo.timestamp % 60).padStart(2, '0')})</span>
+                        </a>
+                      )}
+                    </div>
+                  );
+                })()}
 
                 {/* Question text */}
                 {q.questionText && (
@@ -436,6 +818,20 @@ export default function ToeicResultPage({
           })}
         </div>
       </div>
+
+      {officialVideoId && (
+        <div className="toeic-official-player-box visually-hidden" aria-hidden="true">
+          <iframe
+            key={`review-official-frame-${officialVideoId}`}
+            className="toeic-official-embed-frame"
+            src={`https://www.youtube.com/embed/${officialVideoId}?enablejsapi=1${embedOrigin ? `&origin=${encodeURIComponent(embedOrigin)}` : ''}&rel=0`}
+            title="ETS Official Audio Review"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            referrerPolicy="strict-origin-when-cross-origin"
+            onLoad={handleIframeLoaded}
+          />
+        </div>
+      )}
     </div>
   );
 }

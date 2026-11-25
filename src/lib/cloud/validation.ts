@@ -28,6 +28,8 @@ export function validateSyncEntity(kind:string,key:string,value:unknown,deleted:
  if(kind==='local'&&key==='ipa-pronunciation-scores')for(const row of Object.values(v)){if(row&&typeof row==='object'&&'assessment' in row&&row.assessment!==undefined){assertAssessment(row.assessment);if(row.assessment.preset!=='ipa'||row.assessment.overallScore!==(row as {score?:number}).score)throw Error('Invalid IPA assessment');}}
  if(kind==='local'&&key.startsWith('roleplay_session')&&v.schemaVersion!==undefined)assertSpeakingSession(v);
  if(kind==='local'&&key.startsWith('dictation_sessions_'))parseDictationSession(v);
+ if(kind==='local'&&key==='toeic_history'&&!Array.isArray(value))throw Error('Invalid TOEIC history');
+ if(kind==='local'&&key.startsWith('toeic_draft_')&&typeof v.testId!=='string')throw Error('Invalid TOEIC draft');
 }
 
 function safePath(value:unknown){return typeof value==='string'&&value.startsWith('/')&&!value.startsWith('//')&&!value.includes('\\')&&!/[\r\n]/.test(value)}
