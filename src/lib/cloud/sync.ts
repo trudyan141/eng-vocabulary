@@ -13,11 +13,13 @@ export interface SyncStatus {phase:'idle'|'syncing'|'offline'|'error'|'synced';p
 let running:Promise<SyncStatus>|null=null;
 const json=(url:string,init?:RequestInit)=>fetch(url,{...init,cache:'no-store',signal:AbortSignal.timeout(25000)}).then(async r=>{if(!r.ok){let reason='';try{const b=await r.json();if(b?.details)reason=` (${b.details})`;else if(b?.error)reason=` (${b.error})`}catch{}throw Error(r.status===401?'Phiên đăng nhập đã hết hạn. Đăng nhập lại để đồng bộ.':`Chưa đồng bộ được${reason}. Kiểm tra kết nối và SQL/env rồi thử lại.`)}return r.json()});
 export async function syncCounts(){const db=await getRawDB(),scope=currentScope();return {pending:(await db.getAllFromIndex('cloudOutbox','by-scope',scope)).length,conflicts:(await db.getAllFromIndex('cloudConflicts','by-scope',scope)).length,lastSync:(await db.get('cloudMeta',`lastSync:${scope}`))?.value as number||null}}
-export async function syncNow():Promise<SyncStatus>{if(running)return running;running=run().finally(()=>{running=null});return running}
-async function run():Promise<SyncStatus>{const scope=currentScope();try{
+export async function syncNow(verifiedUserId?:string):Promise<SyncStatus>{if(running)return running;running=run(verifiedUserId).finally(()=>{running=null});return running}
+async function run(verifiedUserId?:string):Promise<SyncStatus>{const scope=currentScope();try{
  if(!scope.startsWith('user:'))return {phase:'idle',...await syncCounts(),error:''};
  if(typeof navigator!=='undefined'&&!navigator.onLine)return {phase:'offline',...await syncCounts(),error:''};
- await flushLearningStorage();const session=await json('/api/cloud/session');if(session.user?.id!==scope.slice(5))throw Error('Tài khoản đã đổi. Tải lại để tiếp tục.');assertScopeWritable(scope);const db=await getRawDB();
+ await flushLearningStorage();
+ const userId=verifiedUserId||(await json('/api/cloud/session')).user?.id;
+ if(userId!==scope.slice(5))throw Error('Tài khoản đã đổi. Tải lại để tiếp tục.');assertScopeWritable(scope);const db=await getRawDB();
  // Keep one in-flight value per entity; coalesce only locally unacknowledged snapshots.
  for(let round=0;round<100;round++){
   const all=await db.getAllFromIndex('cloudOutbox','by-scope',scope);if(!all.length)break;

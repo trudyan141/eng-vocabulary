@@ -24,7 +24,7 @@ import {
   Headphones
 } from 'lucide-react';
 import '@/components/toeic/toeic.css';
-import { getToeicTestById } from '@/data/toeic';
+import { loadToeicTestById } from '@/data/toeic/loader';
 import { getToeicDraft, saveToeicDraft, saveToeicAttempt } from '@/lib/toeic/storage';
 import { calculateToeicScore } from '@/lib/toeic/scoring';
 import { 
@@ -35,7 +35,7 @@ import {
   getToeicVoice,
   type ToeicAudioSourceMode
 } from '@/lib/toeic/audio-player';
-import type { ToeicOptionKey, ToeicPart, ToeicDraft, ToeicAttempt, ToeicQuestion, ToeicQuestionGroup } from '@/types/toeic';
+import type { ToeicOptionKey, ToeicPart, ToeicDraft, ToeicAttempt, ToeicQuestion, ToeicQuestionGroup, ToeicTest } from '@/types/toeic';
 
 const PART_TIMES_MINUTES: Record<ToeicPart, number> = {
   1: 6,
@@ -56,7 +56,15 @@ export default function ToeicExamRoomPage({
   const router = useRouter();
   const searchParams = useSearchParams();
   const testId = resolvedParams.testId;
-  const test = getToeicTestById(testId);
+  const [test, setTest] = useState<ToeicTest | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    void loadToeicTestById(testId).then(loaded => {
+      if (active) setTest(loaded ?? null);
+    });
+    return () => { active = false; };
+  }, [testId]);
 
   const mode = (searchParams.get('mode') as 'full' | 'part') || 'full';
   const queryPart = Number(searchParams.get('part')) as ToeicPart;
@@ -875,9 +883,9 @@ export default function ToeicExamRoomPage({
               alt={`Hình ảnh câu ${q.questionNumber}`}
               width={560}
               height={360}
+              sizes="(max-width: 640px) 100vw, 560px"
               className="toeic-q-image"
               priority
-              unoptimized
             />
           </div>
         )}
@@ -1169,7 +1177,7 @@ export default function ToeicExamRoomPage({
                 </div>
               )}
 
-              {officialAudioInfo && (
+              {officialAudioInfo && (audioSourceMode === 'official' || showVideoEmbed) && (
                 <div
                   className={`toeic-official-player-box ${showVideoEmbed ? 'visible' : 'visually-hidden'}`}
                   style={{ marginTop: 12 }}
@@ -1177,7 +1185,7 @@ export default function ToeicExamRoomPage({
                   <iframe
                     key={`official-frame-group-${officialAudioInfo.videoId}`}
                     className="toeic-official-embed-frame"
-                    src={`https://www.youtube.com/embed/${officialAudioInfo.videoId}?enablejsapi=1${embedOrigin ? `&origin=${encodeURIComponent(embedOrigin)}` : ''}&rel=0`}
+                    src={`https://www.youtube-nocookie.com/embed/${officialAudioInfo.videoId}?enablejsapi=1${embedOrigin ? `&origin=${encodeURIComponent(embedOrigin)}` : ''}&rel=0`}
                     title="ETS Official Audio Tape"
                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                     referrerPolicy="strict-origin-when-cross-origin"
@@ -1330,7 +1338,7 @@ export default function ToeicExamRoomPage({
                   </div>
                 )}
 
-                {officialAudioInfo && (
+                {officialAudioInfo && (audioSourceMode === 'official' || showVideoEmbed) && (
                   <div
                     className={`toeic-official-player-box ${showVideoEmbed ? 'visible' : 'visually-hidden'}`}
                     style={{ marginTop: 12 }}
@@ -1338,7 +1346,7 @@ export default function ToeicExamRoomPage({
                     <iframe
                       key={`official-frame-single-${officialAudioInfo.videoId}`}
                       className="toeic-official-embed-frame"
-                      src={`https://www.youtube.com/embed/${officialAudioInfo.videoId}?enablejsapi=1${embedOrigin ? `&origin=${encodeURIComponent(embedOrigin)}` : ''}&rel=0`}
+                      src={`https://www.youtube-nocookie.com/embed/${officialAudioInfo.videoId}?enablejsapi=1${embedOrigin ? `&origin=${encodeURIComponent(embedOrigin)}` : ''}&rel=0`}
                       title="ETS Official Audio Tape"
                       allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                       referrerPolicy="strict-origin-when-cross-origin"
@@ -1379,9 +1387,9 @@ export default function ToeicExamRoomPage({
                   alt={`Hình ảnh câu ${currentQuestion.questionNumber}`}
                   width={560}
                   height={360}
+                  sizes="(max-width: 640px) 100vw, 560px"
                   className="toeic-q-image"
                   priority
-                  unoptimized
                 />
               </div>
             )}

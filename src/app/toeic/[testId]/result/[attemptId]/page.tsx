@@ -22,7 +22,7 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 import '@/components/toeic/toeic.css';
-import { getToeicTestById } from '@/data/toeic';
+import { loadToeicTestById } from '@/data/toeic/loader';
 import { getToeicAttempt, ensureToeicCloudSynced } from '@/lib/toeic/storage';
 import { saveWord } from '@/services/storage';
 import {
@@ -33,7 +33,7 @@ import {
   getToeicVoice,
   ETS_OFFICIAL_TEST_VIDEOS
 } from '@/lib/toeic/audio-player';
-import type { ToeicAttempt, ToeicQuestion, ToeicPart, ToeicQuestionGroup } from '@/types/toeic';
+import type { ToeicAttempt, ToeicQuestion, ToeicPart, ToeicQuestionGroup, ToeicTest } from '@/types/toeic';
 
 export default function ToeicResultPage({
   params
@@ -42,7 +42,8 @@ export default function ToeicResultPage({
 }) {
   const resolvedParams = use(params);
   const { testId, attemptId } = resolvedParams;
-  const test = getToeicTestById(testId);
+  const [test, setTest] = useState<ToeicTest | null>(null);
+  const [testLoading, setTestLoading] = useState(true);
 
   const [attempt, setAttempt] = useState<ToeicAttempt | null>(null);
   const [filter, setFilter] = useState<'all' | 'incorrect' | 'flagged'>('all');
@@ -52,6 +53,7 @@ export default function ToeicResultPage({
     mode: 'official' | 'tts';
     loading: boolean;
   } | null>(null);
+  const [officialPlayerActivated, setOfficialPlayerActivated] = useState(false);
   const [embedOrigin, setEmbedOrigin] = useState<string>('');
   const officialVideoId = ETS_OFFICIAL_TEST_VIDEOS[testId]?.videoId ?? null;
   const isYouTubeReadyRef = useRef<boolean>(false);
@@ -173,15 +175,32 @@ export default function ToeicResultPage({
   }, [sendYouTubeCommand]);
 
   useEffect(() => {
+    let active = true;
+    void loadToeicTestById(testId).then(loaded => {
+      if (!active) return;
+      setTest(loaded ?? null);
+      setTestLoading(false);
+    });
+    return () => { active = false; };
+  }, [testId]);
+
+  useEffect(() => {
     const loadAttempt = () => {
       const loaded = getToeicAttempt(attemptId);
       if (loaded) {
         setAttempt(loaded);
+        return true;
       }
+      return false;
     };
-    const timer = setTimeout(loadAttempt, 0);
-    // Immediately reconcile & pull latest TOEIC history from Cloud
-    void ensureToeicCloudSynced().then(loadAttempt);
+    const timer = setTimeout(() => {
+      const foundLocally = loadAttempt();
+      // Only run immediate remote sync if attempt isn't found locally yet;
+      // otherwise CloudProvider handles background sync without duplicate requests.
+      if (!foundLocally) {
+        void ensureToeicCloudSynced().then(loadAttempt);
+      }
+    }, 0);
     window.addEventListener('cloud-remote-change', loadAttempt);
     window.addEventListener('storage', loadAttempt);
     return () => {
@@ -242,15 +261,17 @@ export default function ToeicResultPage({
     if (mode === 'official') {
       const info = getOfficialAudioSeekInfo(testId, q.part, q.questionNumber);
       if (!info) return;
+      setOfficialPlayerActivated(true);
       officialClipRef.current = info.duration
         ? { startTime: info.timestamp, endTime: info.timestamp + info.duration }
         : null;
       setPlayingReviewAudio({ qNum: q.questionNumber, mode: 'official', loading: !isYouTubeReadyRef.current });
-      sendYouTubeCommand('unMute', []);
-      sendYouTubeCommand('setVolume', [100]);
-      sendYouTubeCommand('seekTo', [info.timestamp, true]);
-      sendYouTubeCommand('playVideo', []);
-      if (!isYouTubeReadyRef.current) {
+      if (isYouTubeReadyRef.current) {
+        sendYouTubeCommand('unMute', []);
+        sendYouTubeCommand('setVolume', [100]);
+        sendYouTubeCommand('seekTo', [info.timestamp, true]);
+        sendYouTubeCommand('playVideo', []);
+      } else {
         pendingReviewPlayRef.current = { timestamp: info.timestamp };
         handleIframeLoaded();
       }
@@ -276,6 +297,14 @@ export default function ToeicResultPage({
       },
     });
   }, [playingReviewAudio, stopAllReviewAudio, testId, sendYouTubeCommand, handleIframeLoaded, questionGroupMap]);
+
+  if (testLoading) {
+    return (
+      <div className="toeic-page" style={{ textAlign: 'center', padding: '60px 20px', color: 'var(--muted)' }}>
+        Đang tải kết quả bài thi...
+      </div>
+    );
+  }
 
   if (!test || !attempt) {
     return (
@@ -724,8 +753,8 @@ export default function ToeicResultPage({
                     alt={`Ảnh câu ${q.questionNumber}`}
                     width={480}
                     height={320}
+                    sizes="(max-width: 640px) 100vw, 480px"
                     className="toeic-q-image"
-                    unoptimized
                   />
                 )}
 
@@ -832,12 +861,12 @@ export default function ToeicResultPage({
         </div>
       </div>
 
-      {officialVideoId && (
+      {officialVideoId && officialPlayerActivated && (
         <div className="toeic-official-player-box visually-hidden" aria-hidden="true">
           <iframe
             key={`review-official-frame-${officialVideoId}`}
             className="toeic-official-embed-frame"
-            src={`https://www.youtube.com/embed/${officialVideoId}?enablejsapi=1${embedOrigin ? `&origin=${encodeURIComponent(embedOrigin)}` : ''}&rel=0`}
+            src={`https://www.youtube-nocookie.com/embed/${officialVideoId}?enablejsapi=1${embedOrigin ? `&origin=${encodeURIComponent(embedOrigin)}` : ''}&rel=0`}
             title="ETS Official Audio Review"
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
             referrerPolicy="strict-origin-when-cross-origin"

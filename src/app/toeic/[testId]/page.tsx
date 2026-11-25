@@ -13,9 +13,9 @@ import {
   FileText
 } from 'lucide-react';
 import '@/components/toeic/toeic.css';
-import { getToeicTestById } from '@/data/toeic';
+import { loadToeicTestById } from '@/data/toeic/loader';
 import { getToeicDraft, clearToeicDraft } from '@/lib/toeic/storage';
-import type { ToeicDraft, ToeicPart } from '@/types/toeic';
+import type { ToeicDraft, ToeicPart, ToeicTest } from '@/types/toeic';
 
 export default function ToeicTestDetailPage({
   params
@@ -25,19 +25,37 @@ export default function ToeicTestDetailPage({
   const resolvedParams = use(params);
   const router = useRouter();
   const testId = resolvedParams.testId;
-  const test = getToeicTestById(testId);
+  const [test, setTest] = useState<ToeicTest | null>(null);
+  const [testLoading, setTestLoading] = useState(true);
 
   const [draft, setDraft] = useState<ToeicDraft | null>(null);
   const [selectedMode, setSelectedMode] = useState<'full' | 'part'>('full');
   const [selectedPart, setSelectedPart] = useState<ToeicPart>(1);
 
   useEffect(() => {
+    let active = true;
+    void loadToeicTestById(testId).then(loaded => {
+      if (!active) return;
+      setTest(loaded ?? null);
+      setTestLoading(false);
+    });
     const timer = setTimeout(() => {
       const existing = getToeicDraft(testId);
       setDraft(existing);
     }, 0);
-    return () => clearTimeout(timer);
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
   }, [testId]);
+
+  if (testLoading) {
+    return (
+      <div className="toeic-page" style={{ textAlign: 'center', padding: '60px 20px', color: 'var(--muted)' }}>
+        Đang tải thông tin đề thi...
+      </div>
+    );
+  }
 
   if (!test) {
     return (

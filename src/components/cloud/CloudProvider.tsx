@@ -28,11 +28,39 @@ export default function CloudProvider({children}:{children:ReactNode}){
  },[]);
  useEffect(()=>{active.current=true;let timer:ReturnType<typeof setTimeout>|undefined;
  const initialize=async()=>{try{
-  const remembered=localStorage.getItem(SCOPE_KEY)||'guest';let scope=remembered;
-  if(cloudConfigured()&&navigator.onLine){try{const response=await fetch('/api/cloud/session',{cache:'no-store',signal:AbortSignal.timeout(10000)});if(!response.ok)throw Error('Không xác minh được tài khoản. Thử lại hoặc kiểm tra kết nối.');const data=await response.json();scope=data.user?`user:${data.user.id}`:'guest';if(active.current)setUser(data.user)}catch{scope=remembered;if(active.current)setStatus(s=>({...s,phase:'offline',error:'Chưa kết nối được tài khoản; dữ liệu đã lưu trên thiết bị vẫn dùng được.'}))}}
-  setScopeForInitialization(scope);localStorage.setItem(SCOPE_KEY,scope);await initializeCloudStorage(await getRawDB());if(!active.current)return;hydration.current=true;
-  if(scope.startsWith('user:')&&navigator.onLine){const initial=await syncNow();if(active.current)setStatus(initial)}else setStatus({phase:navigator.onLine?'idle':'offline',...await syncCounts(),error:''});
+  const remembered=localStorage.getItem(SCOPE_KEY)||'guest';
+  setScopeForInitialization(remembered);
+  await initializeCloudStorage(await getRawDB());
+  if(!active.current)return;
+  hydration.current=true;
   if(active.current)setReady(true);
+
+  if(cloudConfigured()&&navigator.onLine){
+   try{
+    const response=await fetch('/api/cloud/session',{cache:'no-store',signal:AbortSignal.timeout(10000)});
+    if(!response.ok)throw Error('Không xác minh được tài khoản. Thử lại hoặc kiểm tra kết nối.');
+    const data=await response.json();
+    const verifiedScope=data.user?`user:${data.user.id}`:'guest';
+    if(!active.current)return;
+    setUser(data.user);
+    if(verifiedScope!==remembered){
+     localStorage.setItem(SCOPE_KEY,verifiedScope);
+     freezeScope();
+     window.location.reload();
+     return;
+    }
+    if(verifiedScope.startsWith('user:')&&data.user?.id){
+     const initial=await syncNow(data.user.id);
+     if(active.current)setStatus(initial);
+    }else{
+     setStatus({phase:'idle',...await syncCounts(),error:''});
+    }
+   }catch{
+    if(active.current)setStatus(s=>({...s,phase:'offline',error:'Chưa kết nối được tài khoản; dữ liệu đã lưu trên thiết bị vẫn dùng được.'}));
+   }
+  }else{
+   setStatus({phase:navigator.onLine?'idle':'offline',...await syncCounts(),error:''});
+  }
  }catch(e){if(active.current)setError(e instanceof Error?e.message:'Chưa mở được dữ liệu. Dữ liệu cũ vẫn được giữ.')}};
  void initialize();
  const scheduler=createSyncScheduler(async(pull)=>{

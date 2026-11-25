@@ -1,24 +1,24 @@
 // Version - update this when deploying new code
-const CACHE_VERSION = 'pami-v3-20261015';
+const CACHE_VERSION = 'pami-v4-20261125';
 const CACHE_NAME = `coachmyenglish-${CACHE_VERSION}`;
 
-// Only cache truly static assets (not HTML pages)
+// Core static shell assets
 const ASSETS_TO_CACHE = [
   '/manifest.json',
   '/icon-192.png',
   '/favicon.svg',
   '/brand-mark.svg',
-  '/offline.html'
+  '/offline.html',
+  '/brand/pami-avatar.webp'
 ];
 
-// Install - cache static assets
+// Install - cache core static assets
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => {
       return cache.addAll(ASSETS_TO_CACHE);
     })
   );
-  // Activate immediately without waiting
   self.skipWaiting();
 });
 
@@ -32,44 +32,62 @@ self.addEventListener('activate', (event) => {
           .map((name) => caches.delete(name))
       );
     }).then(() => {
-      // Take control of all clients immediately
       return self.clients.claim();
     })
   );
 });
 
-// Fetch - Network first, fallback to cache for static assets only
+// Fetch - Cache-First for immutable Next chunks, Stale-While-Revalidate for static images/shell
 self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
   if (event.request.method !== 'GET' || url.origin !== self.location.origin) return;
-  
-  // For HTML pages and API routes - always use network (no caching)
-  if (event.request.mode === 'navigate' || 
+
+  // For HTML pages and API routes - always use network (never cache user data or HTML)
+  if (event.request.mode === 'navigate' ||
       url.pathname.startsWith('/api/') ||
       event.request.headers.get('accept')?.includes('text/html')) {
     if (event.request.mode === 'navigate') {
       event.respondWith(fetch(event.request).catch(() => caches.match('/offline.html')));
     }
-    // API responses (including user-generated content) never enter shared caches.
     return;
   }
-  
-  // For static assets - network first, then cache
-  event.respondWith(
-    fetch(event.request)
-      .then((response) => {
-        // Clone and cache successful responses for static assets
-        if (response.ok && ASSETS_TO_CACHE.includes(url.pathname)) {
-          const responseClone = response.clone();
-          caches.open(CACHE_NAME).then((cache) => {
-            cache.put(event.request, responseClone);
-          });
+
+  // Immutable content-hashed Next.js static chunks -> Cache-First (instant <10ms on repeat)
+  if (url.pathname.startsWith('/_next/static/')) {
+    event.respondWith(
+      caches.open(CACHE_NAME).then(async (cache) => {
+        const cached = await cache.match(event.request);
+        if (cached) return cached;
+        const response = await fetch(event.request);
+        if (response.ok) {
+          void cache.put(event.request, response.clone());
         }
         return response;
       })
-      .catch(() => {
-        // Fallback to cache only if network fails
-        return caches.match(event.request);
+    );
+    return;
+  }
+
+  // Static images, icons, manifest -> Stale-While-Revalidate
+  const isStaticMedia =
+    ASSETS_TO_CACHE.includes(url.pathname) ||
+    url.pathname.startsWith('/brand/') ||
+    url.pathname.startsWith('/images/');
+
+  if (isStaticMedia) {
+    event.respondWith(
+      caches.open(CACHE_NAME).then(async (cache) => {
+        const cached = await cache.match(event.request);
+        const networkPromise = fetch(event.request)
+          .then((response) => {
+            if (response.ok) {
+              void cache.put(event.request, response.clone());
+            }
+            return response;
+          })
+          .catch(() => cached);
+        return cached || networkPromise;
       })
-  );
+    );
+  }
 });

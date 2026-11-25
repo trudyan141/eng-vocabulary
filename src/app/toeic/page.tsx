@@ -15,7 +15,7 @@ import {
   BookOpen 
 } from 'lucide-react';
 import '@/components/toeic/toeic.css';
-import { TOEIC_TEST_SUMMARIES } from '@/data/toeic';
+import { TOEIC_TEST_SUMMARIES } from '@/data/toeic/summaries';
 import { getToeicHistory, getToeicDraft, adoptGuestToeicData } from '@/lib/toeic/storage';
 import type { ToeicAttempt, ToeicPart } from '@/types/toeic';
 
