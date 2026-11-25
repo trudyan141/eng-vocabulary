@@ -1,7 +1,7 @@
 'use client';
-import Link from 'next/link';import Image from 'next/image';import {usePathname} from 'next/navigation';import {useEffect,useRef,useState} from 'react';import {CalendarCheck,Map,Headphones,BookOpen,Trophy,Search,Newspaper,Mic,Settings,MoreHorizontal,ClipboardCheck,Volume2,VolumeX,LogIn,LogOut} from 'lucide-react';import {toast} from 'sonner';import {useSettings} from '@/hooks/useSettings';import {kawaiiSound} from './manga/KawaiiSound';import IconAction from './ui/IconAction';import {useCloud} from './cloud/CloudProvider';import {currentScope,freezeScope,SCOPE_KEY} from '@/lib/cloud/scope';import {browserAuth} from '@/lib/cloud/auth-browser';import {flushLearningStorage} from '@/lib/cloud/storage';
+import Link from 'next/link';import Image from 'next/image';import {usePathname} from 'next/navigation';import {useEffect,useRef,useState} from 'react';import {CalendarCheck,Map,Headphones,BookOpen,Trophy,Search,Newspaper,Mic,Settings,MoreHorizontal,ClipboardCheck,Volume2,VolumeX,LogIn,LogOut,GraduationCap} from 'lucide-react';import {toast} from 'sonner';import {useSettings} from '@/hooks/useSettings';import {kawaiiSound} from './manga/KawaiiSound';import IconAction from './ui/IconAction';import {useCloud} from './cloud/CloudProvider';import {currentScope,freezeScope,SCOPE_KEY} from '@/lib/cloud/scope';import {browserAuth} from '@/lib/cloud/auth-browser';import {flushLearningStorage} from '@/lib/cloud/storage';
 const primary=[{href:'/skills',label:'Hôm nay',icon:CalendarCheck},{href:'/skills/roadmap',label:'Lộ trình',icon:Map},{href:'/practice',label:'Luyện tập',icon:Headphones},{href:'/vocabulary/my-words',label:'Sổ từ vựng',icon:BookOpen},{href:'/skills/progress',label:'Tiến bộ',icon:Trophy}];
-const secondary=[{href:'/',label:'Tra từ',icon:Search},{href:'/reading',label:'Đọc',icon:Newspaper},{href:'/listening',label:'Nghe',icon:Headphones},{href:'/speaking',label:'Hội thoại & IPA',icon:Mic},{href:'/skills/assessment',label:'Kiểm tra trình độ',icon:ClipboardCheck},{href:'/settings',label:'Cài đặt',icon:Settings}];
+const secondary=[{href:'/',label:'Tra từ',icon:Search},{href:'/reading',label:'Đọc',icon:Newspaper},{href:'/listening',label:'Nghe',icon:Headphones},{href:'/speaking',label:'Hội thoại & IPA',icon:Mic},{href:'/skills/assessment',label:'Kiểm tra trình độ',icon:ClipboardCheck},{href:'/toeic',label:'Luyện thi TOEIC',icon:GraduationCap},{href:'/settings',label:'Cài đặt',icon:Settings}];
 export default function Navigation(){
  const path=usePathname(),{settings,updateSettings,loading}=useSettings();
  const cloud=useCloud();
@@ -10,7 +10,7 @@ export default function Navigation(){
  const [signingIn,setSigningIn]=useState(false);
  const more=useRef<HTMLButtonElement>(null),menu=useRef<HTMLDivElement>(null);
  const userMenuRef=useRef<HTMLDivElement>(null),userBtnRef=useRef<HTMLButtonElement>(null);
- const focused=path==='/skills/training'||path==='/speaking/roleplay';
+ const focused=path==='/skills/training'||path==='/speaking/roleplay'||(path.startsWith('/toeic/')&&path.endsWith('/exam'));
  useEffect(()=>{kawaiiSound.stop();window.dispatchEvent(new Event('learning-stop-audio'));document.documentElement.dataset.focusedLesson=String(focused)},[path,focused]);
  useEffect(()=>{
   if(!open)return;
@@ -57,14 +57,16 @@ export default function Navigation(){
  const isGuest=!user||currentScope()==='guest';
  return <>
   <a className="skip-link" href="#main-content">Bỏ qua điều hướng</a>
-  <aside className="club-sidebar">
-   <Link className="club-brand" prefetch={false} href="/skills">
-    <Image src="/brand/pami-avatar.webp" alt="" width={44} height={44}/>
-    <span>Coach<b>MyEnglish</b><small>Câu lạc bộ của Pami</small></span>
-   </Link>
-   <nav aria-label="Main navigation">{primary.map(navLink)}<p className="club-nav-caption">Khám phá thêm</p>{secondary.map(navLink)}</nav>
-   <div className="club-side-note"><strong>Mỗi ngày, giỏi thêm một chút.</strong></div>
-  </aside>
+  {!focused?(
+   <aside className="club-sidebar">
+    <Link className="club-brand" prefetch={false} href="/skills">
+     <Image src="/brand/pami-avatar.webp" alt="" width={44} height={44}/>
+     <span>Coach<b>MyEnglish</b><small>Câu lạc bộ của Pami</small></span>
+    </Link>
+    <nav aria-label="Main navigation">{primary.map(navLink)}<p className="club-nav-caption">Khám phá thêm</p>{secondary.map(navLink)}</nav>
+    <div className="club-side-note"><strong>Mỗi ngày, giỏi thêm một chút.</strong></div>
+   </aside>
+  ):null}
   {!focused?<header className="club-topbar">
    <span>{[...primary,...secondary].find(i=>active(i.href))?.label||'Không gian học'}</span>
    <div className="club-top-actions">

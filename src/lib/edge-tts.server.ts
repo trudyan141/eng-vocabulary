@@ -63,31 +63,84 @@ export async function synthesizeEdge(text: string, config: EdgeSpeechConfig = {}
   return synthesizeSsml(ssml, options);
 }
 
-/** Two ordered single-voice Edge MP3 streams combined into one raw MP3 frame stream. */
+async function synthesizeSegmentWithRetry(
+  segment: EdgeSpeechSegment,
+  options: EdgeSpeechOptions,
+  maxRetries = 2
+): Promise<EdgeSpeechResult> {
+  let lastError: unknown;
+  for (let attempt = 0; attempt <= maxRetries; attempt++) {
+    if (options.signal?.aborted) throw abortError();
+    try {
+      return await synthesizeEdge(segment.text, { voiceId: segment.voiceId }, options);
+    } catch (err) {
+      lastError = err;
+      if (err instanceof EdgeSpeechError && (err.code === 'unavailable' || err.code === 'timeout') && attempt < maxRetries) {
+        await new Promise(resolve => setTimeout(resolve, 250 * (attempt + 1)));
+        continue;
+      }
+      throw err;
+    }
+  }
+  throw lastError;
+}
+
+/** Ordered single-voice Edge MP3 streams combined into one raw MP3 frame stream. Supports multi-speaker dialogue. */
 export async function synthesizeEdgeSegments(segments: EdgeSpeechSegment[], options: EdgeSpeechOptions = {}): Promise<EdgeSpeechResult> {
   if (options.signal?.aborted) throw abortError();
-  if (!Array.isArray(segments) || segments.length !== 2 || segments.some(segment =>
+  if (!Array.isArray(segments) || segments.length < 2 || segments.some(segment =>
     !segment || typeof segment !== 'object' ||
     typeof segment.text !== 'string' || typeof segment.voiceId !== 'string' ||
     !segment.text.trim() || segment.text.length > 12000 ||
     !/^[a-z]{2,3}-[A-Z]{2}-[A-Za-z]+Neural$/.test(segment.voiceId))) {
     throw new EdgeSpeechError('invalid_input');
   }
-  const question = await synthesizeEdge(segments[0].text, { voiceId: segments[0].voiceId }, options);
-  const answer = await synthesizeEdge(segments[1].text, { voiceId: segments[1].voiceId }, options);
-  // Edge Read Aloud rejects multi-voice SSML; its audio-24khz MP3 responses
-  // contain raw MPEG frames without per-clip tags, so the ordered streams join directly.
-  const questionDuration = question.audio.length * 8 / 48000; // Edge output is constant 48 kbit/s MP3.
+
+  const audioChunks: Buffer[] = [];
+  const wordBoundaries: { text: string; start: number; end: number }[] = [];
+  let currentOffsetSec = 0;
+  let totalConnectMs = 0;
+  let firstAudioMs: number | undefined;
+  let totalElapsedMs = 0;
+
+  // Synthesize in small batches (concurrency = 2) with retry to prevent Edge WebSocket throttling
+  const results: EdgeSpeechResult[] = new Array(segments.length);
+  const concurrency = 2;
+  for (let i = 0; i < segments.length; i += concurrency) {
+    const batch = segments.slice(i, i + concurrency);
+    const batchResults = await Promise.all(
+      batch.map(seg => synthesizeSegmentWithRetry(seg, options))
+    );
+    for (let j = 0; j < batchResults.length; j++) {
+      results[i + j] = batchResults[j];
+    }
+  }
+
+  for (const result of results) {
+    if (options.signal?.aborted) throw abortError();
+    audioChunks.push(result.audio);
+    for (const boundary of result.wordBoundaries) {
+      wordBoundaries.push({
+        text: boundary.text,
+        start: boundary.start + currentOffsetSec,
+        end: boundary.end + currentOffsetSec,
+      });
+    }
+    // Edge Read Aloud MP3 output is constant 48 kbit/s MP3.
+    const segDurationSec = (result.audio.length * 8) / 48000;
+    currentOffsetSec += segDurationSec;
+    totalConnectMs += result.timings.connectMs;
+    firstAudioMs ??= result.timings.firstAudioMs;
+    totalElapsedMs += result.timings.totalMs;
+  }
+
   return {
-    audio: Buffer.concat([question.audio, answer.audio]),
-    wordBoundaries: [
-      ...question.wordBoundaries,
-      ...answer.wordBoundaries.map(boundary => ({ ...boundary, start: boundary.start + questionDuration, end: boundary.end + questionDuration })),
-    ],
+    audio: Buffer.concat(audioChunks),
+    wordBoundaries,
     timings: {
-      connectMs: question.timings.connectMs + answer.timings.connectMs,
-      firstAudioMs: question.timings.firstAudioMs,
-      totalMs: question.timings.totalMs + answer.timings.totalMs,
+      connectMs: totalConnectMs,
+      firstAudioMs: firstAudioMs ?? 0,
+      totalMs: totalElapsedMs,
     },
   };
 }

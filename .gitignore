@@ -51,3 +51,12 @@ test-results/
 # Python skill/search caches; source scripts remain versioned.
 __pycache__/
 *.py[cod]
+
+# Local TOEIC audio downloads & unused/backup Part 1 image variants
+/public/audio/toeic/
+/public/images/toeic/**/*_official.jpg
+/public/images/toeic/ets-2024-test-01/part1/q*-*.jpg
+/public/images/toeic/ets-2024-test-02/part1/q*-*.jpg
+/public/images/toeic/ets-2023-test-01/part1/q1.jpg
+/public/images/toeic/ets-2023-test-01/part1/q5.jpg
+/public/images/toeic/ybm-2025-test-01/part1/q3.jpg

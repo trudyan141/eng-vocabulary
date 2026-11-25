@@ -27,7 +27,8 @@ export default function FloatingPami(){
  const wrapper=useRef<HTMLDivElement>(null),point=useRef<Point>({x:0,y:0}),drag=useRef<{id:number;x:number;y:number;origin:Point;moved:boolean}|null>(null),timer=useRef<ReturnType<typeof setTimeout>|null>(null);
  const suppressClick=useRef(false),tapIndex=useRef(0);
  const [soundError,setSoundError]=useState('');
- const enabled=!loading&&settings.mascotEnabled!==false;
+ const isExam = path.startsWith('/toeic/') && path.endsWith('/exam');
+ const enabled=!loading&&settings.mascotEnabled!==false&&!isExam;
  const bounds=useCallback(()=>{const view=window.visualViewport;return {width:view?.width||innerWidth,height:view?.height||innerHeight,left:view?.offsetLeft||0,top:view?.offsetTop||0}},[]);
  const place=useCallback((value?:Point,save=false)=>{
    const b=bounds(),w=104,h=156;

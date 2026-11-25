@@ -17,7 +17,7 @@ export async function POST(request: Request) {
     }
     const { text, voiceId, speed, pitch, segments } = body as Record<string, unknown>;
     if (segments !== undefined) {
-      if (text !== undefined || !Array.isArray(segments) || segments.length !== 2 || segments.some(segment =>
+      if (text !== undefined || !Array.isArray(segments) || segments.length === 0 || segments.length > 30 || segments.some(segment =>
         !segment || typeof segment !== 'object' || Array.isArray(segment) ||
         typeof segment.text !== 'string' || typeof segment.voiceId !== 'string' ||
         !EDGE_VOICES.some(voice => voice.id === segment.voiceId))) {
@@ -34,8 +34,18 @@ export async function POST(request: Request) {
       (voiceId !== undefined && !EDGE_VOICES.some(voice => voice.id === voiceId))) {
       return NextResponse.json({ error: 'Nội dung hoặc cài đặt giọng Edge chưa hợp lệ.' }, { status: 400 });
     }
-    const { audio, timings } = await synthesizeEdge(text, { voiceId, speed, pitch }, { signal: request.signal });
-    return mp3Response(audio, timings);
+    let result;
+    try {
+      result = await synthesizeEdge(text, { voiceId, speed, pitch }, { signal: request.signal });
+    } catch (err) {
+      if (err instanceof EdgeSpeechError && (err.code === 'unavailable' || err.code === 'timeout') && !request.signal.aborted) {
+        await new Promise(resolve => setTimeout(resolve, 250));
+        result = await synthesizeEdge(text, { voiceId, speed, pitch }, { signal: request.signal });
+      } else {
+        throw err;
+      }
+    }
+    return mp3Response(result.audio, result.timings);
   } catch (error) {
     const aborted = request.signal.aborted || (error instanceof Error && error.name === 'AbortError');
     if (aborted) return NextResponse.json({ error: 'Đã hủy giọng đọc.' }, { status: 499 });
