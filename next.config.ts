@@ -9,6 +9,14 @@ const nextConfig: NextConfig = {
   },
   images: {
     formats: ['image/avif', 'image/webp'],
+    localPatterns: [
+      {
+        pathname: '/images/**',
+      },
+      {
+        pathname: '/brand/**',
+      },
+    ],
     remotePatterns: [
       {
         protocol: 'https',
