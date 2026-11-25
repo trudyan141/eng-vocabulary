@@ -220,44 +220,6 @@ export default function ToeicResultPage({
     });
   }, [allQuestions, attempt, filter]);
 
-  if (!test || !attempt) {
-    return (
-      <div className="toeic-page" style={{ textAlign: 'center', padding: '60px 20px' }}>
-        <h2>Không tìm thấy kết quả bài thi</h2>
-        <p style={{ color: 'var(--muted)', margin: '12px 0 24px' }}>Dữ liệu lượt thi này có thể đã được dọn dẹp hoặc không tồn tại.</p>
-        <Link href="/toeic" className="club-btn" data-intent="primary">
-          Về trang chủ TOEIC
-        </Link>
-      </div>
-    );
-  }
-
-  const { score, partStats } = attempt;
-  const correctCount = allQuestions.filter(q => attempt.answers[q.questionNumber] === q.correctAnswer).length;
-  const incorrectOnlyCount = allQuestions.filter(q => {
-    const ans = attempt.answers[q.questionNumber];
-    return Boolean(ans) && ans !== q.correctAnswer;
-  }).length;
-  const unansweredCount = allQuestions.filter(q => !attempt.answers[q.questionNumber]).length;
-  const incorrectCount = allQuestions.length - correctCount;
-  const flaggedCount = attempt.flags.length;
-
-  const jumpToReviewQuestion = (qNum: number) => {
-    const ans = attempt.answers[qNum];
-    const qObj = allQuestions.find(q => q.questionNumber === qNum);
-    const isCorrect = qObj ? ans === qObj.correctAnswer : false;
-    const isFlagged = attempt.flags.includes(qNum);
-
-    if ((filter === 'incorrect' && isCorrect) || (filter === 'flagged' && !isFlagged)) {
-      setFilter('all');
-    }
-
-    setTimeout(() => {
-      const el = document.getElementById(`review-q-${qNum}`);
-      el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    }, 60);
-  };
-
   const stopAllReviewAudio = useCallback(() => {
     if (officialStopTimerRef.current) {
       clearTimeout(officialStopTimerRef.current);
@@ -312,6 +274,44 @@ export default function ToeicResultPage({
       },
     });
   }, [playingReviewAudio, stopAllReviewAudio, testId, sendYouTubeCommand, handleIframeLoaded, questionGroupMap]);
+
+  if (!test || !attempt) {
+    return (
+      <div className="toeic-page" style={{ textAlign: 'center', padding: '60px 20px' }}>
+        <h2>Không tìm thấy kết quả bài thi</h2>
+        <p style={{ color: 'var(--muted)', margin: '12px 0 24px' }}>Dữ liệu lượt thi này có thể đã được dọn dẹp hoặc không tồn tại.</p>
+        <Link href="/toeic" className="club-btn" data-intent="primary">
+          Về trang chủ TOEIC
+        </Link>
+      </div>
+    );
+  }
+
+  const { score, partStats } = attempt;
+  const correctCount = allQuestions.filter(q => attempt.answers[q.questionNumber] === q.correctAnswer).length;
+  const incorrectOnlyCount = allQuestions.filter(q => {
+    const ans = attempt.answers[q.questionNumber];
+    return Boolean(ans) && ans !== q.correctAnswer;
+  }).length;
+  const unansweredCount = allQuestions.filter(q => !attempt.answers[q.questionNumber]).length;
+  const incorrectCount = allQuestions.length - correctCount;
+  const flaggedCount = attempt.flags.length;
+
+  const jumpToReviewQuestion = (qNum: number) => {
+    const ans = attempt.answers[qNum];
+    const qObj = allQuestions.find(q => q.questionNumber === qNum);
+    const isCorrect = qObj ? ans === qObj.correctAnswer : false;
+    const isFlagged = attempt.flags.includes(qNum);
+
+    if ((filter === 'incorrect' && isCorrect) || (filter === 'flagged' && !isFlagged)) {
+      setFilter('all');
+    }
+
+    setTimeout(() => {
+      const el = document.getElementById(`review-q-${qNum}`);
+      el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, 60);
+  };
 
   const handleSaveWordToVocabulary = async (text: string, meaning: string) => {
     setSavingWord(text);
