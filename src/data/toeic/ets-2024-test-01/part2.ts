@@ -66,9 +66,9 @@ const rawPart2Data: {
   {
     qNum: 13,
     question: "Do you want to eat here in our cafeteria or go out?",
-    options: ["(A) No, thank you.", "(B) At twelve-thirty.", "(C) Let's eat here."],
+    options: ["(A) He went there yesterday.", "(B) Well, maybe a sandwich.", "(C) Let's eat here."],
     correct: "C",
-    translation: "Hỏi: Bạn muốn ăn ở căng tin công ty hay ra ngoài ăn?\n(A) Không, cảm ơn bạn.\n(B) Lúc mười hai giờ rưỡi.\n(C) Chúng ta ăn ở đây đi.",
+    translation: "Hỏi: Bạn muốn ăn ở căng tin công ty hay ra ngoài ăn?\n(A) Anh ấy đã đến đó hôm qua.\n(B) Chà, có lẽ là một chiếc bánh mì kẹp.\n(C) Chúng ta ăn ở đây đi.",
     explanation: "Câu hỏi lựa chọn Or-question. Đáp án (C) đưa ra quyết định chọn ăn tại căng tin.",
     tag: "choice"
   },
@@ -101,21 +101,21 @@ const rawPart2Data: {
   },
   {
     qNum: 17,
-    question: "How often do you travel for your job?",
-    options: ["(A) About once a month.", "(B) It turned out well.", "(C) To the end of April."],
+    question: "We achieved our sales targets this month.",
+    options: ["(A) That's excellent news.", "(B) A few times a day.", "(C) To the end of April."],
     correct: "A",
-    translation: "Hỏi: Bạn có thường xuyên đi công tác không?\n(A) Khoảng một tháng một lần.\n(B) Kết quả diễn ra tốt đẹp.\n(C) Đến cuối tháng Tư.",
-    explanation: "Câu hỏi 'How often' hỏi tần suất. Đáp án (A) trả lời rõ ràng: 'About once a month'.",
-    tag: "wh-how-often"
+    translation: "Hỏi: Tháng này chúng ta đã đạt được các mục tiêu doanh số rồi.\n(A) Đó là một tin tuyệt vời.\n(B) Vài lần một ngày.\n(C) Đến cuối tháng Tư.",
+    explanation: "Câu trần thuật thông báo tin vui về doanh số. Đáp án (A) phản hồi tự nhiên bày tỏ sự phấn khởi: 'That's excellent news'.",
+    tag: "statement"
   },
   {
     qNum: 18,
-    question: "How did you find a new apartment so quickly?",
-    options: ["(A) It turned out well.", "(B) A friend in real estate helped me.", "(C) To the end of April."],
-    correct: "B",
-    translation: "Hỏi: Làm sao bạn tìm được căn hộ mới nhanh như vậy?\n(A) Mọi chuyện diễn ra tốt đẹp.\n(B) Một người bạn làm bất động sản đã giúp tôi.\n(C) Đến cuối tháng Tư.",
-    explanation: "Câu hỏi 'How' hỏi phương thức. Đáp án (B) giải thích có người bạn làm bất động sản hỗ trợ.",
-    tag: "wh-how"
+    question: "How often do you travel for your job?",
+    options: ["(A) It turned out well.", "(B) Yes, I did find one.", "(C) About once a month."],
+    correct: "C",
+    translation: "Hỏi: Bạn có thường xuyên đi công tác cho công việc không?\n(A) Mọi chuyện diễn ra tốt đẹp.\n(B) Vâng, tôi đã tìm thấy một cái.\n(C) Khoảng một tháng một lần.",
+    explanation: "Câu hỏi 'How often' hỏi tần suất. Đáp án (C) trả lời rõ ràng: 'About once a month'.",
+    tag: "wh-how-often"
   },
   {
     qNum: 19,
@@ -137,28 +137,28 @@ const rawPart2Data: {
   },
   {
     qNum: 21,
-    question: "Can you give me a ride to work tomorrow?",
-    options: ["(A) For the Ritterson movie.", "(B) My car is still at the shop.", "(C) They're on the table."],
-    correct: "B",
-    translation: "Hỏi: Ngày mai bạn có thể cho tôi đi nhờ xe đến chỗ làm được không?\n(A) Dành cho bộ phim Ritterson.\n(B) Xe của tôi vẫn đang ở xưởng sửa chữa.\n(C) Chúng ở trên bàn.",
-    explanation: "Yêu cầu cho đi nhờ xe. Đáp án (B) giải thích gián tiếp xe đang sửa nên không thể cho đi nhờ.",
-    tag: "request"
+    question: "Are there any tickets left for tonight's concert?",
+    options: ["(A) It's sold out.", "(B) He's a concert violinist.", "(C) They already left."],
+    correct: "A",
+    translation: "Hỏi: Còn vé nào cho buổi hòa nhạc tối nay không?\n(A) Vé đã bán hết rồi.\n(B) Anh ấy là một nghệ sĩ vĩ cầm hòa nhạc.\n(C) Họ đã rời đi rồi.",
+    explanation: "Câu hỏi Yes/No về tình trạng vé. Đáp án (A) trả lời gián tiếp rằng buổi hòa nhạc đã hết vé ('sold out').",
+    tag: "yes-no"
   },
   {
     qNum: 22,
-    question: "You haven't used this software before, have you?",
+    question: "Haven't you used this software before?",
     options: ["(A) Can I take your order?", "(B) I haven't had the chance.", "(C) About $40."],
     correct: "B",
     translation: "Hỏi: Bạn chưa từng dùng phần mềm này trước đây phải không?\n(A) Tôi có thể nhận đơn hàng của bạn không?\n(B) Tôi chưa có cơ hội dùng.\n(C) Khoảng 40 đô la.",
-    explanation: "Câu hỏi đuôi xác nhận. Đáp án (B) trả lời đúng trọng tâm rằng chưa có cơ hội sử dụng.",
-    tag: "tag-question"
+    explanation: "Câu hỏi phủ định xác nhận. Đáp án (B) trả lời đúng trọng tâm rằng chưa có cơ hội sử dụng.",
+    tag: "negative"
   },
   {
     qNum: 23,
-    question: "When will the new blender be released?",
-    options: ["(A) Just with fruit and vegetables.", "(B) In the kitchen cabinet.", "(C) The prototype is still in testing."],
+    question: "When is the new blender going to be released?",
+    options: ["(A) Only with fruits and vegetables.", "(B) In the kitchen cabinet.", "(C) The prototype is still being tested."],
     correct: "C",
-    translation: "Hỏi: Khi nào thì chiếc máy xay sinh tố mới sẽ được ra mắt?\n(A) Chỉ với trái cây và rau củ.\n(B) Trong tủ bếp.\n(C) Bản mẫu vẫn đang trong quá trình thử nghiệm.",
+    translation: "Hỏi: Khi nào thì chiếc máy xay sinh tố mới sẽ được ra mắt?\n(A) Chỉ với trái cây và rau củ.\n(B) Trong tủ bếp.\n(C) Bản mẫu vẫn đang được thử nghiệm.",
     explanation: "Câu hỏi 'When' hỏi thời điểm. Đáp án (C) trả lời gián tiếp rằng sản phẩm vẫn đang thử nghiệm nên chưa có ngày phát hành cụ thể.",
     tag: "wh-when"
   },
@@ -173,12 +173,12 @@ const rawPart2Data: {
   },
   {
     qNum: 25,
-    question: "Should we order more printer cartridges now or wait?",
-    options: ["(A) A print shop downtown.", "(B) Forty pages per minute.", "(C) Let's see how many we have left in storage."],
+    question: "Where are the red roses that came in this morning?",
+    options: ["(A) About three liters of water.", "(B) No, I didn't check out the sale.", "(C) I needed some for a large bouquet."],
     correct: "C",
-    translation: "Hỏi: Chúng ta nên đặt thêm hộp mực máy in ngay bây giờ hay đợi?\n(A) Một tiệm in ở trung tâm thành phố.\n(B) 40 trang mỗi phút.\n(C) Hãy xem chúng ta còn bao nhiêu hộp trong kho trước đã.",
-    explanation: "Câu hỏi lựa chọn phương án. Đáp án (C) đưa ra quyết định hợp lý là kiểm tra kho trước.",
-    tag: "choice"
+    translation: "Hỏi: Những bông hoa hồng đỏ nhập về sáng nay đâu rồi?\n(A) Khoảng ba lít nước.\n(B) Không, tôi chưa xem đợt giảm giá.\n(C) Tôi cần một ít để làm một bó hoa lớn.",
+    explanation: "Câu hỏi 'Where' hỏi vị trí hoa hồng. Đáp án (C) trả lời gián tiếp giải thích người nói đã lấy một ít để cắm bó hoa lớn.",
+    tag: "wh-where"
   },
   {
     qNum: 26,
