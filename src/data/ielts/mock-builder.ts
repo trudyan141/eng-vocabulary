@@ -29,7 +29,8 @@ function buildListeningParts(testId: string, year: number): IeltsListeningPart[]
     correctAnswers: string[],
     explanationVi: string,
     seekSec: number,
-    options?: IeltsQuestion['options']
+    options?: IeltsQuestion['options'],
+    translationVi?: string
   ): IeltsQuestion => ({
     id: `${testId}-l-${num}`,
     questionNumber: num,
@@ -41,19 +42,20 @@ function buildListeningParts(testId: string, year: number): IeltsListeningPart[]
     allowNumber: true,
     audioSeekSeconds: seekSec,
     explanationVi,
+    translationVi,
   });
 
   const p1Questions: IeltsQuestion[] = [
-    mkQ(1, 'gap_fill', 'Member surname: ___', ['Callahan'], 'Người nói đánh vần họ Callahan.', 4),
-    mkQ(2, 'gap_fill', 'Membership start date: ___ May', ['15', '15th'], 'Ban đầu hỏi 12 nhưng chốt 15 May.', 12),
-    mkQ(3, 'gap_fill', 'Monthly fee: £___', ['52'], 'Giá mới từ tháng 4 là 52 bảng.', 18),
-    mkQ(4, 'gap_fill', 'Preferred swimming time: ___', ['evening'], 'Đăng ký suất bơi buổi tối (evening).', 24),
-    mkQ(5, 'gap_fill', 'Locker deposit required: £___', ['10'], 'Tiền cọc tủ đồ hoàn lại là 10 bảng.', 30),
-    mkQ(6, 'gap_fill', 'Street name: ___ Road', ['Station'], 'Địa chỉ ở Station Road.', 35),
-    mkQ(7, 'gap_fill', 'Postcode: CB4 ___', ['8LP'], 'Mã bưu điện kết thúc bằng 8LP.', 40),
-    mkQ(8, 'gap_fill', 'Emergency contact relationship: ___', ['sister'], 'Người liên hệ khẩn cấp là chị gái (sister).', 45),
-    mkQ(9, 'gap_fill', 'Medical note: mild ___', ['asthma'], 'Ghi chú y tế nhẹ là hen suyễn (asthma).', 50),
-    mkQ(10, 'gap_fill', 'How heard about centre: ___', ['poster'], 'Biết đến trung tâm qua áp phích (poster).', 55),
+    mkQ(1, 'gap_fill', 'Member surname: ___', ['Callahan'], 'Người nói đánh vần họ Callahan.', 4, undefined, 'Họ của hội viên: Callahan.'),
+    mkQ(2, 'gap_fill', 'Membership start date: ___ May', ['15', '15th'], 'Ban đầu hỏi 12 nhưng chốt 15 May.', 12, undefined, 'Ngày bắt đầu thẻ hội viên: ngày 15 tháng 5.'),
+    mkQ(3, 'gap_fill', 'Monthly fee: £___', ['52'], 'Giá mới từ tháng 4 là 52 bảng.', 18, undefined, 'Phí hàng tháng: 52 bảng Anh.'),
+    mkQ(4, 'gap_fill', 'Preferred swimming time: ___', ['evening'], 'Đăng ký suất bơi buổi tối (evening).', 24, undefined, 'Khung giờ bơi mong muốn: buổi tối (evening).'),
+    mkQ(5, 'gap_fill', 'Locker deposit required: £___', ['10'], 'Tiền cọc tủ đồ hoàn lại là 10 bảng.', 30, undefined, 'Tiền đặt cọc tủ đồ yêu cầu: 10 bảng Anh.'),
+    mkQ(6, 'gap_fill', 'Street name: ___ Road', ['Station'], 'Địa chỉ ở Station Road.', 35, undefined, 'Tên đường: Đường Station.'),
+    mkQ(7, 'gap_fill', 'Postcode: CB4 ___', ['8LP'], 'Mã bưu điện kết thúc bằng 8LP.', 40, undefined, 'Mã bưu chính: CB4 8LP.'),
+    mkQ(8, 'gap_fill', 'Emergency contact relationship: ___', ['sister'], 'Người liên hệ khẩn cấp là chị gái (sister).', 45, undefined, 'Mối quan hệ của người liên hệ khẩn cấp: chị/em gái (sister).'),
+    mkQ(9, 'gap_fill', 'Medical note: mild ___', ['asthma'], 'Ghi chú y tế nhẹ là hen suyễn (asthma).', 50, undefined, 'Lưu ý y tế: hen suyễn nhẹ (mild asthma).'),
+    mkQ(10, 'gap_fill', 'How heard about centre: ___', ['poster'], 'Biết đến trung tâm qua áp phích (poster).', 55, undefined, 'Biết đến trung tâm qua kênh nào: áp phích (poster).'),
   ];
 
   const p2Questions: IeltsQuestion[] = Array.from({ length: 10 }, (_, idx) => {
@@ -66,7 +68,9 @@ function buildListeningParts(testId: string, year: number): IeltsListeningPart[]
         `Facility location ${n - 10} on the site map`,
         [letters[idx % letters.length]],
         `Hướng dẫn viên chỉ vị trí ${letters[idx % letters.length]} trên bản đồ.`,
-        idx * 8
+        idx * 8,
+        undefined,
+        `Vị trí tiện ích số ${n - 10} trên bản đồ khu tham quan: ô ${letters[idx % letters.length]}.`
       );
     }
     return mkQ(
@@ -80,24 +84,29 @@ function buildListeningParts(testId: string, year: number): IeltsListeningPart[]
         { key: 'A', text: 'Leave bags at the main gate' },
         { key: 'B', text: 'Collect a digital audio guide' },
         { key: 'C', text: 'Book a morning slot online' },
-      ]
+      ],
+      `Hướng dẫn khách tham quan ${n}: Khách cần làm gì trước khi vào? → Nhận một máy thuyết minh tự động kỹ thuật số.`
     );
   });
 
   const p3Questions: IeltsQuestion[] = Array.from({ length: 10 }, (_, idx) => {
     const n = 21 + idx;
+    const ans = idx % 2 === 0 ? 'A' : 'C';
     return mkQ(
       n,
       'mcq_single',
       `Research seminar discussion ${n}: What do the tutor and student agree on?`,
-      [idx % 2 === 0 ? 'A' : 'C'],
-      `Hai người đồng thuận phương án ${idx % 2 === 0 ? 'A' : 'C'} sau khi loại bỏ các ý kiến cũ.`,
+      [ans],
+      `Hai người đồng thuận phương án ${ans} sau khi loại bỏ các ý kiến cũ.`,
       idx * 9,
       [
         { key: 'A', text: 'Increase the sample size in rural schools' },
         { key: 'B', text: 'Remove the qualitative interview section' },
         { key: 'C', text: 'Compare data across two academic terms' },
-      ]
+      ],
+      ans === 'A'
+        ? `Thảo luận đồ án ${n}: Giảng viên và sinh viên đồng thuận điều gì? → Tăng cỡ mẫu nghiên cứu tại các trường nông thôn.`
+        : `Thảo luận đồ án ${n}: Giảng viên và sinh viên đồng thuận điều gì? → So sánh dữ liệu xuyên suốt hai học kỳ.`
     );
   });
 
@@ -121,7 +130,9 @@ function buildListeningParts(testId: string, year: number): IeltsListeningPart[]
       `Lecture note ${n}: Marine ecosystems depend heavily on ___`,
       [answers[idx]],
       `Giảng viên nhấn mạnh từ khóa "${answers[idx]}" trong bài giảng học thuật.`,
-      idx * 10
+      idx * 10,
+      undefined,
+      `Ghi chú bài giảng ${n}: Hệ sinh thái biển phụ thuộc lớn vào "${answers[idx]}" (theo nội dung bài giảng).`
     );
   });
 
@@ -283,13 +294,14 @@ function buildReadingPassages(testId: string): IeltsReadingPassage[] {
   const p1Questions: IeltsQuestion[] = Array.from({ length: 13 }, (_, idx) => {
     const n = idx + 1;
     if (n <= 7) {
-      const patterns: { prompt: string; ans: string; para: string; quote: string; exp: string }[] = [
+      const patterns: { prompt: string; ans: string; para: string; quote: string; exp: string; trans: string }[] = [
         {
           prompt: 'A Miyawaki micro-forest requires a plot at least the size of a football pitch.',
           ans: 'FALSE',
           para: 'A',
           quote: 'an area no larger than a tennis court.',
           exp: 'Đoạn A ghi diện tích không lớn hơn một sân tennis → FALSE.',
+          trans: 'Một khu rừng thu nhỏ Miyawaki đòi hỏi mảnh đất tối thiểu bằng kích thước một sân bóng đá.',
         },
         {
           prompt: 'Close planting causes young trees to compete for light and grow rapidly.',
@@ -297,6 +309,7 @@ function buildReadingPassages(testId: string): IeltsReadingPassage[] {
           para: 'B',
           quote: 'Miyawaki plots rely on intense competition for sunlight.',
           exp: 'Đoạn B khẳng định cây cạnh tranh ánh sáng và lớn nhanh → TRUE.',
+          trans: 'Việc trồng dày khiến cây non phải cạnh tranh ánh sáng và phát triển rất nhanh.',
         },
         {
           prompt: 'Akira Miyawaki personally supervised the Utrecht temperature study.',
@@ -304,6 +317,7 @@ function buildReadingPassages(testId: string): IeltsReadingPassage[] {
           para: 'B',
           quote: 'Measurements in Utrecht showed surface temperatures inside a three-year-old micro-forest',
           exp: 'Bài không nhắc tới việc Miyawaki có giám sát nghiên cứu ở Utrecht hay không → NOT GIVEN.',
+          trans: 'Ông Akira Miyawaki đã trực tiếp giám sát nghiên cứu đo nhiệt độ tại Utrecht.',
         },
         {
           prompt: 'Soil preparation expenses initially led some critics to doubt the approach.',
@@ -311,6 +325,7 @@ function buildReadingPassages(testId: string): IeltsReadingPassage[] {
           para: 'C',
           quote: 'Critics initially argued that soil preparation costs made the technique impractical',
           exp: 'Đoạn C nêu rõ các nhà phê bình ban đầu cho rằng chi phí làm đất khiến phương pháp khó khả thi → TRUE.',
+          trans: 'Chi phí chuẩn bị đất ban đầu từng khiến một số nhà phê bình nghi ngờ tính khả thi của phương pháp này.',
         },
         {
           prompt: 'Utrecht measurements found micro-forests warmer than surrounding roads.',
@@ -318,6 +333,7 @@ function buildReadingPassages(testId: string): IeltsReadingPassage[] {
           para: 'B',
           quote: '4.5 degrees Celsius cooler than adjacent streets.',
           exp: 'Nhiệt độ mát hơn 4.5°C chứ không nóng hơn → FALSE.',
+          trans: 'Các phép đo ở Utrecht cho thấy rừng thu nhỏ ấm hơn những con đường xung quanh.',
         },
         {
           prompt: 'Paris banned traditional lawns in favour of Miyawaki woodlands.',
@@ -325,6 +341,7 @@ function buildReadingPassages(testId: string): IeltsReadingPassage[] {
           para: 'C',
           quote: 'recent municipal audits in London and Paris indicate',
           exp: 'Bài chỉ nhắc kiểm toán ở London và Paris, không nói lệnh cấm bãi cỏ → NOT GIVEN.',
+          trans: 'Paris đã cấm các bãi cỏ truyền thống để ưu tiên rừng cây Miyawaki.',
         },
         {
           prompt: 'After two summers, micro-forests require almost no watering or weeding.',
@@ -332,6 +349,7 @@ function buildReadingPassages(testId: string): IeltsReadingPassage[] {
           para: 'C',
           quote: 'watering and weeding expenses drop to nearly zero',
           exp: 'Đoạn C xác nhận chi phí tưới nước và làm cỏ giảm gần như về 0 → TRUE.',
+          trans: 'Sau hai mùa hè, các khu rừng thu nhỏ hầu như không cần tưới nước hay làm cỏ nữa.',
         },
       ];
       const item = patterns[idx];
@@ -344,15 +362,16 @@ function buildReadingPassages(testId: string): IeltsReadingPassage[] {
         evidenceParagraph: item.para,
         evidenceQuote: item.quote,
         explanationVi: item.exp,
+        translationVi: item.trans,
       };
     }
-    const gaps: { prompt: string; ans: string[]; para: string; quote: string }[] = [
-      { prompt: 'Akira Miyawaki introduced the planting technique in the ___.', ans: ['1970s'], para: 'A', quote: 'Japanese botanist Akira Miyawaki in the 1970s' },
-      { prompt: 'Up to thirty native tree and ___ species are planted together.', ans: ['shrub'], para: 'A', quote: 'thirty native tree and shrub species' },
-      { prompt: 'Dense growth creates a multi-layered ___ that shades pavements.', ans: ['canopy'], para: 'B', quote: 'forming a multi-layered canopy that shades pavements' },
-      { prompt: 'In Utrecht, surfaces were ___ °C cooler than nearby streets.', ans: ['4.5'], para: 'B', quote: '4.5 degrees Celsius cooler than adjacent streets.' },
-      { prompt: 'Audits were recently conducted in London and ___.', ans: ['Paris'], para: 'C', quote: 'recent municipal audits in London and Paris' },
-      { prompt: 'Long-term upkeep is cheaper than maintaining manicured ___.', ans: ['lawns'], para: 'C', quote: 'cheaper than manicured lawns.' },
+    const gaps: { prompt: string; ans: string[]; para: string; quote: string; trans: string }[] = [
+      { prompt: 'Akira Miyawaki introduced the planting technique in the ___.', ans: ['1970s'], para: 'A', quote: 'Japanese botanist Akira Miyawaki in the 1970s', trans: 'Akira Miyawaki đã giới thiệu kỹ thuật trồng cây này vào thập niên 1970.' },
+      { prompt: 'Up to thirty native tree and ___ species are planted together.', ans: ['shrub'], para: 'A', quote: 'thirty native tree and shrub species', trans: 'Có tới ba mươi loài cây thân gỗ và cây bụi bản địa được trồng chung với nhau.' },
+      { prompt: 'Dense growth creates a multi-layered ___ that shades pavements.', ans: ['canopy'], para: 'B', quote: 'forming a multi-layered canopy that shades pavements', trans: 'Sự sinh trưởng dày đặc tạo thành tán cây nhiều tầng che bóng mát cho vỉa hè.' },
+      { prompt: 'In Utrecht, surfaces were ___ °C cooler than nearby streets.', ans: ['4.5'], para: 'B', quote: '4.5 degrees Celsius cooler than adjacent streets.', trans: 'Tại Utrecht, bề mặt mát hơn 4,5°C so với các con đường gần đó.' },
+      { prompt: 'Audits were recently conducted in London and ___.', ans: ['Paris'], para: 'C', quote: 'recent municipal audits in London and Paris', trans: 'Các cuộc kiểm toán gần đây được thực hiện tại London và Paris.' },
+      { prompt: 'Long-term upkeep is cheaper than maintaining manicured ___.', ans: ['lawns'], para: 'C', quote: 'cheaper than manicured lawns.', trans: 'Việc duy tu dài hạn rẻ hơn so với chăm sóc những bãi cỏ cắt tỉa.' },
     ];
     const g = gaps[n - 8];
     return {
@@ -366,6 +385,7 @@ function buildReadingPassages(testId: string): IeltsReadingPassage[] {
       evidenceParagraph: g.para,
       evidenceQuote: g.quote,
       explanationVi: `Thông tin trích nguyên văn từ đoạn ${g.para}.`,
+      translationVi: g.trans,
     };
   });
 
@@ -373,6 +393,11 @@ function buildReadingPassages(testId: string): IeltsReadingPassage[] {
     const n = 14 + idx;
     if (n <= 16) {
       const headings = ['ii', 'i', 'iii'];
+      const headingTrans = [
+        'Cách định giá tự động mở rộng ra ngoài lĩnh vực hàng không.',
+        'Cân bằng hiệu quả thị trường với cảm nhận công bằng.',
+        'Các biện pháp minh bạch giúp bảo vệ niềm tin thương hiệu.',
+      ];
       const paras = ['A', 'B', 'C'];
       const quotes = [
         'real-time machine-learning models now extend this logic',
@@ -388,19 +413,20 @@ function buildReadingPassages(testId: string): IeltsReadingPassage[] {
         evidenceParagraph: paras[idx],
         evidenceQuote: quotes[idx],
         explanationVi: `Ý chính của đoạn ${paras[idx]} khớp tiêu đề ${headings[idx]}.`,
+        translationVi: `Tiêu đề đúng (${headings[idx]}): ${headingTrans[idx]}`,
       };
     }
     const gaps = [
-      { prompt: 'Dynamic pricing models process browsing history and remaining ___ in milliseconds.', ans: ['inventory'], para: 'A', quote: 'browsing history, local weather, and remaining inventory' },
-      { prompt: 'Surge fares encourage more ___ to serve busy areas in bad weather.', ans: ['drivers'], para: 'B', quote: 'higher surge fares motivate more drivers to enter busy districts' },
-      { prompt: 'Shoppers view sudden price rises as unfair when linked to personal ___.', ans: ['urgency'], para: 'B', quote: 'tied to personal urgency rather than transparent supply shortages.' },
-      { prompt: 'Several European retailers placed upper price ___ on essential items.', ans: ['caps'], para: 'C', quote: 'introduced upper price caps on essential goods' },
-      { prompt: 'Retailers published plain-language explanations of how ___ fluctuate.', ans: ['discounts'], para: 'C', quote: 'plain-language explanations of how discounts fluctuate.' },
-      { prompt: 'Clear boundaries help protect customer ___.', ans: ['loyalty'], para: 'C', quote: 'clear boundaries preserve customer loyalty' },
-      { prompt: 'Pricing engines aim to capture the maximum amount a ___ will pay.', ans: ['buyer'], para: 'A', quote: 'maximum amount each buyer is willing to pay.' },
-      { prompt: 'Airlines have adjusted seat ___ based on demand for decades.', ans: ['fares'], para: 'A', quote: 'Airlines have adjusted seat fares according to demand' },
-      { prompt: 'Higher fares can ease peak ___.', ans: ['congestion'], para: 'B', quote: 'dynamic pricing can smooth peak congestion' },
-      { prompt: 'Prices may still rise modestly during ___ hours.', ans: ['peak'], para: 'C', quote: 'when prices rise modestly at peak hours.' },
+      { prompt: 'Dynamic pricing models process browsing history and remaining ___ in milliseconds.', ans: ['inventory'], para: 'A', quote: 'browsing history, local weather, and remaining inventory', trans: 'Các mô hình định giá linh hoạt xử lý lịch sử duyệt web và lượng hàng tồn kho còn lại chỉ trong vài mili-giây.' },
+      { prompt: 'Surge fares encourage more ___ to serve busy areas in bad weather.', ans: ['drivers'], para: 'B', quote: 'higher surge fares motivate more drivers to enter busy districts', trans: 'Giá cước tăng cao khuyến khích nhiều tài xế hơn phục vụ các khu vực đông đúc khi thời tiết xấu.' },
+      { prompt: 'Shoppers view sudden price rises as unfair when linked to personal ___.', ans: ['urgency'], para: 'B', quote: 'tied to personal urgency rather than transparent supply shortages.', trans: 'Người mua coi việc tăng giá đột ngột là bất công khi nó gắn liền với tình huống cấp bách cá nhân.' },
+      { prompt: 'Several European retailers placed upper price ___ on essential items.', ans: ['caps'], para: 'C', quote: 'introduced upper price caps on essential goods', trans: 'Một số nhà bán lẻ châu Âu đã đặt mức trần giá đối với các mặt hàng thiết yếu.' },
+      { prompt: 'Retailers published plain-language explanations of how ___ fluctuate.', ans: ['discounts'], para: 'C', quote: 'plain-language explanations of how discounts fluctuate.', trans: 'Các nhà bán lẻ đã công bố giải thích bằng ngôn ngữ dễ hiểu về cách mức giảm giá biến động.' },
+      { prompt: 'Clear boundaries help protect customer ___.', ans: ['loyalty'], para: 'C', quote: 'clear boundaries preserve customer loyalty', trans: 'Những ranh giới rõ ràng giúp bảo vệ lòng trung thành của khách hàng.' },
+      { prompt: 'Pricing engines aim to capture the maximum amount a ___ will pay.', ans: ['buyer'], para: 'A', quote: 'maximum amount each buyer is willing to pay.', trans: 'Công cụ định giá nhằm thu về mức giá tối đa mà một người mua sẵn sàng chi trả.' },
+      { prompt: 'Airlines have adjusted seat ___ based on demand for decades.', ans: ['fares'], para: 'A', quote: 'Airlines have adjusted seat fares according to demand', trans: 'Các hãng hàng không đã điều chỉnh giá vé ghế ngồi dựa theo nhu cầu suốt nhiều thập kỷ.' },
+      { prompt: 'Higher fares can ease peak ___.', ans: ['congestion'], para: 'B', quote: 'dynamic pricing can smooth peak congestion', trans: 'Giá cước cao hơn có thể làm dịu bớt tình trạng tắc nghẽn giờ cao điểm.' },
+      { prompt: 'Prices may still rise modestly during ___ hours.', ans: ['peak'], para: 'C', quote: 'when prices rise modestly at peak hours.', trans: 'Giá cả vẫn có thể tăng nhẹ trong những khung giờ cao điểm.' },
     ];
     const item = gaps[n - 17];
     return {
@@ -414,6 +440,7 @@ function buildReadingPassages(testId: string): IeltsReadingPassage[] {
       evidenceParagraph: item.para,
       evidenceQuote: item.quote,
       explanationVi: `Từ cần điền lấy nguyên văn từ đoạn ${item.para}.`,
+      translationVi: item.trans,
     };
   });
 
@@ -421,13 +448,13 @@ function buildReadingPassages(testId: string): IeltsReadingPassage[] {
     const n = 27 + idx;
     if (n <= 33) {
       const ynng = [
-        { prompt: 'Earlier historians underestimated the navigational skill of ancient Polynesians.', ans: 'YES', para: 'A', quote: 'historians assumed that ancient Polynesians settled remote Pacific islands primarily through accidental drift voyages.' },
-        { prompt: 'The canoe Hokulea proved that two-way ocean crossings were possible.', ans: 'YES', para: 'A', quote: 'demonstrating deliberate two-way navigation across thousands of kilometres' },
-        { prompt: 'Polynesian wayfinders relied heavily on European magnetic compasses.', ans: 'NO', para: 'B', quote: 'Because wooden vessels carried no magnetic compasses' },
-        { prompt: 'Apprentices needed only a few weeks to master wave-reading skills.', ans: 'NO', para: 'B', quote: 'apprentices spent years training at sea' },
-        { prompt: 'Seabird flight paths were observed around sunset to locate land.', ans: 'YES', para: 'B', quote: 'flight paths of seabirds returning to land at dusk.' },
-        { prompt: 'Hokulea was originally constructed in New Zealand.', ans: 'NOT GIVEN', para: 'A', quote: 'experimental replicas such as the double-hulled canoe Hokulea' },
-        { prompt: 'Obsidian tool analysis supports the idea of pre-European ocean trade.', ans: 'YES', para: 'C', quote: 'obsidian tool sourcing further corroborate planned maritime networks' },
+        { prompt: 'Earlier historians underestimated the navigational skill of ancient Polynesians.', ans: 'YES', para: 'A', quote: 'historians assumed that ancient Polynesians settled remote Pacific islands primarily through accidental drift voyages.', trans: 'Các sử gia trước đây đã đánh giá thấp kỹ năng hàng hải của người Polynesia cổ đại.' },
+        { prompt: 'The canoe Hokulea proved that two-way ocean crossings were possible.', ans: 'YES', para: 'A', quote: 'demonstrating deliberate two-way navigation across thousands of kilometres', trans: 'Thuyền độc mộc đôi Hokulea đã chứng minh các chuyến vượt đại dương hai chiều là hoàn toàn khả thi.' },
+        { prompt: 'Polynesian wayfinders relied heavily on European magnetic compasses.', ans: 'NO', para: 'B', quote: 'Because wooden vessels carried no magnetic compasses', trans: 'Những hoa tiêu người Polynesia phụ thuộc nhiều vào la bàn từ tính của châu Âu.' },
+        { prompt: 'Apprentices needed only a few weeks to master wave-reading skills.', ans: 'NO', para: 'B', quote: 'apprentices spent years training at sea', trans: 'Người học việc chỉ mất vài tuần để thành thạo kỹ năng đọc sóng.' },
+        { prompt: 'Seabird flight paths were observed around sunset to locate land.', ans: 'YES', para: 'B', quote: 'flight paths of seabirds returning to land at dusk.', trans: 'Đường bay của chim biển được quan sát vào lúc hoàng hôn để xác định hướng đất liền.' },
+        { prompt: 'Hokulea was originally constructed in New Zealand.', ans: 'NOT GIVEN', para: 'A', quote: 'experimental replicas such as the double-hulled canoe Hokulea', trans: 'Thuyền Hokulea ban đầu được đóng tại New Zealand.' },
+        { prompt: 'Obsidian tool analysis supports the idea of pre-European ocean trade.', ans: 'YES', para: 'C', quote: 'obsidian tool sourcing further corroborate planned maritime networks', trans: 'Phân tích công cụ đá núi lửa obsidian củng cố nhận định về giao thương đường biển trước thời châu Âu.' },
       ];
       const item = ynng[idx];
       return {
@@ -439,16 +466,17 @@ function buildReadingPassages(testId: string): IeltsReadingPassage[] {
         evidenceParagraph: item.para,
         evidenceQuote: item.quote,
         explanationVi: `Đối chiếu quan điểm tác giả ở đoạn ${item.para} → ${item.ans}.`,
+        translationVi: item.trans,
       };
     }
     const gaps = [
-      { prompt: 'Modern computer wind ___ helped overturn the drift-voyage theory.', ans: ['simulations'], para: 'A', quote: 'modern computer wind simulations' },
-      { prompt: 'Navigators memorized star ___ to maintain direction.', ans: ['compasses'], para: 'B', quote: 'Wayfinders memorized star compasses' },
-      { prompt: 'Swells refracted around unseen ___ served as natural signposts.', ans: ['atolls'], para: 'B', quote: 'seasonal swell patterns refracted around unseen atolls' },
-      { prompt: 'Apprentices sensed subtle wave interference through the ___.', ans: ['hull'], para: 'B', quote: 'read subtle wave interference directly through the hull.' },
-      { prompt: 'Evidence from ___ comparisons also supports planned voyages.', ans: ['Linguistic', 'linguistic'], para: 'C', quote: 'Linguistic comparisons and obsidian tool sourcing' },
-      { prompt: 'Island communities maintained dynamic exchange ___.', ans: ['corridors'], para: 'C', quote: 'maintained dynamic exchange corridors across the ocean.' },
-      { prompt: 'The networks linked island ___ before European arrival.', ans: ['archipelagos'], para: 'C', quote: 'linking island archipelagos long before European contact.' },
+      { prompt: 'Modern computer wind ___ helped overturn the drift-voyage theory.', ans: ['simulations'], para: 'A', quote: 'modern computer wind simulations', trans: 'Các mô phỏng gió bằng máy tính hiện đại đã góp phần bác bỏ giả thuyết trôi dạt ngẫu nhiên.' },
+      { prompt: 'Navigators memorized star ___ to maintain direction.', ans: ['compasses'], para: 'B', quote: 'Wayfinders memorized star compasses', trans: 'Những người dẫn đường đã ghi nhớ la bàn sao để giữ đúng phương hướng.' },
+      { prompt: 'Swells refracted around unseen ___ served as natural signposts.', ans: ['atolls'], para: 'B', quote: 'seasonal swell patterns refracted around unseen atolls', trans: 'Những đợt sóng dội quanh các đảo san hô vòng khuất tầm nhìn đóng vai trò như cột mốc tự nhiên.' },
+      { prompt: 'Apprentices sensed subtle wave interference through the ___.', ans: ['hull'], para: 'B', quote: 'read subtle wave interference directly through the hull.', trans: 'Người học việc cảm nhận sự giao thoa sóng tinh vi qua thân tàu.' },
+      { prompt: 'Evidence from ___ comparisons also supports planned voyages.', ans: ['Linguistic', 'linguistic'], para: 'C', quote: 'Linguistic comparisons and obsidian tool sourcing', trans: 'Bằng chứng từ so sánh ngôn ngữ học cũng củng cố cho giả thuyết về những chuyến hải hành có chủ đích.' },
+      { prompt: 'Island communities maintained dynamic exchange ___.', ans: ['corridors'], para: 'C', quote: 'maintained dynamic exchange corridors across the ocean.', trans: 'Các cộng đồng trên đảo đã duy trì những hành lang giao thương năng động.' },
+      { prompt: 'The networks linked island ___ before European arrival.', ans: ['archipelagos'], para: 'C', quote: 'linking island archipelagos long before European contact.', trans: 'Mạng lưới này kết nối các quần đảo với nhau từ trước khi người châu Âu đặt chân tới.' },
     ];
     const g = gaps[n - 34];
     return {
@@ -462,6 +490,7 @@ function buildReadingPassages(testId: string): IeltsReadingPassage[] {
       evidenceParagraph: g.para,
       evidenceQuote: g.quote,
       explanationVi: `Trích từ đoạn ${g.para}.`,
+      translationVi: g.trans,
     };
   });
 

@@ -1,5 +1,5 @@
 // Version - update this when deploying new code
-const CACHE_VERSION = 'pami-v4-20261125';
+const CACHE_VERSION = 'pami-v5-20261126';
 const CACHE_NAME = `coachmyenglish-${CACHE_VERSION}`;
 
 // Core static shell assets
@@ -52,8 +52,9 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Immutable content-hashed Next.js static chunks -> Cache-First (instant <10ms on repeat)
-  if (url.pathname.startsWith('/_next/static/')) {
+  // Immutable content-hashed Next.js static chunks -> Cache-First in production only (never trap localhost dev HMR)
+  const isLocalDev = url.hostname === 'localhost' || url.hostname === '127.0.0.1';
+  if (url.pathname.startsWith('/_next/static/') && !isLocalDev) {
     event.respondWith(
       caches.open(CACHE_NAME).then(async (cache) => {
         const cached = await cache.match(event.request);

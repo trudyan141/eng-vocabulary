@@ -227,7 +227,15 @@ export async function ensureIeltsCloudSynced(): Promise<void> {
       const practiceRows = await db.getAllFromIndex('cloudEntities', 'by-scope-kind', [scope, 'practice']);
       const remoteAttempts: IeltsAttempt[] = [];
       for (const row of practiceRows) {
-        if (row.deleted || !row.key.startsWith('ielts:')) continue;
+        if (
+          row.deleted ||
+          !row.key.startsWith('ielts:') ||
+          row.key === 'ielts:roadmap' ||
+          row.key === 'ielts:mistakes' ||
+          row.key.startsWith('ielts:ai_drill')
+        ) {
+          continue;
+        }
         const draft = row.value as PracticeDraft | undefined;
         const attempt = draft?.data as IeltsAttempt | undefined;
         if (attempt && attempt.id && attempt.testId) {

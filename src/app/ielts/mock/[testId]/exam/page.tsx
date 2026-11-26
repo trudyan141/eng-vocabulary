@@ -9,6 +9,7 @@ import ReadingWorkspace from '@/components/ielts/ReadingWorkspace';
 import SpeakingStudio from '@/components/ielts/SpeakingStudio';
 import WritingWorkspace from '@/components/ielts/WritingWorkspace';
 import { loadIeltsMockTest } from '@/data/ielts/loader';
+import { recordMistakesFromSection } from '@/lib/ielts/mistakes';
 import {
   calculateOverallBand,
   calculateWritingBand,
@@ -135,6 +136,25 @@ export default function IeltsMockExamPage() {
 
     const lGrade = includeListening ? gradeObjectiveSection(lQuestions, draft.listeningAnswers) : null;
     const rGrade = includeReading ? gradeObjectiveSection(rQuestions, draft.readingAnswers) : null;
+
+    if (includeListening) {
+      await recordMistakesFromSection({
+        skill: 'listening',
+        sourceId: test.id,
+        sourceTitle: `${test.title} · Listening`,
+        questions: lQuestions,
+        answers: draft.listeningAnswers,
+      });
+    }
+    if (includeReading) {
+      await recordMistakesFromSection({
+        skill: 'reading',
+        sourceId: test.id,
+        sourceTitle: `${test.title} · Reading`,
+        questions: rQuestions,
+        answers: draft.readingAnswers,
+      });
+    }
 
     const listeningBand = lGrade ? getListeningBandScore(lGrade.correct) : undefined;
     const readingBand = rGrade ? getAcademicReadingBandScore(rGrade.correct) : undefined;

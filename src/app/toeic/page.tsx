@@ -9,15 +9,21 @@ import {
   HelpCircle, 
   History, 
   Play, 
+  RotateCcw,
   ChevronRight, 
   Layers, 
   Headphones, 
   BookOpen 
 } from 'lucide-react';
 import '@/components/toeic/toeic.css';
+import { HistoryFilters, HistoryPagination } from '@/components/practice/HistoryControls';
 import { TOEIC_TEST_SUMMARIES } from '@/data/toeic/summaries';
 import { getToeicHistory, getToeicDraft, adoptGuestToeicData } from '@/lib/toeic/storage';
+import { normalizeSearchText, paginateItems } from '@/lib/pagination';
 import type { ToeicAttempt, ToeicPart } from '@/types/toeic';
+
+const TOEIC_TESTS_PAGE_SIZE = 9;
+const TOEIC_HISTORY_PAGE_SIZE = 8;
 
 const PART_DESCRIPTIONS: { part: ToeicPart; name: string; desc: string; count: number; type: 'listening' | 'reading' }[] = [
   { part: 1, name: 'Part 1: Photographs', desc: 'Mô tả tranh ảnh (nghe 4 lựa chọn A-D)', count: 6, type: 'listening' },
@@ -32,7 +38,11 @@ const PART_DESCRIPTIONS: { part: ToeicPart; name: string; desc: string; count: n
 export default function ToeicDashboardPage() {
   const [activeTab, setActiveTab] = useState<'tests' | 'parts' | 'history'>('tests');
   const [filterType, setFilterType] = useState<'all' | 'official' | 'mock'>('all');
+  const [testQuery, setTestQuery] = useState('');
+  const [testPage, setTestPage] = useState(1);
   const [historyFilter, setHistoryFilter] = useState<'all' | 'full' | 'part'>('all');
+  const [historyQuery, setHistoryQuery] = useState('');
+  const [historyPage, setHistoryPage] = useState(1);
   const [history, setHistory] = useState<ToeicAttempt[]>([]);
   const [activeDraftTestId, setActiveDraftTestId] = useState<string | null>(null);
 
@@ -60,11 +70,43 @@ export default function ToeicDashboardPage() {
   const fullExamHistory = useMemo(() => history.filter(h => h.mode === 'full'), [history]);
   const partPracticeHistory = useMemo(() => history.filter(h => h.mode === 'part'), [history]);
 
+  const filteredTests = useMemo(() => {
+    const qNorm = normalizeSearchText(testQuery.trim());
+    return TOEIC_TEST_SUMMARIES.filter((t) => {
+      if (filterType !== 'all' && t.type !== filterType) return false;
+      if (qNorm) {
+        const hay = normalizeSearchText(`${t.title} ${t.series} ${t.difficulty} ${t.badgeLabel ?? ''}`);
+        if (!hay.includes(qNorm)) return false;
+      }
+      return true;
+    });
+  }, [filterType, testQuery]);
+
+  const {
+    pageItems: pagedTests,
+    currentPage: currentTestPage,
+    totalPages: totalTestPages,
+  } = paginateItems(filteredTests, testPage, TOEIC_TESTS_PAGE_SIZE);
+
   const displayedHistory = useMemo(() => {
-    if (historyFilter === 'full') return fullExamHistory;
-    if (historyFilter === 'part') return partPracticeHistory;
-    return history;
-  }, [historyFilter, fullExamHistory, partPracticeHistory, history]);
+    const base =
+      historyFilter === 'full'
+        ? fullExamHistory
+        : historyFilter === 'part'
+        ? partPracticeHistory
+        : history;
+    const qNorm = normalizeSearchText(historyQuery.trim());
+    if (!qNorm) return base;
+    return base.filter((a) =>
+      normalizeSearchText(`${a.testTitle} part ${a.selectedPart ?? ''} ${a.mode}`).includes(qNorm)
+    );
+  }, [historyFilter, historyQuery, fullExamHistory, partPracticeHistory, history]);
+
+  const {
+    pageItems: pagedHistory,
+    currentPage: currentHistoryPage,
+    totalPages: totalHistoryPages,
+  } = paginateItems(displayedHistory, historyPage, TOEIC_HISTORY_PAGE_SIZE);
 
   const totalFullTests = fullExamHistory.length;
   const bestFullScore = totalFullTests > 0 ? Math.max(...fullExamHistory.map(h => h.score.totalScaled)) : 0;
@@ -147,87 +189,131 @@ export default function ToeicDashboardPage() {
             <button
               type="button"
               className={`toeic-filter-pill ${filterType === 'all' ? 'active' : ''}`}
-              onClick={() => setFilterType('all')}
+              onClick={() => {
+                setFilterType('all');
+                setTestPage(1);
+              }}
             >
               Tất cả đề ({TOEIC_TEST_SUMMARIES.length})
             </button>
             <button
               type="button"
               className={`toeic-filter-pill ${filterType === 'official' ? 'active' : ''}`}
-              onClick={() => setFilterType('official')}
+              onClick={() => {
+                setFilterType('official');
+                setTestPage(1);
+              }}
             >
               🏛️ Đề chính thức ETS ({TOEIC_TEST_SUMMARIES.filter(t => t.type === 'official').length})
             </button>
             <button
               type="button"
               className={`toeic-filter-pill ${filterType === 'mock' ? 'active' : ''}`}
-              onClick={() => setFilterType('mock')}
+              onClick={() => {
+                setFilterType('mock');
+                setTestPage(1);
+              }}
             >
               🎯 Đề thi thử & Dự đoán 2025 - 2026 ({TOEIC_TEST_SUMMARIES.filter(t => t.type === 'mock').length})
             </button>
           </div>
 
-          <div className="toeic-test-grid">
-            {TOEIC_TEST_SUMMARIES.filter(t => filterType === 'all' || t.type === filterType).map(test => {
-              const isAvailable = test.status === 'available';
-              const hasDraft = activeDraftTestId === test.id;
-              const pastFullAttempts = fullExamHistory.filter(h => h.testId === test.id);
-              const userBest = pastFullAttempts.length > 0 ? Math.max(...pastFullAttempts.map(a => a.score.totalScaled)) : null;
+          <HistoryFilters
+            expanded={TOEIC_TEST_SUMMARIES.length > 9 || Boolean(testQuery.trim())}
+            panel
+            query={testQuery}
+            onQuery={(val) => {
+              setTestQuery(val);
+              setTestPage(1);
+            }}
+            searchLabel="Tìm đề thi TOEIC"
+            placeholder="Tìm mã đề ETS, năm hoặc bộ đề..."
+            active={Boolean(testQuery.trim())}
+          />
 
-              return (
-                <div key={test.id} className="toeic-card">
-                  <div>
-                    <div className="toeic-card-header">
-                      <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
-                        <span className={`toeic-tag-badge ${test.type === 'official' ? 'official' : 'mock'}`}>
-                          {test.badgeLabel || (test.type === 'official' ? '🏛️ Đề chính thức' : `🎯 Đề thi thử ${test.year}`)}
-                        </span>
-                        <span className={`toeic-card-badge ${!isAvailable ? 'coming-soon' : ''}`}>
-                          {isAvailable ? 'Sẵn sàng thi' : 'Sắp ra mắt'}
-                        </span>
+          {filteredTests.length === 0 ? (
+            <div style={{ textAlign: 'center', padding: '32px 20px', color: 'var(--muted)' }}>
+              <p style={{ fontSize: 15, fontWeight: 700, marginBottom: 8 }}>Không tìm thấy đề thi TOEIC phù hợp</p>
+              <button
+                type="button"
+                className="club-btn"
+                data-intent="secondary"
+                onClick={() => {
+                  setTestQuery('');
+                  setFilterType('all');
+                  setTestPage(1);
+                }}
+              >
+                <RotateCcw size={14} />
+                <span>Xem tất cả đề</span>
+              </button>
+            </div>
+          ) : (
+            <>
+              <div className="toeic-test-grid">
+                {pagedTests.map(test => {
+                  const isAvailable = test.status === 'available';
+                  const hasDraft = activeDraftTestId === test.id;
+                  const pastFullAttempts = fullExamHistory.filter(h => h.testId === test.id);
+                  const userBest = pastFullAttempts.length > 0 ? Math.max(...pastFullAttempts.map(a => a.score.totalScaled)) : null;
+
+                  return (
+                    <div key={test.id} className="toeic-card">
+                      <div>
+                        <div className="toeic-card-header">
+                          <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
+                            <span className={`toeic-tag-badge ${test.type === 'official' ? 'official' : 'mock'}`}>
+                              {test.badgeLabel || (test.type === 'official' ? '🏛️ Đề chính thức' : `🎯 Đề thi thử ${test.year}`)}
+                            </span>
+                            <span className={`toeic-card-badge ${!isAvailable ? 'coming-soon' : ''}`}>
+                              {isAvailable ? 'Sẵn sàng thi' : 'Sắp ra mắt'}
+                            </span>
+                          </div>
+                          {userBest && (
+                            <span className="toeic-card-badge" style={{ background: 'var(--success)' }}>
+                              Điểm cao: {userBest}
+                            </span>
+                          )}
+                        </div>
+                        <h3 className="toeic-card-title">{test.title}</h3>
+                        <p className="toeic-card-series">{test.series} • {test.difficulty}</p>
                       </div>
-                      {userBest && (
-                        <span className="toeic-card-badge" style={{ background: 'var(--success)' }}>
-                          Điểm cao: {userBest}
-                        </span>
-                      )}
+
+                      <div className="toeic-card-meta">
+                        <span><HelpCircle size={15} /> {test.totalQuestions} câu hỏi</span>
+                        <span><Clock size={15} /> {test.timeLimitMinutes} phút</span>
+                      </div>
+
+                      <div className="toeic-card-actions">
+                        {isAvailable ? (
+                          <Link
+                            href={`/toeic/${test.id}`}
+                            className="club-btn"
+                            data-intent="primary"
+                            style={{ width: '100%', justifyContent: 'center' }}
+                          >
+                            <Play size={16} />
+                            <span>{hasDraft ? 'Tiếp tục làm dở' : 'Vào phòng thi'}</span>
+                          </Link>
+                        ) : (
+                          <button
+                            type="button"
+                            disabled
+                            className="club-btn"
+                            data-intent="secondary"
+                            style={{ width: '100%', justifyContent: 'center', opacity: 0.6 }}
+                          >
+                            Sắp ra mắt
+                          </button>
+                        )}
+                      </div>
                     </div>
-                    <h3 className="toeic-card-title">{test.title}</h3>
-                    <p className="toeic-card-series">{test.series} • {test.difficulty}</p>
-                  </div>
-
-                  <div className="toeic-card-meta">
-                    <span><HelpCircle size={15} /> {test.totalQuestions} câu hỏi</span>
-                    <span><Clock size={15} /> {test.timeLimitMinutes} phút</span>
-                  </div>
-
-                  <div className="toeic-card-actions">
-                    {isAvailable ? (
-                      <Link
-                        href={`/toeic/${test.id}`}
-                        className="club-btn"
-                        data-intent="primary"
-                        style={{ width: '100%', justifyContent: 'center' }}
-                      >
-                        <Play size={16} />
-                        <span>{hasDraft ? 'Tiếp tục làm dở' : 'Vào phòng thi'}</span>
-                      </Link>
-                    ) : (
-                      <button
-                        type="button"
-                        disabled
-                        className="club-btn"
-                        data-intent="secondary"
-                        style={{ width: '100%', justifyContent: 'center', opacity: 0.6 }}
-                      >
-                        Sắp ra mắt
-                      </button>
-                    )}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
+                  );
+                })}
+              </div>
+              <HistoryPagination current={currentTestPage} pages={totalTestPages} onPage={setTestPage} />
+            </>
+          )}
         </div>
       )}
 
@@ -273,35 +359,85 @@ export default function ToeicDashboardPage() {
             <button
               type="button"
               className={`toeic-filter-pill ${historyFilter === 'all' ? 'active' : ''}`}
-              onClick={() => setHistoryFilter('all')}
+              onClick={() => {
+                setHistoryFilter('all');
+                setHistoryPage(1);
+              }}
             >
               Tất cả ({history.length})
             </button>
             <button
               type="button"
               className={`toeic-filter-pill ${historyFilter === 'full' ? 'active' : ''}`}
-              onClick={() => setHistoryFilter('full')}
+              onClick={() => {
+                setHistoryFilter('full');
+                setHistoryPage(1);
+              }}
             >
               🎓 Thi thử Full Test ({fullExamHistory.length})
             </button>
             <button
               type="button"
               className={`toeic-filter-pill ${historyFilter === 'part' ? 'active' : ''}`}
-              onClick={() => setHistoryFilter('part')}
+              onClick={() => {
+                setHistoryFilter('part');
+                setHistoryPage(1);
+              }}
             >
               🎯 Luyện tập theo Part ({partPracticeHistory.length})
             </button>
           </div>
 
+          {history.length > 0 ? (
+            <HistoryFilters
+              expanded={history.length > 8 || Boolean(historyQuery.trim())}
+              panel
+              query={historyQuery}
+              onQuery={(val) => {
+                setHistoryQuery(val);
+                setHistoryPage(1);
+              }}
+              searchLabel="Tìm lịch sử làm bài TOEIC"
+              placeholder="Tìm tên đề thi hoặc Part (VD: Part 5, ETS)..."
+              active={Boolean(historyQuery.trim())}
+            />
+          ) : null}
+
           {displayedHistory.length === 0 ? (
             <div style={{ textAlign: 'center', padding: '48px 20px', color: 'var(--muted)' }}>
               <History size={48} style={{ margin: '0 auto 12px', opacity: 0.4 }} />
-              <p style={{ fontSize: 16, fontWeight: 700 }}>Chưa có bản ghi nào trong mục này</p>
-              <p style={{ fontSize: 14 }}>Hãy chọn một đề thi hoặc luyện một Part để bắt đầu nhé!</p>
+              <p style={{ fontSize: 16, fontWeight: 700 }}>
+                {history.length === 0 ? 'Chưa có bản ghi nào trong mục này' : 'Không tìm thấy lịch sử khớp bộ lọc'}
+              </p>
+              <p style={{ fontSize: 14 }}>
+                {history.length === 0
+                  ? 'Hãy chọn một đề thi hoặc luyện một Part để bắt đầu nhé!'
+                  : 'Thử đổi từ khóa hoặc đặt lại bộ lọc để xem toàn bộ lịch sử.'}
+              </p>
+              {history.length > 0 && (Boolean(historyQuery.trim()) || historyFilter !== 'all') ? (
+                <button
+                  type="button"
+                  className="club-btn"
+                  data-intent="secondary"
+                  style={{ margin: '12px auto 0' }}
+                  onClick={() => {
+                    setHistoryQuery('');
+                    setHistoryFilter('all');
+                    setHistoryPage(1);
+                  }}
+                >
+                  <RotateCcw size={14} />
+                  <span>Xem tất cả ({history.length} bản ghi)</span>
+                </button>
+              ) : null}
             </div>
           ) : (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-              {displayedHistory.map(attempt => {
+              <div style={{ fontSize: 13, color: 'var(--muted)', fontVariantNumeric: 'tabular-nums' }}>
+                Hiển thị {pagedHistory.length}/{displayedHistory.length} kết quả · Trang {currentHistoryPage}/
+                {totalHistoryPages}
+              </div>
+              {pagedHistory.map(attempt => {
                 const isPartMode = attempt.mode === 'part';
                 const dateStr = new Date(attempt.completedAt).toLocaleDateString('vi-VN', {
                   day: '2-digit',
@@ -365,6 +501,11 @@ export default function ToeicDashboardPage() {
                   </div>
                 );
               })}
+              <HistoryPagination
+                current={currentHistoryPage}
+                pages={totalHistoryPages}
+                onPage={setHistoryPage}
+              />
             </div>
           )}
         </div>

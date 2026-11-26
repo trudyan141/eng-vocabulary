@@ -1,7 +1,9 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ChevronLeft, ChevronRight, ListFilter, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, ListFilter, RotateCcw, Search, X } from 'lucide-react';
+import { HistoryPagination } from '@/components/practice/HistoryControls';
+import { normalizeSearchText, paginateItems } from '@/lib/pagination';
 
 export interface IeltsPickerCategory {
   key: string;
@@ -24,6 +26,8 @@ interface IeltsDrillSelectorProps {
   label?: string;
 }
 
+const MODAL_PAGE_SIZE = 12;
+
 export default function IeltsDrillSelector({
   items,
   categories,
@@ -32,13 +36,21 @@ export default function IeltsDrillSelector({
   label = 'Bài đang luyện',
 }: IeltsDrillSelectorProps) {
   const [activeCat, setActiveCat] = useState<string>('all');
+  const [query, setQuery] = useState('');
+  const [page, setPage] = useState(1);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
 
-  const filtered = useMemo(
-    () => (activeCat === 'all' ? items : items.filter((it) => it.category === activeCat)),
-    [items, activeCat]
-  );
+  const filtered = useMemo(() => {
+    const byCat = activeCat === 'all' ? items : items.filter((it) => it.category === activeCat);
+    const qNorm = normalizeSearchText(query.trim());
+    if (!qNorm) return byCat;
+    return byCat.filter((it) =>
+      normalizeSearchText(`${it.title} ${it.subtitle ?? ''} ${it.badge ?? ''}`).includes(qNorm)
+    );
+  }, [items, activeCat, query]);
+
+  const { pageItems, currentPage, totalPages } = paginateItems(filtered, page, MODAL_PAGE_SIZE);
 
   const currentIdx = Math.max(
     0,
@@ -172,6 +184,22 @@ export default function IeltsDrillSelector({
               </button>
             </div>
 
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <Search size={15} color="var(--muted)" aria-hidden="true" />
+              <input
+                type="search"
+                className="ielts-text-input"
+                placeholder="Tìm nhanh theo tên bài hoặc chủ đề..."
+                aria-label="Tìm nhanh bài luyện"
+                value={query}
+                onChange={(e) => {
+                  setQuery(e.target.value);
+                  setPage(1);
+                }}
+                style={{ fontSize: 14, padding: '8px 12px' }}
+              />
+            </div>
+
             <div className="ielts-pill-row">
               {categories.map((cat) => {
                 const count =
@@ -183,7 +211,10 @@ export default function IeltsDrillSelector({
                     key={cat.key}
                     type="button"
                     className={`ielts-pill ${activeCat === cat.key ? 'active' : ''}`}
-                    onClick={() => setActiveCat(cat.key)}
+                    onClick={() => {
+                      setActiveCat(cat.key);
+                      setPage(1);
+                    }}
                   >
                     {cat.label} ({count})
                   </button>
@@ -191,36 +222,65 @@ export default function IeltsDrillSelector({
               })}
             </div>
 
-            <div className="ielts-picker-grid">
-              {filtered.map((item) => {
-                const isSelected = item.id === currentItem?.id;
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    className={`ielts-picker-card ${isSelected ? 'active' : ''}`}
-                    onClick={() => {
-                      onSelect(item.id);
-                      setDrawerOpen(false);
-                      triggerRef.current?.focus();
-                    }}
-                  >
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 6 }}>
-                      <span className="ielts-badge">{item.badge || item.category}</span>
-                      {isSelected ? (
-                        <span style={{ fontSize: 11, fontWeight: 800, color: 'var(--accent)' }}>Đang chọn</span>
-                      ) : null}
-                    </div>
-                    <strong style={{ fontSize: 14, lineHeight: 1.35 }}>{item.title}</strong>
-                    {item.subtitle ? (
-                      <span style={{ fontSize: 12, color: 'var(--muted)', lineHeight: 1.4 }}>
-                        {item.subtitle}
-                      </span>
-                    ) : null}
-                  </button>
-                );
-              })}
-            </div>
+            {filtered.length === 0 ? (
+              <div className="ielts-empty-state">
+                <strong style={{ fontSize: 14 }}>Không tìm thấy bài luyện phù hợp</strong>
+                <span style={{ fontSize: 13, color: 'var(--muted)' }}>
+                  Thử đổi từ khóa tìm kiếm hoặc chọn nhóm Tất cả để xem toàn bộ {items.length} bài.
+                </span>
+                <button
+                  type="button"
+                  className="ielts-pill"
+                  onClick={() => {
+                    setQuery('');
+                    setActiveCat('all');
+                    setPage(1);
+                  }}
+                >
+                  <RotateCcw size={13} style={{ display: 'inline', marginRight: 4 }} />
+                  Xóa bộ lọc
+                </button>
+              </div>
+            ) : (
+              <>
+                <div className="ielts-list-meta">
+                  <span>
+                    Hiển thị {pageItems.length}/{filtered.length} bài · Trang {currentPage}/{totalPages}
+                  </span>
+                </div>
+                <div className="ielts-picker-grid">
+                  {pageItems.map((item) => {
+                    const isSelected = item.id === currentItem?.id;
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        className={`ielts-picker-card ${isSelected ? 'active' : ''}`}
+                        onClick={() => {
+                          onSelect(item.id);
+                          setDrawerOpen(false);
+                          triggerRef.current?.focus();
+                        }}
+                      >
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 6 }}>
+                          <span className="ielts-badge">{item.badge || item.category}</span>
+                          {isSelected ? (
+                            <span style={{ fontSize: 11, fontWeight: 800, color: 'var(--accent)' }}>Đang chọn</span>
+                          ) : null}
+                        </div>
+                        <strong style={{ fontSize: 14, lineHeight: 1.35 }}>{item.title}</strong>
+                        {item.subtitle ? (
+                          <span style={{ fontSize: 12, color: 'var(--muted)', lineHeight: 1.4 }}>
+                            {item.subtitle}
+                          </span>
+                        ) : null}
+                      </button>
+                    );
+                  })}
+                </div>
+                <HistoryPagination current={currentPage} pages={totalPages} onPage={setPage} />
+              </>
+            )}
           </div>
         </div>
       ) : null}

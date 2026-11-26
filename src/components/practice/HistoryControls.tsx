@@ -3,10 +3,10 @@ import type { ReactNode } from 'react';
 import { ChevronDown, ChevronLeft, ChevronRight, Search, SlidersHorizontal } from 'lucide-react';
 import './history-controls.css';
 
-export function HistoryFilters({query,onQuery,searchLabel,children,active=false,expanded=false,wide=false,panel=false,className=''}:{query:string;onQuery:(value:string)=>void;searchLabel:string;children:ReactNode;active?:boolean;expanded?:boolean;wide?:boolean;panel?:boolean;className?:string}) {
+export function HistoryFilters({query,onQuery,searchLabel,children,active=false,expanded=false,wide=false,panel=false,placeholder='Tên bài, chủ đề, cấp độ…',className=''}:{query:string;onQuery:(value:string)=>void;searchLabel:string;children?:ReactNode;active?:boolean;expanded?:boolean;wide?:boolean;panel?:boolean;placeholder?:string;className?:string}) {
   return <details className={`history-controls ${className}`} data-wide={wide} data-panel={panel} open={expanded||undefined}>
-    <summary title="Tìm kiếm và lọc lịch sử"><SlidersHorizontal size={17} aria-hidden="true"/><span>Tìm kiếm & bộ lọc</span>{active&&<i aria-label="Bộ lọc đang áp dụng"/>}<ChevronDown size={15} aria-hidden="true"/></summary>
-    <div className="history-controls-fields"><label className="history-controls-search"><span><Search size={16} aria-hidden="true"/>{searchLabel}</span><input type="search" aria-label={searchLabel} placeholder="Tên bài, chủ đề, cấp độ…" value={query} onChange={e=>onQuery(e.target.value)}/></label>{children}</div>
+    <summary title="Tìm kiếm và lọc danh sách"><SlidersHorizontal size={17} aria-hidden="true"/><span>Tìm kiếm & bộ lọc</span>{active&&<i aria-label="Bộ lọc đang áp dụng"/>}<ChevronDown size={15} aria-hidden="true"/></summary>
+    <div className="history-controls-fields"><label className="history-controls-search"><span><Search size={16} aria-hidden="true"/>{searchLabel}</span><input type="search" aria-label={searchLabel} placeholder={placeholder} value={query} onChange={e=>onQuery(e.target.value)}/></label>{children}</div>
   </details>;
 }
 export function HistoryPagination({current,pages,onPage,className=''}:{current:number;pages:number;onPage:(page:number)=>void;className?:string}) {

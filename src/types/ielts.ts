@@ -37,6 +37,8 @@ export interface IeltsQuestion {
   /** Paragraph label in Reading passage (e.g. 'A', 'B') */
   evidenceParagraph?: string;
   explanationVi: string;
+  /** Full natural Vietnamese sentence translation shown with feedback */
+  translationVi?: string;
   /** Audio seek timestamp in seconds for Listening replay */
   audioSeekSeconds?: number;
   audioDurationSeconds?: number;
@@ -324,4 +326,179 @@ export interface IeltsAttempt {
     task2?: IeltsWritingAssessment;
   };
   speakingAssessment?: IeltsSpeakingAssessment;
+}
+
+export type IeltsRoadmapStageId = 'stage0' | 'stage1' | 'stage2' | 'stage3';
+
+export type IeltsPlacementCategory = 'grammar' | 'vocabulary' | 'reading' | 'listening';
+
+export interface IeltsPlacementQuestion {
+  id: string;
+  category: IeltsPlacementCategory;
+  prompt: string;
+  passageSnippet?: string;
+  audioDialogue?: { speaker: string; voiceId: string; text: string }[];
+  options: { key: 'A' | 'B' | 'C' | 'D'; text: string }[];
+  correctKey: 'A' | 'B' | 'C' | 'D';
+  explanationVi: string;
+  translationVi: string;
+}
+
+export interface IeltsPlacementTestSet {
+  id: string;
+  title: string;
+  focusLabel: string;
+  questions: IeltsPlacementQuestion[];
+}
+
+export interface IeltsGrammarQuizItem {
+  question: string;
+  options: { key: 'A' | 'B' | 'C'; text: string }[];
+  correctKey: 'A' | 'B' | 'C';
+  explanationVi: string;
+  translationVi: string;
+}
+
+export interface IeltsGrammarMicroLesson {
+  id: string;
+  title: string;
+  summaryVi: string;
+  /** Highlighted formula chips so key syntax jumps out cleanly */
+  formulas: string[];
+  /** Line-by-line rule breakdown instead of a dense wall of text */
+  rulePointsVi: { label: string; detail: string }[];
+  ruleVi: string;
+  examples: { en: string; vi: string }[];
+  quizzes: IeltsGrammarQuizItem[];
+}
+
+export interface IeltsRoadmapTask {
+  id: string;
+  title: string;
+  descriptionVi: string;
+  href?: string;
+  ctaLabel?: string;
+  tabTarget?: 'roadmap' | 'grammar' | 'vocab';
+  grammarLessonId?: string;
+  vocabPackId?: string;
+}
+
+export interface IeltsRoadmapStage {
+  id: IeltsRoadmapStageId;
+  badge: string;
+  title: string;
+  bandRange: string;
+  durationHint: string;
+  warningNote?: string;
+  tasks: IeltsRoadmapTask[];
+}
+
+export interface IeltsRoadmapProgress {
+  startingStage: IeltsRoadmapStageId | null;
+  dailyMinutes: 30 | 60 | 120;
+  targetBand: number;
+  completedTaskIds: string[];
+  completedGrammarLessonIds?: string[];
+  grammarQuizAnswers?: Record<string, 'A' | 'B' | 'C'>;
+  lastPlacementSetId?: string;
+  lastPlacementScore?: {
+    correct: number;
+    total: number;
+    assignedStage: IeltsRoadmapStageId;
+    takenAt: number;
+  };
+  updatedAt: number;
+}
+
+export type IeltsMistakeReason =
+  | 'tfng_vs_ng'
+  | 'missed_paraphrase'
+  | 'wrong_paragraph'
+  | 'word_limit_spelling'
+  | 'listening_distractor'
+  | 'listening_speed'
+  | 'vocab_gap';
+
+export interface IeltsMistakeEntry {
+  id: string;
+  skill: 'listening' | 'reading';
+  sourceId: string;
+  sourceTitle: string;
+  questionNumber: number;
+  questionType: IeltsQuestionType;
+  prompt: string;
+  userAnswer: string;
+  correctAnswers: string[];
+  explanationVi: string;
+  translationVi?: string;
+  evidenceQuote?: string;
+  evidenceParagraph?: string;
+  reason?: IeltsMistakeReason;
+  resolved: boolean;
+  failCount: number;
+  lastFailedAt: number;
+  resolvedAt?: number;
+}
+
+export interface IeltsParaphrasePair {
+  id: string;
+  topic: 'Environment' | 'Education' | 'Technology' | 'Urbanisation' | 'Health & Society';
+  phraseA: string;
+  phraseB: string;
+  meaningVi: string;
+  exampleSource?: string;
+}
+
+export interface IeltsPersonalStory {
+  id: string;
+  title: string;
+  category: 'Person' | 'Place' | 'Object/Event' | 'Experience';
+  notes: string;
+  usableCueCards: string[];
+  updatedAt: number;
+}
+
+export type IeltsDrillSkillType =
+  | 'skimming_scanning'
+  | 'tfng_logic'
+  | 'paraphrase_trap'
+  | 'listening_distractor'
+  | 'writing_overview'
+  | 'speaking_peel';
+
+export interface IeltsAiDrillQuestion {
+  id: string;
+  prompt: string;
+  options?: string[];
+  correctAnswer: string;
+  explanationVi: string;
+  translationVi?: string;
+}
+
+export interface SavedIeltsAiDrill {
+  id: string;
+  skill: IeltsDrillSkillType;
+  level: 'beginner' | 'intermediate';
+  title: string;
+  targetTechniqueVi: string;
+  contextText: string;
+  dialogueLines?: { speaker: string; voiceId: string; text: string }[];
+  questions: IeltsAiDrillQuestion[];
+  sampleModel?: string;
+  isFallback?: boolean;
+  createdAt: number;
+  updatedAt: number;
+  deleted?: boolean;
+}
+
+export interface IeltsAiDrillProgress {
+  drillId: string;
+  skill: IeltsDrillSkillType;
+  answers: Record<string, string>;
+  submitted: boolean;
+  correctCount: number;
+  totalCount: number;
+  attemptsCount: number;
+  completedAt?: number;
+  updatedAt: number;
 }

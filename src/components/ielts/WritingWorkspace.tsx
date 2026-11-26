@@ -128,16 +128,24 @@ export default function WritingWorkspace({
                 Dàn ý &amp; Từ vựng gợi ý
               </button>
               {showOutline ? (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 8, fontSize: 13 }}>
-                  <ul className="ielts-guide-list">
-                    {task.outlineHintsVi.map((h) => (
-                      <li key={h}>{h}</li>
-                    ))}
+                <div className="ielts-rule-card" style={{ marginTop: 6 }}>
+                  <ul className="ielts-rule-list">
+                    {task.outlineHintsVi.map((h) => {
+                      const idx = h.indexOf(':');
+                      return idx > 0 && idx <= 24 ? (
+                        <li key={h} className="ielts-rule-item">
+                          <span className="ielts-formula-chip">{h.slice(0, idx).trim()}</span>
+                          <span>{h.slice(idx + 1).trim()}</span>
+                        </li>
+                      ) : (
+                        <li key={h} className="ielts-rule-item">{h}</li>
+                      );
+                    })}
                   </ul>
                   {task.keyVocabulary.length > 0 ? (
-                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+                    <div className="ielts-formula-row">
                       {task.keyVocabulary.map((kv) => (
-                        <span key={kv.word} className="ielts-badge">
+                        <span key={kv.word} className="ielts-rule-tag">
                           {kv.word}: {kv.meaningVi}
                         </span>
                       ))}

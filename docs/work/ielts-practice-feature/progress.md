@@ -1,11 +1,12 @@
-# Progress Checkpoint — IELTS Practice & Mock Test Feature
+# Progress Checkpoint — IELTS Expansion Roadmap & Mistake Book (Đợt 2)
 
-- **Goal:** Implement the 6-phase IELTS Academic 4-skill learning & CD-IELTS mock test system per [task_plan.md](file:///Users/trunglk/Documents/trung-github/eng-vocabulary/docs/work/ielts-practice-feature/task_plan.md).
+- **Goal:** Build Beginner Zero-to-Band Roadmap (`/ielts/roadmap` + 10-set / 120-question random Placement Bank + Stage 0 IPA/Grammar/Vocab), Smart Mistake Book (`/ielts/mistakes`), Paraphrase Gym, Personal Story Vault, Simon Cheat Sheets, and Weakness Radar.
 - **Existing Dirty Work to Preserve:** `src/data/toeic/ets-2024-test-01/part2.ts` (untouched).
-- **Current Phase:** Phases 1–6 implemented; running final verification (`ielts-*.test.ts`, `check:css`, `typecheck`).
 - **Delivered:**
-  - Phase 1: `src/types/ielts.ts`, `src/lib/ielts/scoring.ts`, `src/lib/ielts/storage.ts`, `src/lib/cloud/types.ts`, `.agents/skills/ielts-examiner-grading/SKILL.md`.
-  - Phase 2: `src/components/Navigation.tsx`, `src/components/ielts/ielts.css`, `src/components/ielts/IeltsFormatGuide.tsx`, `src/data/ielts/format-guides.ts`, `src/data/ielts/catalog.ts`, `src/components/ielts/IeltsDashboard.tsx`, `src/app/ielts/page.tsx`.
-  - Phase 3: `src/components/ielts/ielts-workspace.css`, `src/components/ielts/QuestionRenderer.tsx`, `src/components/ielts/ReadingWorkspace.tsx`, `src/components/ielts/ListeningPlayer.tsx`, `src/app/ielts/reading/page.tsx`, `src/app/ielts/listening/page.tsx`.
-  - Phase 4: `src/app/api/ielts/writing/assess/route.ts`, `src/app/api/ielts/speaking/assess/route.ts`, `src/components/ielts/WritingWorkspace.tsx`, `src/app/ielts/writing/page.tsx`, `src/components/ielts/SpeakingStudio.tsx`, `src/app/ielts/speaking/page.tsx`.
-  - Phase 5 & 6: `src/data/ielts/drills.ts`, `src/data/ielts/mock-builder.ts`, `src/data/ielts/loader.ts`, `src/app/ielts/mock/page.tsx`, `src/app/ielts/mock/[testId]/page.tsx`, `src/app/ielts/mock/[testId]/exam/page.tsx`, `src/app/ielts/mock/[testId]/result/[attemptId]/page.tsx`, `tests/ielts-*.test.ts`.
+  - `src/types/ielts.ts`, `src/lib/cloud/types.ts`, `src/lib/ielts/roadmap-storage.ts`, `src/lib/ielts/mistakes.ts`, `src/lib/ielts/vocab-bridge.ts`
+  - `src/data/ielts/placement-sets-a.ts`, `src/data/ielts/placement-sets-b.ts`, `src/data/ielts/placement-bank.ts` (10 sets x 12 questions = 120 unique questions)
+  - `src/data/ielts/roadmap.ts`, `src/data/ielts/paraphrases.ts`, `src/data/ielts/cheat-sheets.ts`
+  - `src/app/ielts/roadmap/page.tsx`, `src/app/ielts/mistakes/page.tsx`
+  - `src/components/ielts/ParaphraseGym.tsx`, `src/components/ielts/IeltsCheatSheetModal.tsx`, `src/components/ielts/SpeakingStudio.tsx`, `src/components/ielts/IeltsDashboard.tsx`
+  - Auto mistake capture wired into `src/app/ielts/reading/page.tsx`, `src/app/ielts/listening/page.tsx`, `src/app/ielts/mock/[testId]/exam/page.tsx`
+  - `tests/ielts-roadmap-mistakes.test.ts`

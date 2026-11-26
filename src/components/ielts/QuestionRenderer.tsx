@@ -223,6 +223,11 @@ export default function QuestionRenderer({
                     Đáp án chuẩn: <strong>{q.correctAnswers.join(' / ')}</strong>
                   </span>
                 </div>
+                {q.translationVi ? (
+                  <p style={{ margin: 0, fontSize: 12.5, color: 'var(--muted)', lineHeight: 1.5 }}>
+                    <strong>Dịch nghĩa:</strong> {q.translationVi}
+                  </p>
+                ) : null}
                 <p style={{ margin: 0, color: 'var(--muted)', lineHeight: 1.5 }}>{q.explanationVi}</p>
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
                   {onLocateEvidence && q.evidenceQuote ? (

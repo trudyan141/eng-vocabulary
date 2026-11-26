@@ -1,9 +1,13 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { Clock, Loader2, Mic, Play, Sparkles, Square, Volume2 } from 'lucide-react';
+import { BookHeart, Clock, Loader2, Mic, Play, Search, Sparkles, Square, Trash2, Volume2 } from 'lucide-react';
+import { HistoryPagination } from '@/components/practice/HistoryControls';
 import { useSettings } from '@/hooks/useSettings';
+import { deletePersonalStory, getPersonalStories, savePersonalStory } from '@/lib/ielts/roadmap-storage';
+import { normalizeSearchText, paginateItems } from '@/lib/pagination';
 import type {
+  IeltsPersonalStory,
   IeltsSpeakingAssessment,
   IeltsSpeakingPart1Topic,
   IeltsSpeakingPart2CueCard,
@@ -48,6 +52,35 @@ export default function SpeakingStudio({
   const [assessment, setAssessment] = useState<IeltsSpeakingAssessment | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [playingPrompt, setPlayingPrompt] = useState(false);
+  const [showStoryVault, setShowStoryVault] = useState(false);
+  const [stories, setStories] = useState<IeltsPersonalStory[]>([]);
+  const [storyTitle, setStoryTitle] = useState('');
+  const [storyNotes, setStoryNotes] = useState('');
+  const [storyQuery, setStoryQuery] = useState('');
+  const [storyPage, setStoryPage] = useState(1);
+
+  useEffect(() => {
+    let cancelled = false;
+    const frameId = window.requestAnimationFrame(() => {
+      if (!cancelled) setStories(getPersonalStories());
+    });
+    return () => {
+      cancelled = true;
+      window.cancelAnimationFrame(frameId);
+    };
+  }, []);
+
+  const storyQNorm = normalizeSearchText(storyQuery.trim());
+  const filteredStories = storyQNorm
+    ? stories.filter((st) =>
+        normalizeSearchText(`${st.title} ${st.notes} ${st.category}`).includes(storyQNorm)
+      )
+    : stories;
+  const {
+    pageItems: pagedStories,
+    currentPage: storyCurrentPage,
+    totalPages: storyTotalPages,
+  } = paginateItems(filteredStories, storyPage, 5);
 
   const recorderRef = useRef<MediaRecorder | null>(null);
   const chunksRef = useRef<BlobPart[]>([]);
@@ -322,6 +355,137 @@ export default function SpeakingStudio({
                   </ul>
                 </div>
               ) : null}
+
+              {!strictMode ? (
+                <div className="ielts-q-group">
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+                    <strong style={{ fontSize: 13 }}>
+                      <BookHeart size={14} style={{ display: 'inline', marginRight: 4 }} />
+                      Kho Câu Chuyện Cá Nhân (1 Chuyện → Nhiều Cue Card)
+                    </strong>
+                    <button
+                      type="button"
+                      className={`ielts-pill ${showStoryVault ? 'active' : ''}`}
+                      onClick={() => setShowStoryVault((v) => !v)}
+                    >
+                      {showStoryVault ? 'Thu gọn' : `Mở Kho (${stories.length})`}
+                    </button>
+                  </div>
+                  {showStoryVault ? (
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                      <input
+                        type="text"
+                        className="ielts-text-input"
+                        placeholder="Tên câu chuyện thật của bạn (VD: Chuyến đi Đà Lạt / Học code cùng bạn)..."
+                        value={storyTitle}
+                        onChange={(e) => setStoryTitle(e.target.value)}
+                        style={{ fontSize: 12 }}
+                      />
+                      <textarea
+                        rows={2}
+                        className="ielts-text-input"
+                        placeholder="Tóm tắt ý chính câu chuyện để tái sử dụng cho nhiều đề Part 2..."
+                        value={storyNotes}
+                        onChange={(e) => setStoryNotes(e.target.value)}
+                        style={{ fontSize: 12, fontWeight: 500 }}
+                      />
+                      <button
+                        type="button"
+                        data-intent="secondary"
+                        className="club-btn"
+                        style={{ width: 'fit-content', minHeight: 34, padding: '4px 12px', fontSize: 12 }}
+                        onClick={() => {
+                          if (!storyTitle.trim() || !storyNotes.trim()) return;
+                          const next = savePersonalStory({
+                            id: `story-${Date.now()}`,
+                            title: storyTitle.trim(),
+                            category: part2.category,
+                            notes: storyNotes.trim(),
+                            usableCueCards: [part2.topic],
+                            updatedAt: Date.now(),
+                          });
+                          setStories(next);
+                          setStoryTitle('');
+                          setStoryNotes('');
+                          setStoryQuery('');
+                          setStoryPage(1);
+                        }}
+                      >
+                        + Lưu vào Kho câu chuyện
+                      </button>
+
+                      {stories.length > 3 ? (
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                          <Search size={14} color="var(--muted)" aria-hidden="true" />
+                          <input
+                            type="search"
+                            className="ielts-text-input"
+                            placeholder="Tìm câu chuyện đã lưu..."
+                            aria-label="Tìm câu chuyện đã lưu"
+                            value={storyQuery}
+                            onChange={(e) => {
+                              setStoryQuery(e.target.value);
+                              setStoryPage(1);
+                            }}
+                            style={{ fontSize: 12, padding: '6px 10px' }}
+                          />
+                        </div>
+                      ) : null}
+
+                      {filteredStories.length === 0 && stories.length > 0 ? (
+                        <div style={{ fontSize: 12, color: 'var(--muted)' }}>
+                          Không tìm thấy câu chuyện khớp &ldquo;{storyQuery}&rdquo;.{' '}
+                          <button
+                            type="button"
+                            className="ielts-pill"
+                            style={{ fontSize: 11, padding: '2px 8px' }}
+                            onClick={() => {
+                              setStoryQuery('');
+                              setStoryPage(1);
+                            }}
+                          >
+                            Hiện tất cả
+                          </button>
+                        </div>
+                      ) : (
+                        <>
+                          {pagedStories.map((st) => (
+                            <div key={st.id} className="ielts-note-chip">
+                              <div style={{ flex: 1 }}>
+                                <strong>{st.title}</strong>
+                                <div style={{ color: 'var(--muted)', marginTop: 2 }}>{st.notes}</div>
+                                <button
+                                  type="button"
+                                  className="ielts-pill"
+                                  style={{ marginTop: 4, fontSize: 11, padding: '2px 8px' }}
+                                  onClick={() => {
+                                    setScratchpad((prev) => (prev ? `${prev}\n${st.notes}` : st.notes));
+                                  }}
+                                >
+                                  Chèn vào Scratchpad
+                                </button>
+                              </div>
+                              <button
+                                type="button"
+                                className="ielts-pill"
+                                aria-label="Xóa câu chuyện"
+                                onClick={() => setStories(deletePersonalStory(st.id))}
+                              >
+                                <Trash2 size={12} />
+                              </button>
+                            </div>
+                          ))}
+                          <HistoryPagination
+                            current={storyCurrentPage}
+                            pages={storyTotalPages}
+                            onPage={setStoryPage}
+                          />
+                        </>
+                      )}
+                    </div>
+                  ) : null}
+                </div>
+              ) : null}
             </div>
           )}
 
@@ -333,12 +497,22 @@ export default function SpeakingStudio({
                 ))}
               </ul>
               {!strictMode && part3.peelHintsVi ? (
-                <div className="ielts-q-group">
-                  <strong style={{ fontSize: 13 }}>Khung trả lời PEEL (Band 7.5+):</strong>
-                  <ul className="ielts-guide-list">
-                    {part3.peelHintsVi.map((h) => (
-                      <li key={h}>{h}</li>
-                    ))}
+                <div className="ielts-rule-card">
+                  <strong style={{ fontSize: 13.5, color: 'var(--accent)' }}>
+                    Công thức trả lời PEEL (Band 7.5+):
+                  </strong>
+                  <ul className="ielts-rule-list">
+                    {part3.peelHintsVi.map((h) => {
+                      const idx = h.indexOf(':');
+                      return idx > 0 && idx <= 28 ? (
+                        <li key={h} className="ielts-rule-item">
+                          <span className="ielts-formula-chip">{h.slice(0, idx).trim()}</span>
+                          <span>{h.slice(idx + 1).trim()}</span>
+                        </li>
+                      ) : (
+                        <li key={h} className="ielts-rule-item">{h}</li>
+                      );
+                    })}
                   </ul>
                 </div>
               ) : null}

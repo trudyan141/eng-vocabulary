@@ -409,6 +409,49 @@
     border-color: var(--line-strong);
   }
 
+  .ielts-card-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .ielts-card-grid > *,
+  .ielts-picker-grid > *,
+  .ielts-history-list > * {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 180px;
+  }
+
+  @supports not (content-visibility: auto) {
+    .ielts-card-grid > *,
+    .ielts-picker-grid > *,
+    .ielts-history-list > * {
+      contain: layout style paint;
+    }
+  }
+
+  .ielts-list-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+    color: var(--muted);
+  }
+
+  .ielts-empty-state {
+    background: var(--panel);
+    border: 1px dashed var(--line-strong);
+    border-radius: 14px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
   @media (max-width: 680px) {
     .ielts-picker-grid {
       grid-template-columns: 1fr;
@@ -426,6 +469,9 @@
 
   @media (max-width: 680px) {
     .ielts-pillars-grid {
+      grid-template-columns: 1fr;
+    }
+    .ielts-card-grid {
       grid-template-columns: 1fr;
     }
     .ielts-band-strip {

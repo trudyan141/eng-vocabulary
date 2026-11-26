@@ -8,6 +8,7 @@ import IeltsFormatGuide from '@/components/ielts/IeltsFormatGuide';
 import ListeningPlayer from '@/components/ielts/ListeningPlayer';
 import QuestionRenderer from '@/components/ielts/QuestionRenderer';
 import { IELTS_LISTENING_DRILLS } from '@/data/ielts/drills';
+import { recordMistakesFromSection } from '@/lib/ielts/mistakes';
 import { gradeObjectiveSection } from '@/lib/ielts/scoring';
 import { saveIeltsAttempt } from '@/lib/ielts/storage';
 import type { IeltsAnswerValue } from '@/types/ielts';
@@ -37,6 +38,13 @@ export default function IeltsListeningPracticePage() {
   const handleSubmit = async () => {
     const summary = gradeObjectiveSection(allQuestions, answers);
     setSubmitted(true);
+    await recordMistakesFromSection({
+      skill: 'listening',
+      sourceId: `drill-listening-${selectedIdx}-${part.partNumber}`,
+      sourceTitle: part.title,
+      questions: allQuestions,
+      answers,
+    });
     await saveIeltsAttempt({
       id: `ielts-listening-drill-${Date.now()}`,
       testId: `drill-listening-${part.partNumber}`,

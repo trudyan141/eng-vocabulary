@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
 import { ArrowLeft } from 'lucide-react';
+import IeltsCheatSheetModal from '@/components/ielts/IeltsCheatSheetModal';
 import IeltsDrillSelector, { type IeltsPickerCategory, type IeltsPickerItem } from '@/components/ielts/IeltsDrillSelector';
 import IeltsFormatGuide from '@/components/ielts/IeltsFormatGuide';
 import WritingWorkspace from '@/components/ielts/WritingWorkspace';
@@ -78,7 +79,10 @@ export default function IeltsWritingPracticePage() {
             </p>
           </div>
         </div>
-        <IeltsFormatGuide guideKey="writing" />
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+          <IeltsCheatSheetModal buttonLabel="Công thức & Từ nối" defaultTabId={task.taskNumber === 1 ? 'cs-task1-charts' : 'cs-task2-essays'} />
+          <IeltsFormatGuide guideKey="writing" />
+        </div>
       </div>
 
       <IeltsDrillSelector
