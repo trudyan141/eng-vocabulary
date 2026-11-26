@@ -18,7 +18,12 @@ import {
 import '@/components/toeic/toeic.css';
 import { HistoryFilters, HistoryPagination } from '@/components/practice/HistoryControls';
 import { TOEIC_TEST_SUMMARIES } from '@/data/toeic/summaries';
-import { getToeicHistory, getToeicDraft, adoptGuestToeicData } from '@/lib/toeic/storage';
+import {
+  getToeicHistory,
+  getToeicDraft,
+  adoptGuestToeicData,
+  ensureToeicCloudSynced,
+} from '@/lib/toeic/storage';
 import { normalizeSearchText, paginateItems } from '@/lib/pagination';
 import type { ToeicAttempt, ToeicPart } from '@/types/toeic';
 
@@ -47,23 +52,54 @@ export default function ToeicDashboardPage() {
   const [activeDraftTestId, setActiveDraftTestId] = useState<string | null>(null);
 
   useEffect(() => {
-    // Attempt adopting any guest history on mount
-    void adoptGuestToeicData();
-    const timer = setTimeout(() => {
+    let cancelled = false;
+    const refreshLocalState = () => {
+      if (cancelled) return;
       const loaded = getToeicHistory();
       setHistory(loaded);
 
-      // Check if any test has an active draft
       const available = TOEIC_TEST_SUMMARIES.filter(t => t.status === 'available');
+      let draftFound: string | null = null;
       for (const t of available) {
         const draft = getToeicDraft(t.id);
         if (draft && Object.keys(draft.answers).length > 0) {
-          setActiveDraftTestId(t.id);
+          draftFound = t.id;
           break;
         }
       }
+      setActiveDraftTestId(draftFound);
+    };
+
+    const runSyncAndRefresh = async () => {
+      await adoptGuestToeicData();
+      await ensureToeicCloudSynced();
+      refreshLocalState();
+    };
+
+    const timer = setTimeout(() => {
+      refreshLocalState();
+      void runSyncAndRefresh();
     }, 0);
-    return () => clearTimeout(timer);
+
+    const onVisibility = () => {
+      if (!document.hidden) {
+        void runSyncAndRefresh();
+      }
+    };
+
+    window.addEventListener('cloud-remote-change', refreshLocalState);
+    window.addEventListener('cloud-local-change', refreshLocalState);
+    window.addEventListener('storage', refreshLocalState);
+    document.addEventListener('visibilitychange', onVisibility);
+
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+      window.removeEventListener('cloud-remote-change', refreshLocalState);
+      window.removeEventListener('cloud-local-change', refreshLocalState);
+      window.removeEventListener('storage', refreshLocalState);
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
   }, []);
 
   // Separate Full Test (120 mins) from Part Practice (skill drills)

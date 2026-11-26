@@ -1,6 +1,19 @@
 // Version - update this when deploying new code
-const CACHE_VERSION = 'pami-v5-20261126';
+const CACHE_VERSION = 'pami-v6-20261126';
 const CACHE_NAME = `coachmyenglish-${CACHE_VERSION}`;
+
+// Allow client pull-to-refresh / manual reload to purge stale caches and activate updated SW
+self.addEventListener('message', (event) => {
+  if (!event.data || typeof event.data !== 'object') return;
+  if (event.data.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+  }
+  if (event.data.type === 'CLEAR_PWA_CACHE') {
+    event.waitUntil(
+      caches.keys().then((cacheNames) => Promise.all(cacheNames.map((name) => caches.delete(name))))
+    );
+  }
+});
 
 // Core static shell assets
 const ASSETS_TO_CACHE = [

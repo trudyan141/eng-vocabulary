@@ -1,5 +1,5 @@
 'use client';
-import Link from 'next/link';import Image from 'next/image';import {usePathname} from 'next/navigation';import {useEffect,useRef,useState} from 'react';import {CalendarCheck,Map,Headphones,BookOpen,Trophy,Search,Newspaper,Mic,Settings,MoreHorizontal,ClipboardCheck,Volume2,VolumeX,LogIn,LogOut,GraduationCap,Award} from 'lucide-react';import {toast} from 'sonner';import {useSettings} from '@/hooks/useSettings';import {kawaiiSound} from './manga/KawaiiSound';import IconAction from './ui/IconAction';import {useCloud} from './cloud/CloudProvider';import {currentScope,freezeScope,SCOPE_KEY} from '@/lib/cloud/scope';import {browserAuth} from '@/lib/cloud/auth-browser';import {flushLearningStorage} from '@/lib/cloud/storage';
+import Link from 'next/link';import Image from 'next/image';import {usePathname} from 'next/navigation';import {useEffect,useRef,useState} from 'react';import {CalendarCheck,Map,Headphones,BookOpen,Trophy,Search,Newspaper,Mic,Settings,MoreHorizontal,ClipboardCheck,Volume2,VolumeX,LogIn,LogOut,GraduationCap,Award,RefreshCw} from 'lucide-react';import {toast} from 'sonner';import {useSettings} from '@/hooks/useSettings';import {kawaiiSound} from './manga/KawaiiSound';import IconAction from './ui/IconAction';import {useCloud} from './cloud/CloudProvider';import {currentScope,freezeScope,SCOPE_KEY} from '@/lib/cloud/scope';import {browserAuth} from '@/lib/cloud/auth-browser';import {flushLearningStorage} from '@/lib/cloud/storage';import {clearPwaCacheAndReload} from '@/lib/pwa/refresh';
 const primary=[{href:'/skills',label:'Hôm nay',icon:CalendarCheck},{href:'/skills/roadmap',label:'Lộ trình',icon:Map},{href:'/practice',label:'Luyện tập',icon:Headphones},{href:'/vocabulary/my-words',label:'Sổ từ vựng',icon:BookOpen},{href:'/skills/progress',label:'Tiến bộ',icon:Trophy}];
 const secondary=[{href:'/',label:'Tra từ',icon:Search},{href:'/reading',label:'Đọc',icon:Newspaper},{href:'/listening',label:'Nghe',icon:Headphones},{href:'/speaking',label:'Hội thoại & IPA',icon:Mic},{href:'/skills/assessment',label:'Kiểm tra trình độ',icon:ClipboardCheck},{href:'/toeic',label:'Luyện thi TOEIC',icon:GraduationCap},{href:'/ielts',label:'Luyện thi IELTS',icon:Award},{href:'/settings',label:'Cài đặt',icon:Settings}];
 export default function Navigation(){
@@ -8,6 +8,7 @@ export default function Navigation(){
  const [open,setOpen]=useState(false);
  const [userMenuOpen,setUserMenuOpen]=useState(false);
  const [signingIn,setSigningIn]=useState(false);
+ const [reloading,setReloading]=useState(false);
  const more=useRef<HTMLButtonElement>(null),menu=useRef<HTMLDivElement>(null);
  const userMenuRef=useRef<HTMLDivElement>(null),userBtnRef=useRef<HTMLButtonElement>(null);
  const focused=path==='/skills/training'||path==='/speaking/roleplay'||(path.startsWith('/toeic/')&&path.endsWith('/exam'))||(path.startsWith('/ielts/mock/')&&path.endsWith('/exam'));
@@ -70,6 +71,7 @@ export default function Navigation(){
   {!focused?<header className="club-topbar">
    <span>{[...primary,...secondary].find(i=>active(i.href))?.label||'Không gian học'}</span>
    <div className="club-top-actions">
+    <IconAction tone="neutral" disabled={reloading} label="Xóa cache PWA & tải lại dữ liệu" onClick={()=>{if(reloading)return;setReloading(true);toast.info('Đang đồng bộ & xóa cache PWA...');void clearPwaCacheAndReload()}}><RefreshCw size={18} className={reloading?'animate-spin':undefined}/></IconAction>
     <IconAction tone="audio" disabled={loading} label={settings.soundEffects?'Tắt âm hiệu ứng':'Bật âm hiệu ứng'} aria-pressed={settings.soundEffects===true} onClick={()=>void updateSettings({soundEffects:!settings.soundEffects}).catch(()=>{})}>{settings.soundEffects?<Volume2 size={19}/>:<VolumeX size={19}/>}</IconAction>
     <Link prefetch={false} href="/" className="club-search"><Search size={16}/> Tra từ</Link>
     <div className="club-avatar-wrap">

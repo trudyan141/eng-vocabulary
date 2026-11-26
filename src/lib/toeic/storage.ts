@@ -3,6 +3,7 @@ import { learningStorage, flushLearningStorage, storageReady } from '@/lib/cloud
 import { savePractice, loadPractice, type PracticeDraft } from '@/lib/cloud/practice';
 import { syncNow } from '@/lib/cloud/sync';
 import { currentScope } from '@/lib/cloud/scope';
+import { entityId } from '@/lib/cloud/types';
 import { getRawDB } from '@/services/storage';
 
 const DRAFT_PREFIX = 'toeic_draft_';
@@ -185,6 +186,7 @@ export async function ensureToeicCloudSynced(): Promise<void> {
         }
         const merged = [...byId.values()].sort((a, b) => (b.completedAt || 0) - (a.completedAt || 0));
         writeRaw(HISTORY_KEY, JSON.stringify(merged));
+        await flushLearningStorage();
       }
     }
   } catch (err) {
@@ -203,21 +205,43 @@ export function getToeicAttempt(attemptId: string): ToeicAttempt | null {
 export async function adoptGuestToeicData(): Promise<void> {
   if (typeof window === 'undefined' || currentScope() === 'guest') return;
   try {
+    const guestAttempts: ToeicAttempt[] = [];
     const guestRaw = localStorage.getItem(LEGACY_GUEST_HISTORY_KEY);
-    if (!guestRaw) return;
-    const guestList = JSON.parse(guestRaw);
-    if (!Array.isArray(guestList) || !guestList.length) return;
-
-    const currentList = getToeicHistory();
-    const currentIds = new Set(currentList.map(a => a.id));
-    const merged = [...currentList];
-
-    for (const item of guestList as ToeicAttempt[]) {
-      if (!currentIds.has(item.id)) {
-        merged.push(item);
-      }
+    if (guestRaw) {
+      try {
+        const parsed = JSON.parse(guestRaw);
+        if (Array.isArray(parsed)) guestAttempts.push(...(parsed as ToeicAttempt[]));
+      } catch {}
     }
 
+    // Also inspect guest scope's local IndexedDB entry in case legacy key wasn't populated
+    if (storageReady()) {
+      try {
+        const db = await getRawDB();
+        const guestRow = await db.get('cloudEntities', entityId('guest', 'local', HISTORY_KEY));
+        if (guestRow && !guestRow.deleted && Array.isArray(guestRow.value)) {
+          guestAttempts.push(...(guestRow.value as ToeicAttempt[]));
+        }
+      } catch {}
+    }
+
+    if (!guestAttempts.length) return;
+
+    const currentList = getToeicHistory();
+    const byId = new Map<string, ToeicAttempt>();
+    for (const item of currentList) {
+      if (item?.id) byId.set(item.id, item);
+    }
+    let added = 0;
+    for (const item of guestAttempts) {
+      if (item?.id && !byId.has(item.id)) {
+        byId.set(item.id, item);
+        added++;
+      }
+    }
+    if (added === 0 && currentList.length > 0) return;
+
+    const merged = [...byId.values()].sort((a, b) => (b.completedAt || 0) - (a.completedAt || 0));
     writeRaw(HISTORY_KEY, JSON.stringify(merged));
     await flushLearningStorage();
   } catch (e) {

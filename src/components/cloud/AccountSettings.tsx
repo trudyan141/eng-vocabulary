@@ -16,6 +16,10 @@ import {
   syncCounts,
 } from '@/lib/cloud/sync';
 import {flushLearningStorage} from '@/lib/cloud/storage';
+import {clearPwaCacheAndReload} from '@/lib/pwa/refresh';
+import {adoptGuestToeicData,ensureToeicCloudSynced} from '@/lib/toeic/storage';
+import {ensureIeltsCloudSynced} from '@/lib/ielts/storage';
+import {syncAiDrillsWithCloud} from '@/lib/ielts/ai-drills-storage';
 import {getRawDB} from '@/services/storage';
 import type {CloudConflict} from '@/lib/cloud/types';
 import {
@@ -100,9 +104,18 @@ export default function AccountSettings(){
  });
 
  const handleSyncNow=()=>work(async()=>{
+  await adoptGuestToeicData();
+  await ensureToeicCloudSynced();
+  await ensureIeltsCloudSynced();
+  await syncAiDrillsWithCloud();
   await cloud?.sync();
   await refreshData();
-  setNotice('Đã đồng bộ thành công lên Cloud Database! Tất cả dữ liệu máy và Cloud hoàn toàn đồng nhất.');
+  setNotice('Đã đồng bộ thành công lên Cloud Database! Tất cả dữ liệu máy, TOEIC, IELTS và Cloud hoàn toàn đồng nhất.');
+ });
+
+ const handleClearPwaCache=()=>work(async()=>{
+  setNotice('Đang xóa cache PWA, đồng bộ dữ liệu & tải lại ứng dụng...');
+  await clearPwaCacheAndReload();
  });
 
  const isGuest=currentScope()==='guest';
@@ -173,6 +186,15 @@ export default function AccountSettings(){
       onClick={()=>void showConflicts()}
      >
       Xung đột ({cloud?.status.conflicts||0})
+     </button>
+     <button
+      data-intent="secondary"
+      className="club-button secondary"
+      disabled={busy}
+      onClick={()=>void handleClearPwaCache()}
+     >
+      <RefreshCw className="mr-1.5 inline" size={16}/>
+      Xóa cache PWA &amp; Tải lại
      </button>
      <button data-intent="secondary" className="club-button quiet" disabled={busy} onClick={()=>void signout()}>Đăng xuất</button>
      <button data-intent="secondary" className="club-button quiet" onClick={()=>setPopup('delete')}>Xóa tài khoản cloud</button>

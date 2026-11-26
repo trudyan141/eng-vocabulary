@@ -1,6 +1,16 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { getToeicDraft, saveToeicDraft, clearToeicDraft, getToeicHistory, saveToeicAttempt, getToeicAttempt } from '../src/lib/toeic/storage';
+import {
+  getToeicDraft,
+  saveToeicDraft,
+  clearToeicDraft,
+  getToeicHistory,
+  saveToeicAttempt,
+  getToeicAttempt,
+  adoptGuestToeicData,
+} from '../src/lib/toeic/storage';
+import { setScopeForInitialization } from '../src/lib/cloud/scope';
+import { clearPwaCacheAndReload } from '../src/lib/pwa/refresh';
 import type { ToeicDraft, ToeicAttempt } from '../src/types/toeic';
 
 // Setup mock window/localStorage in node environment
@@ -79,4 +89,96 @@ test('ToeicAttempt lifecycle: save and retrieve history', async () => {
   const found = getToeicAttempt('attempt-test-123');
   assert.ok(found);
   assert.equal(found?.score.listeningScaled, 440);
+});
+
+test('Guest TOEIC 945 attempt is adopted into user scope and preserved across clearPwaCacheAndReload', async () => {
+  storage.clear();
+  setScopeForInitialization('guest');
+
+  const guestAttempt: ToeicAttempt = {
+    id: 'attempt-945-desktop',
+    testId: 'ets-2024-test-01',
+    testTitle: 'ETS TOEIC 2024 - Test 01',
+    mode: 'full',
+    startedAt: 1700010000000,
+    completedAt: 1700017200000,
+    timeSpentSeconds: 7200,
+    answers: { 1: 'A' },
+    flags: [],
+    scores: undefined as never,
+    score: {
+      listeningRaw: 97,
+      readingRaw: 94,
+      listeningScaled: 495,
+      readingScaled: 450,
+      totalScaled: 945,
+    },
+  } as unknown as ToeicAttempt;
+
+  await saveToeicAttempt(guestAttempt);
+  assert.ok(storage.get('coach_toeic_guest_history'));
+
+  // Simulate user signed in on mobile/desktop after taking test as guest
+  setScopeForInitialization('user:11111111-1111-4111-8111-111111111111');
+  storage.delete('toeic_history');
+
+  await adoptGuestToeicData();
+  const adoptedHistory = getToeicHistory();
+  assert.equal(adoptedHistory.length, 1);
+  assert.equal(adoptedHistory[0]?.testId, 'ets-2024-test-01');
+  assert.equal(adoptedHistory[0]?.score.totalScaled, 945);
+
+  // Mock CacheStorage + ServiceWorker registration
+  const deletedCaches: string[] = [];
+  const swMessages: unknown[] = [];
+  let swUpdated = false;
+  (globalThis as unknown as Record<string, unknown>).window = {
+    caches: {
+      keys: async () => ['coachmyenglish-pami-v5-20261126', 'coachmyenglish-pami-v6-20261126'],
+      delete: async (k: string) => {
+        deletedCaches.push(k);
+        return true;
+      },
+    },
+    location: { reload: () => {} },
+  };
+  const origNavDesc = Object.getOwnPropertyDescriptor(globalThis, 'navigator');
+  const origWin = (globalThis as unknown as Record<string, unknown>).window;
+  Object.defineProperty(globalThis, 'navigator', {
+    configurable: true,
+    value: {
+      onLine: false,
+      serviceWorker: {
+        controller: { postMessage: (m: unknown) => swMessages.push(m) },
+        getRegistrations: async () => [
+          {
+            active: { postMessage: (m: unknown) => swMessages.push(m) },
+            waiting: null,
+            update: async () => {
+              swUpdated = true;
+            },
+          },
+        ],
+      },
+    },
+  });
+
+  try {
+    const res = await clearPwaCacheAndReload({ skipReload: true });
+    assert.equal(res.clearedCaches, 2);
+    assert.deepEqual(deletedCaches, [
+      'coachmyenglish-pami-v5-20261126',
+      'coachmyenglish-pami-v6-20261126',
+    ]);
+    assert.equal(swUpdated, true);
+    assert.ok(swMessages.length >= 1);
+
+    // Learner TOEIC 945 score must remain untouched after PWA cache clear!
+    const persistedAfterClear = getToeicHistory();
+    assert.equal(persistedAfterClear[0]?.score.totalScaled, 945);
+  } finally {
+    setScopeForInitialization('guest');
+    (globalThis as unknown as Record<string, unknown>).window = origWin;
+    if (origNavDesc) Object.defineProperty(globalThis, 'navigator', origNavDesc);
+  }
 });
