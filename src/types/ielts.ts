@@ -74,6 +74,8 @@ export interface IeltsListeningPart {
   context: string;
   accent?: 'UK' | 'AU' | 'US' | 'Mixed';
   audioUrl?: string;
+  youtubeVideoId?: string;
+  youtubeStartSeconds?: number;
   transcript: IeltsTranscriptLine[];
   groups: IeltsQuestionGroup[];
 }

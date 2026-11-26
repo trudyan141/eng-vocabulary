@@ -1,0 +1,453 @@
+@layer app-components {
+  .ielts-shell {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 20px 16px 48px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  .ielts-hero {
+    background: var(--surface);
+    border: 2px solid var(--line);
+    border-radius: 20px;
+    padding: 24px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+  }
+
+  .ielts-hero-copy {
+    flex: 1 1 320px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .ielts-hero-eyebrow {
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  .ielts-hero-title {
+    font-size: clamp(22px, 3vw, 28px);
+    font-weight: 900;
+    color: var(--foreground);
+    line-height: 1.2;
+    margin: 0;
+  }
+
+  .ielts-hero-desc {
+    font-size: 14px;
+    color: var(--muted);
+    line-height: 1.5;
+    margin: 0;
+    max-width: 620px;
+  }
+
+  .ielts-target-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 12px 16px;
+  }
+
+  .ielts-target-label {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+  }
+
+  .ielts-pill-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .ielts-pill {
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1.5px solid var(--line);
+    background: var(--surface);
+    color: var(--foreground);
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  }
+
+  .ielts-pill:hover {
+    background: var(--hover);
+    border-color: var(--line-strong);
+  }
+
+  .ielts-band-strip {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .ielts-band-card {
+    background: var(--surface);
+    border: 1.5px solid var(--line);
+    border-radius: 16px;
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .ielts-band-card-label {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+  }
+
+  .ielts-band-card-value {
+    font-size: 24px;
+    font-weight: 900;
+    color: var(--foreground);
+    line-height: 1.1;
+  }
+
+  .ielts-band-card-sub {
+    font-size: 11px;
+    color: var(--subtle);
+  }
+
+  .ielts-resume-banner {
+    background: var(--accent-soft);
+    border: 1.5px solid var(--accent);
+    border-radius: 16px;
+    padding: 14px 18px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .ielts-section-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .ielts-section-title {
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--foreground);
+    margin: 0;
+  }
+
+  .ielts-pillars-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .ielts-pillar-card {
+    background: var(--surface);
+    border: 2px solid var(--line);
+    border-radius: 18px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 14px;
+    text-decoration: none;
+    color: inherit;
+    transition: border-color 0.15s ease, transform 0.15s ease, background-color 0.15s ease;
+  }
+
+  .ielts-pillar-card:hover {
+    border-color: var(--accent);
+    background: var(--hover);
+    transform: translateY(-2px);
+  }
+
+  .ielts-pillar-top {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .ielts-pillar-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .ielts-pillar-title {
+    font-size: 17px;
+    font-weight: 800;
+    color: var(--foreground);
+    margin: 0 0 4px;
+  }
+
+  .ielts-pillar-desc {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.45;
+    margin: 0;
+  }
+
+  .ielts-pillar-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--accent);
+  }
+
+  .ielts-mock-hub-card {
+    background: var(--surface);
+    border: 2px solid var(--accent);
+    border-radius: 20px;
+    padding: 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .ielts-mock-quick-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .ielts-mock-mini {
+    background: var(--panel);
+    border: 1.5px solid var(--line);
+    border-radius: 14px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 10px;
+    text-decoration: none;
+    color: inherit;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+  }
+
+  .ielts-mock-mini:hover {
+    border-color: var(--accent);
+    background: var(--hover);
+  }
+
+  .ielts-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 800;
+    background: var(--accent-soft);
+    color: var(--accent);
+    width: fit-content;
+  }
+
+  .ielts-history-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .ielts-history-row {
+    background: var(--surface);
+    border: 1.5px solid var(--line);
+    border-radius: 14px;
+    padding: 14px 16px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  /* Format Guide Popover / Modal */
+  .ielts-guide-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    background: rgba(15, 23, 42, 0.55);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+
+  .ielts-guide-dialog {
+    width: 100%;
+    max-width: 680px;
+    max-height: 85vh;
+    overflow-y: auto;
+    background: var(--surface);
+    border: 2px solid var(--line);
+    border-radius: 20px;
+    padding: 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    color: var(--foreground);
+  }
+
+  .ielts-guide-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .ielts-guide-block {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .ielts-guide-block h4 {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--foreground);
+  }
+
+  .ielts-guide-list {
+    margin: 0;
+    padding-left: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+
+  /* Scalable Drill Picker Bar & Grid Drawer */
+  .ielts-picker-bar {
+    background: var(--surface);
+    border: 1.5px solid var(--line);
+    border-radius: 16px;
+    padding: 10px 14px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .ielts-picker-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 1 1 280px;
+    min-width: 0;
+  }
+
+  .ielts-picker-select {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 8px 12px;
+    border-radius: 10px;
+    border: 1.5px solid var(--line);
+    background: var(--panel);
+    color: var(--foreground);
+    font-size: 13px;
+    font-weight: 700;
+    text-overflow: ellipsis;
+  }
+
+  .ielts-picker-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    max-height: 360px;
+    overflow-y: auto;
+    padding-right: 4px;
+  }
+
+  .ielts-picker-card {
+    background: var(--panel);
+    border: 1.5px solid var(--line);
+    border-radius: 12px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    text-align: left;
+    cursor: pointer;
+    color: var(--foreground);
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+  }
+
+  .ielts-picker-card:hover {
+    background: var(--hover);
+    border-color: var(--line-strong);
+  }
+
+  @media (max-width: 680px) {
+    .ielts-picker-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 900px) {
+    .ielts-band-strip {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .ielts-mock-quick-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 680px) {
+    .ielts-pillars-grid {
+      grid-template-columns: 1fr;
+    }
+    .ielts-band-strip {
+      grid-template-columns: 1fr;
+    }
+  }
+}
+
+@layer app-states {
+  .ielts-pill.active {
+    background: var(--button);
+    color: var(--cta-ink);
+    border-color: var(--button);
+  }
+
+  .ielts-band-card.overall {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+
+  .ielts-picker-card.active {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+}
