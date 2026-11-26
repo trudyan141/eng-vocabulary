@@ -1,295 +1,519 @@
 import type { ToeicPartDefinition } from '@/types/toeic';
 
 export const PART_6: ToeicPartDefinition = {
-  partNumber: 6,
-  title: 'Part 6: Text Completion',
-  instructions: 'Read the texts that follow. A word, phrase, or sentence is missing in parts of each text. Four answer choices for each question are given below the text. Select the best answer to complete the text.',
-  groups: [
+  "partNumber": 6,
+  "title": "Part 6: Text Completion",
+  "instructions": "Read the texts that follow. A word, phrase, or sentence is missing in parts of each text. Four answer choices for each question are given below the text. Select the best answer to complete the text.",
+  "groups": [
     {
-      id: 'ets24-t1-p6-g1',
-      part: 6,
-      title: 'Internal Memo: Cybersecurity Protocol',
-      passageText: `MEMORANDUM\nTo: All Staff Members\nFrom: Information Security Directorate\nDate: October 5\nSubject: Mandatory Password Security Updates\n\nStarting on Monday, November 1st, our company will implement a new multifactor authentication protocol for all network logins. This update is designed to _____ [131] unauthorized access to proprietary client databases.\n\nUnder the new security policy, employees will be required to change their passwords every ninety days. Passwords must be at least twelve characters in length and include a combination of letters, numbers, and special symbols. _____ [132].\n\nIf you experience any difficulties setting up the authentication application on your mobile device, please contact the IT Helpdesk immediately. The technical support staff is available _____ [133] the business day to provide personalized assistance.\n\nWe appreciate your prompt _____ [134] with these critical security measures to safeguard our enterprise infrastructure.`,
-      questions: [
+      "id": "ets2024test01-p6-g1",
+      "part": 6,
+      "title": "Đoạn văn 1 (Câu 131 - 134)",
+      "passageText": "Come to the Maxley Heights Center for Horticulture and learn how to create a beautiful,\neco-friendly garden for your home or business. [131] _____ We will teach you how to plant a rain\ngarden, which is simply a shallow sunken garden... a special soil mix to filter pollutants from\nrainwater flowing from nearby roads and rooftops. These gardens can be landscaped with native\nplants and flowers. _____ ., rain gardens are always beneficial to the local environment. Among\n[133] _____\nother things, \"[134] _____ - improve drainage and protect rivers and streams.\nTo register, visit www.maxley-horticulture.org.",
+      "questions": [
         {
-          id: 'ets24-t1-q131',
-          part: 6,
-          questionNumber: 131,
-          questionText: 'Select the best option for blank [131]:',
-          options: [
-            { label: 'A', text: '(A) prevent' },
-            { label: 'B', text: '(B) prevention' },
-            { label: 'C', text: '(C) preventable' },
-            { label: 'D', text: '(D) preventively' },
+          "id": "ets2024test01-q131",
+          "part": 6,
+          "questionNumber": 131,
+          "questionText": "Select the best option for blank [131]:",
+          "options": [
+            {
+              "label": "A",
+              "text": "(A) Children of all ages will enjoy the new exhibits."
+            },
+            {
+              "label": "B",
+              "text": "(B) Learn about rainfall patterns across the region."
+            },
+            {
+              "label": "C",
+              "text": "(C) Build a set of simple patio furniture with easy-to-acquire materials."
+            },
+            {
+              "label": "D",
+              "text": "(D) Next Saturday at 4 P.M., we are hosting a free workshop for the public."
+            }
           ],
-          correctAnswer: 'A',
-          vietnameseTranslation: 'Bản ghi nhớ nội bộ: Cập nhật an ninh mạng bắt buộc.\n[131] Cập nhật này nhằm ngăn chặn (prevent) việc truy cập trái phép.',
-          explanation: 'Sau "is designed to" cần động từ nguyên mẫu có to (to + V-infinitive): "to prevent" (để ngăn chặn).',
-          tags: ['text-completion', 'verb-form']
+          "correctAnswer": "D",
+          "explanation": "Đáp án chuẩn ETS 2024 cho chỗ trống [131] là (D).",
+          "tags": [
+            "text-completion",
+            "part6"
+          ]
         },
         {
-          id: 'ets24-t1-q132',
-          part: 6,
-          questionNumber: 132,
-          questionText: 'Select the best sentence for blank [132]:',
-          options: [
-            { label: 'A', text: '(A) Consequently, the company cafeteria will extend its lunch hours.' },
-            { label: 'B', text: '(B) In addition, repeated passwords from the past two years will not be permitted.' },
-            { label: 'C', text: '(C) The printer on the third floor has been serviced.' },
-            { label: 'D', text: '(D) New parking permits will be distributed next week.' },
+          "id": "ets2024test01-q132",
+          "part": 6,
+          "questionNumber": 132,
+          "questionText": "Select the best option for blank [132]:",
+          "options": [
+            {
+              "label": "A",
+              "text": "(A) to use"
+            },
+            {
+              "label": "B",
+              "text": "(B) used to"
+            },
+            {
+              "label": "C",
+              "text": "(C) by using"
+            },
+            {
+              "label": "D",
+              "text": "(D) that uses"
+            }
           ],
-          correctAnswer: 'B',
-          vietnameseTranslation: '[132] Thêm vào đó, mật khẩu trùng lặp từ 2 năm qua sẽ không được chấp nhận.',
-          explanation: 'Câu trước đang nói về yêu cầu mật khẩu mới (12 ký tự, số, ký tự đặc biệt). Câu (B) nối ý bổ sung (In addition) về quy tắc không lặp lại mật khẩu cũ.',
-          tags: ['text-completion', 'sentence-insertion']
+          "correctAnswer": "D",
+          "explanation": "Đáp án chuẩn ETS 2024 cho chỗ trống [132] là (D).",
+          "tags": [
+            "text-completion",
+            "part6"
+          ]
         },
         {
-          id: 'ets24-t1-q133',
-          part: 6,
-          questionNumber: 133,
-          questionText: 'Select the best option for blank [133]:',
-          options: [
-            { label: 'A', text: '(A) throughout' },
-            { label: 'B', text: '(B) between' },
-            { label: 'C', text: '(C) among' },
-            { label: 'D', text: '(D) without' },
+          "id": "ets2024test01-q133",
+          "part": 6,
+          "questionNumber": 133,
+          "questionText": "Select the best option for blank [133]:",
+          "options": [
+            {
+              "label": "A",
+              "text": "(A) Best of all"
+            },
+            {
+              "label": "B",
+              "text": "(B) For example"
+            },
+            {
+              "label": "C",
+              "text": "(C) In any event"
+            },
+            {
+              "label": "D",
+              "text": "(D) As a matter of fact"
+            }
           ],
-          correctAnswer: 'A',
-          vietnameseTranslation: '[133] Đội ngũ hỗ trợ kỹ thuật sẵn sàng suốt (throughout) ngày làm việc.',
-          explanation: '"throughout the business day" có nghĩa là "trong suốt cả ngày làm việc".',
-          tags: ['text-completion', 'preposition']
+          "correctAnswer": "A",
+          "explanation": "Đáp án chuẩn ETS 2024 cho chỗ trống [133] là (A).",
+          "tags": [
+            "text-completion",
+            "part6"
+          ]
         },
         {
-          id: 'ets24-t1-q134',
-          part: 6,
-          questionNumber: 134,
-          questionText: 'Select the best option for blank [134]:',
-          options: [
-            { label: 'A', text: '(A) compliance' },
-            { label: 'B', text: '(B) complaint' },
-            { label: 'C', text: '(C) complain' },
-            { label: 'D', text: '(D) compliant' },
+          "id": "ets2024test01-q134",
+          "part": 6,
+          "questionNumber": 134,
+          "questionText": "Select the best option for blank [134]:",
+          "options": [
+            {
+              "label": "A",
+              "text": "(A) we"
+            },
+            {
+              "label": "B",
+              "text": "(B) they"
+            },
+            {
+              "label": "C",
+              "text": "(C) both"
+            },
+            {
+              "label": "D",
+              "text": "(D) yours"
+            }
           ],
-          correctAnswer: 'A',
-          vietnameseTranslation: '[134] Chúng tôi đánh giá cao sự tuân thủ (compliance) nhanh chóng của bạn đối với các biện pháp bảo mật quan trọng này.',
-          explanation: 'Sau tính từ "prompt" cần danh từ. "Compliance with" (sự tuân thủ đối với...). "Complaint" là lời phàn nàn.',
-          tags: ['text-completion', 'vocabulary']
+          "correctAnswer": "B",
+          "explanation": "Đáp án chuẩn ETS 2024 cho chỗ trống [134] là (B).",
+          "tags": [
+            "text-completion",
+            "part6"
+          ]
         }
       ]
     },
     {
-      id: 'ets24-t1-p6-g2',
-      part: 6,
-      title: 'Customer Notification Email',
-      passageText: `Dear Valued Customer,\n\nThank you for ordering with Horizon Electronics. We are writing to notify you that your recent order #89201 for the UltraHD Video Projector has been _____ [135] processed and dispatched from our primary distribution center in Chicago.\n\nOur delivery partner, SwiftFreight, anticipates that your package will arrive _____ [136] Thursday, October 18th. You can track your shipment in real time by clicking the link provided below.\n\n_____ [137]. Therefore, an adult signature will be required upon delivery. If no one is available to receive the package, the courier will leave a calling card with instructions for rescheduling pickup.\n\nIf you have questions regarding warranty registration or user manuals, please do not hesitate to contact our customer support team. We look forward to _____ [138] you again soon.\n\nSincerely,\nHorizon Logistics Team`,
-      questions: [
+      "id": "ets2024test01-p6-g2",
+      "part": 6,
+      "title": "Đoạn văn 2 (Câu 135 - 138)",
+      "passageText": "31 July\nAkwasi Dombo\nFourth Avenue\nGA 105\nAccra, Ghana\nDear Mr. Dombo,\nThank you for your [135] _____ Support in helping me to plan the opening gala for Tokyo's fashion\nweek. The event was a huge success, and I was honored to work with you. I know that our\nattendees follow your work closely, and they loved the designs you contributed for this event.\nYour designs received a lot of _____ [136] _____ - on social media. Shows like this will keep Tokyo on the map\nas a premier fashion centre. \"[137] _____ - . I realize that the multiple delays made the planning no easy\ntask. The auction....- our Young Designers Award program is coming up soon and I look [138] _____\nforward to working with you on that as well.\nSincerely,\nAsahi Ishika\nDirector, Japanese Guild of Fashion Designers",
+      "questions": [
         {
-          id: 'ets24-t1-q135',
-          part: 6,
-          questionNumber: 135,
-          questionText: 'Select the best option for blank [135]:',
-          options: [
-            { label: 'A', text: '(A) successful' },
-            { label: 'B', text: '(B) successfully' },
-            { label: 'C', text: '(C) success' },
-            { label: 'D', text: '(D) succeed' },
+          "id": "ets2024test01-q135",
+          "part": 6,
+          "questionNumber": 135,
+          "questionText": "Select the best option for blank [135]:",
+          "options": [
+            {
+              "label": "A",
+              "text": "(A) amazed"
+            },
+            {
+              "label": "B",
+              "text": "(B) amazement"
+            },
+            {
+              "label": "C",
+              "text": "(C) amazing"
+            },
+            {
+              "label": "D",
+              "text": "(D) amazingly"
+            }
           ],
-          correctAnswer: 'B',
-          vietnameseTranslation: '[135] Đơn hàng của bạn đã được xử lý thành công (successfully) và xuất kho.',
-          explanation: 'Đứng giữa trợ động từ "has been" và phân từ hai "processed" cần phó từ bổ nghĩa: "successfully".',
-          tags: ['text-completion', 'word-form']
+          "correctAnswer": "C",
+          "explanation": "Đáp án chuẩn ETS 2024 cho chỗ trống [135] là (C).",
+          "tags": [
+            "text-completion",
+            "part6"
+          ]
         },
         {
-          id: 'ets24-t1-q136',
-          part: 6,
-          questionNumber: 136,
-          questionText: 'Select the best option for blank [136]:',
-          options: [
-            { label: 'A', text: '(A) at' },
-            { label: 'B', text: '(B) on' },
-            { label: 'C', text: '(C) in' },
-            { label: 'D', text: '(D) of' },
+          "id": "ets2024test01-q136",
+          "part": 6,
+          "questionNumber": 136,
+          "questionText": "Select the best option for blank [136]:",
+          "options": [
+            {
+              "label": "A",
+              "text": "(A) attention"
+            },
+            {
+              "label": "B",
+              "text": "(B) proposals"
+            },
+            {
+              "label": "C",
+              "text": "(C) innovation"
+            },
+            {
+              "label": "D",
+              "text": "(D) criticism"
+            }
           ],
-          correctAnswer: 'B',
-          vietnameseTranslation: '[136] Kiện hàng sẽ đến vào thứ Năm (on Thursday).',
-          explanation: 'Đứng trước thứ trong tuần (Thursday) dùng giới từ "on".',
-          tags: ['text-completion', 'preposition']
+          "correctAnswer": "A",
+          "explanation": "Đáp án chuẩn ETS 2024 cho chỗ trống [136] là (A).",
+          "tags": [
+            "text-completion",
+            "part6"
+          ]
         },
         {
-          id: 'ets24-t1-q137',
-          part: 6,
-          questionNumber: 137,
-          questionText: 'Select the best sentence for blank [137]:',
-          options: [
-            { label: 'A', text: '(A) Please note that this electronic item is of high commercial value.' },
-            { label: 'B', text: '(B) Our Chicago warehouse will be closed for inventory next week.' },
-            { label: 'C', text: '(C) You may return unwanted clothing items within thirty days.' },
-            { label: 'D', text: '(D) The tracking link has expired.' },
+          "id": "ets2024test01-q137",
+          "part": 6,
+          "questionNumber": 137,
+          "questionText": "Select the best option for blank [137]:",
+          "options": [
+            {
+              "label": "A",
+              "text": "(A) Several other events have gone surprisingly well."
+            },
+            {
+              "label": "B",
+              "text": "(B) Thank you also for your flexibility in planning the event."
+            },
+            {
+              "label": "C",
+              "text": "(C) Please stop by our office the next time you are in the city."
+            },
+            {
+              "label": "D",
+              "text": "(D) Tokyo is a top tourism destination for many reasons."
+            }
           ],
-          correctAnswer: 'A',
-          vietnameseTranslation: '[137] Xin lưu ý rằng thiết bị điện tử này có giá trị thương mại cao. Vì vậy cần chữ ký của người lớn khi nhận.',
-          explanation: 'Câu tiếp theo có từ "Therefore, an adult signature will be required" giải thích lý do cần ký nhận là vì hàng có giá trị cao (A).',
-          tags: ['text-completion', 'sentence-insertion']
+          "correctAnswer": "B",
+          "explanation": "Đáp án chuẩn ETS 2024 cho chỗ trống [137] là (B).",
+          "tags": [
+            "text-completion",
+            "part6"
+          ]
         },
         {
-          id: 'ets24-t1-q138',
-          part: 6,
-          questionNumber: 138,
-          questionText: 'Select the best option for blank [138]:',
-          options: [
-            { label: 'A', text: '(A) serve' },
-            { label: 'B', text: '(B) serving' },
-            { label: 'C', text: '(C) service' },
-            { label: 'D', text: '(D) served' },
+          "id": "ets2024test01-q138",
+          "part": 6,
+          "questionNumber": 138,
+          "questionText": "Select the best option for blank [138]:",
+          "options": [
+            {
+              "label": "A",
+              "text": "(A) will benefit"
+            },
+            {
+              "label": "B",
+              "text": "(B) to benefit"
+            },
+            {
+              "label": "C",
+              "text": "(C) has benefited"
+            },
+            {
+              "label": "D",
+              "text": "(D) benefits"
+            }
           ],
-          correctAnswer: 'B',
-          vietnameseTranslation: '[138] Chúng tôi mong sớm được phục vụ (serving) bạn lần nữa.',
-          explanation: 'Cấu trúc quen thuộc: "look forward to + V-ing". Do đó chọn "serving".',
-          tags: ['text-completion', 'gerund']
+          "correctAnswer": "B",
+          "explanation": "Đáp án chuẩn ETS 2024 cho chỗ trống [138] là (B).",
+          "tags": [
+            "text-completion",
+            "part6"
+          ]
         }
       ]
     },
     {
-      id: 'ets24-t1-p6-g3',
-      part: 6,
-      title: 'Press Release: Sustainable Packaging Initiative',
-      passageText: `FOR IMMEDIATE RELEASE\nSEATTLE — GreenValley Foods today announced an ambitious new corporate sustainability framework aimed at minimizing environmental waste across its consumer products.\n\nUnder this initiative, the company will transition one hundred percent of its beverage bottles to recycled ocean plastics by the end of next year. The transition will _____ [139] reduce greenhouse gas emissions associated with manufacturing.\n\n_____ [140]. In fact, preliminary consumer testing indicated that ninety-two percent of shoppers strongly preferred the newly designed compostable carton over traditional plastic wrappers.\n\nTo achieve these environmental objectives, GreenValley Foods has partnered with EcoMaterials Corp. Both companies will collaborate _____ [141] on research and development for renewable plant-based resins.\n\n"We believe environmental stewardship and corporate profitability can advance together," said CEO Marcus Vance. "We remain _____ [142] to setting new standards for sustainable business practices in our industry."`,
-      questions: [
+      "id": "ets2024test01-p6-g3",
+      "part": 6,
+      "title": "Đoạn văn 3 (Câu 139 - 142)",
+      "passageText": "From: Patron Services <patronservices@menachinlibrary.org>\nTo: Edgar Hughes <hughese98@villachesta.com>\nSubject: Card expiration date approaching\nDate: December 3\nDear Mr. Hughes,\nPlease be advised that your Mena Chin Library card will expire one month from today.\n[139] _____ - must be renewed if you intend to keep your membership for the coming year.\n\"[140] _____ This can be done at the information desk at any branch location.\n[141] _____ you decide to close your account, no action is necessary. Failure to complete your renewal\nby the -.. date will result in the expiration of your library privileges.\nIf you have any questions about this notice, or about general library services, you may reply\ndirectly to this e-mail.\nSincerely,\nPatron Services",
+      "questions": [
         {
-          id: 'ets24-t1-q139',
-          part: 6,
-          questionNumber: 139,
-          questionText: 'Select the best option for blank [139]:',
-          options: [
-            { label: 'A', text: '(A) significant' },
-            { label: 'B', text: '(B) significantly' },
-            { label: 'C', text: '(C) significance' },
-            { label: 'D', text: '(D) signify' },
+          "id": "ets2024test01-q139",
+          "part": 6,
+          "questionNumber": 139,
+          "questionText": "Select the best option for blank [139]:",
+          "options": [
+            {
+              "label": "A",
+              "text": "(A) It"
+            },
+            {
+              "label": "B",
+              "text": "(B) You"
+            },
+            {
+              "label": "C",
+              "text": "(C) Our"
+            },
+            {
+              "label": "D",
+              "text": "(D) Each"
+            }
           ],
-          correctAnswer: 'B',
-          vietnameseTranslation: '[139] Việc chuyển đổi sẽ giảm đáng kể (significantly reduce) lượng khí thải nhà kính.',
-          explanation: 'Bổ nghĩa cho động từ "reduce" cần phó từ "significantly".',
-          tags: ['text-completion', 'word-form']
+          "correctAnswer": "A",
+          "explanation": "Đáp án chuẩn ETS 2024 cho chỗ trống [139] là (A).",
+          "tags": [
+            "text-completion",
+            "part6"
+          ]
         },
         {
-          id: 'ets24-t1-q140',
-          part: 6,
-          questionNumber: 140,
-          questionText: 'Select the best sentence for blank [140]:',
-          options: [
-            { label: 'A', text: '(A) The change has already received overwhelming support from retail consumers.' },
-            { label: 'B', text: '(B) Factory operating costs doubled during the previous winter season.' },
-            { label: 'C', text: '(C) Several transport trucks were retired from active fleet duty.' },
-            { label: 'D', text: '(D) Advertising budgets have been redirected to television commercials.' },
+          "id": "ets2024test01-q140",
+          "part": 6,
+          "questionNumber": 140,
+          "questionText": "Select the best option for blank [140]:",
+          "options": [
+            {
+              "label": "A",
+              "text": "(A) To sign up for a card, visit your local library branch."
+            },
+            {
+              "label": "B",
+              "text": "(B) For questions about library membership, please visit our Web site."
+            },
+            {
+              "label": "C",
+              "text": "(C) Renewal must be completed at least one week before your card expires."
+            },
+            {
+              "label": "D",
+              "text": "(D) You may opt out of this program at any time."
+            }
           ],
-          correctAnswer: 'A',
-          vietnameseTranslation: '[140] Sự thay đổi đã nhận được sự ủng hộ nhiệt tình từ người tiêu dùng bán lẻ.',
-          explanation: 'Câu tiếp theo chứng minh: "In fact, preliminary consumer testing indicated that 92% preferred..." làm rõ sự ủng hộ của người tiêu dùng (A).',
-          tags: ['text-completion', 'sentence-insertion']
+          "correctAnswer": "C",
+          "explanation": "Đáp án chuẩn ETS 2024 cho chỗ trống [140] là (C).",
+          "tags": [
+            "text-completion",
+            "part6"
+          ]
         },
         {
-          id: 'ets24-t1-q141',
-          part: 6,
-          questionNumber: 141,
-          questionText: 'Select the best option for blank [141]:',
-          options: [
-            { label: 'A', text: '(A) closely' },
-            { label: 'B', text: '(B) close' },
-            { label: 'C', text: '(C) closest' },
-            { label: 'D', text: '(D) closeness' },
+          "id": "ets2024test01-q141",
+          "part": 6,
+          "questionNumber": 141,
+          "questionText": "Select the best option for blank [141]:",
+          "options": [
+            {
+              "label": "A",
+              "text": "(A) Also"
+            },
+            {
+              "label": "B",
+              "text": "(B) Should"
+            },
+            {
+              "label": "C",
+              "text": "(C) Because"
+            },
+            {
+              "label": "D",
+              "text": "(D) Although"
+            }
           ],
-          correctAnswer: 'A',
-          vietnameseTranslation: '[141] Cả hai công ty sẽ hợp tác chặt chẽ (collaborate closely) về nghiên cứu và phát triển.',
-          explanation: 'Cụm từ "collaborate closely" (hợp tác chặt chẽ) - phó từ "closely" bổ nghĩa cho động từ "collaborate".',
-          tags: ['text-completion', 'collocation']
+          "correctAnswer": "B",
+          "explanation": "Đáp án chuẩn ETS 2024 cho chỗ trống [141] là (B).",
+          "tags": [
+            "text-completion",
+            "part6"
+          ]
         },
         {
-          id: 'ets24-t1-q142',
-          part: 6,
-          questionNumber: 142,
-          questionText: 'Select the best option for blank [142]:',
-          options: [
-            { label: 'A', text: '(A) commitment' },
-            { label: 'B', text: '(B) committed' },
-            { label: 'C', text: '(C) commit' },
-            { label: 'D', text: '(D) committing' },
+          "id": "ets2024test01-q142",
+          "part": 6,
+          "questionNumber": 142,
+          "questionText": "Select the best option for blank [142]:",
+          "options": [
+            {
+              "label": "A",
+              "text": "(A) specifically"
+            },
+            {
+              "label": "B",
+              "text": "(B) specifics"
+            },
+            {
+              "label": "C",
+              "text": "(C) specified"
+            },
+            {
+              "label": "D",
+              "text": "(D) specificity"
+            }
           ],
-          correctAnswer: 'B',
-          vietnameseTranslation: '[142] Chúng tôi vẫn cam kết (remain committed to) thiết lập các tiêu chuẩn mới cho thực hành kinh doanh bền vững.',
-          explanation: 'Cấu trúc "remain committed to + V-ing/Noun" mang nghĩa "tiếp tục cam kết với điều gì".',
-          tags: ['text-completion', 'adjective']
+          "correctAnswer": "C",
+          "explanation": "Đáp án chuẩn ETS 2024 cho chỗ trống [142] là (C).",
+          "tags": [
+            "text-completion",
+            "part6"
+          ]
         }
       ]
     },
     {
-      id: 'ets24-t1-p6-g4',
-      part: 6,
-      title: 'Company Newsletter: Wellness Program',
-      passageText: `WELLNESS AT WORK\nIssue 44 — Employee Health and Wellness Committee\n\nWe are delighted to announce the launch of our annual Employee Wellness Program beginning on November 10th. This year\'s program introduces several exciting new resources aimed at promoting work-life balance and physical fitness for all staff members.\n\nParticipants who log their daily physical activities on the corporate wellness mobile app can earn points toward gift cards and discounted gym memberships. _____ [143]. In addition, complimentary ergonomic consultations will be offered to help workers _____ [144] desk discomfort.\n\nAll full-time and part-time staff members are _____ [145] to enroll. Registration is free and takes only two minutes on the company intranet.\n\n_____ [146] you have questions regarding the program schedule, please contact Linda Ruiz in Employee Relations.`,
-      questions: [
+      "id": "ets2024test01-p6-g4",
+      "part": 6,
+      "title": "Đoạn văn 4 (Câu 143 - 146)",
+      "passageText": "April 7\nNaomi Burwell\n43 Waymire Road\nSouth Portland, ME 04109\nDear Ms. Burwell,\nI am Omar Ridha, the manager of Droplight Studio. [143] _____ We offer a full range of photography\nservices for real estate professionals like you. We take pride in composing interior and exterior\nshots that make a property look its best. Droplight Studio spares no effort in [144] _____ Superior\ndigital images. [145] _____ our professional-grade equipment, lighting, and staging techniques allow\nus to highlight the best features of a property. And once the photo shoot is over, every image\n[146] _____ -- expert editing. All these services come standard in every package.\nPlease visit our Web site to view our work as well as our pricing and scheduling information. We\nare happy to work with you to customize orders.\nSincerely,\nOmar Ridha, Droplight Studio\nbest answer for each question and mark the letter (A), (B), (C), or (D) on your answer sheet.",
+      "questions": [
         {
-          id: 'ets24-t1-q143',
-          part: 6,
-          questionNumber: 143,
-          questionText: 'Select the best sentence for blank [143]:',
-          options: [
-            { label: 'A', text: '(A) The company cafeteria will be serving hot soups during the winter.' },
-            { label: 'B', text: '(B) Top performers each month will also be recognized in the executive bulletin.' },
-            { label: 'C', text: '(C) Parking passes must be renewed before Friday.' },
-            { label: 'D', text: '(D) All international business trips have been approved.' },
+          "id": "ets2024test01-q143",
+          "part": 6,
+          "questionNumber": 143,
+          "questionText": "Select the best option for blank [143]:",
+          "options": [
+            {
+              "label": "A",
+              "text": "(A) I would like to introduce you to our business."
+            },
+            {
+              "label": "B",
+              "text": "(B) Great photographs can make your property stand out."
+            },
+            {
+              "label": "C",
+              "text": "(C) We are looking forward to your visit."
+            },
+            {
+              "label": "D",
+              "text": "(D) It was the first studio of its kind to open in this area."
+            }
           ],
-          correctAnswer: 'B',
-          vietnameseTranslation: '[143] Những người đạt thành tích cao nhất mỗi tháng cũng sẽ được vinh danh trong bản tin điều hành.',
-          explanation: 'Đoạn trước đang nói về phần thưởng tích điểm đổi quà/thẻ gym. Câu (B) bổ sung phần thưởng vinh danh cho người tham gia tích cực.',
-          tags: ['text-completion', 'sentence-insertion']
+          "correctAnswer": "A",
+          "explanation": "Đáp án chuẩn ETS 2024 cho chỗ trống [143] là (A).",
+          "tags": [
+            "text-completion",
+            "part6"
+          ]
         },
         {
-          id: 'ets24-t1-q144',
-          part: 6,
-          questionNumber: 144,
-          questionText: 'Select the best option for blank [144]:',
-          options: [
-            { label: 'A', text: '(A) alleviate' },
-            { label: 'B', text: '(B) alleviated' },
-            { label: 'C', text: '(C) alleviation' },
-            { label: 'D', text: '(D) alleviator' },
+          "id": "ets2024test01-q144",
+          "part": 6,
+          "questionNumber": 144,
+          "questionText": "Select the best option for blank [144]:",
+          "options": [
+            {
+              "label": "A",
+              "text": "(A) researching"
+            },
+            {
+              "label": "B",
+              "text": "(B) creating"
+            },
+            {
+              "label": "C",
+              "text": "(C) purchasing"
+            },
+            {
+              "label": "D",
+              "text": "(D) displaying"
+            }
           ],
-          correctAnswer: 'A',
-          vietnameseTranslation: '[144] Giúp nhân viên làm giảm nhẹ (alleviate) sự khó chịu khi ngồi làm việc.',
-          explanation: 'Cấu trúc "help someone (to) do something" -> "help workers alleviate desk discomfort" (động từ nguyên mẫu "alleviate").',
-          tags: ['text-completion', 'verb-form']
+          "correctAnswer": "B",
+          "explanation": "Đáp án chuẩn ETS 2024 cho chỗ trống [144] là (B).",
+          "tags": [
+            "text-completion",
+            "part6"
+          ]
         },
         {
-          id: 'ets24-t1-q145',
-          part: 6,
-          questionNumber: 145,
-          questionText: 'Select the best option for blank [145]:',
-          options: [
-            { label: 'A', text: '(A) eligible' },
-            { label: 'B', text: '(B) capability' },
-            { label: 'C', text: '(C) capable' },
-            { label: 'D', text: '(D) eligibility' },
+          "id": "ets2024test01-q145",
+          "part": 6,
+          "questionNumber": 145,
+          "questionText": "Select the best option for blank [145]:",
+          "options": [
+            {
+              "label": "A",
+              "text": "(A) If not"
+            },
+            {
+              "label": "B",
+              "text": "(B) By comparison"
+            },
+            {
+              "label": "C",
+              "text": "(C) Otherwise"
+            },
+            {
+              "label": "D",
+              "text": "(D) Indeed"
+            }
           ],
-          correctAnswer: 'A',
-          vietnameseTranslation: '[145] Tất cả nhân viên toàn thời gian và bán thời gian đều đủ điều kiện (eligible) để đăng ký.',
-          explanation: 'Cấu trúc "be eligible to do something" (đủ điều kiện/tiêu chuẩn để làm gì).',
-          tags: ['text-completion', 'adjective']
+          "correctAnswer": "D",
+          "explanation": "Đáp án chuẩn ETS 2024 cho chỗ trống [145] là (D).",
+          "tags": [
+            "text-completion",
+            "part6"
+          ]
         },
         {
-          id: 'ets24-t1-q146',
-          part: 6,
-          questionNumber: 146,
-          questionText: 'Select the best option for blank [146]:',
-          options: [
-            { label: 'A', text: '(A) Should' },
-            { label: 'B', text: '(B) Unless' },
-            { label: 'C', text: '(C) Although' },
-            { label: 'D', text: '(D) Despite' },
+          "id": "ets2024test01-q146",
+          "part": 6,
+          "questionNumber": 146,
+          "questionText": "Select the best option for blank [146]:",
+          "options": [
+            {
+              "label": "A",
+              "text": "(A) receives"
+            },
+            {
+              "label": "B",
+              "text": "(B) is receiving"
+            },
+            {
+              "label": "C",
+              "text": "(C) had received"
+            },
+            {
+              "label": "D",
+              "text": "(D) had to receive"
+            }
           ],
-          correctAnswer: 'A',
-          vietnameseTranslation: '[146] Nếu bạn có thắc mắc (Should you have questions), xin liên hệ Linda Ruiz.',
-          explanation: 'Đảo ngữ câu điều kiện loại 1: "Should you have questions..." = "If you have questions...".',
-          tags: ['text-completion', 'inversion']
+          "correctAnswer": "A",
+          "explanation": "Đáp án chuẩn ETS 2024 cho chỗ trống [146] là (A).",
+          "tags": [
+            "text-completion",
+            "part6"
+          ]
         }
       ]
     }

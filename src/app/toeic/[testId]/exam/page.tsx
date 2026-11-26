@@ -1,6 +1,6 @@
 'use client';
 
-import { use, useState, useEffect, useRef, useMemo, useCallback } from 'react';
+import { use, useState, useEffect, useRef, useMemo, useCallback, useSyncExternalStore } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Image from 'next/image';
 import { 
@@ -21,7 +21,8 @@ import {
   Bot,
   ExternalLink,
   Video,
-  Headphones
+  Headphones,
+  ZoomIn
 } from 'lucide-react';
 import '@/components/toeic/toeic.css';
 import { loadToeicTestById } from '@/data/toeic/loader';
@@ -77,6 +78,18 @@ export default function ToeicExamRoomPage({
   const [paletteModalOpen, setPaletteModalOpen] = useState<boolean>(false);
   const [submitModalOpen, setSubmitModalOpen] = useState<boolean>(false);
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
+  const [zoomedImage, setZoomedImage] = useState<{ url: string; alt: string } | null>(null);
+
+  useEffect(() => {
+    if (!zoomedImage) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setZoomedImage(null);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [zoomedImage]);
 
   // Time handling
   const defaultTotalSeconds = mode === 'full' ? 120 * 60 : (selectedPart ? PART_TIMES_MINUTES[selectedPart] * 60 : 30 * 60);
@@ -110,18 +123,16 @@ export default function ToeicExamRoomPage({
 
   const [officialPlayKey, setOfficialPlayKey] = useState<number>(0);
   const [showVideoEmbed, setShowVideoEmbed] = useState<boolean>(false);
-  const [embedOrigin, setEmbedOrigin] = useState<string>('');
+  const embedOrigin = useSyncExternalStore(
+    () => () => {},
+    () => window.location.origin,
+    () => ''
+  );
   const audioDurationTimerRef = useRef<NodeJS.Timeout | null>(null);
   const autoplayCheckTimerRef = useRef<NodeJS.Timeout | null>(null);
   const isYouTubeReadyRef = useRef<boolean>(false);
   const pendingPlayRef = useRef<{ timestamp: number; duration?: number } | null>(null);
   const officialClipRef = useRef<{ startTime: number; endTime: number } | null>(null);
-
-  useEffect(() => {
-    if (typeof window !== 'undefined') {
-      setEmbedOrigin(window.location.origin);
-    }
-  }, []);
 
   const sendYouTubeCommand = useCallback((func: 'playVideo' | 'pauseVideo' | 'seekTo' | 'unMute' | 'setVolume', args: unknown[] = []) => {
     if (typeof document === 'undefined') return;
@@ -252,53 +263,6 @@ export default function ToeicExamRoomPage({
     window.addEventListener('message', handleMsg);
     return () => window.removeEventListener('message', handleMsg);
   }, [sendYouTubeCommand]);
-
-  const handleSwitchAudioMode = (mode: ToeicAudioSourceMode) => {
-    setAudioSourceMode(mode);
-    if (typeof window !== 'undefined') {
-      localStorage.setItem('toeic_audio_source_mode', mode);
-    }
-    toeicAudio.stop();
-    officialClipRef.current = null;
-    sendYouTubeCommand('pauseVideo', []);
-    setAudioPlaying(false);
-    setAudioPaused(false);
-    setAudioLoading(false);
-    if (mode === 'official') {
-      setOfficialPlayKey(k => k + 1);
-    }
-    if (currentQuestion && currentPartNumber <= 4) {
-      setTimeout(() => {
-        if (mode === 'official' && officialAudioInfo) {
-          officialClipRef.current = officialAudioInfo.duration
-            ? { startTime: officialAudioInfo.timestamp, endTime: officialAudioInfo.timestamp + officialAudioInfo.duration }
-            : null;
-          sendYouTubeCommand('unMute', []);
-          sendYouTubeCommand('setVolume', [100]);
-          sendYouTubeCommand('seekTo', [officialAudioInfo.timestamp, true]);
-          sendYouTubeCommand('playVideo', []);
-          setAudioPlaying(true);
-          setAudioPaused(false);
-        } else {
-          startPlayingCurrentQuestion(currentQuestion.questionNumber, currentPartNumber, currentQuestion, currentGroup);
-        }
-      }, 120);
-    }
-  };
-
-  const handleToggleAutoPlay = (enabled: boolean) => {
-    setAutoPlayAudio(enabled);
-    if (typeof window !== 'undefined') {
-      localStorage.setItem('toeic_autoplay_audio', String(enabled));
-    }
-    if (!enabled) {
-      toeicAudio.stop();
-      officialClipRef.current = null;
-      setAudioPlaying(false);
-      setAudioPaused(false);
-      setAudioLoading(false);
-    }
-  };
 
   // Filter parts if in part mode
   const activeParts = useMemo(() => {
@@ -435,6 +399,53 @@ export default function ToeicExamRoomPage({
     });
   }, [audioSourceMode, officialAudioInfo, sendYouTubeCommand]);
 
+  const handleSwitchAudioMode = (mode: ToeicAudioSourceMode) => {
+    setAudioSourceMode(mode);
+    if (typeof window !== 'undefined') {
+      localStorage.setItem('toeic_audio_source_mode', mode);
+    }
+    toeicAudio.stop();
+    officialClipRef.current = null;
+    sendYouTubeCommand('pauseVideo', []);
+    setAudioPlaying(false);
+    setAudioPaused(false);
+    setAudioLoading(false);
+    if (mode === 'official') {
+      setOfficialPlayKey(k => k + 1);
+    }
+    if (currentQuestion && currentPartNumber <= 4) {
+      setTimeout(() => {
+        if (mode === 'official' && officialAudioInfo) {
+          officialClipRef.current = officialAudioInfo.duration
+            ? { startTime: officialAudioInfo.timestamp, endTime: officialAudioInfo.timestamp + officialAudioInfo.duration }
+            : null;
+          sendYouTubeCommand('unMute', []);
+          sendYouTubeCommand('setVolume', [100]);
+          sendYouTubeCommand('seekTo', [officialAudioInfo.timestamp, true]);
+          sendYouTubeCommand('playVideo', []);
+          setAudioPlaying(true);
+          setAudioPaused(false);
+        } else {
+          startPlayingCurrentQuestion(currentQuestion.questionNumber, currentPartNumber, currentQuestion, currentGroup);
+        }
+      }, 120);
+    }
+  };
+
+  const handleToggleAutoPlay = (enabled: boolean) => {
+    setAutoPlayAudio(enabled);
+    if (typeof window !== 'undefined') {
+      localStorage.setItem('toeic_autoplay_audio', String(enabled));
+    }
+    if (!enabled) {
+      toeicAudio.stop();
+      officialClipRef.current = null;
+      setAudioPlaying(false);
+      setAudioPaused(false);
+      setAudioLoading(false);
+    }
+  };
+
   // Auto-play audio when navigating to new questions in Listening section (Parts 1 - 4)
   useEffect(() => {
     // Always clear duration timer when question changes
@@ -482,9 +493,11 @@ export default function ToeicExamRoomPage({
         sendYouTubeCommand('seekTo', [officialAudioInfo.timestamp, true]);
         sendYouTubeCommand('pauseVideo', []);
       }
-      setAudioPlaying(false);
-      setAudioPaused(false);
-      return;
+      const resetTimer = setTimeout(() => {
+        setAudioPlaying(false);
+        setAudioPaused(false);
+      }, 0);
+      return () => clearTimeout(resetTimer);
     }
 
     // If auto-play is ON, start playing the new question segment
@@ -878,15 +891,26 @@ export default function ToeicExamRoomPage({
         {/* Image for Part 1 or graphic question */}
         {q.imageUrl && (
           <div className="toeic-q-image-container">
-            <Image
-              src={q.imageUrl}
-              alt={`Hình ảnh câu ${q.questionNumber}`}
-              width={560}
-              height={360}
-              sizes="(max-width: 640px) 100vw, 560px"
-              className="toeic-q-image"
-              priority
-            />
+            <button
+              type="button"
+              className="toeic-q-image-btn"
+              onClick={() => setZoomedImage({ url: q.imageUrl!, alt: `Hình ảnh câu ${q.questionNumber}` })}
+              aria-label={`Phóng to hình ảnh câu ${q.questionNumber}`}
+            >
+              <Image
+                src={q.imageUrl}
+                alt={`Hình ảnh câu ${q.questionNumber}`}
+                width={560}
+                height={360}
+                sizes="(max-width: 640px) 100vw, 560px"
+                className="toeic-q-image"
+                priority
+              />
+              <span className="toeic-zoom-hint">
+                <ZoomIn size={13} />
+                <span>Chạm ảnh để phóng to</span>
+              </span>
+            </button>
           </div>
         )}
 
@@ -937,53 +961,6 @@ export default function ToeicExamRoomPage({
           </button>
           <h2 className="toeic-exam-title">{test.title}</h2>
         </div>
-
-        {/* Audio controller if in Listening part */}
-        {currentPartNumber <= 4 && (
-          <div className="toeic-audio-bar-compact">
-            <button
-              type="button"
-              className={`toeic-audio-play-btn-sm ${audioPlaying && !audioPaused ? 'playing' : ''}`}
-              onClick={togglePlayAudio}
-              aria-label={audioPlaying && !audioPaused ? 'Tạm dừng audio' : 'Phát audio câu hiện tại'}
-              title={audioPlaying && !audioPaused ? 'Tạm dừng' : 'Phát audio câu hiện tại'}
-              disabled={audioLoading}
-            >
-              {audioLoading ? (
-                <Loader2 size={15} className="animate-spin" />
-              ) : audioPlaying && !audioPaused ? (
-                <Pause size={15} />
-              ) : (
-                <Play size={15} style={{ marginLeft: 2 }} />
-              )}
-            </button>
-            <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--ink)' }}>
-              {audioLoading
-                ? 'Đang tải audio…'
-                : audioPlaying
-                ? (audioPaused
-                    ? `Đã tạm dừng (${audioSourceMode === 'official' && officialAudioInfo ? 'Băng gốc' : 'Giọng AI'})`
-                    : `Đang phát ${audioSourceMode === 'official' && officialAudioInfo ? 'băng gốc' : 'giọng AI'} Câu ${currentQuestion.questionNumber}…`)
-                : `Phát ${audioSourceMode === 'official' && officialAudioInfo ? 'băng gốc ETS' : 'giọng AI'} Câu ${currentQuestion.questionNumber}`}
-            </span>
-            <button
-              type="button"
-              className="club-btn"
-              data-intent="secondary"
-              onClick={replayAudio}
-              style={{ padding: '4px 8px', borderRadius: 8, minHeight: 28 }}
-              title="Phát lại đoạn này từ đầu"
-              aria-label="Phát lại từ đầu"
-            >
-              <RotateCcw size={14} />
-            </button>
-            {audioSourceMode === 'official' && officialAudioInfo && (
-              <span className="toeic-audio-badge-official" style={{ fontSize: 11, padding: '2px 8px' }}>
-                Băng gốc ETS ({Math.floor(officialAudioInfo.timestamp / 60)}:{String(officialAudioInfo.timestamp % 60).padStart(2, '0')})
-              </span>
-            )}
-          </div>
-        )}
 
         {/* Countdown Timer */}
         <div className={`toeic-timer-badge ${remainingSeconds < 900 ? 'warning' : ''}`}>
@@ -1038,6 +1015,33 @@ export default function ToeicExamRoomPage({
               <div className="toeic-passage-text">
                 {currentGroup.passageText}
               </div>
+              {currentGroup.passageImages && currentGroup.passageImages.length > 0 && (
+                <div className="toeic-passage-images">
+                  {currentGroup.passageImages.map((imgUrl, imgIdx) => (
+                    <div key={imgUrl} className="toeic-q-image-container">
+                      <button
+                        type="button"
+                        className="toeic-q-image-btn"
+                        onClick={() => setZoomedImage({ url: imgUrl, alt: `Hình minh họa ${currentGroup.title || `Part ${currentPartNumber}`} (${imgIdx + 1})` })}
+                        aria-label={`Phóng to hình minh họa Part ${currentPartNumber}`}
+                      >
+                        <Image
+                          src={imgUrl}
+                          alt={`Hình minh họa ${currentGroup.title || `Part ${currentPartNumber}`}`}
+                          width={640}
+                          height={440}
+                          sizes="(max-width: 768px) 100vw, 600px"
+                          className="toeic-q-image"
+                        />
+                        <span className="toeic-zoom-hint">
+                          <ZoomIn size={13} />
+                          <span>Chạm ảnh để phóng to</span>
+                        </span>
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
 
             {/* Right: Group questions */}
@@ -1088,8 +1092,17 @@ export default function ToeicExamRoomPage({
                     </button>
                   </div>
                 ) : (
-                  <span className="toeic-audio-badge-mock" title="Bài thi sử dụng giọng đọc AI Edge Neural TTS">
-                    🤖 Đề mô phỏng AI (Edge TTS)
+                  <span
+                    className="toeic-audio-badge-mock"
+                    title={
+                      testId.startsWith('ets-2024-test-')
+                        ? 'Đề gốc ETS TOEIC 2024 (tạm dùng giọng đọc AI Edge Neural TTS trong lúc chờ bổ sung băng gốc)'
+                        : 'Bài thi sử dụng giọng đọc AI Edge Neural TTS'
+                    }
+                  >
+                    {testId.startsWith('ets-2024-test-')
+                      ? '🤖 Đề gốc ETS · Giọng AI (chờ audio gốc)'
+                      : '🤖 Đề mô phỏng AI (Edge TTS)'}
                   </span>
                 )}
               </div>
@@ -1196,6 +1209,36 @@ export default function ToeicExamRoomPage({
               )}
             </div>
 
+            {/* Shared graphic / chart for Part 3 & Part 4 graphic questions (Q62-70, Q95-100) */}
+            {currentGroup.passageImages && currentGroup.passageImages.length > 0 && (
+              <div className="toeic-group-graphics">
+                {currentGroup.passageImages.map((imgUrl, imgIdx) => (
+                  <div key={imgUrl} className="toeic-q-image-container">
+                    <button
+                      type="button"
+                      className="toeic-q-image-btn"
+                      onClick={() => setZoomedImage({ url: imgUrl, alt: `Biểu đồ / Hình minh họa (${currentGroup.title || `Part ${currentPartNumber}`}${currentGroup.passageImages!.length > 1 ? ` - ${imgIdx + 1}` : ''})` })}
+                      aria-label={`Phóng to biểu đồ ${currentGroup.title || `Part ${currentPartNumber}`}`}
+                    >
+                      <Image
+                        src={imgUrl}
+                        alt={`Biểu đồ câu ${currentGroup.questions[0].questionNumber}-${currentGroup.questions[currentGroup.questions.length - 1].questionNumber}`}
+                        width={600}
+                        height={420}
+                        sizes="(max-width: 640px) 100vw, 600px"
+                        className="toeic-q-image"
+                        priority
+                      />
+                      <span className="toeic-zoom-hint">
+                        <ZoomIn size={13} />
+                        <span>Chạm biểu đồ để phóng to</span>
+                      </span>
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+
             {/* Render ALL questions in this conversation/talk together */}
             <div className="toeic-group-questions-list">
               {currentGroup.questions.map(q => renderSingleQuestion(q, true))}
@@ -1290,8 +1333,17 @@ export default function ToeicExamRoomPage({
                       </button>
                     </div>
                   ) : (
-                    <span className="toeic-audio-badge-mock" title="Bài thi sử dụng giọng đọc AI Edge Neural TTS">
-                      🤖 Giọng đọc AI (Edge TTS)
+                    <span
+                      className="toeic-audio-badge-mock"
+                      title={
+                        testId.startsWith('ets-2024-test-')
+                          ? 'Đề gốc ETS TOEIC 2024 (tạm dùng giọng đọc AI Edge Neural TTS trong lúc chờ bổ sung băng gốc)'
+                          : 'Bài thi sử dụng giọng đọc AI Edge Neural TTS'
+                      }
+                    >
+                      {testId.startsWith('ets-2024-test-')
+                        ? '🤖 Đề gốc ETS · Giọng AI (chờ audio gốc)'
+                        : '🤖 Giọng đọc AI (Edge TTS)'}
                     </span>
                   )}
 
@@ -1382,15 +1434,26 @@ export default function ToeicExamRoomPage({
             {/* Photo for Part 1 */}
             {currentQuestion.imageUrl && (
               <div className="toeic-q-image-container">
-                <Image
-                  src={currentQuestion.imageUrl}
-                  alt={`Hình ảnh câu ${currentQuestion.questionNumber}`}
-                  width={560}
-                  height={360}
-                  sizes="(max-width: 640px) 100vw, 560px"
-                  className="toeic-q-image"
-                  priority
-                />
+                <button
+                  type="button"
+                  className="toeic-q-image-btn"
+                  onClick={() => setZoomedImage({ url: currentQuestion.imageUrl!, alt: `Hình ảnh câu ${currentQuestion.questionNumber}` })}
+                  aria-label={`Phóng to hình ảnh câu ${currentQuestion.questionNumber}`}
+                >
+                  <Image
+                    src={currentQuestion.imageUrl}
+                    alt={`Hình ảnh câu ${currentQuestion.questionNumber}`}
+                    width={560}
+                    height={360}
+                    sizes="(max-width: 640px) 100vw, 560px"
+                    className="toeic-q-image"
+                    priority
+                  />
+                  <span className="toeic-zoom-hint">
+                    <ZoomIn size={13} />
+                    <span>Chạm ảnh để phóng to</span>
+                  </span>
+                </button>
               </div>
             )}
 
@@ -1516,6 +1579,44 @@ export default function ToeicExamRoomPage({
               >
                 {isSubmitting ? 'Đang chấm điểm...' : 'Xác nhận nộp bài'}
               </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Fullscreen Image Lightbox for Mobile & Detail Inspection */}
+      {zoomedImage && (
+        <div
+          className="toeic-image-lightbox"
+          role="dialog"
+          aria-modal="true"
+          aria-label={zoomedImage.alt}
+          onClick={() => setZoomedImage(null)}
+        >
+          <div className="toeic-image-lightbox-card" onClick={e => e.stopPropagation()}>
+            <div className="toeic-image-lightbox-header">
+              <span>{zoomedImage.alt} · Chụm 2 ngón hoặc thu phóng để xem chi tiết</span>
+              <button
+                type="button"
+                className="club-btn"
+                data-intent="secondary"
+                onClick={() => setZoomedImage(null)}
+                aria-label="Đóng ảnh phóng to"
+                style={{ padding: '6px 10px', minHeight: 34 }}
+              >
+                <X size={16} />
+                <span>Đóng</span>
+              </button>
+            </div>
+            <div className="toeic-image-lightbox-stage">
+              <Image
+                src={zoomedImage.url}
+                alt={zoomedImage.alt}
+                width={1000}
+                height={700}
+                sizes="96vw"
+                className="toeic-image-lightbox-img"
+              />
             </div>
           </div>
         </div>

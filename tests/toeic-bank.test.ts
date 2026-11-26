@@ -4,7 +4,7 @@ import { TOEIC_TESTS, TOEIC_TEST_SUMMARIES, getToeicTestById } from '../src/data
 import type { ToeicQuestion } from '../src/types/toeic';
 
 test('TOEIC test bank contains both official and mock tests with 200 questions each', () => {
-  assert.equal(TOEIC_TESTS.length, 8, 'All 8 tests must be fully unlocked and available in the test bank');
+  assert.equal(TOEIC_TESTS.length, 15, 'All 15 tests (ETS 2024 Test 01-10 + ETS 2023 + Hacker/YBM/Mock/Challenger) must be unlocked and available');
 
   for (const t of TOEIC_TESTS) {
     assert.ok(t.id, 'Test must have id');
@@ -27,10 +27,10 @@ test('TOEIC test summaries clearly categorize official vs mock tests and all are
   const official = TOEIC_TEST_SUMMARIES.filter(s => s.type === 'official');
   const mock = TOEIC_TEST_SUMMARIES.filter(s => s.type === 'mock');
 
-  assert.ok(official.length >= 3, 'Must have official ETS series tests');
+  assert.ok(official.length >= 11, 'Must have official ETS 2024 Test 01-10 & ETS 2023 tests');
   assert.ok(mock.length >= 3, 'Must have mock and predicted tests for 2025-2026');
 
-  // Verify that all 8 tests are available with no 'coming_soon'
+  // Verify that all 15 tests are available with no 'coming_soon'
   for (const s of TOEIC_TEST_SUMMARIES) {
     assert.equal(s.status, 'available', `${s.id} must be unlocked with status 'available'`);
   }
@@ -76,5 +76,5 @@ test('every test has unique Part 1 images pointing to its dedicated directory', 
     }
   }
 
-  assert.equal(seenImageUrls.size, 48, 'Must have 48 unique Part 1 images across all 8 tests');
+  assert.equal(seenImageUrls.size, 90, 'Must have 90 unique Part 1 images across all 15 tests');
 });

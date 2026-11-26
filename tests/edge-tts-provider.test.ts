@@ -194,3 +194,47 @@ test('a socket send failure is contained and never escapes as an uncaught server
     } }), { code: 'unavailable' });
   });
 });
+
+test('segments with pauseAfterMs insert silent MPEG frames without adding SSML <break>', async () => {
+  await server(async (url, wss) => {
+    const ssmlMessages: string[] = [];
+    wss.on('connection', socket => socket.on('message', data => {
+      const message = data.toString();
+      if (!message.includes('Path:ssml')) return;
+      ssmlMessages.push(message);
+      socket.send(word(ssmlMessages.length === 1 ? 'A.' : 'Next', 0));
+      socket.send(audioFrame(Buffer.from(ssmlMessages.length === 1 ? [1, 2] : [3, 4])));
+      socket.send(end);
+    }));
+
+    const result = await synthesizeEdgeSegments(
+      [
+        { text: 'A.', voiceId: 'en-US-AndrewNeural', pauseAfterMs: 240 },
+        { text: 'She is typing.', voiceId: 'en-US-AndrewNeural' },
+      ],
+      { createSocket: () => new WebSocket(url) },
+    );
+
+    assert.equal(ssmlMessages.length, 2);
+    assert.doesNotMatch(ssmlMessages[0], /<break/);
+    assert.doesNotMatch(ssmlMessages[1], /<break/);
+
+    // 240ms = 10 MPEG-2 Layer III frames * 144 bytes = 1440 silent bytes between [1, 2] and [3, 4]
+    assert.equal(result.audio.length, 2 + 1440 + 2);
+    assert.deepEqual([...result.audio.subarray(0, 2)], [1, 2]);
+    assert.deepEqual([...result.audio.subarray(2, 6)], [0xff, 0xf3, 0x64, 0xc0]);
+    assert.deepEqual([...result.audio.subarray(result.audio.length - 2)], [3, 4]);
+    assert.ok(result.wordBoundaries[1].start > 0.24);
+  });
+
+  await assert.rejects(
+    synthesizeEdgeSegments(
+      [
+        { text: 'A.', voiceId: 'en-US-AndrewNeural', pauseAfterMs: 6000 },
+        { text: 'B.', voiceId: 'en-US-AndrewNeural' },
+      ],
+      { createSocket: () => { throw Error('must not connect'); } },
+    ),
+    { code: 'invalid_input' },
+  );
+});

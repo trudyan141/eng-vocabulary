@@ -32,7 +32,29 @@ export interface EdgeSpeechResult {
   timings: { connectMs: number; firstAudioMs: number; totalMs: number };
   wordBoundaries: { text: string; start: number; end: number }[];
 }
-export interface EdgeSpeechSegment { text: string; voiceId: string }
+export interface EdgeSpeechSegment { text: string; voiceId: string; pauseAfterMs?: number }
+
+/**
+ * Generates valid silent MPEG-2 Layer III frames matching Edge TTS output (24kHz, 48kbps, mono).
+ * Each frame is 144 bytes = 24ms exact silence, allowing pause insertion without altering SSML.
+ */
+export function createSilentMp3Buffer(durationMs: number): Buffer {
+  const clamped = Math.max(0, Math.min(5000, Math.round(durationMs)));
+  const frameCount = Math.round(clamped / 24);
+  if (frameCount <= 0) return Buffer.alloc(0);
+
+  const frameSize = 144;
+  const out = Buffer.alloc(frameCount * frameSize);
+  for (let i = 0; i < frameCount; i++) {
+    const offset = i * frameSize;
+    // MPEG-2, Layer III, No CRC (0xFF 0xF3), 48kbps @ 24kHz (0x64), Mono (0xC0)
+    out[offset] = 0xff;
+    out[offset + 1] = 0xf3;
+    out[offset + 2] = 0x64;
+    out[offset + 3] = 0xc0;
+  }
+  return out;
+}
 
 const abortError = () => new DOMException('Speech cancelled.', 'AbortError');
 const signed = (value: number, unit: string) => `${value >= 0 ? '+' : ''}${value}${unit}`;
@@ -91,6 +113,7 @@ export async function synthesizeEdgeSegments(segments: EdgeSpeechSegment[], opti
   if (!Array.isArray(segments) || segments.length < 2 || segments.some(segment =>
     !segment || typeof segment !== 'object' ||
     typeof segment.text !== 'string' || typeof segment.voiceId !== 'string' ||
+    (segment.pauseAfterMs !== undefined && (typeof segment.pauseAfterMs !== 'number' || !Number.isFinite(segment.pauseAfterMs) || segment.pauseAfterMs < 0 || segment.pauseAfterMs > 5000)) ||
     !segment.text.trim() || segment.text.length > 12000 ||
     !/^[a-z]{2,3}-[A-Z]{2}-[A-Za-z]+Neural$/.test(segment.voiceId))) {
     throw new EdgeSpeechError('invalid_input');
@@ -116,7 +139,9 @@ export async function synthesizeEdgeSegments(segments: EdgeSpeechSegment[], opti
     }
   }
 
-  for (const result of results) {
+  for (let idx = 0; idx < results.length; idx++) {
+    const result = results[idx];
+    const pauseMs = segments[idx].pauseAfterMs ?? 0;
     if (options.signal?.aborted) throw abortError();
     audioChunks.push(result.audio);
     for (const boundary of result.wordBoundaries) {
@@ -129,6 +154,13 @@ export async function synthesizeEdgeSegments(segments: EdgeSpeechSegment[], opti
     // Edge Read Aloud MP3 output is constant 48 kbit/s MP3.
     const segDurationSec = (result.audio.length * 8) / 48000;
     currentOffsetSec += segDurationSec;
+    if (pauseMs > 0) {
+      const silence = createSilentMp3Buffer(pauseMs);
+      if (silence.length > 0) {
+        audioChunks.push(silence);
+        currentOffsetSec += (silence.length * 8) / 48000;
+      }
+    }
     totalConnectMs += result.timings.connectMs;
     firstAudioMs ??= result.timings.firstAudioMs;
     totalElapsedMs += result.timings.totalMs;

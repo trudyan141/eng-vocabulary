@@ -300,3 +300,75 @@ test('toeicTTS safely handles lifecycle methods in headless/Node environment', (
     toeicTTS.stop();
   });
 });
+
+test('buildToeicSpeechSegments inserts realistic pauses after Part 1 & Part 2 option letters', () => {
+  const p1q: ToeicQuestion = {
+    id: 'p1q1',
+    part: 1,
+    questionNumber: 1,
+    imageUrl: '/images/test.jpg',
+    options: [
+      { label: 'A', text: '(A) She is typing on a keyboard.' },
+      { label: 'B', text: '(B) She is writing in a book.' },
+      { label: 'C', text: '(C) She is looking through a window.' },
+      { label: 'D', text: '(D) She is filing documents.' },
+    ],
+    correctAnswer: 'A',
+    transcript: '',
+    explanation: '',
+  };
+
+  const p1Segs = buildToeicSpeechSegments(1, p1q);
+  // 1 intro + 4 options * (letter + body) = 9 segments
+  assert.equal(p1Segs.length, 9);
+  assert.equal(p1Segs[0].pauseAfterMs, 650);
+  assert.equal(p1Segs[1].text, 'A.');
+  assert.equal(p1Segs[1].pauseAfterMs, 550);
+  assert.equal(p1Segs[2].text, 'She is typing on a keyboard.');
+  assert.equal(p1Segs[2].pauseAfterMs, 950);
+  assert.equal(p1Segs[7].text, 'D.');
+  assert.equal(p1Segs[7].pauseAfterMs, 550);
+  assert.equal(p1Segs[8].text, 'She is filing documents.');
+  assert.equal(p1Segs[8].pauseAfterMs, 0);
+
+  const p2q: ToeicQuestion = {
+    id: 'p2q7',
+    part: 2,
+    questionNumber: 7,
+    questionText: 'Where did you leave the keys?',
+    options: [
+      { label: 'A', text: '(A) On the desk.' },
+      { label: 'B', text: '(B) At three o’clock.' },
+      { label: 'C', text: '(C) Yes, I locked it.' },
+    ],
+    correctAnswer: 'A',
+    transcript: '',
+    explanation: '',
+  };
+
+  const p2Segs = buildToeicSpeechSegments(2, p2q);
+  // 1 intro + 1 question + 3 options * (letter + body) = 8 segments
+  assert.equal(p2Segs.length, 8);
+  assert.equal(p2Segs[0].pauseAfterMs, 550);
+  assert.equal(p2Segs[1].text, 'Where did you leave the keys?');
+  assert.equal(p2Segs[1].pauseAfterMs, 900);
+  assert.equal(p2Segs[2].text, 'A.');
+  assert.equal(p2Segs[2].pauseAfterMs, 550);
+  assert.equal(p2Segs[3].text, 'On the desk.');
+  assert.equal(p2Segs[3].pauseAfterMs, 950);
+  assert.equal(p2Segs[7].pauseAfterMs, 0);
+});
+
+test('getOfficialAudioSeekInfo returns authentic ETS YouTube timing for Test 02 and Test 03 Part 2', () => {
+  for (let q = 7; q <= 31; q++) {
+    const t2 = getOfficialAudioSeekInfo('ets-2024-test-02', 2, q);
+    assert.ok(t2, `Test 02 Part 2 Q${q} must have official timestamp`);
+    assert.equal(t2.videoId, 'raHtElcm2U4');
+    assert.ok(t2.timestamp >= 288);
+
+    const t3 = getOfficialAudioSeekInfo('ets-2024-test-03', 2, q);
+    assert.ok(t3, `Test 03 Part 2 Q${q} must have official timestamp`);
+    assert.equal(t3.videoId, 'we-X6ao8gkY');
+    assert.ok(t3.timestamp >= 328);
+  }
+});

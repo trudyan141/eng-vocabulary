@@ -142,6 +142,106 @@ export const ETS_2024_TEST_02_TIMING: Record<number, { timestamp: number; durati
   4: { timestamp: 152, duration: 28 }, // (D) Wood is piled near a fence.
   5: { timestamp: 182, duration: 26 }, // (C) Tents have been set up in a parking area.
   6: { timestamp: 209, duration: 28 }, // (D) A luggage rack has two levels.
+
+  // Part 2: Question - Response (audited directly against raHtElcm2U4 YouTube transcript)
+  7: { timestamp: 288, duration: 16 },
+  8: { timestamp: 307, duration: 16 },
+  9: { timestamp: 326, duration: 16 },
+  10: { timestamp: 345, duration: 17 },
+  11: { timestamp: 365, duration: 17 },
+  12: { timestamp: 385, duration: 16 },
+  13: { timestamp: 404, duration: 19 },
+  14: { timestamp: 426, duration: 19 },
+  15: { timestamp: 448, duration: 17 },
+  16: { timestamp: 468, duration: 17 },
+  17: { timestamp: 488, duration: 18 },
+  18: { timestamp: 509, duration: 18 },
+  19: { timestamp: 530, duration: 18 },
+  20: { timestamp: 551, duration: 15 },
+  21: { timestamp: 569, duration: 16 },
+  22: { timestamp: 588, duration: 20 },
+  23: { timestamp: 611, duration: 16 },
+  24: { timestamp: 630, duration: 17 },
+  25: { timestamp: 650, duration: 19 },
+  26: { timestamp: 672, duration: 17 },
+  27: { timestamp: 692, duration: 17 },
+  28: { timestamp: 712, duration: 17 },
+  29: { timestamp: 732, duration: 18 },
+  30: { timestamp: 753, duration: 18 },
+  31: { timestamp: 774, duration: 17 },
+
+  // Part 3: Conversations (audited against raHtElcm2U4 YouTube transcript)
+  32: { timestamp: 863, duration: 67 },
+  33: { timestamp: 863, duration: 67 },
+  34: { timestamp: 863, duration: 67 },
+  35: { timestamp: 932, duration: 70 },
+  36: { timestamp: 932, duration: 70 },
+  37: { timestamp: 932, duration: 70 },
+  38: { timestamp: 1004, duration: 73 },
+  39: { timestamp: 1004, duration: 73 },
+  40: { timestamp: 1004, duration: 73 },
+  41: { timestamp: 1079, duration: 85 },
+  42: { timestamp: 1079, duration: 85 },
+  43: { timestamp: 1079, duration: 85 },
+  44: { timestamp: 1166, duration: 81 },
+  45: { timestamp: 1166, duration: 81 },
+  46: { timestamp: 1166, duration: 81 },
+  47: { timestamp: 1249, duration: 84 },
+  48: { timestamp: 1249, duration: 84 },
+  49: { timestamp: 1249, duration: 84 },
+  50: { timestamp: 1335, duration: 84 },
+  51: { timestamp: 1335, duration: 84 },
+  52: { timestamp: 1335, duration: 84 },
+  53: { timestamp: 1421, duration: 85 },
+  54: { timestamp: 1421, duration: 85 },
+  55: { timestamp: 1421, duration: 85 },
+  56: { timestamp: 1508, duration: 81 },
+  57: { timestamp: 1508, duration: 81 },
+  58: { timestamp: 1508, duration: 81 },
+  59: { timestamp: 1591, duration: 70 },
+  60: { timestamp: 1591, duration: 70 },
+  61: { timestamp: 1591, duration: 70 },
+  62: { timestamp: 1663, duration: 87 },
+  63: { timestamp: 1663, duration: 87 },
+  64: { timestamp: 1663, duration: 87 },
+  65: { timestamp: 1752, duration: 90 },
+  66: { timestamp: 1752, duration: 90 },
+  67: { timestamp: 1752, duration: 90 },
+  68: { timestamp: 1844, duration: 88 },
+  69: { timestamp: 1844, duration: 88 },
+  70: { timestamp: 1844, duration: 88 },
+
+  // Part 4: Short Talks (audited against raHtElcm2U4 YouTube transcript)
+  71: { timestamp: 2039, duration: 67 },
+  72: { timestamp: 2039, duration: 67 },
+  73: { timestamp: 2039, duration: 67 },
+  74: { timestamp: 2108, duration: 78 },
+  75: { timestamp: 2108, duration: 78 },
+  76: { timestamp: 2108, duration: 78 },
+  77: { timestamp: 2188, duration: 78 },
+  78: { timestamp: 2188, duration: 78 },
+  79: { timestamp: 2188, duration: 78 },
+  80: { timestamp: 2268, duration: 85 },
+  81: { timestamp: 2268, duration: 85 },
+  82: { timestamp: 2268, duration: 85 },
+  83: { timestamp: 2355, duration: 74 },
+  84: { timestamp: 2355, duration: 74 },
+  85: { timestamp: 2355, duration: 74 },
+  86: { timestamp: 2431, duration: 83 },
+  87: { timestamp: 2431, duration: 83 },
+  88: { timestamp: 2431, duration: 83 },
+  89: { timestamp: 2516, duration: 72 },
+  90: { timestamp: 2516, duration: 72 },
+  91: { timestamp: 2516, duration: 72 },
+  92: { timestamp: 2590, duration: 95 },
+  93: { timestamp: 2590, duration: 95 },
+  94: { timestamp: 2590, duration: 95 },
+  95: { timestamp: 2687, duration: 88 },
+  96: { timestamp: 2687, duration: 88 },
+  97: { timestamp: 2687, duration: 88 },
+  98: { timestamp: 2777, duration: 93 },
+  99: { timestamp: 2777, duration: 93 },
+  100: { timestamp: 2777, duration: 93 },
 };
 
 /**
@@ -157,6 +257,106 @@ export const ETS_2024_TEST_03_TIMING: Record<number, { timestamp: number; durati
   4: { timestamp: 158, duration: 22 }, // (B) Some tool sets have been laid out.
   5: { timestamp: 180, duration: 23 }, // (B) A roof is under construction.
   6: { timestamp: 203, duration: 26 }, // (D) A wooden structure has been built near some trees.
+
+  // Part 2: Question - Response (audited directly against we-X6ao8gkY YouTube transcript)
+  7: { timestamp: 328, duration: 16 },
+  8: { timestamp: 347, duration: 17 },
+  9: { timestamp: 367, duration: 16 },
+  10: { timestamp: 386, duration: 16 },
+  11: { timestamp: 405, duration: 17 },
+  12: { timestamp: 425, duration: 17 },
+  13: { timestamp: 445, duration: 17 },
+  14: { timestamp: 466, duration: 16 },
+  15: { timestamp: 485, duration: 17 },
+  16: { timestamp: 505, duration: 18 },
+  17: { timestamp: 527, duration: 17 },
+  18: { timestamp: 547, duration: 18 },
+  19: { timestamp: 568, duration: 18 },
+  20: { timestamp: 589, duration: 16 },
+  21: { timestamp: 608, duration: 19 },
+  22: { timestamp: 630, duration: 18 },
+  23: { timestamp: 651, duration: 18 },
+  24: { timestamp: 672, duration: 18 },
+  25: { timestamp: 693, duration: 16 },
+  26: { timestamp: 712, duration: 20 },
+  27: { timestamp: 735, duration: 17 },
+  28: { timestamp: 755, duration: 18 },
+  29: { timestamp: 776, duration: 16 },
+  30: { timestamp: 795, duration: 18 },
+  31: { timestamp: 816, duration: 17 },
+
+  // Part 3: Conversations (audited against we-X6ao8gkY YouTube transcript)
+  32: { timestamp: 908, duration: 71 },
+  33: { timestamp: 908, duration: 71 },
+  34: { timestamp: 908, duration: 71 },
+  35: { timestamp: 981, duration: 78 },
+  36: { timestamp: 981, duration: 78 },
+  37: { timestamp: 981, duration: 78 },
+  38: { timestamp: 1061, duration: 72 },
+  39: { timestamp: 1061, duration: 72 },
+  40: { timestamp: 1061, duration: 72 },
+  41: { timestamp: 1135, duration: 77 },
+  42: { timestamp: 1135, duration: 77 },
+  43: { timestamp: 1135, duration: 77 },
+  44: { timestamp: 1214, duration: 80 },
+  45: { timestamp: 1214, duration: 80 },
+  46: { timestamp: 1214, duration: 80 },
+  47: { timestamp: 1296, duration: 70 },
+  48: { timestamp: 1296, duration: 70 },
+  49: { timestamp: 1296, duration: 70 },
+  50: { timestamp: 1368, duration: 79 },
+  51: { timestamp: 1368, duration: 79 },
+  52: { timestamp: 1368, duration: 79 },
+  53: { timestamp: 1449, duration: 78 },
+  54: { timestamp: 1449, duration: 78 },
+  55: { timestamp: 1449, duration: 78 },
+  56: { timestamp: 1529, duration: 72 },
+  57: { timestamp: 1529, duration: 72 },
+  58: { timestamp: 1529, duration: 72 },
+  59: { timestamp: 1603, duration: 79 },
+  60: { timestamp: 1603, duration: 79 },
+  61: { timestamp: 1603, duration: 79 },
+  62: { timestamp: 1684, duration: 86 },
+  63: { timestamp: 1684, duration: 86 },
+  64: { timestamp: 1684, duration: 86 },
+  65: { timestamp: 1772, duration: 82 },
+  66: { timestamp: 1772, duration: 82 },
+  67: { timestamp: 1772, duration: 82 },
+  68: { timestamp: 1856, duration: 96 },
+  69: { timestamp: 1856, duration: 96 },
+  70: { timestamp: 1856, duration: 96 },
+
+  // Part 4: Short Talks (audited against we-X6ao8gkY YouTube transcript)
+  71: { timestamp: 2075, duration: 80 },
+  72: { timestamp: 2075, duration: 80 },
+  73: { timestamp: 2075, duration: 80 },
+  74: { timestamp: 2157, duration: 81 },
+  75: { timestamp: 2157, duration: 81 },
+  76: { timestamp: 2157, duration: 81 },
+  77: { timestamp: 2240, duration: 73 },
+  78: { timestamp: 2240, duration: 73 },
+  79: { timestamp: 2240, duration: 73 },
+  80: { timestamp: 2315, duration: 83 },
+  81: { timestamp: 2315, duration: 83 },
+  82: { timestamp: 2315, duration: 83 },
+  83: { timestamp: 2400, duration: 72 },
+  84: { timestamp: 2400, duration: 72 },
+  85: { timestamp: 2400, duration: 72 },
+  86: { timestamp: 2474, duration: 79 },
+  87: { timestamp: 2474, duration: 79 },
+  88: { timestamp: 2474, duration: 79 },
+  89: { timestamp: 2555, duration: 72 },
+  90: { timestamp: 2555, duration: 72 },
+  91: { timestamp: 2555, duration: 72 },
+  92: { timestamp: 2629, duration: 82 },
+  93: { timestamp: 2629, duration: 82 },
+  94: { timestamp: 2629, duration: 82 },
+  95: { timestamp: 2713, duration: 78 },
+  96: { timestamp: 2713, duration: 78 },
+  97: { timestamp: 2713, duration: 78 },
+  98: { timestamp: 2793, duration: 97 },
+  99: { timestamp: 2793, duration: 97 },
+  100: { timestamp: 2793, duration: 97 },
 };
 
 export type ToeicAudioSourceMode = 'official' | 'tts';
@@ -177,12 +377,12 @@ export const ETS_OFFICIAL_TEST_VIDEOS: Record<string, { videoId: string; title: 
   'ets-2024-test-02': {
     videoId: 'raHtElcm2U4',
     title: 'ETS TOEIC 2024 - Test 02 (Băng thi gốc ETS)',
-    partStarts: { 1: 66, 2: 245, 3: 780, 4: 1800 },
+    partStarts: { 1: 66, 2: 288, 3: 862, 4: 2039 },
   },
   'ets-2024-test-03': {
     videoId: 'we-X6ao8gkY',
     title: 'ETS TOEIC 2024 - Test 03 (Băng thi gốc ETS)',
-    partStarts: { 1: 77, 2: 255, 3: 810, 4: 1820 },
+    partStarts: { 1: 77, 2: 328, 3: 907, 4: 2075 },
   },
 };
 
@@ -349,6 +549,7 @@ export function buildToeicSpeechText(
 export interface ToeicSpeechSegment {
   text: string;
   voiceId: string;
+  pauseAfterMs?: number;
 }
 
 /**
@@ -373,6 +574,7 @@ export function buildToeicSpeechSegments(
       {
         text: buildGroupIntro(3, group),
         voiceId: narratorVoice,
+        pauseAfterMs: 650,
       },
     ];
 
@@ -425,7 +627,15 @@ export function buildToeicSpeechSegments(
           : NATURAL_FEMALE_VOICES[femaleIdx % NATURAL_FEMALE_VOICES.length];
       }
 
-      segments.push({ text, voiceId });
+      segments.push({
+        text,
+        voiceId,
+        pauseAfterMs: 280,
+      });
+    }
+
+    if (segments.length > 1) {
+      segments[segments.length - 1].pauseAfterMs = 650;
     }
 
     // Question prompts read by the Natural narrator voice after dialogue
@@ -464,10 +674,12 @@ export function buildToeicSpeechSegments(
       {
         text: buildGroupIntro(4, group),
         voiceId: narratorVoice,
+        pauseAfterMs: 650,
       },
       {
         text: cleanedTalk,
         voiceId: talkVoice,
+        pauseAfterMs: 650,
       },
       {
         text: `... ${qs}`,
@@ -477,44 +689,69 @@ export function buildToeicSpeechSegments(
   }
 
   // Part 1 & Part 2: Narrator announces question number first so listener can prepare,
-  // then a contrasting Natural voice reads the question/options.
+  // then a contrasting Natural voice reads the question and each option with realistic pauses.
   const speakerVoice = getToeicVoice(question.questionNumber, partNumber);
   const isSpeakerFemale = /(Ava|Emma|Natasha|Sonia|Jenny|Sara|Libby|Aria|Ana)/i.test(speakerVoice);
   const narratorVoice = isSpeakerFemale
     ? NATURAL_MALE_VOICES[question.questionNumber % NATURAL_MALE_VOICES.length]
     : NATURAL_FEMALE_VOICES[question.questionNumber % NATURAL_FEMALE_VOICES.length];
 
+  const appendChoiceSegments = (segments: ToeicSpeechSegment[]) => {
+    question.options.forEach((o, idx) => {
+      const body = (o.text || '').replace(/^\([A-D]\)\s*/, '').trim();
+      const isLast = idx === question.options.length - 1;
+      if (!body) {
+        segments.push({
+          text: `${o.label}.`,
+          voiceId: speakerVoice,
+          pauseAfterMs: isLast ? 0 : 850,
+        });
+        return;
+      }
+      // Say letter clearly, pause ~550ms before statement, then ~950ms before next option
+      segments.push({
+        text: `${o.label}.`,
+        voiceId: speakerVoice,
+        pauseAfterMs: 550,
+      });
+      segments.push({
+        text: body,
+        voiceId: speakerVoice,
+        pauseAfterMs: isLast ? 0 : 950,
+      });
+    });
+  };
+
   if (partNumber === 1) {
-    const opts = question.options
-      .map(o => `${o.label}, ${(o.text || '').replace(/^\([A-D]\)\s*/, '')}`)
-      .join(' ... ');
-    return [
+    const segments: ToeicSpeechSegment[] = [
       {
         text: `Number ${question.questionNumber}. Look at the picture marked number ${question.questionNumber}.`,
         voiceId: narratorVoice,
-      },
-      {
-        text: opts,
-        voiceId: speakerVoice,
+        pauseAfterMs: 650,
       },
     ];
+    appendChoiceSegments(segments);
+    return segments;
   }
 
   if (partNumber === 2) {
-    const qText = question.questionText || '';
-    const opts = question.options
-      .map(o => `${o.label}, ${(o.text || '').replace(/^\([A-D]\)\s*/, '')}`)
-      .join(' ... ');
-    return [
+    const qText = (question.questionText || '').trim();
+    const segments: ToeicSpeechSegment[] = [
       {
         text: `Question number ${question.questionNumber}.`,
         voiceId: narratorVoice,
-      },
-      {
-        text: `${qText}... ${opts}`,
-        voiceId: speakerVoice,
+        pauseAfterMs: 550,
       },
     ];
+    if (qText) {
+      segments.push({
+        text: qText,
+        voiceId: speakerVoice,
+        pauseAfterMs: 900,
+      });
+    }
+    appendChoiceSegments(segments);
+    return segments;
   }
 
   const singleText = buildToeicSpeechText(partNumber, question, group);
@@ -528,6 +765,8 @@ export class ToeicTTSManager {
   private currentUtterance: SpeechSynthesisUtterance | null = null;
   private isPaused: boolean = false;
   private preferredVoice: SpeechSynthesisVoice | null = null;
+  private segmentTimer: ReturnType<typeof setTimeout> | null = null;
+  private segmentSequenceId: number = 0;
 
   constructor() {
     if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
@@ -555,6 +794,17 @@ export class ToeicTTSManager {
 
   public isSpeaking(): boolean {
     return Boolean(typeof window !== 'undefined' && window.speechSynthesis?.speaking);
+  }
+
+  private resolveEnglishVoice(synth: SpeechSynthesis): SpeechSynthesisVoice | null {
+    if (!this.preferredVoice) {
+      const voices = synth.getVoices();
+      this.preferredVoice = voices.find(v => v.lang === 'en-US')
+        || voices.find(v => v.lang.startsWith('en-US'))
+        || voices.find(v => v.lang.startsWith('en'))
+        || null;
+    }
+    return this.preferredVoice;
   }
 
   public speak(
@@ -585,18 +835,10 @@ export class ToeicTTSManager {
     this.currentUtterance = utterance;
     this.isPaused = false;
 
-    // Pick English voice
     const synth = window.speechSynthesis;
-    if (!this.preferredVoice) {
-      const voices = synth.getVoices();
-      this.preferredVoice = voices.find(v => v.lang === 'en-US')
-        || voices.find(v => v.lang.startsWith('en-US'))
-        || voices.find(v => v.lang.startsWith('en'))
-        || null;
-    }
-
-    if (this.preferredVoice) {
-      utterance.voice = this.preferredVoice;
+    const voice = this.resolveEnglishVoice(synth);
+    if (voice) {
+      utterance.voice = voice;
     }
     utterance.lang = 'en-US';
     utterance.rate = options.rate ?? 1.0;
@@ -626,6 +868,91 @@ export class ToeicTTSManager {
     synth.speak(utterance);
   }
 
+  public speakSegments(
+    segments: ToeicSpeechSegment[],
+    options: {
+      rate?: number;
+      onStart?: () => void;
+      onEnd?: () => void;
+      onError?: (err: Error) => void;
+    } = {}
+  ): void {
+    const valid = segments
+      .map(s => ({
+        text: s.text.replace(/\[\[pause:\d+ms\]\]/g, ', ').replace(/\.{3,}/g, '. ').trim(),
+        pauseAfterMs: s.pauseAfterMs ?? 0,
+      }))
+      .filter(s => s.text.length > 0);
+
+    if (valid.length === 0) return;
+
+    if (!this.isAvailable()) {
+      options.onError?.(new Error('Trình duyệt không hỗ trợ Web Speech API.'));
+      return;
+    }
+
+    this.stop();
+    const seqId = ++this.segmentSequenceId;
+    const synth = window.speechSynthesis;
+    const voice = this.resolveEnglishVoice(synth);
+    let startedNotified = false;
+
+    const playIndex = (idx: number) => {
+      if (this.segmentSequenceId !== seqId) return;
+      if (idx >= valid.length) {
+        this.currentUtterance = null;
+        this.isPaused = false;
+        options.onEnd?.();
+        return;
+      }
+
+      const item = valid[idx];
+      const utterance = new SpeechSynthesisUtterance(item.text);
+      this.currentUtterance = utterance;
+      this.isPaused = false;
+      if (voice) utterance.voice = voice;
+      utterance.lang = 'en-US';
+      utterance.rate = options.rate ?? 1.0;
+
+      utterance.onstart = () => {
+        if (!startedNotified && this.segmentSequenceId === seqId) {
+          startedNotified = true;
+          options.onStart?.();
+        }
+      };
+
+      utterance.onend = () => {
+        if (this.segmentSequenceId !== seqId) return;
+        this.currentUtterance = null;
+        const delayMs = idx < valid.length - 1 ? Math.max(0, item.pauseAfterMs) : 0;
+        if (delayMs > 0) {
+          this.segmentTimer = setTimeout(() => {
+            this.segmentTimer = null;
+            playIndex(idx + 1);
+          }, delayMs);
+        } else {
+          playIndex(idx + 1);
+        }
+      };
+
+      utterance.onerror = (e) => {
+        if (e.error === 'canceled' || e.error === 'interrupted') {
+          return;
+        }
+        this.currentUtterance = null;
+        this.isPaused = false;
+        options.onError?.(new Error(`Lỗi phát âm thanh: ${e.error}`));
+      };
+
+      if (synth.paused) {
+        synth.resume();
+      }
+      synth.speak(utterance);
+    };
+
+    playIndex(0);
+  }
+
   public pause(): void {
     if (this.isAvailable() && window.speechSynthesis.speaking) {
       window.speechSynthesis.pause();
@@ -641,6 +968,11 @@ export class ToeicTTSManager {
   }
 
   public stop(): void {
+    this.segmentSequenceId++;
+    if (this.segmentTimer) {
+      clearTimeout(this.segmentTimer);
+      this.segmentTimer = null;
+    }
     if (this.isAvailable()) {
       if (window.speechSynthesis.paused) {
         window.speechSynthesis.resume();
@@ -787,12 +1119,8 @@ export class ToeicAudioManager {
       this.isAudioLoading = false;
 
       // Fallback: Web Speech API (speechSynthesis)
-      const fallbackText = (hasSegments
-        ? options.segments!.map(s => s.text).join('. ')
-        : text).replace(/\[\[pause:\d+ms\]\]/g, ', ');
-
       if (toeicTTS.isAvailable()) {
-        toeicTTS.speak(fallbackText, {
+        const ttsCallbacks = {
           onStart: () => {
             if (this.currentPlayId === playId) {
               this.isAudioPlaying = true;
@@ -807,14 +1135,20 @@ export class ToeicAudioManager {
               options.onEnd?.();
             }
           },
-          onError: (synthErr) => {
+          onError: (synthErr: Error) => {
             if (this.currentPlayId === playId) {
               this.isAudioPlaying = false;
               this.isAudioPaused = false;
               options.onError?.(synthErr);
             }
           },
-        });
+        };
+
+        if (hasSegments) {
+          toeicTTS.speakSegments(options.segments!, ttsCallbacks);
+        } else {
+          toeicTTS.speak(text.replace(/\[\[pause:\d+ms\]\]/g, ', '), ttsCallbacks);
+        }
       } else {
         const error = err instanceof Error ? err : new Error('Không thể phát âm thanh.');
         this.isAudioPlaying = false;

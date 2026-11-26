@@ -17,13 +17,14 @@ export async function POST(request: Request) {
     }
     const { text, voiceId, speed, pitch, segments } = body as Record<string, unknown>;
     if (segments !== undefined) {
-      if (text !== undefined || !Array.isArray(segments) || segments.length === 0 || segments.length > 30 || segments.some(segment =>
+      if (text !== undefined || !Array.isArray(segments) || segments.length === 0 || segments.length > 40 || segments.some(segment =>
         !segment || typeof segment !== 'object' || Array.isArray(segment) ||
         typeof segment.text !== 'string' || typeof segment.voiceId !== 'string' ||
+        (segment.pauseAfterMs !== undefined && (typeof segment.pauseAfterMs !== 'number' || !Number.isFinite(segment.pauseAfterMs) || segment.pauseAfterMs < 0 || segment.pauseAfterMs > 5000)) ||
         !EDGE_VOICES.some(voice => voice.id === segment.voiceId))) {
         return NextResponse.json({ error: 'Nội dung hoặc giọng Edge chưa hợp lệ.' }, { status: 400 });
       }
-      const parts = segments as { text: string; voiceId: string }[];
+      const parts = segments as { text: string; voiceId: string; pauseAfterMs?: number }[];
       const { audio, timings, wordBoundaries } = await synthesizeEdgeSegments(parts, { signal: request.signal });
       const wordTimings = mapKaraokeBoundaries(parts.map(part => part.text).join('\n\n'), wordBoundaries);
       const timingTag = wordTimings.some(Boolean) ? createId3KaraokeTimingTag(wordTimings) : new Uint8Array();

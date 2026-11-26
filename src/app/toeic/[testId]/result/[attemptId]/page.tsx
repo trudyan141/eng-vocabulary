@@ -18,7 +18,9 @@ import {
   Loader2,
   Radio,
   Bot,
-  ExternalLink
+  ExternalLink,
+  ZoomIn,
+  X
 } from 'lucide-react';
 import { toast } from 'sonner';
 import '@/components/toeic/toeic.css';
@@ -48,6 +50,7 @@ export default function ToeicResultPage({
   const [attempt, setAttempt] = useState<ToeicAttempt | null>(null);
   const [filter, setFilter] = useState<'all' | 'incorrect' | 'flagged'>('all');
   const [savingWord, setSavingWord] = useState<string | null>(null);
+  const [zoomedImage, setZoomedImage] = useState<{ url: string; alt: string } | null>(null);
   const [playingReviewAudio, setPlayingReviewAudio] = useState<{
     qNum: number;
     mode: 'official' | 'tts';
@@ -649,6 +652,7 @@ export default function ToeicResultPage({
             const userAnswer = attempt.answers[q.questionNumber];
             const isCorrect = userAnswer === q.correctAnswer;
             const isFlagged = attempt.flags.includes(q.questionNumber);
+            const reviewGroup = questionGroupMap.get(q.questionNumber);
 
             return (
               <div key={q.id} id={`review-q-${q.questionNumber}`} className="toeic-review-item">
@@ -746,16 +750,57 @@ export default function ToeicResultPage({
                   </p>
                 )}
 
-                {/* Image */}
+                {/* Image (Part 1 photo or Part 3/4/7 graphic) */}
                 {q.imageUrl && (
-                  <Image
-                    src={q.imageUrl}
-                    alt={`Ảnh câu ${q.questionNumber}`}
-                    width={480}
-                    height={320}
-                    sizes="(max-width: 640px) 100vw, 480px"
-                    className="toeic-q-image"
-                  />
+                  <div className="toeic-q-image-container">
+                    <button
+                      type="button"
+                      className="toeic-q-image-btn"
+                      onClick={() => setZoomedImage({ url: q.imageUrl!, alt: `Ảnh câu ${q.questionNumber}` })}
+                      aria-label={`Phóng to ảnh câu ${q.questionNumber}`}
+                    >
+                      <Image
+                        src={q.imageUrl}
+                        alt={`Ảnh câu ${q.questionNumber}`}
+                        width={480}
+                        height={320}
+                        sizes="(max-width: 640px) 100vw, 480px"
+                        className="toeic-q-image"
+                      />
+                      <span className="toeic-zoom-hint">
+                        <ZoomIn size={13} />
+                        <span>Chạm ảnh để phóng to</span>
+                      </span>
+                    </button>
+                  </div>
+                )}
+
+                {reviewGroup?.passageImages && reviewGroup.passageImages.length > 0 && (
+                  <div className="toeic-group-graphics">
+                    {reviewGroup.passageImages.map((imgUrl, imgIdx) => (
+                      <div key={imgUrl} className="toeic-q-image-container">
+                        <button
+                          type="button"
+                          className="toeic-q-image-btn"
+                          onClick={() => setZoomedImage({ url: imgUrl, alt: `Biểu đồ câu ${q.questionNumber}${reviewGroup.passageImages!.length > 1 ? ` (${imgIdx + 1})` : ''}` })}
+                          aria-label={`Phóng to biểu đồ câu ${q.questionNumber}`}
+                        >
+                          <Image
+                            src={imgUrl}
+                            alt={`Biểu đồ minh họa câu ${q.questionNumber}`}
+                            width={520}
+                            height={360}
+                            sizes="(max-width: 640px) 100vw, 520px"
+                            className="toeic-q-image"
+                          />
+                          <span className="toeic-zoom-hint">
+                            <ZoomIn size={13} />
+                            <span>Chạm biểu đồ để phóng to</span>
+                          </span>
+                        </button>
+                      </div>
+                    ))}
+                  </div>
                 )}
 
                 {/* Options display with color codes */}
@@ -860,6 +905,43 @@ export default function ToeicResultPage({
           })}
         </div>
       </div>
+
+      {zoomedImage && (
+        <div
+          className="toeic-image-lightbox"
+          role="dialog"
+          aria-modal="true"
+          aria-label={zoomedImage.alt}
+          onClick={() => setZoomedImage(null)}
+        >
+          <div className="toeic-image-lightbox-card" onClick={e => e.stopPropagation()}>
+            <div className="toeic-image-lightbox-header">
+              <span>{zoomedImage.alt} · Chụm 2 ngón hoặc thu phóng để xem chi tiết</span>
+              <button
+                type="button"
+                className="club-btn"
+                data-intent="secondary"
+                onClick={() => setZoomedImage(null)}
+                aria-label="Đóng ảnh phóng to"
+                style={{ padding: '6px 10px', minHeight: 34 }}
+              >
+                <X size={16} />
+                <span>Đóng</span>
+              </button>
+            </div>
+            <div className="toeic-image-lightbox-stage">
+              <Image
+                src={zoomedImage.url}
+                alt={zoomedImage.alt}
+                width={1000}
+                height={700}
+                sizes="96vw"
+                className="toeic-image-lightbox-img"
+              />
+            </div>
+          </div>
+        </div>
+      )}
 
       {officialVideoId && officialPlayerActivated && (
         <div className="toeic-official-player-box visually-hidden" aria-hidden="true">
