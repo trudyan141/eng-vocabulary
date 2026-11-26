@@ -20,7 +20,10 @@ import '@/components/toeic/toeic.css';
 export default function IeltsSpeakingPracticePage() {
   const [selectedSetIdx, setSelectedSetIdx] = useState(0);
   const cueCard = IELTS_SPEAKING_PART2_DRILLS[selectedSetIdx];
-  const part3 = IELTS_SPEAKING_PART3_DRILLS[selectedSetIdx] ?? IELTS_SPEAKING_PART3_DRILLS[0];
+  const part3 =
+    IELTS_SPEAKING_PART3_DRILLS.find((item) => item.linkedCueCardId === cueCard.id) ??
+    IELTS_SPEAKING_PART3_DRILLS[selectedSetIdx] ??
+    IELTS_SPEAKING_PART3_DRILLS[0];
 
   const pickerCategories: IeltsPickerCategory[] = useMemo(
     () => [
@@ -90,6 +93,7 @@ export default function IeltsSpeakingPracticePage() {
       />
 
       <SpeakingStudio
+        key={cueCard.id}
         part1={IELTS_SPEAKING_PART1_DRILLS}
         part2={cueCard}
         part3={part3}

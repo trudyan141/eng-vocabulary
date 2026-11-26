@@ -43,8 +43,8 @@ const SKILL_CARDS = [
   {
     href: '/ielts/listening',
     title: 'IELTS Listening',
-    desc: 'Luyện Part 1–4, Map Labelling, Form Completion, Băng gốc YouTube & giọng AI UK/AU/US.',
-    meta: '5 Parts · Băng gốc + Transcript song ngữ',
+    desc: 'Luyện Part 1–4, Map Labelling, Form Completion với giọng đọc bản xứ UK/AU/US tự động đồng bộ transcript.',
+    meta: '5 Parts · Audio ẩn tự phát + Transcript song ngữ',
     icon: Headphones,
   },
   {

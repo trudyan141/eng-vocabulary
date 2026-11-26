@@ -82,7 +82,7 @@ export default function IeltsListeningPracticePage() {
         title: item.title.replace(/^Part \d+( \([^)]+\))?:\s*/i, ''),
         subtitle: item.context,
         category: `part${item.partNumber}`,
-        badge: `Part ${item.partNumber}${item.youtubeVideoId ? ' · YouTube' : ''}`,
+        badge: `Part ${item.partNumber} · ${item.accent ?? 'UK'}`,
       })),
     []
   );
@@ -139,6 +139,7 @@ export default function IeltsListeningPracticePage() {
         part={part}
         strictMode={false}
         reviewMode={submitted}
+        autoPlay={!submitted}
         seekRequestSeconds={seekSeconds}
       />
 

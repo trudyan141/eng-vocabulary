@@ -22,16 +22,30 @@ export default function IeltsMockResultPage() {
 
   const [attempt, setAttempt] = useState<IeltsAttempt | null>(null);
   const [test, setTest] = useState<IeltsMockTest | null>(null);
-  const [reviewTab, setReviewTab] = useState<'listening' | 'reading' | 'writing'>('reading');
+  const [reviewTab, setReviewTab] = useState<'listening' | 'reading' | 'writing' | 'speaking'>('reading');
   const [readingIdx, setReadingIdx] = useState(0);
   const [listeningIdx, setListeningIdx] = useState(0);
   const [seekSec, setSeekSec] = useState<number | null>(null);
 
   useEffect(() => {
-    setAttempt(getIeltsAttempt(attemptId));
+    let cancelled = false;
+    const frameId = window.requestAnimationFrame(() => {
+      if (cancelled) return;
+      const loadedAttempt = getIeltsAttempt(attemptId);
+      setAttempt(loadedAttempt);
+      if (loadedAttempt && loadedAttempt.scope !== 'full') {
+        setReviewTab(loadedAttempt.scope);
+      }
+    });
     if (testId) {
-      void loadIeltsMockTest(testId).then(setTest);
+      void loadIeltsMockTest(testId).then((loaded) => {
+        if (!cancelled) setTest(loaded);
+      });
     }
+    return () => {
+      cancelled = true;
+      window.cancelAnimationFrame(frameId);
+    };
   }, [attemptId, testId]);
 
   if (!attempt || !test) {
@@ -166,6 +180,13 @@ export default function IeltsMockResultPage() {
           >
             Bài viết &amp; Bài mẫu Writing
           </button>
+          <button
+            type="button"
+            className={`ielts-pill ${reviewTab === 'speaking' ? 'active' : ''}`}
+            onClick={() => setReviewTab('speaking')}
+          >
+            Speaking &amp; Bài mẫu
+          </button>
         </div>
 
         {reviewTab === 'reading' && (
@@ -290,6 +311,12 @@ export default function IeltsMockResultPage() {
               <p style={{ margin: 0, whiteSpace: 'pre-line', fontSize: 14 }}>
                 {attempt.writingResponses?.task1 || '(Chưa nhập bài viết Task 1)'}
               </p>
+              {attempt.writingAssessments?.task1?.summaryVi ? (
+                <div className="ielts-review-box">
+                  <strong>Nhận xét Task 1 (Band {attempt.writingAssessments.task1.overallBand || '—'}):</strong>
+                  <p style={{ margin: 0, fontSize: 13, color: 'var(--muted)' }}>{attempt.writingAssessments.task1.summaryVi}</p>
+                </div>
+              ) : null}
               <strong style={{ fontSize: 14, marginTop: 8 }}>Bài mẫu Task 1 (Band 8.0+):</strong>
               <p style={{ margin: 0, whiteSpace: 'pre-line', fontSize: 13, color: 'var(--muted)' }}>
                 {test.writing.task1.modelEssayBand8}
@@ -300,9 +327,61 @@ export default function IeltsMockResultPage() {
               <p style={{ margin: 0, whiteSpace: 'pre-line', fontSize: 14 }}>
                 {attempt.writingResponses?.task2 || '(Chưa nhập bài viết Task 2)'}
               </p>
+              {attempt.writingAssessments?.task2?.summaryVi ? (
+                <div className="ielts-review-box">
+                  <strong>Nhận xét Task 2 (Band {attempt.writingAssessments.task2.overallBand || '—'}):</strong>
+                  <p style={{ margin: 0, fontSize: 13, color: 'var(--muted)' }}>{attempt.writingAssessments.task2.summaryVi}</p>
+                </div>
+              ) : null}
               <strong style={{ fontSize: 14, marginTop: 8 }}>Bài mẫu Task 2 (Band 8.0+):</strong>
               <p style={{ margin: 0, whiteSpace: 'pre-line', fontSize: 13, color: 'var(--muted)' }}>
                 {test.writing.task2.modelEssayBand8}
+              </p>
+            </div>
+          </div>
+        )}
+
+        {reviewTab === 'speaking' && (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+            <div className="ielts-q-group">
+              <strong style={{ fontSize: 15 }}>Đề Cue Card Part 2: {test.speaking.part2.cueCardTitle}</strong>
+              <ul className="ielts-guide-list" style={{ margin: '4px 0' }}>
+                {test.speaking.part2.bullets.map((b) => (
+                  <li key={b}>{b}</li>
+                ))}
+              </ul>
+              <strong style={{ fontSize: 14 }}>Ghi chú / Transcript bạn đã nói:</strong>
+              <p style={{ margin: 0, whiteSpace: 'pre-line', fontSize: 14 }}>
+                {[attempt.speakingTranscripts?.part1, attempt.speakingTranscripts?.part2, attempt.speakingTranscripts?.part3]
+                  .filter(Boolean)
+                  .join('\n') || '(Chưa nhập transcript Speaking)'}
+              </p>
+              {attempt.speakingAssessment?.summaryVi ? (
+                <div className="ielts-review-box">
+                  <strong>Nhận xét Giám khảo AI (Band {attempt.speakingAssessment.overallBand || '—'}):</strong>
+                  <p style={{ margin: 0, fontSize: 13, color: 'var(--muted)' }}>{attempt.speakingAssessment.summaryVi}</p>
+                  {attempt.speakingAssessment.upgradedResponse ? (
+                    <p style={{ margin: 0, fontSize: 13 }}>
+                      <strong>Bản nâng cấp Band 7.5+:</strong> {attempt.speakingAssessment.upgradedResponse}
+                    </p>
+                  ) : null}
+                </div>
+              ) : null}
+              <strong style={{ fontSize: 14, marginTop: 8 }}>Bài mẫu Part 2 (Band 8.0+):</strong>
+              <p style={{ margin: 0, whiteSpace: 'pre-line', fontSize: 13, color: 'var(--muted)' }}>
+                {test.speaking.part2.sampleBand8}
+              </p>
+            </div>
+            <div className="ielts-q-group">
+              <strong style={{ fontSize: 15 }}>Câu hỏi thảo luận Part 3: {test.speaking.part3.topic}</strong>
+              <ul className="ielts-guide-list">
+                {test.speaking.part3.questions.map((q) => (
+                  <li key={q}>{q}</li>
+                ))}
+              </ul>
+              <strong style={{ fontSize: 14 }}>Bài mẫu Part 3 (Band 8.0+):</strong>
+              <p style={{ margin: 0, whiteSpace: 'pre-line', fontSize: 13, color: 'var(--muted)' }}>
+                {test.speaking.part3.sampleBand8}
               </p>
             </div>
           </div>

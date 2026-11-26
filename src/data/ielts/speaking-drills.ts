@@ -79,7 +79,7 @@ export const IELTS_SPEAKING_PART1_DRILLS: IeltsSpeakingPart1Topic[] = [
     ],
     sampleAnswers: [
       {
-        question: 'What would you do if you found someone else’s wallet?',
+        question: 'What would you do if you found someone else’s wallet or phone?',
         answerBand8:
           'If I found it inside a café or station, I’d hand it straight to the staff or security desk; otherwise I’d check for an ID card or contact local police.',
       },

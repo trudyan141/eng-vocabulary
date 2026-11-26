@@ -21,6 +21,7 @@ interface SpeakingStudioProps {
   strictMode?: boolean;
   onAssessmentComplete?: (assessment: IeltsSpeakingAssessment) => void;
   onTranscriptUpdate?: (part: 'part1' | 'part2' | 'part3', text: string) => void;
+  onAudioCaptured?: (audio: { mimeType: string; data: string } | null) => void;
   hideAssessButton?: boolean;
 }
 
@@ -31,6 +32,7 @@ export default function SpeakingStudio({
   strictMode = false,
   onAssessmentComplete,
   onTranscriptUpdate,
+  onAudioCaptured,
   hideAssessButton = false,
 }: SpeakingStudioProps) {
   const { settings } = useSettings();
@@ -178,7 +180,11 @@ export default function SpeakingStudio({
         reader.onloadend = () => {
           const result = String(reader.result || '');
           const base64 = result.includes(',') ? result.split(',')[1] : '';
-          if (base64) setAudioBase64({ mimeType, data: base64 });
+          if (base64) {
+            const captured = { mimeType, data: base64 };
+            setAudioBase64(captured);
+            onAudioCaptured?.(captured);
+          }
         };
         reader.readAsDataURL(blob);
       };
@@ -620,7 +626,12 @@ export default function SpeakingStudio({
           ) : null}
 
           <div className="ielts-q-group">
-            <strong style={{ fontSize: 14 }}>Bài mẫu tham khảo Band 8.0+:</strong>
+            <strong style={{ fontSize: 14 }}>
+              Bài mẫu tham khảo Band 8.0+
+              {activePart === 'part1' && activePart1Topic?.sampleAnswers?.[0]?.question
+                ? ` (${activePart1Topic.sampleAnswers[0].question})`
+                : ':'}
+            </strong>
             <p style={{ margin: 0, fontSize: 14, lineHeight: 1.6 }}>{assessment.sampleBand8}</p>
           </div>
         </div>

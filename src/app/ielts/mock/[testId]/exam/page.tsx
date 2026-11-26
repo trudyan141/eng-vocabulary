@@ -46,10 +46,18 @@ export default function IeltsMockExamPage() {
   const [readingPassageIdx, setReadingPassageIdx] = useState(0);
   const [writingTaskTab, setWritingTaskTab] = useState<1 | 2>(1);
   const [submitting, setSubmitting] = useState(false);
+  const speakingAudioRef = useRef<{ mimeType: string; data: string } | null>(null);
 
-  const startedAtRef = useRef<number>(Date.now());
+  const startedAtRef = useRef<number>(0);
   const draftRef = useRef<IeltsDraft | null>(null);
-  draftRef.current = draft;
+
+  useEffect(() => {
+    startedAtRef.current = Date.now();
+  }, []);
+
+  useEffect(() => {
+    draftRef.current = draft;
+  }, [draft]);
 
   useEffect(() => {
     if (!testId) return;
@@ -216,7 +224,7 @@ export default function IeltsMockExamPage() {
       .filter(Boolean)
       .join('\n');
 
-    if (includeSpeaking && combinedSpeakingText.trim()) {
+    if (includeSpeaking && (combinedSpeakingText.trim() || speakingAudioRef.current)) {
       try {
         const resS = await fetch('/api/ielts/speaking/assess', {
           method: 'POST',
@@ -226,6 +234,7 @@ export default function IeltsMockExamPage() {
             prompt: test.speaking.part2.cueCardTitle,
             transcript: combinedSpeakingText,
             sampleBand8: test.speaking.part2.sampleBand8,
+            audio: speakingAudioRef.current ?? undefined,
           }),
         });
         if (resS.ok) {
@@ -400,6 +409,7 @@ export default function IeltsMockExamPage() {
               part={test.listening[listeningPartIdx]}
               strictMode={draft.mode === 'strict'}
               reviewMode={false}
+              autoPlay={true}
             />
 
             {test.listening[listeningPartIdx].groups.map((group) => (
@@ -518,6 +528,9 @@ export default function IeltsMockExamPage() {
             part3={test.speaking.part3}
             strictMode={draft.mode === 'strict'}
             hideAssessButton={true}
+            onAudioCaptured={(audio) => {
+              speakingAudioRef.current = audio;
+            }}
             onTranscriptUpdate={(partKey, text) =>
               setDraft((prev) =>
                 prev

@@ -174,6 +174,7 @@ export default function IeltsReadingPracticePage() {
 
           <ReadingWorkspace
             passage={passage}
+            passageScopeId={`drill-${selectedIdx}-p${passage.passageNumber}`}
             answers={answers}
             flags={flags}
             highlights={highlights}
@@ -184,7 +185,7 @@ export default function IeltsReadingPracticePage() {
             onAddHighlight={(h) => setHighlights((prev) => [...prev, h])}
             onRemoveHighlight={(id) => setHighlights((prev) => prev.filter((x) => x.id !== id))}
             onClearHighlights={() =>
-              setHighlights((prev) => prev.filter((x) => x.passageId !== `passage-${passage.passageNumber}`))
+              setHighlights((prev) => prev.filter((x) => x.passageId !== `drill-${selectedIdx}-p${passage.passageNumber}`))
             }
           />
         </>

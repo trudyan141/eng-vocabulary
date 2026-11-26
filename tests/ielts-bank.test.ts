@@ -39,6 +39,23 @@ test('Every catalogued IELTS mock test loads 40 Listening, 40 Reading, 2 Writing
     assert.ok(testData!.speaking.part1.length >= 1);
     assert.ok(testData!.speaking.part2.bullets.length >= 3);
     assert.ok(testData!.speaking.part3.questions.length >= 1);
+    assert.equal(
+      testData!.speaking.part3.linkedCueCardId,
+      testData!.speaking.part2.id,
+      `${meta.id} Speaking Part 3 must stay linked to Part 2 cue card`
+    );
+  }
+});
+
+test('IELTS Speaking Part 1 sample questions match their topic prompts accurately', async () => {
+  const { IELTS_SPEAKING_PART1_DRILLS } = await import('../src/data/ielts/drills');
+  for (const topic of IELTS_SPEAKING_PART1_DRILLS) {
+    for (const sample of topic.sampleAnswers ?? []) {
+      assert.ok(
+        topic.questions.includes(sample.question),
+        `${topic.id} sample question "${sample.question}" missing from topic.questions`
+      );
+    }
   }
 });
 

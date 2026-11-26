@@ -11,8 +11,32 @@ import type {
 } from '@/types/ielts';
 import QuestionRenderer from './QuestionRenderer';
 
+function createHighlightEntry(
+  passageId: string,
+  paragraphLabel: string,
+  quote: string,
+  color: IeltsHighlightColor,
+  note: string
+): IeltsHighlight {
+  const uid =
+    typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+      ? crypto.randomUUID().slice(0, 8)
+      : Math.random().toString(36).slice(2, 8);
+  const now = Date.now();
+  return {
+    id: `hl-${now}-${uid}`,
+    passageId,
+    paragraphLabel,
+    quote: quote.slice(0, 180),
+    color,
+    note: note.trim() || undefined,
+    createdAt: now,
+  };
+}
+
 interface ReadingWorkspaceProps {
   passage: IeltsReadingPassage;
+  passageScopeId?: string;
   answers: Record<number, IeltsAnswerValue>;
   flags?: Record<string, boolean>;
   highlights: IeltsHighlight[];
@@ -84,6 +108,7 @@ function renderParagraphWithMarks(
 
 export default function ReadingWorkspace({
   passage,
+  passageScopeId,
   answers,
   flags,
   highlights,
@@ -106,7 +131,7 @@ export default function ReadingWorkspace({
   const [mobileTab, setMobileTab] = useState<'passage' | 'questions'>('passage');
   const passagePaneRef = useRef<HTMLDivElement>(null);
 
-  const passageId = `passage-${passage.passageNumber}`;
+  const passageId = passageScopeId || `passage-${passage.passageNumber}`;
   const passageHighlights = highlights.filter((h) => h.passageId === passageId);
 
   const handleMouseUpOnPara = (paragraphLabel: string) => {
@@ -114,15 +139,7 @@ export default function ReadingWorkspace({
     const sel = window.getSelection();
     const selectedText = sel?.toString().trim() ?? '';
     if (selectedText.length < 3) return;
-    onAddHighlight({
-      id: `hl-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-      passageId,
-      paragraphLabel,
-      quote: selectedText.slice(0, 180),
-      color: activeColor,
-      note: noteDraft.trim() || undefined,
-      createdAt: Date.now(),
-    });
+    onAddHighlight(createHighlightEntry(passageId, paragraphLabel, selectedText, activeColor, noteDraft));
     if (noteDraft.trim()) setNoteDraft('');
     sel?.removeAllRanges();
   };

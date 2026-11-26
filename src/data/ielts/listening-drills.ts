@@ -6,8 +6,6 @@ export const IELTS_LISTENING_DRILLS: IeltsListeningPart[] = [
     title: 'Part 1: Community Sports Centre Membership',
     context: 'Hội thoại đời sống giữa lễ tân và học viên đăng ký thẻ tập (có bẫy Distractor).',
     accent: 'UK',
-    youtubeVideoId: '77eD3Fe2els',
-    youtubeStartSeconds: 0,
     transcript: [
       { id: 'l1-1', speaker: 'Receptionist', text: 'Good morning, Riverside Sports Centre. How can I help you today?', translationVi: 'Chào buổi sáng, Trung tâm Thể thao Riverside. Tôi có thể giúp gì cho bạn?', startSeconds: 0, endSeconds: 4 },
       { id: 'l1-2', speaker: 'Liam', text: 'Hi! I’d like to sign up for the evening swimming pass. My surname is Callahan, spelt C-A-L-L-A-H-A-N.', translationVi: 'Chào chị! Tôi muốn đăng ký thẻ bơi buổi tối. Họ của tôi là Callahan.', startSeconds: 4, endSeconds: 11, isAnswerCue: true },
@@ -34,8 +32,6 @@ export const IELTS_LISTENING_DRILLS: IeltsListeningPart[] = [
     title: 'Part 2: Botanical Garden Map Labelling',
     context: 'Hướng dẫn viên giới thiệu sơ đồ Vườn Thực Vật (Map Labelling).',
     accent: 'AU',
-    youtubeVideoId: 'mZ7uOtNgmX8',
-    youtubeStartSeconds: 420,
     transcript: [
       { id: 'l2-1', speaker: 'Guide', text: 'Welcome to the Greenfield Botanical Garden. You are standing at the Main Gate at the bottom of the map.', translationVi: 'Chào mừng tới Vườn Thực Vật Greenfield. Bạn đang đứng ở Cổng Chính phía dưới bản đồ.', startSeconds: 0, endSeconds: 6 },
       { id: 'l2-2', speaker: 'Guide', text: 'Directly to your left, in the southwest corner marked A, is the Visitor Information Desk where you can pick up trail leaflets.', translationVi: 'Ngay bên trái bạn, ở góc Tây Nam ký hiệu A là Quầy Thông Tin.', startSeconds: 6, endSeconds: 14, isAnswerCue: true },
@@ -71,10 +67,8 @@ export const IELTS_LISTENING_DRILLS: IeltsListeningPart[] = [
   {
     partNumber: 3,
     title: 'Part 3: Food Waste & Campus Bakery Project',
-    context: 'Thảo luận học thuật 2 sinh viên về dự án giảm lãng phí thực phẩm (Cambridge 19 Topic).',
+    context: 'Thảo luận học thuật 2 sinh viên về dự án giảm lãng phí thực phẩm.',
     accent: 'Mixed',
-    youtubeVideoId: 'xXL1q3RSKzM',
-    youtubeStartSeconds: 840,
     transcript: [
       { id: 'l3-1', speaker: 'Tutor', text: 'Have you decided how to structure the survey on surplus bakery bread?', translationVi: 'Hai em đã chốt cách thiết kế khảo sát về bánh mì dư chưa?', startSeconds: 0, endSeconds: 5 },
       { id: 'l3-2', speaker: 'Student', text: 'Initially we wanted to interview fifty supermarket managers, yet after checking response rates we switched to polling two hundred university students online.', translationVi: 'Ban đầu tụi em định phỏng vấn 50 quản lý siêu thị, nhưng sau khi xem tỷ lệ phản hồi tụi em đổi sang khảo sát online 200 sinh viên.', startSeconds: 5, endSeconds: 14, isAnswerCue: true },
@@ -119,10 +113,8 @@ export const IELTS_LISTENING_DRILLS: IeltsListeningPart[] = [
   {
     partNumber: 4,
     title: 'Part 4: Céide Fields Neolithic Lecture',
-    context: 'Bài giảng khảo cổ học đại học (Cambridge 19 Part 4 Topic).',
+    context: 'Bài giảng khảo cổ học đại học về di chỉ thời Đồ đá mới tại Ireland.',
     accent: 'UK',
-    youtubeVideoId: 'bifPR4fgwQE',
-    youtubeStartSeconds: 1260,
     transcript: [
       { id: 'l4-1', speaker: 'Lecturer', text: 'Located on the dramatic cliffs of County Mayo in Ireland, the Céide Fields preserve the oldest known stone-walled field systems in the world.', translationVi: 'Nằm trên vách đá hạt Mayo ở Ireland, Céide Fields lưu giữ hệ thống ruộng tường đá lâu đời nhất thế giới.', startSeconds: 0, endSeconds: 9, isAnswerCue: true },
       { id: 'l4-2', speaker: 'Lecturer', text: 'Around five thousand years ago, Neolithic farmers cleared dense pine forests to graze cattle inside rectangular enclosures.', translationVi: 'Khoảng 5.000 năm trước, nông dân thời đồ đá mới phát quang rừng thông để chăn nuôi gia súc.', startSeconds: 9, endSeconds: 17, isAnswerCue: true },
