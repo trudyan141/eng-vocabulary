@@ -9,7 +9,7 @@ export const PART_6: ToeicPartDefinition = {
       "id": "ets24-t4-p6-g1",
       "part": 6,
       "title": "Đoạn văn 1 (Câu 131 - 134)",
-      "passageText": "D-Zine Pop\nD-Zine Pop is your source for information about the latest f3i. in the world of fashion. What\nstarted as a social media experiment i32: into a content platform with subscribers in seventeen\ncountries worldwide. We are constantly adding features to improve our user experience and share\nwhat apparel and clothing accessories are popular right now. We also make periodic updates to\nour terms of service. Subscribers\" \"[133] _____ - access to content is contingent upon consenting to these\nterms; therefore, we encourage you to review and accept them at dzinepop.com/privacy. Contact\nour customer service team at support@dzinepop.com if you have any questions. -- [134] _____",
+      "passageText": "D-Zine Pop\n\nD-Zine Pop is your source for information about the latest [131] _____ in the world of fashion. What started as a social media experiment [132] _____ into a content platform with subscribers in seventeen countries worldwide. We are constantly adding features to improve our user experience and share what apparel and clothing accessories are popular right now.\n\nWe also make periodic updates to our terms of service. Subscribers' [133] _____ access to content is contingent upon consenting to these terms; therefore, we encourage you to review and accept them at dzinepop.com/privacy. Contact our customer service team at support@dzinepop.com if you have any questions. [134] _____",
       "questions": [
         {
           "id": "ets24-t4-q131",
@@ -137,7 +137,7 @@ export const PART_6: ToeicPartDefinition = {
       "id": "ets24-t4-p6-g2",
       "part": 6,
       "title": "Đoạn văn 2 (Câu 135 - 138)",
-      "passageText": "Rescue your device with Phone Tune-Up\nIs your smartphone screen scratched or cracked? 135.? Do your apps freeze or crash? The\nexperts at Phone Tune-Up can help! We use nothing but the best quality parts to [136] _____ Your\nmobile phone. Let our certified technicians save you the time and expense involved in replacing\nyour phone with a new one. When we are \"i37. You wil think your old phone is brand new. To\nmake an appointment, call 604-555-0198 or visit www.phonetuneup.com. Same-day service is\noften available -... [138] _____ - needed parts are in stock.",
+      "passageText": "Rescue your device with Phone Tune-Up\n\nIs your smartphone screen scratched or cracked? [135] _____ Do your apps freeze or crash? The experts at Phone Tune-Up can help!\n\nWe use nothing but the best quality parts to [136] _____ your mobile phone. Let our certified technicians save you the time and expense involved in replacing your phone with a new one. When we are [137] _____, you will think your old phone is brand new.\n\nTo make an appointment, call 604-555-0198 or visit www.phonetuneup.com. Same-day service is often available [138] _____ needed parts are in stock.",
       "questions": [
         {
           "id": "ets24-t4-q135",
@@ -265,7 +265,7 @@ export const PART_6: ToeicPartDefinition = {
       "id": "ets24-t4-p6-g3",
       "part": 6,
       "title": "Đoạn văn 3 (Câu 139 - 142)",
-      "passageText": "FOR IMMEDIATE RELEASE\nSACRAMENTO (July 28)-The Sacramento-based supermarket chain Hsing Market announced\ntoday that it is opening a branch [139] _____ - in San Jose in October. It will occupy the building that\nonce housed the Watson Office Superstore located at 1539 West Oak Street, which closed last\nyear.\nHsing Market CEO Alice Tran said, \"We are very excited to \"[140] _____ open a store in San Jose. \"[141] _____\nWhen the Watson building became available, we jumped on the opportunity to move ini\nAs a neighborhood grocery store, Hsing Market prides itself on hiring applicants from the local\ncommunity. Approximately 75 percent of all employees live within two miles of the store where\nthey [142] _____",
+      "passageText": "FOR IMMEDIATE RELEASE\n\nSACRAMENTO (July 28)—The Sacramento-based supermarket chain Hsing Market announced today that it is opening a branch [139] _____ in San Jose in October. It will occupy the building that once housed the Watson Office Superstore located at 1539 West Oak Street, which closed last year.\n\nHsing Market CEO Alice Tran said, \"We are very excited to [140] _____ open a store in San Jose. [141] _____ When the Watson building became available, we jumped on the opportunity to move in!\"\n\nAs a neighborhood grocery store, Hsing Market prides itself on hiring applicants from the local community. Approximately 75 percent of all employees live within two miles of the store where they [142] _____.",
       "questions": [
         {
           "id": "ets24-t4-q139",
@@ -393,7 +393,7 @@ export const PART_6: ToeicPartDefinition = {
       "id": "ets24-t4-p6-g4",
       "part": 6,
       "title": "Đoạn văn 4 (Câu 143 - 146)",
-      "passageText": "About Leafi Cloth\nTropick Textiles recently expanded the --. [143] _____ ._____ of fabrics available on the market. In its quest to\nintroduce environmentally friendly alternatives to cotton and other traditional fibers, the company\n[144] _____ -- a new fiber made from materials that are typically discarded. Tropick Textiles takes banana\nand pineapple leaves and combines them with bamboo fibers to create Leafi Cloth. The plants'\nleaves are ordinarily disposed of [145] _____ the fruit is harvested. Tropick Textiles process prevents\nmany leaves from entering a landfill, converting them instead into usable material. \"[146] _____\nbest answer for each question and mark the letter (A), (B), (C), or (D) on your answer sheet.",
+      "passageText": "About Leafi Cloth\n\nTropick Textiles recently expanded the [143] _____ of fabrics available on the market. In its quest to introduce environmentally friendly alternatives to cotton and other traditional fibers, the company [144] _____ a new fiber made from materials that are typically discarded.\n\nTropick Textiles takes banana and pineapple leaves and combines them with bamboo fibers to create Leafi Cloth. The plants' leaves are ordinarily disposed of [145] _____ the fruit is harvested. Tropick Textiles' process prevents many leaves from entering a landfill, converting them instead into usable material. [146] _____",
       "questions": [
         {
           "id": "ets24-t4-q143",

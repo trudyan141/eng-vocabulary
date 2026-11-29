@@ -78,3 +78,16 @@ test('every test has unique Part 1 images pointing to its dedicated directory', 
 
   assert.equal(seenImageUrls.size, 90, 'Must have 90 unique Part 1 images across all 15 tests');
 });
+
+test('ETS 2024 Test 02 Rainsy article is restored as a continuous Part 7 reading passage', () => {
+  const test02 = getToeicTestById('ets-2024-test-02');
+  assert.ok(test02);
+  const group = test02.parts.find(part => part.partNumber === 7)?.groups.find(item => item.id === 'ets24-t2-p7-g3');
+  assert.ok(group?.passageText);
+
+  assert.ok(group.passageText.startsWith('Rainsy To Move Headquarters\n\nDADE (July 11)'));
+  assert.ok(group.passageText.includes('Rainsy helps these businesses manage and understand their customer data.'));
+  assert.ok(group.passageText.includes('The company\'s new Dade offices are located at 12 Glacier Parkway.'));
+  assert.ok(!group.passageText.includes('|'), 'Column extraction delimiters must not turn the article into a table.');
+  assert.deepEqual(group.questions.map(question => question.questionNumber), [151, 152]);
+});

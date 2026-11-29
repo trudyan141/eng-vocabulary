@@ -9,7 +9,7 @@ export const PART_6: ToeicPartDefinition = {
       "id": "ets24-t5-p6-g1",
       "part": 6,
       "title": "Đoạn văn 1 (Câu 131 - 134)",
-      "passageText": "Grocery Chain to Host Event\nLEIGHTON (October 8)-Ohale Foods, one of the region's largest supermarket chains, is seeking\nto fill almost 100 open positions. For that reason, the company is holding a [131] _____ event on October\n20. Job opportunities exist at all fourteen of Ohale's current stores. [132] _____ - , Ohale is seeking\nemployees for its new Westside location, which is still under construction. [133] _____\nThose who [134] _____ - the event should bring copies of their résumé to the Grand Ballroom of the\nPalace Suites Hotel between 10 A.M. and 7 P.M. No appointment is required.",
+      "passageText": "Grocery Chain to Host Event\n\nLEIGHTON (October 8)—Ohale Foods, one of the region's largest supermarket chains, is seeking to fill almost 100 open positions. For that reason, the company is holding a [131] _____ event on October 20. Job opportunities exist at all fourteen of Ohale's current stores. [132] _____, Ohale is seeking employees for its new Westside location, which is still under construction. [133] _____\n\nThose who [134] _____ the event should bring copies of their résumé to the Grand Ballroom of the Palace Suites Hotel between 10 A.M. and 7 P.M. No appointment is required.",
       "questions": [
         {
           "id": "ets24-t5-q131",
@@ -137,7 +137,7 @@ export const PART_6: ToeicPartDefinition = {
       "id": "ets24-t5-p6-g2",
       "part": 6,
       "title": "Đoạn văn 2 (Câu 135 - 138)",
-      "passageText": "Thank you for your purchase of an Ajaz Water Filter Pitcher. It is a wonderful solution for water that\ntastes great! To improve the effectiveness of the Ajaz Water Filter Pitcher, we [135] _____ -- priming the\nfilter before the first use. [136] _____ Then screw the filter clockwise into the lid of the pitcher until it fits\n[137] _____ As you use the pitcher, remember that [138] _____ - water flow is a signal that the filter is becoming\nclogged and will need to be replaced soon.",
+      "passageText": "Thank you for your purchase of an Ajaz Water Filter Pitcher. It is a wonderful solution for water that tastes great!\n\nTo improve the effectiveness of the Ajaz Water Filter Pitcher, we [135] _____ priming the filter before the first use. [136] _____ Then screw the filter clockwise into the lid of the pitcher until it fits [137] _____.\n\nAs you use the pitcher, remember that [138] _____ water flow is a signal that the filter is becoming clogged and will need to be replaced soon.",
       "questions": [
         {
           "id": "ets24-t5-q135",
@@ -265,7 +265,7 @@ export const PART_6: ToeicPartDefinition = {
       "id": "ets24-t5-p6-g3",
       "part": 6,
       "title": "Đoạn văn 3 (Câu 139 - 142)",
-      "passageText": "Returning merchandise\nAbney Home Products is committed to providing outstanding service, and we guarantee the\n[139] _____ of all the products in our catalog. If you are not satisfied with a purchase, call our customer\nservice line at 339-555-0177 to request a return authorization code. The service agent\n\"[140] _____ You for the invoice number from the package insert. 41. Please be aware that Abney\nHome Products is not 142: for postage on merchandise returns.",
+      "passageText": "Returning merchandise\n\nAbney Home Products is committed to providing outstanding service, and we guarantee the [139] _____ of all the products in our catalog. If you are not satisfied with a purchase, call our customer service line at 339-555-0177 to request a return authorization code.\n\nThe service agent [140] _____ you for the invoice number from the package insert. [141] _____ Please be aware that Abney Home Products is not [142] _____ for postage on merchandise returns.",
       "questions": [
         {
           "id": "ets24-t5-q139",
@@ -393,7 +393,7 @@ export const PART_6: ToeicPartDefinition = {
       "id": "ets24-t5-p6-g4",
       "part": 6,
       "title": "Đoạn văn 4 (Câu 143 - 146)",
-      "passageText": "To: All Employees\nFrom: Marina Papantonio, Safety Liaison\nDate: November 12\nSubject: Safety Training\nIt is time once again for our annual safety training workshop. This year, training will focus on\ndigital safety measures, like avoiding scams and protecting against cyberattacks. Our technology\nexperts already have installed new programs throughout our company's information system to\nreduce risk. -- [143] _____ ., we all need to understand how the programs work and what to do when a\nproblem arises.\nTo accommodate [144] _____ several workshops will be conducted throughout the upcoming week.\nYou can register for any one of these [145] _____ On our company's intranet page. Just click on the link\nfor \"Safety Training.\"\n[146] _____ -. If you are unable to take part in any of the scheduled workshops for any reason, you must\ninform your supervisor.\nbest answer for each question and mark the letter (A), (B), (C), or (D) on your answer sheet.",
+      "passageText": "To: All Employees\nFrom: Marina Papantonio, Safety Liaison\nDate: November 12\nSubject: Safety Training\n\nIt is time once again for our annual safety training workshop. This year, training will focus on digital safety measures, like avoiding scams and protecting against cyberattacks. Our technology experts already have installed new programs throughout our company's information system to reduce risk. [143] _____, we all need to understand how the programs work and what to do when a problem arises.\n\nTo accommodate [144] _____, several workshops will be conducted throughout the upcoming week. You can register for any one of these [145] _____ on our company's intranet page. Just click on the link for \"Safety Training.\"\n\n[146] _____ If you are unable to take part in any of the scheduled workshops for any reason, you must inform your supervisor.",
       "questions": [
         {
           "id": "ets24-t5-q143",

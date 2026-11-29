@@ -9,7 +9,7 @@ export const PART_6: ToeicPartDefinition = {
       "id": "ets24-t3-p6-g1",
       "part": 6,
       "title": "Đoạn văn 1 (Câu 131 - 134)",
-      "passageText": "To: All Staff\nFrom: Yoreli Costa\nDate: February 15\nSubject: Florence Shawn\nHi Everyone,\nI have news to share about a [131] _____ - in the human resources department. After nearly twenty\nyears with Cometti Creative, Florence Shawn has decided to retire from the position of director of\nhuman resources.\nOur current senior manager of human resources, Makoto Ichise, will replace Ms. Shawn when\nshe retires. Ms. Shawn [132] _____ Mr. Ichise since he joined the company five years ago.\nMs. Shawn'S [133] _____ day will be February 22. A retirement party will be held for her on that day\nat 4:00 P.M. in the Terey Lobby. - [134] _____\nBest,\nYoreli Costa\nDirector of Operations, Cometti Creative",
+      "passageText": "To: All Staff\nFrom: Yoreli Costa\nDate: February 15\nSubject: Florence Shawn\n\nHi Everyone,\n\nI have news to share about a [131] _____ in the human resources department. After nearly twenty years with Cometti Creative, Florence Shawn has decided to retire from the position of director of human resources.\n\nOur current senior manager of human resources, Makoto Ichise, will replace Ms. Shawn when she retires. Ms. Shawn [132] _____ Mr. Ichise since he joined the company five years ago.\n\nMs. Shawn's [133] _____ day will be February 22. A retirement party will be held for her on that day at 4:00 P.M. in the Terey Lobby. [134] _____\n\nBest,\nYoreli Costa\nDirector of Operations, Cometti Creative",
       "questions": [
         {
           "id": "ets24-t3-q131",
@@ -137,7 +137,7 @@ export const PART_6: ToeicPartDefinition = {
       "id": "ets24-t3-p6-g2",
       "part": 6,
       "title": "Đoạn văn 2 (Câu 135 - 138)",
-      "passageText": "Lovitt Real Estate\nHelping Manitoba Families Find their Dream Homes\nManuel Lovitt, [135] _____ - of Lovitt Real Estate, has been selling real estate for over 17 years. Mr. Lovitt\nand his award-winning team [136] _____ in homes for families in the Winnipeg, Brandon, and Dauphin\nareas. They know about the schools, parks, services, transportation, and activities that enhance\nfamily life in the area where you want to reside. - [137] _____\nContact Lovitt Real Estate today and let the team guide you - -- the home of your dreams.\n[138] _____\nThey will listen to your needs, negotiate on your behalf, and get you the best home for your\nhard-earned money.\nCall 431-555-0168 to speak to an agent or visit www.lovittrealestate.ca for more information.",
+      "passageText": "Lovitt Real Estate\nHelping Manitoba Families Find their Dream Homes\n\nManuel Lovitt, [135] _____ of Lovitt Real Estate, has been selling real estate for over 17 years. Mr. Lovitt and his award-winning team [136] _____ in homes for families in the Winnipeg, Brandon, and Dauphin areas. They know about the schools, parks, services, transportation, and activities that enhance family life in the area where you want to reside. [137] _____\n\nContact Lovitt Real Estate today and let the team guide you [138] _____ the home of your dreams. They will listen to your needs, negotiate on your behalf, and get you the best home for your hard-earned money.\n\nCall 431-555-0168 to speak to an agent or visit www.lovittrealestate.ca for more information.",
       "questions": [
         {
           "id": "ets24-t3-q135",
@@ -265,7 +265,7 @@ export const PART_6: ToeicPartDefinition = {
       "id": "ets24-t3-p6-g3",
       "part": 6,
       "title": "Đoạn văn 3 (Câu 139 - 142)",
-      "passageText": "Welcome to \"Distributing Your Savings.\" This slide - is the third of a twelve-segment [139] _____\neducational series called \"Preparing for Retirement.\" [140] _____\nThis series provides only [141] _____ advice. It should not replace the guidance of your investment\nplanner. The series has been developed as background material to help you ask key questions\nwhen [142] _____ - with your investment planner. We hope you find this information helpful.\nSwainson-Gray Investments",
+      "passageText": "Welcome to \"Distributing Your Savings.\" This slide [139] _____ is the third of a twelve-segment educational series called \"Preparing for Retirement.\" [140] _____\n\nThis series provides only [141] _____ advice. It should not replace the guidance of your investment planner. The series has been developed as background material to help you ask key questions when [142] _____ with your investment planner. We hope you find this information helpful.\n\nSwainson-Gray Investments",
       "questions": [
         {
           "id": "ets24-t3-q139",
@@ -393,7 +393,7 @@ export const PART_6: ToeicPartDefinition = {
       "id": "ets24-t3-p6-g4",
       "part": 6,
       "title": "Đoạn văn 4 (Câu 143 - 146)",
-      "passageText": "To: Dana Paulwell\nFrom: Silas Laveau\nDate: August 22\nSubject: My input\nAttachment: Article\nDear Dr. Paulwell,\nThis message is in response to yesterday's staff meeting, particularly the discussion on how\ncertain aspects of the clinic may affect our work and mission. \"[143] _____\nCurrently, the vending machines in the hall outside our waiting room are stocked with sugary\nand salty products such as soft drinks and chips. As a health care provider, we [144] _____\nbeverages and snacks that show our commitment to wellness. [145] _____ our mission is focused\non good health.\nI have attached an article about actions that medical centers like ours are taking to improve\ntheir hospitality stations. I hope you find it 146 . It details some easy and cost-effective\nchanges we could consider.\nKind regards,\nSilas Laveau\nbest answer for each question and mark the letter (A), (B), (C), or (D) on your answer sheet.",
+      "passageText": "To: Dana Paulwell\nFrom: Silas Laveau\nDate: August 22\nSubject: My input\nAttachment: Article\n\nDear Dr. Paulwell,\n\nThis message is in response to yesterday's staff meeting, particularly the discussion on how certain aspects of the clinic may affect our work and mission. [143] _____\n\nCurrently, the vending machines in the hall outside our waiting room are stocked with sugary and salty products such as soft drinks and chips. As a health care provider, we [144] _____ beverages and snacks that show our commitment to wellness. [145] _____ our mission is focused on good health.\n\nI have attached an article about actions that medical centers like ours are taking to improve their hospitality stations. I hope you find it [146] _____. It details some easy and cost-effective changes we could consider.\n\nKind regards,\nSilas Laveau",
       "questions": [
         {
           "id": "ets24-t3-q143",

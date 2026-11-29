@@ -13,7 +13,7 @@ export const PART_5: ToeicPartDefinition = {
           "id": "ets24-t10-q101",
           "part": 5,
           "questionNumber": 101,
-          "questionText": "According to the department head, -- are ready to begin work on the Arborney Bridge project.",
+          "questionText": "According to the department head, _____ are ready to begin work on the Arborney Bridge project.",
           "options": [
             {
               "label": "A",
@@ -85,7 +85,7 @@ export const PART_5: ToeicPartDefinition = {
           "id": "ets24-t10-q103",
           "part": 5,
           "questionNumber": 103,
-          "questionText": "Yoon-Hee Kim is the - - graduate of Serrica University to lead a Fortune 500 company.",
+          "questionText": "Yoon-Hee Kim is the _____ - graduate of Serrica University to lead a Fortune 500 company.",
           "options": [
             {
               "label": "A",
@@ -121,7 +121,7 @@ export const PART_5: ToeicPartDefinition = {
           "id": "ets24-t10-q104",
           "part": 5,
           "questionNumber": 104,
-          "questionText": "Contact Frank Marilli in the IT department - you have any problems with the new database software.",
+          "questionText": "Contact Frank Marilli in the IT department _____ you have any problems with the new database software.",
           "options": [
             {
               "label": "A",
@@ -193,7 +193,7 @@ export const PART_5: ToeicPartDefinition = {
           "id": "ets24-t10-q106",
           "part": 5,
           "questionNumber": 106,
-          "questionText": "At Gallant's Pet Store, customer -.....- are accepted between 9:00 A.M. and 6:00 P.M.",
+          "questionText": "At Gallant's Pet Store, customer _____ are accepted between 9:00 A.M. and 6:00 P.M.",
           "options": [
             {
               "label": "A",
@@ -229,7 +229,7 @@ export const PART_5: ToeicPartDefinition = {
           "id": "ets24-t10-q107",
           "part": 5,
           "questionNumber": 107,
-          "questionText": "The management at Carette Industries - values the work of the research team.",
+          "questionText": "The management at Carette Industries _____ values the work of the research team.",
           "options": [
             {
               "label": "A",
@@ -337,7 +337,7 @@ export const PART_5: ToeicPartDefinition = {
           "id": "ets24-t10-q110",
           "part": 5,
           "questionNumber": 110,
-          "questionText": "Some of the flower beds surrounding Dale Valley Lodge had to be replanted -- the recent rainstorm.",
+          "questionText": "Some of the flower beds surrounding Dale Valley Lodge had to be replanted _____ the recent rainstorm.",
           "options": [
             {
               "label": "A",
@@ -445,7 +445,7 @@ export const PART_5: ToeicPartDefinition = {
           "id": "ets24-t10-q113",
           "part": 5,
           "questionNumber": 113,
-          "questionText": "Overall, charitable donations rose last year, -- specific dollar amounts are not yet available.",
+          "questionText": "Overall, charitable donations rose last year, _____ specific dollar amounts are not yet available.",
           "options": [
             {
               "label": "A",
@@ -589,7 +589,7 @@ export const PART_5: ToeicPartDefinition = {
           "id": "ets24-t10-q117",
           "part": 5,
           "questionNumber": 117,
-          "questionText": "The Hayle Group, -- consists of business consultants and lawyers, advocates for tax policy reforms.",
+          "questionText": "The Hayle Group, _____ consists of business consultants and lawyers, advocates for tax policy reforms.",
           "options": [
             {
               "label": "A",
@@ -661,7 +661,7 @@ export const PART_5: ToeicPartDefinition = {
           "id": "ets24-t10-q119",
           "part": 5,
           "questionNumber": 119,
-          "questionText": "The reviewer of Ms. Chen's book noted that her research was _____",
+          "questionText": "The reviewer of Ms. Chen's book noted that her research was _____.",
           "options": [
             {
               "label": "A",
@@ -841,7 +841,7 @@ export const PART_5: ToeicPartDefinition = {
           "id": "ets24-t10-q124",
           "part": 5,
           "questionNumber": 124,
-          "questionText": "Angelia Financial recently announced _____. changes to its benefits package that were greeted enthusiastically by its staff.",
+          "questionText": "Angelia Financial recently announced _____ changes to its benefits package that were greeted enthusiastically by its staff.",
           "options": [
             {
               "label": "A",
@@ -877,7 +877,7 @@ export const PART_5: ToeicPartDefinition = {
           "id": "ets24-t10-q125",
           "part": 5,
           "questionNumber": 125,
-          "questionText": "-- poems written by Mike Hanover are included in the new edition of Merwyn's Anthology.",
+          "questionText": "_____ poems written by Mike Hanover are included in the new edition of Merwyn's Anthology.",
           "options": [
             {
               "label": "A",
@@ -949,7 +949,7 @@ export const PART_5: ToeicPartDefinition = {
           "id": "ets24-t10-q127",
           "part": 5,
           "questionNumber": 127,
-          "questionText": "Samidu Communications is soliciting suggestions from its staff about ways of improving employee _____",
+          "questionText": "Samidu Communications is soliciting suggestions from its staff about ways of improving employee _____.",
           "options": [
             {
               "label": "A",
@@ -1021,7 +1021,7 @@ export const PART_5: ToeicPartDefinition = {
           "id": "ets24-t10-q129",
           "part": 5,
           "questionNumber": 129,
-          "questionText": "Annika Dulin - -- the marketing department at Tollason Industries' planning meeting tomorrow.",
+          "questionText": "Annika Dulin _____ the marketing department at Tollason Industries' planning meeting tomorrow.",
           "options": [
             {
               "label": "A",
@@ -1057,7 +1057,7 @@ export const PART_5: ToeicPartDefinition = {
           "id": "ets24-t10-q130",
           "part": 5,
           "questionNumber": 130,
-          "questionText": "Do not post any statements about the company on social media without prior -",
+          "questionText": "Do not post any statements about the company on social media without prior _____.",
           "options": [
             {
               "label": "A",

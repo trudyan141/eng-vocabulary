@@ -49,7 +49,7 @@ export const PART_5: ToeicPartDefinition = {
           "id": "ets2024test01-q102",
           "part": 5,
           "questionNumber": 102,
-          "questionText": "Passengers who will be taking a -- domestic flight should go to Terminal A.",
+          "questionText": "Passengers who will be taking a _____ domestic flight should go to Terminal A.",
           "options": [
             {
               "label": "A",
@@ -157,7 +157,7 @@ export const PART_5: ToeicPartDefinition = {
           "id": "ets2024test01-q105",
           "part": 5,
           "questionNumber": 105,
-          "questionText": "One responsibility of the IT department is to ensure that the company is using -- software.",
+          "questionText": "One responsibility of the IT department is to ensure that the company is using _____ software.",
           "options": [
             {
               "label": "A",
@@ -193,7 +193,7 @@ export const PART_5: ToeicPartDefinition = {
           "id": "ets2024test01-q106",
           "part": 5,
           "questionNumber": 106,
-          "questionText": "It is wise to check a company's dress code ....-- visiting its head office.",
+          "questionText": "It is wise to check a company's dress code _____ visiting its head office.",
           "options": [
             {
               "label": "A",
@@ -265,7 +265,7 @@ export const PART_5: ToeicPartDefinition = {
           "id": "ets2024test01-q108",
           "part": 5,
           "questionNumber": 108,
-          "questionText": "Wheel alignments and brake system -..... are part of our vehicle service plan.",
+          "questionText": "Wheel alignments and brake system _____ are part of our vehicle service plan.",
           "options": [
             {
               "label": "A",
@@ -353,7 +353,7 @@ export const PART_5: ToeicPartDefinition = {
             },
             {
               "label": "D",
-              "text": "(D) assorted -- on"
+              "text": "(D) assorted"
             }
           ],
           "correctAnswer": "B",
@@ -373,7 +373,7 @@ export const PART_5: ToeicPartDefinition = {
           "id": "ets2024test01-q111",
           "part": 5,
           "questionNumber": 111,
-          "questionText": "Hawson Furniture will be making _____ the east side of town on Thursday.",
+          "questionText": "Hawson Furniture will be making _____ on the east side of town on Thursday.",
           "options": [
             {
               "label": "A",
@@ -517,7 +517,7 @@ export const PART_5: ToeicPartDefinition = {
           "id": "ets2024test01-q115",
           "part": 5,
           "questionNumber": 115,
-          "questionText": "Project manager Hannah Chung has proved to be very - -- with completing company projects.",
+          "questionText": "Project manager Hannah Chung has proved to be very _____ with completing company projects.",
           "options": [
             {
               "label": "A",
@@ -589,7 +589,7 @@ export const PART_5: ToeicPartDefinition = {
           "id": "ets2024test01-q117",
           "part": 5,
           "questionNumber": 117,
-          "questionText": "The costumes were not received -- enough to be used in the first dress rehearsal.",
+          "questionText": "The costumes were not received _____ enough to be used in the first dress rehearsal.",
           "options": [
             {
               "label": "A",
@@ -625,7 +625,7 @@ export const PART_5: ToeicPartDefinition = {
           "id": "ets2024test01-q118",
           "part": 5,
           "questionNumber": 118,
-          "questionText": "As a former publicist for several renowned orchestras, Mr. Wu would excel in the role of event _____",
+          "questionText": "As a former publicist for several renowned orchestras, Mr. Wu would excel in the role of event _____.",
           "options": [
             {
               "label": "A",
@@ -733,7 +733,7 @@ export const PART_5: ToeicPartDefinition = {
           "id": "ets2024test01-q121",
           "part": 5,
           "questionNumber": 121,
-          "questionText": "The meeting notes were -- deleted, but Mr. Hahm was able to recreate them from memory.",
+          "questionText": "The meeting notes were _____ deleted, but Mr. Hahm was able to recreate them from memory.",
           "options": [
             {
               "label": "A",
@@ -769,7 +769,7 @@ export const PART_5: ToeicPartDefinition = {
           "id": "ets2024test01-q122",
           "part": 5,
           "questionNumber": 122,
-          "questionText": "The current issue of Farming Scene magazine predicts that the price of corn will rise 5 percent over the -- **-- year.",
+          "questionText": "The current issue of Farming Scene magazine predicts that the price of corn will rise 5 percent over the _____ year.",
           "options": [
             {
               "label": "A",
@@ -785,7 +785,7 @@ export const PART_5: ToeicPartDefinition = {
             },
             {
               "label": "D",
-              "text": "(D) now -- to take the fire"
+              "text": "(D) now"
             }
           ],
           "correctAnswer": "A",
@@ -805,7 +805,7 @@ export const PART_5: ToeicPartDefinition = {
           "id": "ets2024test01-q123",
           "part": 5,
           "questionNumber": 123,
-          "questionText": "Anyone who still - safety training should do so before the end of the month.",
+          "questionText": "Anyone who still _____ to take the fire safety training should do so before the end of the month.",
           "options": [
             {
               "label": "A",
@@ -841,7 +841,7 @@ export const PART_5: ToeicPartDefinition = {
           "id": "ets2024test01-q124",
           "part": 5,
           "questionNumber": 124,
-          "questionText": "Emerging technologies have - -- begun to transform the shipping industry in ways that were once unimaginable.",
+          "questionText": "Emerging technologies have _____ begun to transform the shipping industry in ways that were once unimaginable.",
           "options": [
             {
               "label": "A",
@@ -877,7 +877,7 @@ export const PART_5: ToeicPartDefinition = {
           "id": "ets2024test01-q125",
           "part": 5,
           "questionNumber": 125,
-          "questionText": "The company handbook outlines the high - that employees are expected to meet every day.",
+          "questionText": "The company handbook outlines the high _____ that employees are expected to meet every day.",
           "options": [
             {
               "label": "A",

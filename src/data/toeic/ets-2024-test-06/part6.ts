@@ -9,7 +9,7 @@ export const PART_6: ToeicPartDefinition = {
       "id": "ets24-t6-p6-g1",
       "part": 6,
       "title": "Đoạn văn 1 (Câu 131 - 134)",
-      "passageText": "Estella Guitar Lessons: Play with the Best\nWhether you play acoustic guitar [131] _____ electric, taking lessons with an Estella Guitar teacher is the\nbest way to improve your ability. With years of experience crafting playing techniques, [132] _____\nqualified instructors can tailor lessons to focus on the skills you want to fine-tune. Receive a\ncustomized learning plan to set goals and overcome the challenges that cause many players to\nget discouraged. [133] _____ -. An Estella Guitar teacher will help boost your confidence.\nAt Estella Guitar, we believe that playing music is a way of expressing yourself. [134] _____ • we will help\nyou go beyond the familiar chords and riffs to develop your own identity as a musician. Ready to\nget started? Visit www.estellaguitar. com/lessons to get matched with the right instructor for you!",
+      "passageText": "Estella Guitar Lessons: Play with the Best\n\nWhether you play acoustic guitar [131] _____ electric, taking lessons with an Estella Guitar teacher is the best way to improve your ability. With years of experience crafting playing techniques, [132] _____ qualified instructors can tailor lessons to focus on the skills you want to fine-tune. Receive a customized learning plan to set goals and overcome the challenges that cause many players to get discouraged. [133] _____ An Estella Guitar teacher will help boost your confidence.\n\nAt Estella Guitar, we believe that playing music is a way of expressing yourself. [134] _____ we will help you go beyond the familiar chords and riffs to develop your own identity as a musician. Ready to get started? Visit www.estellaguitar.com/lessons to get matched with the right instructor for you!",
       "questions": [
         {
           "id": "ets24-t6-q131",
@@ -137,7 +137,7 @@ export const PART_6: ToeicPartDefinition = {
       "id": "ets24-t6-p6-g2",
       "part": 6,
       "title": "Đoạn văn 2 (Câu 135 - 138)",
-      "passageText": "In-home delivery takes approximately one week after an order is shipped from our warehouse.\nThe actual time may vary based on the location of your [135] _____ -- and your availability for accepting the\nitem. Vernico Furniture will work with a carrier [136] _____ an appointment that is convenient for you.\nTypical hours are Monday through Friday between 8 A.M. and 5 P.M., [137] _____ - evening appointments\ncan often be arranged. Upon arrival at your home, the item will be placed in the location you\ndesire. -- [138] _____ - Assembly is included as well.",
+      "passageText": "In-home delivery takes approximately one week after an order is shipped from our warehouse. The actual time may vary based on the location of your [135] _____ and your availability for accepting the item. Vernico Furniture will work with a carrier [136] _____ an appointment that is convenient for you.\n\nTypical hours are Monday through Friday between 8 A.M. and 5 P.M., [137] _____ evening appointments can often be arranged. Upon arrival at your home, the item will be placed in the location you desire. [138] _____ Assembly is included as well.",
       "questions": [
         {
           "id": "ets24-t6-q135",
@@ -265,7 +265,7 @@ export const PART_6: ToeicPartDefinition = {
       "id": "ets24-t6-p6-g3",
       "part": 6,
       "title": "Đoạn văn 3 (Câu 139 - 142)",
-      "passageText": "To: Thao Pham <thaopham@amail.com>\nFrom: Leena Montoya <Imontoya@academemedia.com>\nDate: April 17\nSubject: Subscription\nDear Mr. Pham,\n- Your subscription to Medical Innovations Quarterly has been canceled. - May 1, you [139] _____\n[140] _____\nwill no longer receive the print edition.\nWe hope that you will consider once again becoming a [141] _____ Of our publications. Academe Media\npublishes many high-quality scientific journals in addition to Medical Innovations Quarterly. Should\nyou wish to subscribe to one by May 31, we can offer you a two-year subscription at the annual\nrate. Visit www.academemedia.com/shop and enter the code DOUBLE - [142] _____ -- checkout.\nIf you have any feedback that could help us improve our products or services, please call me\ndirectly at 212-555-0122.\nSincerely,\nLeena Montoya\nCustomer Service Manager, Academe Media",
+      "passageText": "To: Thao Pham <thaopham@amail.com>\nFrom: Leena Montoya <lmontoya@academemedia.com>\nDate: April 17\nSubject: Subscription\n\nDear Mr. Pham,\n\n[139] _____ Your subscription to Medical Innovations Quarterly has been canceled. [140] _____ May 1, you will no longer receive the print edition.\n\nWe hope that you will consider once again becoming a [141] _____ of our publications. Academe Media publishes many high-quality scientific journals in addition to Medical Innovations Quarterly. Should you wish to subscribe to one by May 31, we can offer you a two-year subscription at the annual rate. Visit www.academemedia.com/shop and enter the code DOUBLE [142] _____ checkout.\n\nIf you have any feedback that could help us improve our products or services, please call me directly at 212-555-0122.\n\nSincerely,\nLeena Montoya\nCustomer Service Manager, Academe Media",
       "questions": [
         {
           "id": "ets24-t6-q139",
@@ -393,7 +393,7 @@ export const PART_6: ToeicPartDefinition = {
       "id": "ets24-t6-p6-g4",
       "part": 6,
       "title": "Đoạn văn 4 (Câu 143 - 146)",
-      "passageText": "In a commercial kitchen, all refrigerators are required to have a thermometer that _____. _____ from\n[143] _____\n0°F (-18°C) to 220°F (104°C). To prevent the growth of bacteria, refrigerated foods must be\nstored at 41°F (5°C) or below. The head chef is responsible for checking these thermometers\nthroughout the day to ensure that the kitchen is in compliance at all times.\nAlso important to consider is -- [144] _____ Thermometers should always be located in the warmest\nspot in the refrigerator. -- [145] _____ -. This location is also appropriate because it allows the\nthermometer to be easily -...- as soon as the door is opened. [146] _____\nbest answer for each question and mark the letter (A), (B), (C), or (D) on your answer sheet.",
+      "passageText": "In a commercial kitchen, all refrigerators are required to have a thermometer that [143] _____ from 0°F (-18°C) to 220°F (104°C). To prevent the growth of bacteria, refrigerated foods must be stored at 41°F (5°C) or below. The head chef is responsible for checking these thermometers throughout the day to ensure that the kitchen is in compliance at all times.\n\nAlso important to consider is [144] _____. Thermometers should always be located in the warmest spot in the refrigerator. [145] _____ This location is also appropriate because it allows the thermometer to be easily [146] _____ as soon as the door is opened.",
       "questions": [
         {
           "id": "ets24-t6-q143",

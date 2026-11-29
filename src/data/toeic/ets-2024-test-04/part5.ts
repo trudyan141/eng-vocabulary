@@ -85,7 +85,7 @@ export const PART_5: ToeicPartDefinition = {
           "id": "ets24-t4-q103",
           "part": 5,
           "questionNumber": 103,
-          "questionText": "The annual report will be ready after --. make the necessary revisions.",
+          "questionText": "The annual report will be ready after _____ make the necessary revisions.",
           "options": [
             {
               "label": "A",
@@ -121,7 +121,7 @@ export const PART_5: ToeicPartDefinition = {
           "id": "ets24-t4-q104",
           "part": 5,
           "questionNumber": 104,
-          "questionText": "Mr. Louden was offered a full-time position at Fortelio Corporation --....- a division manager.",
+          "questionText": "Mr. Louden was offered a full-time position at Fortelio Corporation _____ a division manager.",
           "options": [
             {
               "label": "A",
@@ -193,7 +193,7 @@ export const PART_5: ToeicPartDefinition = {
           "id": "ets24-t4-q106",
           "part": 5,
           "questionNumber": 106,
-          "questionText": "Ms. Najjar is going to give a presentation - workplace regulations at noon.",
+          "questionText": "Ms. Najjar is going to give a presentation _____ workplace regulations at noon.",
           "options": [
             {
               "label": "A",
@@ -229,7 +229,7 @@ export const PART_5: ToeicPartDefinition = {
           "id": "ets24-t4-q107",
           "part": 5,
           "questionNumber": 107,
-          "questionText": "Mr. Telguld submitted the --....- surveys before the monthly board meeting.",
+          "questionText": "Mr. Telguld submitted the _____ surveys before the monthly board meeting.",
           "options": [
             {
               "label": "A",
@@ -265,7 +265,7 @@ export const PART_5: ToeicPartDefinition = {
           "id": "ets24-t4-q108",
           "part": 5,
           "questionNumber": 108,
-          "questionText": "Travel funds are available to student presenters coming to the conference from a significant _____..-.",
+          "questionText": "Travel funds are available to student presenters coming to the conference from a significant _____.",
           "options": [
             {
               "label": "A",
@@ -481,7 +481,7 @@ export const PART_5: ToeicPartDefinition = {
           "id": "ets24-t4-q114",
           "part": 5,
           "questionNumber": 114,
-          "questionText": "-- the event organizers' best efforts, they have been unable to attract enough volunteers this spring.",
+          "questionText": "_____ the event organizers' best efforts, they have been unable to attract enough volunteers this spring.",
           "options": [
             {
               "label": "A",
@@ -661,7 +661,7 @@ export const PART_5: ToeicPartDefinition = {
           "id": "ets24-t4-q119",
           "part": 5,
           "questionNumber": 119,
-          "questionText": "Mira Kumar was probably the --...-- of all the interns at Kolbry Media last summer.",
+          "questionText": "Mira Kumar was probably the _____ of all the interns at Kolbry Media last summer.",
           "options": [
             {
               "label": "A",
@@ -769,7 +769,7 @@ export const PART_5: ToeicPartDefinition = {
           "id": "ets24-t4-q122",
           "part": 5,
           "questionNumber": 122,
-          "questionText": "Rupert's Food Service uses - technology to track all of its shipments.",
+          "questionText": "Rupert's Food Service uses _____ technology to track all of its shipments.",
           "options": [
             {
               "label": "A",
@@ -985,7 +985,7 @@ export const PART_5: ToeicPartDefinition = {
           "id": "ets24-t4-q128",
           "part": 5,
           "questionNumber": 128,
-          "questionText": "An Oswald Hardware associate will -- place an order for customers who need larger quantities than what is in stock.",
+          "questionText": "An Oswald Hardware associate will _____ place an order for customers who need larger quantities than what is in stock.",
           "options": [
             {
               "label": "A",

@@ -20,10 +20,14 @@ import {
   Bot,
   ExternalLink,
   ZoomIn,
-  X
+  X,
+  Sparkles
 } from 'lucide-react';
 import { toast } from 'sonner';
 import '@/components/toeic/toeic.css';
+import { ToeicPassageRenderer, ToeicSentenceWithBlank } from '@/components/toeic/ToeicPassageRenderer';
+import { useSettings } from '@/hooks/useSettings';
+import { fetchJSON } from '@/lib/http';
 import { loadToeicTestById } from '@/data/toeic/loader';
 import { getToeicAttempt, ensureToeicCloudSynced } from '@/lib/toeic/storage';
 import { saveWord } from '@/services/storage';
@@ -50,6 +54,17 @@ export default function ToeicResultPage({
   const [attempt, setAttempt] = useState<ToeicAttempt | null>(null);
   const [filter, setFilter] = useState<'all' | 'incorrect' | 'flagged'>('all');
   const [savingWord, setSavingWord] = useState<string | null>(null);
+  const { settings } = useSettings();
+  const [aiExplanations, setAiExplanations] = useState<Record<string, string>>(() => {
+    if (typeof window === 'undefined') return {};
+    try {
+      const raw = localStorage.getItem('toeic_ai_explanations_v1');
+      return raw ? (JSON.parse(raw) as Record<string, string>) : {};
+    } catch {
+      return {};
+    }
+  });
+  const [explainingId, setExplainingId] = useState<string | null>(null);
   const [zoomedImage, setZoomedImage] = useState<{ url: string; alt: string } | null>(null);
   const [playingReviewAudio, setPlayingReviewAudio] = useState<{
     qNum: number;
@@ -382,6 +397,51 @@ export default function ToeicResultPage({
     }
   };
 
+  const handleExplainWithAI = async (q: ToeicQuestion, reviewGroup?: ToeicQuestionGroup, userAnswer?: string) => {
+    if (explainingId) return;
+    setExplainingId(q.id);
+    try {
+      const { response, data } = await fetchJSON<{ success: boolean; explanation?: string; error?: string }>(
+        '/api/toeic/explain',
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-gemini-key': settings.geminiApiKey || '',
+            'x-gemini-model': settings.geminiSkillsModel || ''
+          },
+          body: JSON.stringify({
+            part: q.part,
+            questionNumber: q.questionNumber,
+            questionText: q.questionText,
+            options: q.options,
+            correctAnswer: q.correctAnswer,
+            userAnswer,
+            transcript: q.transcript || reviewGroup?.transcript,
+            passageText: reviewGroup?.passageText
+          })
+        },
+        32000
+      );
+      if (!response.ok || !data.success || !data.explanation) {
+        throw new Error(data.error || 'Chưa tạo được giải thích AI.');
+      }
+      setAiExplanations(prev => {
+        const next = { ...prev, [q.id]: data.explanation! };
+        try {
+          localStorage.setItem('toeic_ai_explanations_v1', JSON.stringify(next));
+        } catch {
+          // ignore quota error
+        }
+        return next;
+      });
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Chưa tạo được giải thích AI. Kiểm tra Gemini key trong Cài đặt.');
+    } finally {
+      setExplainingId(null);
+    }
+  };
+
   return (
     <div className="toeic-page">
       {/* Top back button */}
@@ -490,7 +550,7 @@ export default function ToeicResultPage({
           Phân tích độ chính xác theo từng Part
         </h3>
 
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 14 }}>
+        <div className="toeic-part-breakdown-grid">
           {([1, 2, 3, 4, 5, 6, 7] as ToeicPart[]).map(p => {
             const stat = partStats[p];
             if (!stat || stat.total === 0) return null;
@@ -653,6 +713,14 @@ export default function ToeicResultPage({
             const isCorrect = userAnswer === q.correctAnswer;
             const isFlagged = attempt.flags.includes(q.questionNumber);
             const reviewGroup = questionGroupMap.get(q.questionNumber);
+            const staticExplanation = q.explanation?.trim() || '';
+            const hasUsefulStaticExplanation = Boolean(
+              staticExplanation && !/^Đáp án chuẩn ETS\b/i.test(staticExplanation)
+            );
+            const correctOptionText = q.options
+              .find(option => option.label === q.correctAnswer)
+              ?.text?.replace(/^\([A-D]\)\s*/i, '')
+              .trim();
 
             return (
               <div key={q.id} id={`review-q-${q.questionNumber}`} className="toeic-review-item">
@@ -745,9 +813,32 @@ export default function ToeicResultPage({
 
                 {/* Question text */}
                 {q.questionText && (
-                  <p style={{ fontSize: 15, fontWeight: 700, margin: 0, color: 'var(--ink)' }}>
-                    {q.part === 2 ? `🎙️ Câu hỏi băng đọc: "${q.questionText}"` : q.questionText}
+                  <p style={{ fontSize: 15, fontWeight: 700, margin: 0, color: 'var(--ink)', lineHeight: 1.55 }}>
+                    {q.part === 2 ? (
+                      `🎙️ Câu hỏi băng đọc: "${q.questionText}"`
+                    ) : q.part === 5 ? (
+                      <ToeicSentenceWithBlank text={q.questionText} />
+                    ) : (
+                      q.questionText
+                    )}
                   </p>
+                )}
+
+                {/* Collapsible reading passage for Part 6 & Part 7 review */}
+                {(q.part === 6 || q.part === 7) && reviewGroup?.passageText && (
+                  <details className="toeic-review-passage-details">
+                    <summary className="toeic-review-passage-summary">
+                      <BookOpen size={15} />
+                      <span>Xem đoạn văn bài đọc ({reviewGroup.title || `Part ${q.part}`})</span>
+                    </summary>
+                    <div className="toeic-review-passage-body">
+                      <ToeicPassageRenderer
+                        passageText={reviewGroup.passageText}
+                        part={q.part}
+                        activeQuestionNumber={q.questionNumber}
+                      />
+                    </div>
+                  </details>
                 )}
 
                 {/* Image (Part 1 photo or Part 3/4/7 graphic) */}
@@ -875,31 +966,52 @@ export default function ToeicResultPage({
                   </div>
                 )}
 
-                {/* In-depth explanation & Save Word */}
-                {q.explanation && (
-                  <div className="toeic-explanation-box">
-                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
+                {/* Explain the answer and keep vocabulary saving available where it was before. */}
+                <div className="toeic-explanation-box">
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8, marginBottom: 6 }}>
                       <strong style={{ color: 'var(--accent)', display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-                        <Lightbulb size={16} /> Giải thích chi tiết & Bẫy đề thi:
+                        <Lightbulb size={16} /> Vì sao đáp án này đúng?
                       </strong>
-                      <button
-                        type="button"
-                        className="club-btn"
-                        data-intent="ghost"
-                        onClick={() => {
-                          const keyword = q.tags?.[1] || q.options.find(o => o.label === q.correctAnswer)?.text?.split(' ')[1] || 'TOEIC Vocabulary';
-                          void handleSaveWordToVocabulary(keyword, q.vietnameseTranslation?.slice(0, 50) || 'Từ vựng đề thi TOEIC');
-                        }}
-                        disabled={savingWord !== null}
-                        style={{ fontSize: 12, padding: '4px 8px', color: 'var(--accent)' }}
-                      >
-                        <BookmarkPlus size={14} />
-                        <span>Lưu từ mới vào Sổ</span>
-                      </button>
+                      <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+                        <button
+                          type="button"
+                          className="club-btn"
+                          data-intent="ghost"
+                          onClick={() => void handleExplainWithAI(q, reviewGroup, userAnswer)}
+                          disabled={explainingId !== null}
+                          style={{ fontSize: 12, padding: '4px 8px', color: 'var(--accent)' }}
+                        >
+                          {explainingId === q.id ? (
+                            <Loader2 size={14} className="animate-spin" />
+                          ) : (
+                            <Sparkles size={14} />
+                          )}
+                          <span>{aiExplanations[q.id] ? 'Tạo lại lời giải' : 'Giải thích bằng Gemini'}</span>
+                        </button>
+                        {q.explanation && (
+                          <button
+                            type="button"
+                            className="club-btn"
+                            data-intent="ghost"
+                            onClick={() => {
+                              const keyword = q.tags?.[1] || q.options.find(o => o.label === q.correctAnswer)?.text?.split(' ')[1] || 'TOEIC Vocabulary';
+                              void handleSaveWordToVocabulary(keyword, q.vietnameseTranslation?.slice(0, 50) || 'Từ vựng đề thi TOEIC');
+                            }}
+                            disabled={savingWord !== null}
+                            style={{ fontSize: 12, padding: '4px 8px', color: 'var(--accent)' }}
+                          >
+                            <BookmarkPlus size={14} />
+                            <span>Lưu từ mới vào Sổ</span>
+                          </button>
+                        )}
+                      </div>
                     </div>
-                    <p style={{ margin: 0 }}>{q.explanation}</p>
+                    <p className="toeic-explanation-text">
+                      {aiExplanations[q.id] || (hasUsefulStaticExplanation
+                        ? staticExplanation
+                        : `Đáp án đúng là (${q.correctAnswer})${correctOptionText ? ` ${correctOptionText}` : ''}. Chọn “Giải thích bằng Gemini” để xem căn cứ và cách loại trừ đáp án nhiễu.`)}
+                    </p>
                   </div>
-                )}
               </div>
             );
           })}

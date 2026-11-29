@@ -25,6 +25,7 @@ import {
   ZoomIn
 } from 'lucide-react';
 import '@/components/toeic/toeic.css';
+import { ToeicPassageRenderer, ToeicSentenceWithBlank } from '@/components/toeic/ToeicPassageRenderer';
 import { loadToeicTestById } from '@/data/toeic/loader';
 import { getToeicDraft, saveToeicDraft, saveToeicAttempt } from '@/lib/toeic/storage';
 import { calculateToeicScore } from '@/lib/toeic/scoring';
@@ -885,7 +886,13 @@ export default function ToeicExamRoomPage({
 
         {/* Question Text - Part 1 & Part 2 NEVER display question text during exam */}
         {!isPart1 && !isPart2 && q.questionText && (
-          <p className="toeic-q-text">{q.questionText}</p>
+          <p className="toeic-q-text">
+            {q.part === 5 ? (
+              <ToeicSentenceWithBlank text={q.questionText} />
+            ) : (
+              q.questionText
+            )}
+          </p>
         )}
 
         {/* Image for Part 1 or graphic question */}
@@ -1013,7 +1020,11 @@ export default function ToeicExamRoomPage({
                 {currentGroup.title || `Part ${currentPartNumber} Reading Passage`}
               </h3>
               <div className="toeic-passage-text">
-                {currentGroup.passageText}
+                <ToeicPassageRenderer
+                  passageText={currentGroup.passageText}
+                  part={currentPartNumber}
+                  activeQuestionNumber={currentQuestion?.questionNumber}
+                />
               </div>
               {currentGroup.passageImages && currentGroup.passageImages.length > 0 && (
                 <div className="toeic-passage-images">

@@ -13,7 +13,7 @@ export const PART_5: ToeicPartDefinition = {
           "id": "ets24-t3-q101",
           "part": 5,
           "questionNumber": 101,
-          "questionText": "- -- your order is being processed, please call customer service with any questions.",
+          "questionText": "_____ your order is being processed, please call customer service with any questions.",
           "options": [
             {
               "label": "A",
@@ -229,7 +229,7 @@ export const PART_5: ToeicPartDefinition = {
           "id": "ets24-t3-q107",
           "part": 5,
           "questionNumber": 107,
-          "questionText": "Members of the Bold Stone Farm Store receive --. -- discounts on all purchases.",
+          "questionText": "Members of the Bold Stone Farm Store receive _____ discounts on all purchases.",
           "options": [
             {
               "label": "A",
@@ -265,7 +265,7 @@ export const PART_5: ToeicPartDefinition = {
           "id": "ets24-t3-q108",
           "part": 5,
           "questionNumber": 108,
-          "questionText": "If your plans change, please contact us at least 24 hours before the time of your --...",
+          "questionText": "If your plans change, please contact us at least 24 hours before the time of your _____.",
           "options": [
             {
               "label": "A",
@@ -301,7 +301,7 @@ export const PART_5: ToeicPartDefinition = {
           "id": "ets24-t3-q109",
           "part": 5,
           "questionNumber": 109,
-          "questionText": "Hold the tomato seedling gently by the _____ roots. stem in order to avoid harming -",
+          "questionText": "Hold the tomato seedling gently by the stem in order to avoid harming _____ roots.",
           "options": [
             {
               "label": "A",
@@ -373,7 +373,7 @@ export const PART_5: ToeicPartDefinition = {
           "id": "ets24-t3-q111",
           "part": 5,
           "questionNumber": 111,
-          "questionText": "Maihama vehicles include an extended -- to cover engine repairs.",
+          "questionText": "Maihama vehicles include an extended _____ to cover engine repairs.",
           "options": [
             {
               "label": "A",
@@ -409,7 +409,7 @@ export const PART_5: ToeicPartDefinition = {
           "id": "ets24-t3-q112",
           "part": 5,
           "questionNumber": 112,
-          "questionText": "The hotel's new Web site features an --. collection of high-quality images.",
+          "questionText": "The hotel's new Web site features an _____ collection of high-quality images.",
           "options": [
             {
               "label": "A",
@@ -445,7 +445,7 @@ export const PART_5: ToeicPartDefinition = {
           "id": "ets24-t3-q113",
           "part": 5,
           "questionNumber": 113,
-          "questionText": "On behalf of everyone at Uniontown Bank, we - ..-- thank you for your continued patronage.",
+          "questionText": "On behalf of everyone at Uniontown Bank, we _____ thank you for your continued patronage.",
           "options": [
             {
               "label": "A",
@@ -481,7 +481,7 @@ export const PART_5: ToeicPartDefinition = {
           "id": "ets24-t3-q114",
           "part": 5,
           "questionNumber": 114,
-          "questionText": "Fragile equipment must be stored in a secure location so that nothing is -.....- damaged.",
+          "questionText": "Fragile equipment must be stored in a secure location so that nothing is _____ damaged.",
           "options": [
             {
               "label": "A",
@@ -517,7 +517,7 @@ export const PART_5: ToeicPartDefinition = {
           "id": "ets24-t3-q115",
           "part": 5,
           "questionNumber": 115,
-          "questionText": "Ms. Sampson will not arrive at the convention --....- after our team's presentation.",
+          "questionText": "Ms. Sampson will not arrive at the convention _____ after our team's presentation.",
           "options": [
             {
               "label": "A",
@@ -589,7 +589,7 @@ export const PART_5: ToeicPartDefinition = {
           "id": "ets24-t3-q117",
           "part": 5,
           "questionNumber": 117,
-          "questionText": "The new hires --...- for an orientation on May 10 at 9:00 A.M.",
+          "questionText": "The new hires _____ for an orientation on May 10 at 9:00 A.M.",
           "options": [
             {
               "label": "A",
@@ -661,7 +661,7 @@ export const PART_5: ToeicPartDefinition = {
           "id": "ets24-t3-q119",
           "part": 5,
           "questionNumber": 119,
-          "questionText": "Members of the Marvale marketing team claimed that - was the best design for the new corporate logo.",
+          "questionText": "Members of the Marvale marketing team claimed that _____ was the best design for the new corporate logo.",
           "options": [
             {
               "label": "A",
@@ -805,7 +805,7 @@ export const PART_5: ToeicPartDefinition = {
           "id": "ets24-t3-q123",
           "part": 5,
           "questionNumber": 123,
-          "questionText": "After months of collaboration, Matricks Technology's software developers - released a top-quality product.",
+          "questionText": "After months of collaboration, Matricks Technology's software developers _____ released a top-quality product.",
           "options": [
             {
               "label": "A",
@@ -821,7 +821,7 @@ export const PART_5: ToeicPartDefinition = {
             },
             {
               "label": "D",
-              "text": "(D) intensely Tickets are valid for one-time access and"
+              "text": "(D) intensely"
             }
           ],
           "correctAnswer": "C",
@@ -841,7 +841,7 @@ export const PART_5: ToeicPartDefinition = {
           "id": "ets24-t3-q124",
           "part": 5,
           "questionNumber": 124,
-          "questionText": "do not allow for _____ into the venue.",
+          "questionText": "Tickets are valid for one-time access and do not allow for _____ into the venue.",
           "options": [
             {
               "label": "A",
@@ -949,7 +949,7 @@ export const PART_5: ToeicPartDefinition = {
           "id": "ets24-t3-q127",
           "part": 5,
           "questionNumber": 127,
-          "questionText": "According to industry -....-, Ghira Company plans to relocate its headquarters to Australia.",
+          "questionText": "According to industry _____, Ghira Company plans to relocate its headquarters to Australia.",
           "options": [
             {
               "label": "A",
@@ -1057,7 +1057,7 @@ export const PART_5: ToeicPartDefinition = {
           "id": "ets24-t3-q130",
           "part": 5,
           "questionNumber": 130,
-          "questionText": "- ... a recent surge in demand, Vanita's Catering is hiring four additional servers.",
+          "questionText": "_____ a recent surge in demand, Vanita's Catering is hiring four additional servers.",
           "options": [
             {
               "label": "A",

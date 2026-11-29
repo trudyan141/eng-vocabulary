@@ -49,7 +49,7 @@ export const PART_5: ToeicPartDefinition = {
           "id": "ets24-t5-q102",
           "part": 5,
           "questionNumber": 102,
-          "questionText": "Requests for additional days off are -. by Ms. Chung in Human Resources.",
+          "questionText": "Requests for additional days off are _____ by Ms. Chung in Human Resources.",
           "options": [
             {
               "label": "A",
@@ -85,7 +85,7 @@ export const PART_5: ToeicPartDefinition = {
           "id": "ets24-t5-q103",
           "part": 5,
           "questionNumber": 103,
-          "questionText": "The programmers have a list of changes - the next software update.",
+          "questionText": "The programmers have a list of changes _____ the next software update.",
           "options": [
             {
               "label": "A",
@@ -173,7 +173,7 @@ export const PART_5: ToeicPartDefinition = {
             },
             {
               "label": "D",
-              "text": "(D) method •-- of all cosmetics are final, and refunds"
+              "text": "(D) method"
             }
           ],
           "correctAnswer": "C",
@@ -193,7 +193,7 @@ export const PART_5: ToeicPartDefinition = {
           "id": "ets24-t5-q106",
           "part": 5,
           "questionNumber": 106,
-          "questionText": "will not be given under any circumstances.",
+          "questionText": "_____ of all cosmetics are final, and refunds will not be given under any circumstances.",
           "options": [
             {
               "label": "A",
@@ -373,7 +373,7 @@ export const PART_5: ToeicPartDefinition = {
           "id": "ets24-t5-q111",
           "part": 5,
           "questionNumber": 111,
-          "questionText": "The hairstylists at Urbanite Salon have - experience working with a variety of hair products.",
+          "questionText": "The hairstylists at Urbanite Salon have _____ experience working with a variety of hair products.",
           "options": [
             {
               "label": "A",
@@ -445,7 +445,7 @@ export const PART_5: ToeicPartDefinition = {
           "id": "ets24-t5-q113",
           "part": 5,
           "questionNumber": 113,
-          "questionText": "With the acquisition of Bloom Circuit, Wellstrom Hardware has -- - expanded its offerings and services.",
+          "questionText": "With the acquisition of Bloom Circuit, Wellstrom Hardware has _____ expanded its offerings and services.",
           "options": [
             {
               "label": "A",
@@ -517,7 +517,7 @@ export const PART_5: ToeicPartDefinition = {
           "id": "ets24-t5-q115",
           "part": 5,
           "questionNumber": 115,
-          "questionText": "The Sun-Tech ceiling fan has received more than 15,000 five-star reviews from -.- customers.",
+          "questionText": "The Sun-Tech ceiling fan has received more than 15,000 five-star reviews from _____ customers.",
           "options": [
             {
               "label": "A",
@@ -553,7 +553,7 @@ export const PART_5: ToeicPartDefinition = {
           "id": "ets24-t5-q116",
           "part": 5,
           "questionNumber": 116,
-          "questionText": "Please -...- the Returns section of our Web site if you are unhappy with any part of your order.",
+          "questionText": "Please _____ the Returns section of our Web site if you are unhappy with any part of your order.",
           "options": [
             {
               "label": "A",
@@ -589,7 +589,7 @@ export const PART_5: ToeicPartDefinition = {
           "id": "ets24-t5-q117",
           "part": 5,
           "questionNumber": 117,
-          "questionText": "Ito Auto Group is offering excellent - on pre-owned vehicles this month.",
+          "questionText": "Ito Auto Group is offering excellent _____ on pre-owned vehicles this month.",
           "options": [
             {
               "label": "A",
@@ -605,7 +605,7 @@ export const PART_5: ToeicPartDefinition = {
             },
             {
               "label": "D",
-              "text": "(D) deals Product prices are influenced _____ such"
+              "text": "(D) deals"
             }
           ],
           "correctAnswer": "D",
@@ -625,7 +625,7 @@ export const PART_5: ToeicPartDefinition = {
           "id": "ets24-t5-q118",
           "part": 5,
           "questionNumber": 118,
-          "questionText": "factors as consumer demand and retail competition.",
+          "questionText": "Product prices are influenced _____ such factors as consumer demand and retail competition.",
           "options": [
             {
               "label": "A",
@@ -661,7 +661,7 @@ export const PART_5: ToeicPartDefinition = {
           "id": "ets24-t5-q119",
           "part": 5,
           "questionNumber": 119,
-          "questionText": "Monmouth Enterprises will be - prefabricated houses online starting on April 1.",
+          "questionText": "Monmouth Enterprises will be _____ prefabricated houses online starting on April 1.",
           "options": [
             {
               "label": "A",
@@ -697,7 +697,7 @@ export const PART_5: ToeicPartDefinition = {
           "id": "ets24-t5-q120",
           "part": 5,
           "questionNumber": 120,
-          "questionText": "All employees should familiarize -....-- with the company's policies and procedures.",
+          "questionText": "All employees should familiarize _____ with the company's policies and procedures.",
           "options": [
             {
               "label": "A",
@@ -841,7 +841,7 @@ export const PART_5: ToeicPartDefinition = {
           "id": "ets24-t5-q124",
           "part": 5,
           "questionNumber": 124,
-          "questionText": "The university library usually acquires --..- copies of best-selling books to meet students' demand.",
+          "questionText": "The university library usually acquires _____ copies of best-selling books to meet students' demand.",
           "options": [
             {
               "label": "A",
@@ -857,7 +857,7 @@ export const PART_5: ToeicPartDefinition = {
             },
             {
               "label": "D",
-              "text": "(D) multiplicity This year's conference tote bags were"
+              "text": "(D) multiplicity"
             }
           ],
           "correctAnswer": "B",
@@ -877,7 +877,7 @@ export const PART_5: ToeicPartDefinition = {
           "id": "ets24-t5-q125",
           "part": 5,
           "questionNumber": 125,
-          "questionText": "-- donated by Etani Designs.",
+          "questionText": "This year's conference tote bags were _____ donated by Etani Designs.",
           "options": [
             {
               "label": "A",
@@ -949,7 +949,7 @@ export const PART_5: ToeicPartDefinition = {
           "id": "ets24-t5-q127",
           "part": 5,
           "questionNumber": 127,
-          "questionText": "Groove Background creates soothing playlists of instrumental music, -- classical and jazz.",
+          "questionText": "Groove Background creates soothing playlists of instrumental music, _____ classical and jazz.",
           "options": [
             {
               "label": "A",
@@ -985,7 +985,7 @@ export const PART_5: ToeicPartDefinition = {
           "id": "ets24-t5-q128",
           "part": 5,
           "questionNumber": 128,
-          "questionText": "Members of the finance department -- to Mr. Chua's lecture on risk avoidance.",
+          "questionText": "Members of the finance department _____ to Mr. Chua's lecture on risk avoidance.",
           "options": [
             {
               "label": "A",
@@ -1021,7 +1021,7 @@ export const PART_5: ToeicPartDefinition = {
           "id": "ets24-t5-q129",
           "part": 5,
           "questionNumber": 129,
-          "questionText": "The board of trustees debated for hours -- the revised hiring policies.",
+          "questionText": "The board of trustees debated for hours _____ the revised hiring policies.",
           "options": [
             {
               "label": "A",
@@ -1057,7 +1057,7 @@ export const PART_5: ToeicPartDefinition = {
           "id": "ets24-t5-q130",
           "part": 5,
           "questionNumber": 130,
-          "questionText": "The participants closely -....-- the fitness instructor's movements tend to learn the proper technique more quickly.",
+          "questionText": "The participants closely _____ the fitness instructor's movements tend to learn the proper technique more quickly.",
           "options": [
             {
               "label": "A",

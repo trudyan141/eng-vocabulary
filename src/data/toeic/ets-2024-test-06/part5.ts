@@ -13,7 +13,7 @@ export const PART_5: ToeicPartDefinition = {
           "id": "ets24-t6-q101",
           "part": 5,
           "questionNumber": 101,
-          "questionText": "The new policy allows employees to set - own working hours under certain conditions.",
+          "questionText": "The new policy allows employees to set _____ own working hours under certain conditions.",
           "options": [
             {
               "label": "A",
@@ -157,7 +157,7 @@ export const PART_5: ToeicPartDefinition = {
           "id": "ets24-t6-q105",
           "part": 5,
           "questionNumber": 105,
-          "questionText": "By switching to new project-management software, the editorial team has - improved its publication processes.",
+          "questionText": "By switching to new project-management software, the editorial team has _____ improved its publication processes.",
           "options": [
             {
               "label": "A",
@@ -193,7 +193,7 @@ export const PART_5: ToeicPartDefinition = {
           "id": "ets24-t6-q106",
           "part": 5,
           "questionNumber": 106,
-          "questionText": "The search committee - candidates for the chief executive position.",
+          "questionText": "The search committee _____ candidates for the chief executive position.",
           "options": [
             {
               "label": "A",
@@ -229,7 +229,7 @@ export const PART_5: ToeicPartDefinition = {
           "id": "ets24-t6-q107",
           "part": 5,
           "questionNumber": 107,
-          "questionText": "-- a two-month delay, new carpeting was installed in the east conference room.",
+          "questionText": "_____ a two-month delay, new carpeting was installed in the east conference room.",
           "options": [
             {
               "label": "A",
@@ -301,7 +301,7 @@ export const PART_5: ToeicPartDefinition = {
           "id": "ets24-t6-q109",
           "part": 5,
           "questionNumber": 109,
-          "questionText": "Because Lectula Furniture Company --. its delivery times, we were able to set a firm opening date for the new hotel.",
+          "questionText": "Because Lectula Furniture Company _____ its delivery times, we were able to set a firm opening date for the new hotel.",
           "options": [
             {
               "label": "A",
@@ -337,7 +337,7 @@ export const PART_5: ToeicPartDefinition = {
           "id": "ets24-t6-q110",
           "part": 5,
           "questionNumber": 110,
-          "questionText": "The computer technician was very - but was not able to solve my problem.",
+          "questionText": "The computer technician was very _____ but was not able to solve my problem.",
           "options": [
             {
               "label": "A",
@@ -373,7 +373,7 @@ export const PART_5: ToeicPartDefinition = {
           "id": "ets24-t6-q111",
           "part": 5,
           "questionNumber": 111,
-          "questionText": "To make room for conference attendees, -- visitors to the office building should use the rear parking area tomorrow.",
+          "questionText": "To make room for conference attendees, _____ visitors to the office building should use the rear parking area tomorrow.",
           "options": [
             {
               "label": "A",
@@ -409,7 +409,7 @@ export const PART_5: ToeicPartDefinition = {
           "id": "ets24-t6-q112",
           "part": 5,
           "questionNumber": 112,
-          "questionText": "Employees must wear their security badge -- visible when in the in a way that is -- building.",
+          "questionText": "Employees must wear their security badge in a way that is _____ visible when in the building.",
           "options": [
             {
               "label": "A",
@@ -517,7 +517,7 @@ export const PART_5: ToeicPartDefinition = {
           "id": "ets24-t6-q115",
           "part": 5,
           "questionNumber": 115,
-          "questionText": "Kaybing Construction works --....- on large commercial projects in the Newfoundland area.",
+          "questionText": "Kaybing Construction works _____ on large commercial projects in the Newfoundland area.",
           "options": [
             {
               "label": "A",
@@ -553,7 +553,7 @@ export const PART_5: ToeicPartDefinition = {
           "id": "ets24-t6-q116",
           "part": 5,
           "questionNumber": 116,
-          "questionText": "Carly Logan plans _____..., so Alan Zill has volunteered to be the stamp club's next treasurer.",
+          "questionText": "Carly Logan plans _____, so Alan Zill has volunteered to be the stamp club's next treasurer.",
           "options": [
             {
               "label": "A",
@@ -589,7 +589,7 @@ export const PART_5: ToeicPartDefinition = {
           "id": "ets24-t6-q117",
           "part": 5,
           "questionNumber": 117,
-          "questionText": "Although the housing market slowed -- the summer months, sales began to pick up again in the autumn.",
+          "questionText": "Although the housing market slowed _____ the summer months, sales began to pick up again in the autumn.",
           "options": [
             {
               "label": "A",
@@ -625,7 +625,7 @@ export const PART_5: ToeicPartDefinition = {
           "id": "ets24-t6-q118",
           "part": 5,
           "questionNumber": 118,
-          "questionText": "To remain fully functional, the exercise machines need to be cleaned --.",
+          "questionText": "To remain fully functional, the exercise machines need to be cleaned _____.",
           "options": [
             {
               "label": "A",
@@ -661,7 +661,7 @@ export const PART_5: ToeicPartDefinition = {
           "id": "ets24-t6-q119",
           "part": 5,
           "questionNumber": 119,
-          "questionText": "The extended warranty is good for ten _____ comes first. years or 100,000 miles, _____",
+          "questionText": "The extended warranty is good for ten years or 100,000 miles, _____ comes first.",
           "options": [
             {
               "label": "A",
@@ -805,7 +805,7 @@ export const PART_5: ToeicPartDefinition = {
           "id": "ets24-t6-q123",
           "part": 5,
           "questionNumber": 123,
-          "questionText": "Please provide your phone number - the delivery driver needs to contact you.",
+          "questionText": "Please provide your phone number _____ the delivery driver needs to contact you.",
           "options": [
             {
               "label": "A",
@@ -821,7 +821,7 @@ export const PART_5: ToeicPartDefinition = {
             },
             {
               "label": "D",
-              "text": "(D) in case - of Pondview Tower are required to"
+              "text": "(D) in case"
             }
           ],
           "correctAnswer": "D",
@@ -841,7 +841,7 @@ export const PART_5: ToeicPartDefinition = {
           "id": "ets24-t6-q124",
           "part": 5,
           "questionNumber": 124,
-          "questionText": "make rent payments on or before the first day of every month.",
+          "questionText": "_____ of Pondview Tower are required to make rent payments on or before the first day of every month.",
           "options": [
             {
               "label": "A",
@@ -877,7 +877,7 @@ export const PART_5: ToeicPartDefinition = {
           "id": "ets24-t6-q125",
           "part": 5,
           "questionNumber": 125,
-          "questionText": "Likoni Hospitality Group, one of Mombasa's -- impact on largest employers, has a - the local economy.",
+          "questionText": "Likoni Hospitality Group, one of Mombasa's largest employers, has a _____ impact on the local economy.",
           "options": [
             {
               "label": "A",
@@ -913,7 +913,7 @@ export const PART_5: ToeicPartDefinition = {
           "id": "ets24-t6-q126",
           "part": 5,
           "questionNumber": 126,
-          "questionText": "-- best sellers, Booksters offers a wide selection of classics and biographies.",
+          "questionText": "_____ best sellers, Booksters offers a wide selection of classics and biographies.",
           "options": [
             {
               "label": "A",
@@ -1021,7 +1021,7 @@ export const PART_5: ToeicPartDefinition = {
           "id": "ets24-t6-q129",
           "part": 5,
           "questionNumber": 129,
-          "questionText": "Fisko eyeglass frames come in various --, including round, square, and oval.",
+          "questionText": "Fisko eyeglass frames come in various _____, including round, square, and oval.",
           "options": [
             {
               "label": "A",

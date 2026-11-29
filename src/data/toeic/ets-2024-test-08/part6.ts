@@ -9,7 +9,7 @@ export const PART_6: ToeicPartDefinition = {
       "id": "ets24-t8-p6-g1",
       "part": 6,
       "title": "Đoạn văn 1 (Câu 131 - 134)",
-      "passageText": "To: mnandy@gmantcs.com\nFrom: jblaire@blaireaccounting.ca\nRe: AUTOMATIC REPLY\nDate: 9 January, 10:34 AM\nHello, and thank you for contacting Blaire Accounting. I will be out of the office until 31 January.\nI wil respond to your message when I [131] _____ If you need [132] _____ assistance, please contact Susan\nLewis, my administrative assistant, at slewis@blaireaccounting.ca. You can [133] _____ Call her directly\nat 416-555-0193. [134] _____\nJean Blaire, President",
+      "passageText": "To: mnandy@gmantcs.com\nFrom: jblaire@blaireaccounting.ca\nRe: AUTOMATIC REPLY\nDate: 9 January, 10:34 AM\n\nHello, and thank you for contacting Blaire Accounting. I will be out of the office until 31 January. I will respond to your message when I [131] _____.\n\nIf you need [132] _____ assistance, please contact Susan Lewis, my administrative assistant, at slewis@blaireaccounting.ca. You can [133] _____ call her directly at 416-555-0193. [134] _____\n\nJean Blaire, President",
       "questions": [
         {
           "id": "ets24-t8-q131",
@@ -137,7 +137,7 @@ export const PART_6: ToeicPartDefinition = {
       "id": "ets24-t8-p6-g2",
       "part": 6,
       "title": "Đoạn văn 2 (Câu 135 - 138)",
-      "passageText": "Attention customers of Metro Coffee:\nWe are excited to announce that we [135] _____ ..- a second Metro Coffee store! As you know, we recently\nexpanded our offerings to include baked goods as well as coffee. As a result, our [136] _____\nincreased significantly. To keep up with demand, we decided that a second store was necessary.\n• Our new space is substantially 38. but offers the same wide selection of items. Make\nsure to stop by and check out our new location today!",
+      "passageText": "Attention customers of Metro Coffee:\n\nWe are excited to announce that we [135] _____ a second Metro Coffee store! As you know, we recently expanded our offerings to include baked goods as well as coffee. As a result, our [136] _____ increased significantly. To keep up with demand, we decided that a second store was necessary. [137] _____\n\nOur new space is substantially [138] _____ but offers the same wide selection of items. Make sure to stop by and check out our new location today!",
       "questions": [
         {
           "id": "ets24-t8-q135",
@@ -265,7 +265,7 @@ export const PART_6: ToeicPartDefinition = {
       "id": "ets24-t8-p6-g3",
       "part": 6,
       "title": "Đoạn văn 3 (Câu 139 - 142)",
-      "passageText": "To: All Ferrese Hotel Employees\nFrom: Sergio Prieto, Hotel Manager\nDate: Monday, July 4\nSubject: Global Shipping Partners Conference\nThe Ferrese Hotel will be hosting the Global Shipping Partners Conference next week, from\nTuesday to Sunday. [139] _____ --, management expects to see many more customers in the hotel's\nrestaurants and gift shops. [140] _____ .. I will be hiring temporary staff to ensure that [141] _____ -- can meet\nthese increased demands. Please take the time to help them learn our [142] _____ When they are\nhere. Doing so will ensure that all operations run smoothly while the conference is taking place.",
+      "passageText": "To: All Ferrese Hotel Employees\nFrom: Sergio Prieto, Hotel Manager\nDate: Monday, July 4\nSubject: Global Shipping Partners Conference\n\nThe Ferrese Hotel will be hosting the Global Shipping Partners Conference next week, from Tuesday to Sunday. [139] _____, management expects to see many more customers in the hotel's restaurants and gift shops. [140] _____ I will be hiring temporary staff to ensure that [141] _____ can meet these increased demands.\n\nPlease take the time to help them learn our [142] _____ when they are here. Doing so will ensure that all operations run smoothly while the conference is taking place.",
       "questions": [
         {
           "id": "ets24-t8-q139",
@@ -393,7 +393,7 @@ export const PART_6: ToeicPartDefinition = {
       "id": "ets24-t8-p6-g4",
       "part": 6,
       "title": "Đoạn văn 4 (Câu 143 - 146)",
-      "passageText": "DALLAS (July 28)Zura Technology Solutions (ZTS) announced today that it has completed the\n- of an office building located at 425 Van Kirk Street here in Dallas. The building, most\nrecently the headquarters of Brickhal Insurance, will serve as TS'S [144] _____ base of operations.\nThe company's relocation from Fort Worth is expected to be complete by the end of the calendar\nyear. [145] _____ - \"Our decision to acquire the building reflects ZTS's ongoing commitment to the\nDallas area and will enable us to better serve our customers, business partners, and\nstakeholders,\" said Gloria Rubirosa, ZTS's CEO. \"From our new home in Dallas, we\n[146] _____ -- to work hard to meet the needs of each and every one of our customers around the world.\"\nbest answer for each question and mark the letter (A), (B), (C), or (D) on your answer sheet.",
+      "passageText": "DALLAS (July 28)—Zura Technology Solutions (ZTS) announced today that it has completed the [143] _____ of an office building located at 425 Van Kirk Street here in Dallas. The building, most recently the headquarters of Brickhal Insurance, will serve as ZTS's [144] _____ base of operations. The company's relocation from Fort Worth is expected to be complete by the end of the calendar year. [145] _____\n\n\"Our decision to acquire the building reflects ZTS's ongoing commitment to the Dallas area and will enable us to better serve our customers, business partners, and stakeholders,\" said Gloria Rubirosa, ZTS's CEO. \"From our new home in Dallas, we [146] _____ to work hard to meet the needs of each and every one of our customers around the world.\"",
       "questions": [
         {
           "id": "ets24-t8-q143",

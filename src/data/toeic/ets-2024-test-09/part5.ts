@@ -13,7 +13,7 @@ export const PART_5: ToeicPartDefinition = {
           "id": "ets24-t9-q101",
           "part": 5,
           "questionNumber": 101,
-          "questionText": "Mr. Liu is known for negotiating employee disputes --",
+          "questionText": "Mr. Liu is known for negotiating employee disputes _____.",
           "options": [
             {
               "label": "A",
@@ -49,7 +49,7 @@ export const PART_5: ToeicPartDefinition = {
           "id": "ets24-t9-q102",
           "part": 5,
           "questionNumber": 102,
-          "questionText": "The city is accepting proposals for the redesign of Oshida Public Park -- January 25.",
+          "questionText": "The city is accepting proposals for the redesign of Oshida Public Park _____ January 25.",
           "options": [
             {
               "label": "A",
@@ -193,7 +193,7 @@ export const PART_5: ToeicPartDefinition = {
           "id": "ets24-t9-q106",
           "part": 5,
           "questionNumber": 106,
-          "questionText": "Stanley Point Theater in downtown Detroit will produce four plays and three --...-- next season.",
+          "questionText": "Stanley Point Theater in downtown Detroit will produce four plays and three _____ next season.",
           "options": [
             {
               "label": "A",
@@ -229,7 +229,7 @@ export const PART_5: ToeicPartDefinition = {
           "id": "ets24-t9-q107",
           "part": 5,
           "questionNumber": 107,
-          "questionText": "There is enough money ......- in the budget to cover travel expenses.",
+          "questionText": "There is enough money _____ in the budget to cover travel expenses.",
           "options": [
             {
               "label": "A",
@@ -409,7 +409,7 @@ export const PART_5: ToeicPartDefinition = {
           "id": "ets24-t9-q112",
           "part": 5,
           "questionNumber": 112,
-          "questionText": "The customer was impressed by how Mr. Schmid operated the complicated machinery.",
+          "questionText": "The customer was impressed by how _____ Mr. Schmid operated the complicated machinery.",
           "options": [
             {
               "label": "A",
@@ -425,7 +425,7 @@ export const PART_5: ToeicPartDefinition = {
             },
             {
               "label": "D",
-              "text": "(D) richly - of"
+              "text": "(D) richly"
             }
           ],
           "correctAnswer": "A",
@@ -445,7 +445,7 @@ export const PART_5: ToeicPartDefinition = {
           "id": "ets24-t9-q113",
           "part": 5,
           "questionNumber": 113,
-          "questionText": "Staff are invited to participate in a - social events during the first week of May.",
+          "questionText": "Staff are invited to participate in a _____ of social events during the first week of May.",
           "options": [
             {
               "label": "A",
@@ -589,7 +589,7 @@ export const PART_5: ToeicPartDefinition = {
           "id": "ets24-t9-q117",
           "part": 5,
           "questionNumber": 117,
-          "questionText": "The factory floor is divided into four _____. sections: one for each stage of product assembly.",
+          "questionText": "The factory floor is divided into four _____ sections: one for each stage of product assembly.",
           "options": [
             {
               "label": "A",
@@ -625,7 +625,7 @@ export const PART_5: ToeicPartDefinition = {
           "id": "ets24-t9-q118",
           "part": 5,
           "questionNumber": 118,
-          "questionText": "Handouts for the afternoon seminar must be prepared _____ -- the lunch break.",
+          "questionText": "Handouts for the afternoon seminar must be prepared _____ the lunch break.",
           "options": [
             {
               "label": "A",
@@ -785,7 +785,7 @@ export const PART_5: ToeicPartDefinition = {
             },
             {
               "label": "D",
-              "text": "(D) busy -- 30"
+              "text": "(D) busy"
             }
           ],
           "correctAnswer": "A",
@@ -805,7 +805,7 @@ export const PART_5: ToeicPartDefinition = {
           "id": "ets24-t9-q123",
           "part": 5,
           "questionNumber": 123,
-          "questionText": "The construction project will - residential units and 10 commercial spaces.",
+          "questionText": "The construction project will _____ 30 residential units and 10 commercial spaces.",
           "options": [
             {
               "label": "A",
@@ -949,7 +949,7 @@ export const PART_5: ToeicPartDefinition = {
           "id": "ets24-t9-q127",
           "part": 5,
           "questionNumber": 127,
-          "questionText": "Rapid Books has the payroll solutions every company needs, allowing users - invoices in three easy steps.",
+          "questionText": "Rapid Books has the payroll solutions every company needs, allowing users _____ invoices in three easy steps.",
           "options": [
             {
               "label": "A",

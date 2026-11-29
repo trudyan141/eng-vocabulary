@@ -9,7 +9,7 @@ export const PART_6: ToeicPartDefinition = {
       "id": "ets24-t9-p6-g1",
       "part": 6,
       "title": "Đoạn văn 1 (Câu 131 - 134)",
-      "passageText": "Sky Air First Pass\nThank you for flying Sky Air First with [131] _____ We hope you enjoy your flight.\nYou can take advantage of our best prices on future flights [132] _____ Purchasing a Sky Air First Pass.\nFor a [133] _____ - annual fee, you will get special discounts, seat upgrades, and the use of our exclusive\ntravelers lounge. [134] _____ Ask your fight attendant for more information and an application.",
+      "passageText": "Sky Air First Pass\n\nThank you for flying Sky Air First with [131] _____. We hope you enjoy your flight.\n\nYou can take advantage of our best prices on future flights [132] _____ purchasing a Sky Air First Pass. For a [133] _____ annual fee, you will get special discounts, seat upgrades, and the use of our exclusive travelers lounge. [134] _____\n\nAsk your flight attendant for more information and an application.",
       "questions": [
         {
           "id": "ets24-t9-q131",
@@ -137,7 +137,7 @@ export const PART_6: ToeicPartDefinition = {
       "id": "ets24-t9-p6-g2",
       "part": 6,
       "title": "Đoạn văn 2 (Câu 135 - 138)",
-      "passageText": "CJOK Radio Show Welcomes New Staff\nQUEENSVILLE (7 July)-Local radio station CJOK announced Katherine Dees as the new\nproducer of the popular show Out and About in Queensville. Ms. Dees is now [135] _____ for\ncoordinating schedules, booking guests for the show, and managing media relations.\n[136] _____ - the station hired sound editor Virginia Thacker and production assistant Reggie Dietrich\nto support Ms. Dees in her new role. - [137] _____\nOut and About in Queensville, which has been airing for 30 years, is performed live weekly\nfrom September to May in the Orpheum Theater in downtown Queensville. The show\n[138] _____ - musical guests, writers, and storytellers for an hour of weekly programming.",
+      "passageText": "CJOK Radio Show Welcomes New Staff\n\nQUEENSVILLE (7 July)—Local radio station CJOK announced Katherine Dees as the new producer of the popular show Out and About in Queensville. Ms. Dees is now [135] _____ for coordinating schedules, booking guests for the show, and managing media relations. [136] _____ the station hired sound editor Virginia Thacker and production assistant Reggie Dietrich to support Ms. Dees in her new role. [137] _____\n\nOut and About in Queensville, which has been airing for 30 years, is performed live weekly from September to May in the Orpheum Theater in downtown Queensville. The show [138] _____ musical guests, writers, and storytellers for an hour of weekly programming.",
       "questions": [
         {
           "id": "ets24-t9-q135",
@@ -265,7 +265,7 @@ export const PART_6: ToeicPartDefinition = {
       "id": "ets24-t9-p6-g3",
       "part": 6,
       "title": "Đoạn văn 3 (Câu 139 - 142)",
-      "passageText": "To: Sandra Barga <sbarga97@hjmail.ca>\nFrom: Artie Romanche <service@northwestbags.ca>\nDate: 12 July\nSubject: Order number 71280\nDear Ms. Barga:\nWe received your recent order asking for your name to be stitched on a Klamath Kool handbag.\nWe are, -..., eager to complete your order. Unfortunately, our seamstress who fulfills\n[139] _____\npersonalisation requirements will be on leave for the next three days. We wanted to let you know\nthat her [140] _____ will cause a delay in shipping your bag.\n\"[141] _____ for the wait, we would like to offer you a 10 percent discount on your current order. Or, if\nyou prefer, you can opt for free personalisation on your next order. [142] _____ At Northwest Bags,\nwe strive for 100 percent customer satisfaction!\nSincerely,\nArtie Romanche\nCustomer Service Representative, Northwest Bags",
+      "passageText": "To: Sandra Barga <sbarga97@hjmail.ca>\nFrom: Artie Romanche <service@northwestbags.ca>\nDate: 12 July\nSubject: Order number 71280\n\nDear Ms. Barga:\n\nWe received your recent order asking for your name to be stitched on a Klamath Kool handbag. We are, [139] _____, eager to complete your order. Unfortunately, our seamstress who fulfills personalisation requirements will be on leave for the next three days. We wanted to let you know that her [140] _____ will cause a delay in shipping your bag.\n\n[141] _____ for the wait, we would like to offer you a 10 percent discount on your current order. Or, if you prefer, you can opt for free personalisation on your next order. [142] _____ At Northwest Bags, we strive for 100 percent customer satisfaction!\n\nSincerely,\nArtie Romanche\nCustomer Service Representative, Northwest Bags",
       "questions": [
         {
           "id": "ets24-t9-q139",
@@ -393,7 +393,7 @@ export const PART_6: ToeicPartDefinition = {
       "id": "ets24-t9-p6-g4",
       "part": 6,
       "title": "Đoạn văn 4 (Câu 143 - 146)",
-      "passageText": "Sehelec Announces Wind-Solar Hybrid Project\nMUMBAI (15 March)-Sehelec Ltd. announced it will begin construction on a 500-megawatt\nwind-solar hybrid power [143] _____ g. outside of Bangalore, India. [144] _____ Sehelec expects to begin\noperations within 24 months, and it will sell the power to Indian energy giant Novaseon Industries.\n\"Our contract with Novaseon to provide \"[145] _____ - power moves us closer to our long-term corporate\ngoal,\" said Sumit Varma, CEO of Sehelec. \"Our objective is to achieve a capacity of 20 gigawatts\nwithin five years. Doing so will make us one of India's largest green power companies. And that,\nin turn, will help the country [146] _____ .. its carbon-reduction target.\"\nbest answer for each question and mark the letter (A), (B), (C), or (D) on your answer sheet.",
+      "passageText": "Sehelec Announces Wind-Solar Hybrid Project\n\nMUMBAI (15 March)—Sehelec Ltd. announced it will begin construction on a 500-megawatt wind-solar hybrid power [143] _____ outside of Bangalore, India. [144] _____ Sehelec expects to begin operations within 24 months, and it will sell the power to Indian energy giant Novaseon Industries.\n\n\"Our contract with Novaseon to provide [145] _____ power moves us closer to our long-term corporate goal,\" said Sumit Varma, CEO of Sehelec. \"Our objective is to achieve a capacity of 20 gigawatts within five years. Doing so will make us one of India's largest green power companies. And that, in turn, will help the country [146] _____ its carbon-reduction target.\"",
       "questions": [
         {
           "id": "ets24-t9-q143",

@@ -1,8 +1,17 @@
 # Tiến Độ Tính Năng: Luyện Thi TOEIC (TOEIC Practice & Test Bank)
 
+## Checkpoint hiện tại — Sửa paragraph, email và bullet list theo transcript (30/11/2026)
+- Nhánh/HEAD: `codex/toeic-review-readable-results` / `d4689b2`. Bảo toàn dirty work hiện có; chỉ sửa local, không deploy/push/merge/reset.
+- Phạm vi lượt này: điều tra năm nhóm trong Test 6 và Test 7 từ ảnh người dùng; kiểm tra renderer, khôi phục ranh giới nguồn và xác minh renderer trên toàn bộ Part 7 desktop trước mobile.
+- Nguyên nhân: (1) bullet parser chỉ nhận dòng có dấu bullet nên bỏ sự tiếp nối khi câu xuống dòng và tách phần tiếp của mục thành prose; (2) dữ liệu một số passage bị mất ranh giới document/paragraph; (3) Test 7 g11 thiếu phần cuối câu email sau “discovered an”; (4) Test 6 g6 bị trộn thứ tự câu “tomorrow morning … she will sign off”; (5) “nteriors” là lỗi OCR.
+- Sửa: bullet parser ghép các dòng tiếp nối vào mục gần nhất cho đến bullet hoặc block cấu trúc; tách trang Sunny Hotel/email và Red Starling email/website bằng `---`; khôi phục 9 mục tiện ích khách sạn và phần câu email bị thiếu; khôi phục đoạn lời chào/thân/chữ ký cho các email Global Tech, Palore Cement và Front Street Bank; sửa chính tả “interiors”; khôi phục thứ tự câu trong Palore. Thêm test hồi quy cho hai danh sách, ranh giới hai tài liệu và các email.
+- Nguồn transcript đối chiếu: [ETS 2024 Test 7 — Sunny/Red Starling](https://990english.com/toeic-lr-tests/ets-toeic-2024-lr-test-7/) và [ETS 2024 Test 6 — email](https://990english.com/toeic-lr-tests/ets-toeic-2024-lr-test-6/). Transcript xác nhận mỗi ví dụ, ranh giới passage, bullet, lời chào, các đoạn thân thư và chữ ký. Rà cấu trúc corpus trước đó bao phủ 225 nhóm Part 7, nhưng không tuyên bố proofreading từng chữ toàn bộ bản ETS.
+- Xác minh: renderer 23/23; TOEIC unit suite 59/59; desktop E2E 9/9 (2m12s; bao gồm mọi nhóm Part 7 trong kết quả toàn bộ test bank và mọi passage trong phòng thi); mobile E2E 8/8, 1 desktop-only all-corpus audit skip có chủ đích; `npm run check:css`, `npm run typecheck`, `git diff --check` đạt. E2E dùng dev server sẵn có tại `127.0.0.1:3000`; không chạy production build.
+- Giới hạn: nguồn web dùng để khôi phục đúng các passage người dùng chỉ ra; các đề còn lại được kiểm tra cấu trúc, không đối chiếu thủ công từng từ với tài liệu in ETS.
+
 ## Trạng thái hiện tại
-- **Giai đoạn:** Đồng bộ hóa toàn diện 4 chiều (Audio ↔ Transcript ↔ Đề thi ↔ Hình ảnh).
-- **Tiến độ tổng thể:** 100% hoàn thành tất cả các phần Part 1 - 7 và hệ thống chấm điểm, audio, lưu trữ, hình ảnh chuẩn xác.
+- **Giai đoạn:** Khôi phục cấu trúc và khả năng đọc TOEIC Reading.
+- **Trạng thái:** Sửa local, rà desktop toàn corpus trước mobile; không có bước publish.
 
 ## Lịch sử công việc & Checkpoints
 

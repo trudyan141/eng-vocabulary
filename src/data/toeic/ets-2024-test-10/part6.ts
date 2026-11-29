@@ -9,7 +9,7 @@ export const PART_6: ToeicPartDefinition = {
       "id": "ets24-t10-p6-g1",
       "part": 6,
       "title": "Đoạn văn 1 (Câu 131 - 134)",
-      "passageText": "Kray Villa Museum To Celebrate Grand Opening\nDEERFIELD (May 2)—The official opening of the Kray Villa Museum will take place on May 29 at\n10 A.M. To mark the occasion, various festivities will be held throughout the day. [131] _____ Visit\nwww.krayvillamuseum.org for details.\nThe museum is housed in the imposing structure [132] _____ .- was home to the once-influential Kray\nfamily beginning in the late 1800s. Having laid abandoned for the last 30 years, the property was\npurchased 2 years ago by the Deerfield Historical Society. Subsequently, the gardens were\nrestored to appear as they did when the first generation of Krays moved into the villa.\n[133] _____ - , furnishings of the kind most likely used by the family are on display.\nDuring the museum's opening festivities, a live band [134] _____ - music that was popular in the late\nnineteenth century.",
+      "passageText": "Kray Villa Museum To Celebrate Grand Opening\n\nDEERFIELD (May 2)—The official opening of the Kray Villa Museum will take place on May 29 at 10 A.M. To mark the occasion, various festivities will be held throughout the day. [131] _____ Visit www.krayvillamuseum.org for details.\n\nThe museum is housed in the imposing structure [132] _____ was home to the once-influential Kray family beginning in the late 1800s. Having laid abandoned for the last 30 years, the property was purchased 2 years ago by the Deerfield Historical Society. Subsequently, the gardens were restored to appear as they did when the first generation of Krays moved into the villa. [133] _____, furnishings of the kind most likely used by the family are on display.\n\nDuring the museum's opening festivities, a live band [134] _____ music that was popular in the late nineteenth century.",
       "questions": [
         {
           "id": "ets24-t10-q131",
@@ -137,7 +137,7 @@ export const PART_6: ToeicPartDefinition = {
       "id": "ets24-t10-p6-g2",
       "part": 6,
       "title": "Đoạn văn 2 (Câu 135 - 138)",
-      "passageText": "To: All employees\nFrom: Cecil Radu, Information Technology Manager\nDate: April 8\nRe: Network alert\nWe are experiencing some problems with our local network. Some of the affected services\ninclude the [135] _____ -- company Web site and the payroll database. We have also received\ninformation \"[136] _____ - network data becoming corrupted and files not saving properly. Therefore, to\nensure that you do not lose any work, please avoid using the network this morning while my\nteam addresses these -- [137] _____ - We anticipate that the systems will be fully functional by this\nafternoon. [138] _____ ...",
+      "passageText": "To: All employees\nFrom: Cecil Radu, Information Technology Manager\nDate: April 8\nRe: Network alert\n\nWe are experiencing some problems with our local network. Some of the affected services include the [135] _____ company Web site and the payroll database. We have also received information [136] _____ network data becoming corrupted and files not saving properly.\n\nTherefore, to ensure that you do not lose any work, please avoid using the network this morning while my team addresses these [137] _____. We anticipate that the systems will be fully functional by this afternoon. [138] _____",
       "questions": [
         {
           "id": "ets24-t10-q135",
@@ -265,7 +265,7 @@ export const PART_6: ToeicPartDefinition = {
       "id": "ets24-t10-p6-g3",
       "part": 6,
       "title": "Đoạn văn 3 (Câu 139 - 142)",
-      "passageText": "April 2\nDear TP&G Customer,\nTakoradi Power & Gas (TP&G) is committed to providing every customer with dependable\nelectricity service. To this end, we need to make some improvements to our [139] _____ A maintenance\ncrew will be upgrading transformers in your neighbourhood on or about 22 April, beginning at\n10 A.M. -.--, we will need to shut off the electricity to residences in your area from approximately\n[140] _____\n10 A.M. to 1 P.M. on that day. -- [141] _____ --. We hope that by -- [142] _____ -- this notice, any disruptions caused by\nthe planned outage will be minimized.",
+      "passageText": "April 2\n\nDear TP&G Customer,\n\nTakoradi Power & Gas (TP&G) is committed to providing every customer with dependable electricity service. To this end, we need to make some improvements to our [139] _____.\n\nA maintenance crew will be upgrading transformers in your neighbourhood on or about 22 April, beginning at 10 A.M. [140] _____, we will need to shut off the electricity to residences in your area from approximately 10 A.M. to 1 P.M. on that day. [141] _____ We hope that by [142] _____ this notice, any disruptions caused by the planned outage will be minimized.",
       "questions": [
         {
           "id": "ets24-t10-q139",
@@ -393,7 +393,7 @@ export const PART_6: ToeicPartDefinition = {
       "id": "ets24-t10-p6-g4",
       "part": 6,
       "title": "Đoạn văn 4 (Câu 143 - 146)",
-      "passageText": "To: hanna.kalita@netmail.co.uk\nFrom: patientoutreach@ebmp.co.uk\nDate: 12 June\nSubject: Invitation to patient portal\nDear Ms. Kalita,\nEast Burberry Medical Practice has recently rolled out its patient portal, Burmed Connect. This\nservice _____ to help you manage your healthcare at your convenience. You are invited to create [143] _____\nan account to access the portal. Once enrolled, you will be able to book appointments with our\ndoctors as well as view your medical records and request prescriptions. \"[144] _____ ' you can use\nBurmed Connect to send messages to your doctor. Only you and your doctor will be able to see\nany messages exchanged between the two of you. [145] _____\nTo create an account, start by going to www.eastburberrymedicalpractice/patient-portal.co.uk. If\nyou experience any difficulties with the [146] _____ - process, please call 20 5550 0169.\nSincerely,\nEmma Richardson, Patient Outreach Coordinator\nbest answer for each question and mark the letter (A), (B), (C), or (D) on your answer sheet.",
+      "passageText": "To: hanna.kalita@netmail.co.uk\nFrom: patientoutreach@ebmp.co.uk\nDate: 12 June\nSubject: Invitation to patient portal\n\nDear Ms. Kalita,\n\nEast Burberry Medical Practice has recently rolled out its patient portal, Burmed Connect. This service [143] _____ to help you manage your healthcare at your convenience. You are invited to create an account to access the portal. Once enrolled, you will be able to book appointments with our doctors as well as view your medical records and request prescriptions.\n\n[144] _____, you can use Burmed Connect to send messages to your doctor. Only you and your doctor will be able to see any messages exchanged between the two of you. [145] _____\n\nTo create an account, start by going to www.eastburberrymedicalpractice/patient-portal.co.uk. If you experience any difficulties with the [146] _____ process, please call 20 5550 0169.\n\nSincerely,\nEmma Richardson, Patient Outreach Coordinator",
       "questions": [
         {
           "id": "ets24-t10-q143",

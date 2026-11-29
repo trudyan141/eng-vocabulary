@@ -52,6 +52,39 @@ test('calculateToeicScore computes correct raw and scaled score', () => {
   assert.equal(result.partStats[5].percentage, 100);
 });
 
+test('a 92 Listening / 87 Reading attempt still totals 945 and keeps part counts aligned', () => {
+  const answers: Record<number, 'A' | 'B' | 'C' | 'D'> = {};
+  let listeningWrong = 0;
+  let readingWrong = 0;
+
+  for (const part of ETS_2024_TEST_01.parts) {
+    for (const group of part.groups) {
+      for (const question of group.questions) {
+        const isListening = part.partNumber <= 4;
+        const wrongLimit = isListening ? 8 : 13;
+        const wrongCount = isListening ? listeningWrong : readingWrong;
+        const answer = wrongCount < wrongLimit
+          ? (question.correctAnswer === 'A' ? 'B' : 'A')
+          : question.correctAnswer;
+        answers[question.questionNumber] = answer;
+        if (answer !== question.correctAnswer) {
+          if (isListening) listeningWrong++;
+          else readingWrong++;
+        }
+      }
+    }
+  }
+
+  const result = calculateToeicScore(ETS_2024_TEST_01, answers);
+  assert.equal(result.score.listeningRaw, 92);
+  assert.equal(result.score.readingRaw, 87);
+  assert.equal(result.score.totalScaled, 945);
+  assert.equal(
+    Object.values(result.partStats).reduce((sum, part) => sum + part.correct, 0),
+    179
+  );
+});
+
 test('calculateToeicScore handles empty / wrong answers gracefully', () => {
   const emptyResult = calculateToeicScore(ETS_2024_TEST_01, {});
   assert.equal(emptyResult.score.listeningRaw, 0);

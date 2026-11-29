@@ -9,7 +9,7 @@ export const PART_6: ToeicPartDefinition = {
       "id": "ets24-t7-p6-g1",
       "part": 6,
       "title": "Đoạn văn 1 (Câu 131 - 134)",
-      "passageText": "To: Naomi Richter ‹naomirichter@mailcurrent.com>\nFrom: Watanu Sakamoto <wsakamoto@RHNimports.com>\nDate: 23 November\nSubject: Follow-up\nAttachment: Logistics coordinator description\nDear Ms. Richter,\nThank you for coming to our office to interview for the assistant import manager position last\nweek. We were impressed with your credentials and enthusiasm. [131] _____ We are moving ahead\nwith another candidate, we would like to offer you a different position that just became available:\nlogistics coordinator.\n[132] _____ The attached document contains the detailed job description and pay rate. ThiS \"[133] _____\nhas not yet been posted publicly. If you are [134] _____ .-, please let me know by the end of this week.\nSincerely,\nWatanu Sakamoto\nHuman Resource Manager, RHN Imports",
+      "passageText": "To: Naomi Richter <naomirichter@mailcurrent.com>\nFrom: Watanu Sakamoto <wsakamoto@RHNimports.com>\nDate: 23 November\nSubject: Follow-up\nAttachment: Logistics coordinator description\n\nDear Ms. Richter,\n\nThank you for coming to our office to interview for the assistant import manager position last week. We were impressed with your credentials and enthusiasm. [131] _____ we are moving ahead with another candidate, we would like to offer you a different position that just became available: logistics coordinator.\n\n[132] _____ The attached document contains the detailed job description and pay rate. This [133] _____ has not yet been posted publicly. If you are [134] _____, please let me know by the end of this week.\n\nSincerely,\nWatanu Sakamoto\nHuman Resource Manager, RHN Imports",
       "questions": [
         {
           "id": "ets24-t7-q131",
@@ -137,7 +137,7 @@ export const PART_6: ToeicPartDefinition = {
       "id": "ets24-t7-p6-g2",
       "part": 6,
       "title": "Đoạn văn 2 (Câu 135 - 138)",
-      "passageText": "The Oakville Horticulture Club [135] _____ a plant sale on Saturday, 9 September. The sale will be held\nfrom 9:00 A.M. to 4:00 P.M. at the Oakville Community Centre at 478 Hill Avenue. There will be\ngreat deals on hanging baskets, grasses, and herbs. [136] _____ We [137] _____ have a delicious selection\nof fruits and vegetables available for purchase. Enjoy live talks and demonstrations\n[138] _____ the day. For more information, visit the Oakville Horticulture Web site:\nwww.oakvillehorticultureclub.co.uk/events.",
+      "passageText": "The Oakville Horticulture Club [135] _____ a plant sale on Saturday, 9 September. The sale will be held from 9:00 A.M. to 4:00 P.M. at the Oakville Community Centre at 478 Hill Avenue. There will be great deals on hanging baskets, grasses, and herbs. [136] _____ We [137] _____ have a delicious selection of fruits and vegetables available for purchase.\n\nEnjoy live talks and demonstrations [138] _____ the day. For more information, visit the Oakville Horticulture Web site: www.oakvillehorticultureclub.co.uk/events.",
       "questions": [
         {
           "id": "ets24-t7-q135",
@@ -265,7 +265,7 @@ export const PART_6: ToeicPartDefinition = {
       "id": "ets24-t7-p6-g3",
       "part": 6,
       "title": "Đoạn văn 3 (Câu 139 - 142)",
-      "passageText": "July 2\nDear Mr. Arakaki:\nI am writing to inform you of scheduled road maintenance on Briggs Avenue. Beginning on\nJuly 15, Briggs Avenue [139] _____ 3g reduced to one lane from Elm Street to Bay Road. [140] _____ Although\nyour 141: is not located in this section of Briggs Avenue, traffic on most of the street will move\nmore slowly than usual while work is being performed. You may [142] _____ Consider advising your\nemployees to take alternate routes to work during this time. The project is expected to be\ncompleted on or before October 22. Thank you for your cooperation and assistance.\nSincerely,\nAmalia Villalobos\nDirector of Transportation\nEnclosure",
+      "passageText": "July 2\n\nDear Mr. Arakaki:\n\nI am writing to inform you of scheduled road maintenance on Briggs Avenue. Beginning on July 15, Briggs Avenue [139] _____ reduced to one lane from Elm Street to Bay Road. [140] _____ Although your [141] _____ is not located in this section of Briggs Avenue, traffic on most of the street will move more slowly than usual while work is being performed. You may [142] _____ consider advising your employees to take alternate routes to work during this time.\n\nThe project is expected to be completed on or before October 22. Thank you for your cooperation and assistance.\n\nSincerely,\nAmalia Villalobos\nDirector of Transportation\nEnclosure",
       "questions": [
         {
           "id": "ets24-t7-q139",
@@ -393,7 +393,7 @@ export const PART_6: ToeicPartDefinition = {
       "id": "ets24-t7-p6-g4",
       "part": 6,
       "title": "Đoạn văn 4 (Câu 143 - 146)",
-      "passageText": "Franklin Planetarium to Move Downtown\n(June 3)After 48 years in its present location on Mayfield's south side, the Franklin Planetarium\nis moving to a new home. Construction is underway on the downtown facility, part of a complex\nthat includes the new Natural History Museum. Both - [143] _____ ...- are expected to open to the public next\nSeptember.\nThe current planetarium's main attraction is a 300-seat theater, where visitors can view\nprojections of stars and planets on the dome above. - [144] _____ . a larger theater, the new planetarium\nwil feature an upgraded digital projection system. [145] _____ Visitors will be able \"[146] _____ the night sky\nmore clearly and explore other planets and galaxies through new, interactive displays.\nbest answer for each question and mark the letter (A), (B), (C), or (D) on your answer sheet.",
+      "passageText": "Franklin Planetarium to Move Downtown\n\n(June 3)—After 48 years in its present location on Mayfield's south side, the Franklin Planetarium is moving to a new home. Construction is underway on the downtown facility, part of a complex that includes the new Natural History Museum. Both [143] _____ are expected to open to the public next September.\n\nThe current planetarium's main attraction is a 300-seat theater, where visitors can view projections of stars and planets on the dome above. [144] _____ a larger theater, the new planetarium will feature an upgraded digital projection system. [145] _____ Visitors will be able [146] _____ the night sky more clearly and explore other planets and galaxies through new, interactive displays.",
       "questions": [
         {
           "id": "ets24-t7-q143",

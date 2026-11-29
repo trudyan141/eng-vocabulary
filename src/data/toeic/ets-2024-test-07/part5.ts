@@ -49,7 +49,7 @@ export const PART_5: ToeicPartDefinition = {
           "id": "ets24-t7-q102",
           "part": 5,
           "questionNumber": 102,
-          "questionText": "The company's policy allows business travel by _____ ..-- train and airplane.",
+          "questionText": "The company's policy allows business travel by _____ train and airplane.",
           "options": [
             {
               "label": "A",
@@ -121,7 +121,7 @@ export const PART_5: ToeicPartDefinition = {
           "id": "ets24-t7-q104",
           "part": 5,
           "questionNumber": 104,
-          "questionText": "The team found Ms. Dietrich's advice on managing office staff to be especially -.....",
+          "questionText": "The team found Ms. Dietrich's advice on managing office staff to be especially _____.",
           "options": [
             {
               "label": "A",
@@ -157,7 +157,7 @@ export const PART_5: ToeicPartDefinition = {
           "id": "ets24-t7-q105",
           "part": 5,
           "questionNumber": 105,
-          "questionText": "The film crew.... in Namibia earlier this week to prepare for the promotional tourism campaign.",
+          "questionText": "The film crew _____ in Namibia earlier this week to prepare for the promotional tourism campaign.",
           "options": [
             {
               "label": "A",
@@ -193,7 +193,7 @@ export const PART_5: ToeicPartDefinition = {
           "id": "ets24-t7-q106",
           "part": 5,
           "questionNumber": 106,
-          "questionText": "The committee expects to be finished with the negotiations -..- 4:00 P.M.",
+          "questionText": "The committee expects to be finished with the negotiations _____ 4:00 P.M.",
           "options": [
             {
               "label": "A",
@@ -265,7 +265,7 @@ export const PART_5: ToeicPartDefinition = {
           "id": "ets24-t7-q108",
           "part": 5,
           "questionNumber": 108,
-          "questionText": "Digital payments are --...- accepted at all Southern Coach bus stations.",
+          "questionText": "Digital payments are _____ accepted at all Southern Coach bus stations.",
           "options": [
             {
               "label": "A",
@@ -373,7 +373,7 @@ export const PART_5: ToeicPartDefinition = {
           "id": "ets24-t7-q111",
           "part": 5,
           "questionNumber": 111,
-          "questionText": "Our project-based mentoring approach enables executives with limited time -- junior staff.",
+          "questionText": "Our project-based mentoring approach enables executives with limited time _____ junior staff.",
           "options": [
             {
               "label": "A",
@@ -409,7 +409,7 @@ export const PART_5: ToeicPartDefinition = {
           "id": "ets24-t7-q112",
           "part": 5,
           "questionNumber": 112,
-          "questionText": "Mr. Yerkes is updating our quarterly sales -- after receiving the final report from the Boston office.",
+          "questionText": "Mr. Yerkes is updating our quarterly sales _____ after receiving the final report from the Boston office.",
           "options": [
             {
               "label": "A",
@@ -425,7 +425,7 @@ export const PART_5: ToeicPartDefinition = {
             },
             {
               "label": "D",
-              "text": "(D) figures -- up your desk with beautiful paper"
+              "text": "(D) figures"
             }
           ],
           "correctAnswer": "D",
@@ -445,7 +445,7 @@ export const PART_5: ToeicPartDefinition = {
           "id": "ets24-t7-q113",
           "part": 5,
           "questionNumber": 113,
-          "questionText": "products from Norimi Stationery.",
+          "questionText": "_____ up your desk with beautiful paper products from Norimi Stationery.",
           "options": [
             {
               "label": "A",
@@ -481,7 +481,7 @@ export const PART_5: ToeicPartDefinition = {
           "id": "ets24-t7-q114",
           "part": 5,
           "questionNumber": 114,
-          "questionText": "Ultitemp, an application that allows users to •_____ room temperature remotely, is currently available only in Asia.",
+          "questionText": "Ultitemp, an application that allows users to _____ room temperature remotely, is currently available only in Asia.",
           "options": [
             {
               "label": "A",
@@ -569,7 +569,7 @@ export const PART_5: ToeicPartDefinition = {
             },
             {
               "label": "D",
-              "text": "(D) rapidly _____, please"
+              "text": "(D) rapidly"
             }
           ],
           "correctAnswer": "A",
@@ -589,7 +589,7 @@ export const PART_5: ToeicPartDefinition = {
           "id": "ets24-t7-q117",
           "part": 5,
           "questionNumber": 117,
-          "questionText": "Once you have Mr. Garcia's -- post the job listing to the usual Web sites.",
+          "questionText": "Once you have Mr. Garcia's _____, please post the job listing to the usual Web sites.",
           "options": [
             {
               "label": "A",
@@ -625,7 +625,7 @@ export const PART_5: ToeicPartDefinition = {
           "id": "ets24-t7-q118",
           "part": 5,
           "questionNumber": 118,
-          "questionText": "Dabby's Restaurant broadened its _____ changes to customer base by making -- its menu.",
+          "questionText": "Dabby's Restaurant broadened its customer base by making _____ changes to its menu.",
           "options": [
             {
               "label": "A",
@@ -641,7 +641,7 @@ export const PART_5: ToeicPartDefinition = {
             },
             {
               "label": "D",
-              "text": "(D) accurate _____ shortens"
+              "text": "(D) accurate"
             }
           ],
           "correctAnswer": "A",
@@ -661,7 +661,7 @@ export const PART_5: ToeicPartDefinition = {
           "id": "ets24-t7-q119",
           "part": 5,
           "questionNumber": 119,
-          "questionText": "The redesigned intersection - the street-crossing distance for pedestrians, making it safer.",
+          "questionText": "The redesigned intersection _____ shortens the street-crossing distance for pedestrians, making it safer.",
           "options": [
             {
               "label": "A",
@@ -697,7 +697,7 @@ export const PART_5: ToeicPartDefinition = {
           "id": "ets24-t7-q120",
           "part": 5,
           "questionNumber": 120,
-          "questionText": "Workshop attendees are asked to - from asking questions until the end of the formal presentation.",
+          "questionText": "Workshop attendees are asked to _____ from asking questions until the end of the formal presentation.",
           "options": [
             {
               "label": "A",
@@ -733,7 +733,7 @@ export const PART_5: ToeicPartDefinition = {
           "id": "ets24-t7-q121",
           "part": 5,
           "questionNumber": 121,
-          "questionText": "The Tamano Foundation accepts grant - related to a wide range of scientific research.",
+          "questionText": "The Tamano Foundation accepts grant _____ related to a wide range of scientific research.",
           "options": [
             {
               "label": "A",
@@ -769,7 +769,7 @@ export const PART_5: ToeicPartDefinition = {
           "id": "ets24-t7-q122",
           "part": 5,
           "questionNumber": 122,
-          "questionText": "Gateway Electronics will cancel any orders -- five that have not been picked up -- days.",
+          "questionText": "Gateway Electronics will cancel any orders that have not been picked up _____ five days.",
           "options": [
             {
               "label": "A",
@@ -841,7 +841,7 @@ export const PART_5: ToeicPartDefinition = {
           "id": "ets24-t7-q124",
           "part": 5,
           "questionNumber": 124,
-          "questionText": "To get to the conference room, turn left - after passing the employee cafeteria.",
+          "questionText": "To get to the conference room, turn left _____ after passing the employee cafeteria.",
           "options": [
             {
               "label": "A",
@@ -877,7 +877,7 @@ export const PART_5: ToeicPartDefinition = {
           "id": "ets24-t7-q125",
           "part": 5,
           "questionNumber": 125,
-          "questionText": "The wellness - -- at Trayer Media Group directly led to greater employee satisfaction with the company.",
+          "questionText": "The wellness _____ at Trayer Media Group directly led to greater employee satisfaction with the company.",
           "options": [
             {
               "label": "A",

@@ -1,5 +1,5 @@
 // Version - update this when deploying new code
-const CACHE_VERSION = 'pami-v6-20261126';
+const CACHE_VERSION = 'pami-v7-20261130';
 const CACHE_NAME = `coachmyenglish-${CACHE_VERSION}`;
 
 // Allow client pull-to-refresh / manual reload to purge stale caches and activate updated SW

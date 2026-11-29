@@ -9,7 +9,7 @@ export const PART_6: ToeicPartDefinition = {
       "id": "ets24-t2-p6-g1",
       "part": 6,
       "title": "Đoạn văn 1 (Câu 131 - 134)",
-      "passageText": "To: Myung-Hee Hahn\nFrom: Dellwyn Home Store\nDate: January 15\nSubject: Order update\nDear Ms. Hahn,\nYour - order of a red oak dining table and six matching chairs arrived at our store this morning. [131] _____\nWe would now like to arrange for the delivery of the -- [132] _____ Please call us at 517-555-0188 and\nask [133] _____ .. to Coleman Cobb, our delivery manager. \"[134] _____\nCustomer Service, Dellwyn Home Store",
+      "passageText": "To: Myung-Hee Hahn\nFrom: Dellwyn Home Store\nDate: January 15\nSubject: Order update\n\nDear Ms. Hahn,\n\nYour [131] _____ order of a red oak dining table and six matching chairs arrived at our store this morning. We would now like to arrange for the delivery of the [132] _____.\n\nPlease call us at 517-555-0188 and ask [133] _____ to Coleman Cobb, our delivery manager. [134] _____\n\nCustomer Service, Dellwyn Home Store",
       "questions": [
         {
           "id": "ets24-t2-q131",
@@ -137,7 +137,7 @@ export const PART_6: ToeicPartDefinition = {
       "id": "ets24-t2-p6-g2",
       "part": 6,
       "title": "Đoạn văn 2 (Câu 135 - 138)",
-      "passageText": "Keep Cool Service Contractors:\n67 Main Road, Edinburgh Village\nChaguanas, Trinidad and Tobago\nKeep Cool Service Contractors can bring you peace of mind. As part of an annual contract, we will\nservice your air-conditioning system, ensuring your [135] _____ -- and comfort. This includes inspecting\nthe system, making repairs as needed, and professionally cleaning your air ducts. [136] _____\nnecessary, we can replace your old air-conditioning system with a new, cost-efficient one.\nOur workers are highly qualified licensed technicians who stay up-to-date with ongoing training.\n[137] _____ We promise you fair prices and professional work, \"[138] _____ -- by our Keep Cool guarantee.\nCall 1-868-555-0129 for a free quote today.",
+      "passageText": "Keep Cool Service Contractors\n67 Main Road, Edinburgh Village\nChaguanas, Trinidad and Tobago\n\nKeep Cool Service Contractors can bring you peace of mind. As part of an annual contract, we will service your air-conditioning system, ensuring your [135] _____ and comfort. This includes inspecting the system, making repairs as needed, and professionally cleaning your air ducts. [136] _____ necessary, we can replace your old air-conditioning system with a new, cost-efficient one.\n\nOur workers are highly qualified licensed technicians who stay up-to-date with ongoing training. [137] _____ We promise you fair prices and professional work, [138] _____ by our Keep Cool guarantee.\n\nCall 1-868-555-0129 for a free quote today.",
       "questions": [
         {
           "id": "ets24-t2-q135",
@@ -265,7 +265,7 @@ export const PART_6: ToeicPartDefinition = {
       "id": "ets24-t2-p6-g3",
       "part": 6,
       "title": "Đoạn văn 3 (Câu 139 - 142)",
-      "passageText": "To: All Customers\nFrom: asquires@lightidea.com\nDate: March 6\nSubject: Information\nDear Light Idea Customers,\nLight Idea is enacting a price increase on select energy-efficient products, effective April 17.\nSpecific product pricing will -.. \"[139] _____ Please contact your sales representative for details and\nquestions.\nThe last date for ordering at current prices is April 16. All orders [140] _____ after this date will follow the\nnew price list. [141] _____ Customers will be able to find this on our Web site.\nWe will continue to provide quality products and [142] _____ Service to our valued customers. Thank you\nfor your business.\nSincerely,\nArvin Squires\nHead of Sales, Light Idea",
+      "passageText": "To: All Customers\nFrom: asquires@lightidea.com\nDate: March 6\nSubject: Information\n\nDear Light Idea Customers,\n\nLight Idea is enacting a price increase on select energy-efficient products, effective April 17. Specific product pricing will [139] _____. Please contact your sales representative for details and questions.\n\nThe last date for ordering at current prices is April 16. All orders [140] _____ after this date will follow the new price list. [141] _____ Customers will be able to find this on our Web site.\n\nWe will continue to provide quality products and [142] _____ service to our valued customers. Thank you for your business.\n\nSincerely,\nArvin Squires\nHead of Sales, Light Idea",
       "questions": [
         {
           "id": "ets24-t2-q139",
@@ -393,7 +393,7 @@ export const PART_6: ToeicPartDefinition = {
       "id": "ets24-t2-p6-g4",
       "part": 6,
       "title": "Đoạn văn 4 (Câu 143 - 146)",
-      "passageText": "To: Jang-Ho Kwon <jkwon@newart.nz>\nFrom: Kenneth Okim <k.okim@okimjewelry.nz>\nSubject: Good news\nDate: 30 August\nDear Jang-Ho,\nThank you for the shipment last month of 80 units of your jewelry pieces. I am happy to report\nthat they have been selling very well in my shop. My [143] _____ love the colourful designs as well as\nthe quality of your workmanship. [144] _____\nI would like to increase the number of units I order from you. Would you be able to\n[145] _____ -- my order for the September shipment?\nFinally, I would like to discuss the possibility of featuring your work exclusively in my store. I\nbelieve that I could reach your target audience best and that the agreement would serve\n[146] _____ - both very well. I look forward to hearing from you.\nBest regards,\nKenneth Okim\nOkim Jewelry\nbest answer for each question and mark the letter (A), (B), (C), or (D) on your answer sheet.",
+      "passageText": "To: Jang-Ho Kwon <jkwon@newart.nz>\nFrom: Kenneth Okim <k.okim@okimjewelry.nz>\nSubject: Good news\nDate: 30 August\n\nDear Jang-Ho,\n\nThank you for the shipment last month of 80 units of your jewelry pieces. I am happy to report that they have been selling very well in my shop. My [143] _____ love the colourful designs as well as the quality of your workmanship. [144] _____\n\nI would like to increase the number of units I order from you. Would you be able to [145] _____ my order for the September shipment?\n\nFinally, I would like to discuss the possibility of featuring your work exclusively in my store. I believe that I could reach your target audience best and that the agreement would serve [146] _____ both very well. I look forward to hearing from you.\n\nBest regards,\nKenneth Okim\nOkim Jewelry",
       "questions": [
         {
           "id": "ets24-t2-q143",

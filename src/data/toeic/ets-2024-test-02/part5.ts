@@ -49,7 +49,7 @@ export const PART_5: ToeicPartDefinition = {
           "id": "ets24-t2-q102",
           "part": 5,
           "questionNumber": 102,
-          "questionText": "Safile's new external hard drive can - store up to one terabyte of data.",
+          "questionText": "Safile's new external hard drive can _____ store up to one terabyte of data.",
           "options": [
             {
               "label": "A",
@@ -317,7 +317,7 @@ export const PART_5: ToeicPartDefinition = {
             },
             {
               "label": "D",
-              "text": "(D) exactly -- increased the number"
+              "text": "(D) exactly"
             }
           ],
           "correctAnswer": "C",
@@ -337,7 +337,7 @@ export const PART_5: ToeicPartDefinition = {
           "id": "ets24-t2-q110",
           "part": 5,
           "questionNumber": 110,
-          "questionText": "Tabrino's has -- of almonds in the Nut Medley snack pack.",
+          "questionText": "Tabrino's has _____ increased the number of almonds in the Nut Medley snack pack.",
           "options": [
             {
               "label": "A",
@@ -409,7 +409,7 @@ export const PART_5: ToeicPartDefinition = {
           "id": "ets24-t2-q112",
           "part": 5,
           "questionNumber": 112,
-          "questionText": "Most picture _____ ...- at Glowing Photo Lab go on sale at 3:00 P.M. today.",
+          "questionText": "Most picture _____ at Glowing Photo Lab go on sale at 3:00 P.M. today.",
           "options": [
             {
               "label": "A",
@@ -517,7 +517,7 @@ export const PART_5: ToeicPartDefinition = {
           "id": "ets24-t2-q115",
           "part": 5,
           "questionNumber": 115,
-          "questionText": "Ms. Charisse is taking on a new account .....-- she finishes the Morrison project.",
+          "questionText": "Ms. Charisse is taking on a new account _____ she finishes the Morrison project.",
           "options": [
             {
               "label": "A",
@@ -697,7 +697,7 @@ export const PART_5: ToeicPartDefinition = {
           "id": "ets24-t2-q120",
           "part": 5,
           "questionNumber": 120,
-          "questionText": "Please _____...- any questions about time sheets to Tabitha Jones in the payroll department.",
+          "questionText": "Please _____ any questions about time sheets to Tabitha Jones in the payroll department.",
           "options": [
             {
               "label": "A",
@@ -785,7 +785,7 @@ export const PART_5: ToeicPartDefinition = {
             },
             {
               "label": "D",
-              "text": "(D) associates _____ that a deadline was"
+              "text": "(D) associates"
             }
           ],
           "correctAnswer": "A",
@@ -805,7 +805,7 @@ export const PART_5: ToeicPartDefinition = {
           "id": "ets24-t2-q123",
           "part": 5,
           "questionNumber": 123,
-          "questionText": "Ms. Bernard _____ approaching, so she requested some assistance.",
+          "questionText": "Ms. Bernard _____ that a deadline was approaching, so she requested some assistance.",
           "options": [
             {
               "label": "A",
@@ -877,7 +877,7 @@ export const PART_5: ToeicPartDefinition = {
           "id": "ets24-t2-q125",
           "part": 5,
           "questionNumber": 125,
-          "questionText": "Two Australian companies are developing new smartphones, but it is unclear -- phone will become available first.",
+          "questionText": "Two Australian companies are developing new smartphones, but it is unclear _____ phone will become available first.",
           "options": [
             {
               "label": "A",
@@ -949,7 +949,7 @@ export const PART_5: ToeicPartDefinition = {
           "id": "ets24-t2-q127",
           "part": 5,
           "questionNumber": 127,
-          "questionText": "-- the rules, overnight parking is not permitted at the clubhouse facility.",
+          "questionText": "_____ the rules, overnight parking is not permitted at the clubhouse facility.",
           "options": [
             {
               "label": "A",

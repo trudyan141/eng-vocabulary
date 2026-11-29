@@ -13,7 +13,7 @@ export const PART_5: ToeicPartDefinition = {
           "id": "ets24-t8-q101",
           "part": 5,
           "questionNumber": 101,
-          "questionText": "The order is estimated to arrive -- November 15.",
+          "questionText": "The order is estimated to arrive _____ November 15.",
           "options": [
             {
               "label": "A",
@@ -157,7 +157,7 @@ export const PART_5: ToeicPartDefinition = {
           "id": "ets24-t8-q105",
           "part": 5,
           "questionNumber": 105,
-          "questionText": "The new novel by mystery writer Meredith ....-- in bookstores Delgado will be -- nationwide on July 9.",
+          "questionText": "The new novel by mystery writer Meredith Delgado will be _____ in bookstores nationwide on July 9.",
           "options": [
             {
               "label": "A",
@@ -389,7 +389,7 @@ export const PART_5: ToeicPartDefinition = {
             },
             {
               "label": "D",
-              "text": "(D) without -- bids"
+              "text": "(D) without"
             }
           ],
           "correctAnswer": "B",
@@ -409,7 +409,7 @@ export const PART_5: ToeicPartDefinition = {
           "id": "ets24-t8-q112",
           "part": 5,
           "questionNumber": 112,
-          "questionText": "Several companies have already -- to paint logos on our delivery trucks.",
+          "questionText": "Several companies have already _____ bids to paint logos on our delivery trucks.",
           "options": [
             {
               "label": "A",
@@ -445,7 +445,7 @@ export const PART_5: ToeicPartDefinition = {
           "id": "ets24-t8-q113",
           "part": 5,
           "questionNumber": 113,
-          "questionText": "The jewel-toned fabrics featured in Norfolk Fashion's spring collection gave the - a luxurious look.",
+          "questionText": "The jewel-toned fabrics featured in Norfolk Fashion's spring collection gave the _____ a luxurious look.",
           "options": [
             {
               "label": "A",
@@ -589,7 +589,7 @@ export const PART_5: ToeicPartDefinition = {
           "id": "ets24-t8-q117",
           "part": 5,
           "questionNumber": 117,
-          "questionText": "Following numerous requests from customers, Manilla Lunchbox has -- added vegetarian options to its menu.",
+          "questionText": "Following numerous requests from customers, Manilla Lunchbox has _____ added vegetarian options to its menu.",
           "options": [
             {
               "label": "A",
@@ -677,7 +677,7 @@ export const PART_5: ToeicPartDefinition = {
             },
             {
               "label": "D",
-              "text": "(D) tone _____ a secure"
+              "text": "(D) tone"
             }
           ],
           "correctAnswer": "B",
@@ -697,7 +697,7 @@ export const PART_5: ToeicPartDefinition = {
           "id": "ets24-t8-q120",
           "part": 5,
           "questionNumber": 120,
-          "questionText": "Yoshimi Fashion customers --. online shopping experience.",
+          "questionText": "Yoshimi Fashion customers _____ a secure online shopping experience.",
           "options": [
             {
               "label": "A",
@@ -769,7 +769,7 @@ export const PART_5: ToeicPartDefinition = {
           "id": "ets24-t8-q122",
           "part": 5,
           "questionNumber": 122,
-          "questionText": "Central Oregon Power must renew the -- at least 30 days before the current one expires.",
+          "questionText": "Central Oregon Power must renew the _____ at least 30 days before the current one expires.",
           "options": [
             {
               "label": "A",
@@ -805,7 +805,7 @@ export const PART_5: ToeicPartDefinition = {
           "id": "ets24-t8-q123",
           "part": 5,
           "questionNumber": 123,
-          "questionText": "Please park on the west side of the building -- parking spaces closer to the entrance can be used by customers.",
+          "questionText": "Please park on the west side of the building _____ parking spaces closer to the entrance can be used by customers.",
           "options": [
             {
               "label": "A",
@@ -841,7 +841,7 @@ export const PART_5: ToeicPartDefinition = {
           "id": "ets24-t8-q124",
           "part": 5,
           "questionNumber": 124,
-          "questionText": "The report was authored -- Chae-Won Sohn in the research department and by Ray Hahn, the head of marketing.",
+          "questionText": "The report was authored _____ Chae-Won Sohn in the research department and by Ray Hahn, the head of marketing.",
           "options": [
             {
               "label": "A",
@@ -857,7 +857,7 @@ export const PART_5: ToeicPartDefinition = {
             },
             {
               "label": "D",
-              "text": "(D) jointly The Teason Resort offers - - activities"
+              "text": "(D) jointly"
             }
           ],
           "correctAnswer": "D",
@@ -877,7 +877,7 @@ export const PART_5: ToeicPartDefinition = {
           "id": "ets24-t8-q125",
           "part": 5,
           "questionNumber": 125,
-          "questionText": "for children and adults throughout the day.",
+          "questionText": "The Teason Resort offers _____ activities for children and adults throughout the day.",
           "options": [
             {
               "label": "A",
@@ -1021,7 +1021,7 @@ export const PART_5: ToeicPartDefinition = {
           "id": "ets24-t8-q129",
           "part": 5,
           "questionNumber": 129,
-          "questionText": "Patricia Park developed a proprietary - for Sprayeze, an all-organic cleaning compound.",
+          "questionText": "Patricia Park developed a proprietary _____ for Sprayeze, an all-organic cleaning compound.",
           "options": [
             {
               "label": "A",
