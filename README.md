@@ -45,6 +45,7 @@ Built with **Next.js 16, React 19, TypeScript, and Tailwind CSS 4**. All learnin
 - **Lịch sử nghe & chép**: Theo dõi toàn bộ lịch sử bài đã làm và điểm số chi tiết.
 
 ### 5. 🎙️ Luyện nói & Phát âm (`/speaking`)
+- **Read Aloud (`/speaking/read-aloud`)**: Tự mang bài đọc (dán chữ, `.txt`, `.md`, `.pdf`, `.docx` hoặc ảnh chụp OCR) vào luyện đọc từng đoạn hoặc liền mạch. Chấm 6 tiêu chí (phát âm/âm cuối, trọng âm từ, nhịp ngắt nghỉ, ngữ điệu và nối âm bật/tắt) với 3 Engine (A: Web + Gemini 2-pass, B: ONNX Wav2Vec2 GOP trên trình duyệt, C: Python Sidecar `WhisperX + Allosaurus + GOP`). Xem hướng dẫn bật Engine C trên máy Mac tại [tools/speech-sidecar/README.md](tools/speech-sidecar/README.md).
 - **Shadowing Studio (`/speaking/shadowing`)**: Luyện nói bám đuổi (shadowing) theo giọng đọc mẫu bản xứ; hỗ trợ cô lập micro/tai nghe, phát hiện khoảng lặng/tiếng vọng DSP, xem dạng sóng âm thanh và nhận xét chi tiết.
 - **AI Roleplay & Speaking Coach (`/speaking/roleplay`)**: Trò chuyện đối thoại với trợ lý AI theo nhiều kịch bản thực tế (phỏng vấn việc làm, gọi món, đàm phán, cuộc sống hàng ngày) với phản hồi thời gian thực và theo dõi mục tiêu giao tiếp.
 - **Bảng phiên âm IPA 44 âm (`/speaking/ipa-pronounciation`)**: Bảng âm chuẩn quốc tế (nguyên âm đơn, nguyên âm đôi, phụ âm), nghe phát âm mẫu, thu âm thử giọng và nhận diện lỗi phát âm với AI.

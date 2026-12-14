@@ -1,11 +1,12 @@
 import {assertAssessment} from '@/lib/speaking-assessment/validation';
+import {assertReadAloudAttempt,assertReadAloudPassage} from '@/lib/read-aloud/schema';
 import {assertCloudValue,LEGACY_KEYS,localOnly} from './types';
 import {assertSpeakingSession} from '@/lib/speaking-learning';
 import {parseDictationSession} from '@/lib/dictation/schema';
 import {assertReadingStored} from '@/lib/reading/schema';
 import {assertStored} from '@/lib/learning/schema';
 import {STORES,type SkillStore} from '@/lib/learning/types';
-const kinds=new Set(['local','words','flashcards','settings','readingLearning','events','practice','news',...STORES.filter(k=>k!=='skillGeneration')]);
+const kinds=new Set(['local','words','flashcards','settings','readingLearning','readAloudPassage','readAloudAttempt','events','practice','news',...STORES.filter(k=>k!=='skillGeneration')]);
 export function validateSyncEntity(kind:string,key:string,value:unknown,deleted:boolean){
  if(!kinds.has(kind)||!key||key.length>1000||localOnly(kind,key))throw Error('Loại dữ liệu không được đồng bộ.');if(kind==='local'&&!LEGACY_KEYS.test(key))throw Error('Unknown learning key');if(deleted)return;assertCloudValue(value);
  // Legacy deletion writers store String(Date.now()); the scoped projection
@@ -17,8 +18,10 @@ export function validateSyncEntity(kind:string,key:string,value:unknown,deleted:
  }
  const v=value as Record<string,unknown>;if(!v||typeof v!=='object')throw Error('Invalid record');
  if(kind==='readingLearning')assertReadingStored(v);
+ if(kind==='readAloudPassage')assertReadAloudPassage(v);
+ if(kind==='readAloudAttempt')assertReadAloudAttempt(v);
  if(STORES.includes(kind as SkillStore))assertStored(kind as SkillStore,v);
- if(['events','practice','news','readingLearning'].includes(kind)&&v.id!==key)throw Error('Record identity mismatch');
+ if(['events','practice','news','readingLearning','readAloudPassage','readAloudAttempt'].includes(kind)&&v.id!==key)throw Error('Record identity mismatch');
  if(kind==='practice'&&(typeof v.feature!=='string'||typeof v.title!=='string'||!safePath(v.href)||!Number.isFinite(v.updatedAt)))throw Error('Invalid practice draft');
  if(kind==='events'){if(typeof v.feature!=='string'||typeof v.resourceId!=='string'||!Number.isFinite(v.at)||!['active','review','answer','pronunciation','saved','lookup'].includes(String(v.type))||(v.href!==undefined&&!safePath(v.href)))throw Error('Invalid activity');if(v.type==='active'&&(!Number.isFinite(v.start)||!Number.isFinite(v.end)||Number(v.end)<=Number(v.start)||Number(v.end)-Number(v.start)>20000))throw Error('Invalid interval');if(v.type==='review'&&![0,1,2,3].includes(Number(v.rating)))throw Error('Invalid review rating')}
  if(kind==='news'&&(typeof v.url!=='string'||!safeHttp(v.url)||typeof v.content!=='string'||typeof v.contentHash!=='string'||!/^[-a-f0-9]{64}$/.test(v.contentHash)||typeof v.read!=='boolean'||!Number.isFinite(v.bookmark)||Number(v.bookmark)<0))throw Error('Invalid saved news');

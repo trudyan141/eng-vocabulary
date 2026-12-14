@@ -4,8 +4,18 @@ export const RECORDING_BYTE_LIMIT = 5 * 1024 * 1024;
 export interface RawRecording {
     stop(): Promise<{ audio: Blob | null; report: RecordingReport; warning: string }>;
     cancel(): void;
+    pause?: () => void;
+    resume?: () => void;
 }
-interface RecordingOptions { stopAfterSilence?: boolean; onSilence?: () => void; maxDurationMs: number; processing?: CaptureProcessing; onLimit?: () => void }
+interface RecordingOptions {
+    stopAfterSilence?: boolean;
+    onSilence?: () => void;
+    maxDurationMs: number;
+    processing?: CaptureProcessing;
+    onLimit?: () => void;
+    onLevel?: (rms: number, waveform: Float32Array) => void;
+    channelCount?: 1 | 2;
+}
 const aborted = () => new DOMException('Đã hủy thu âm.', 'AbortError');
 /** This stream owns the local recording; browser ASR may independently use its vendor service. */
 export async function openMicrophoneRecording(signal: AbortSignal, options: RecordingOptions): Promise<RawRecording> {
@@ -15,7 +25,7 @@ export async function openMicrophoneRecording(signal: AbortSignal, options: Reco
     // Headsets can have low native gain. Keep gain balancing independent of
     // echo/noise filtering, which can suppress speech spoken along with a model.
     let stream: MediaStream;
-    try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: processing === 'standard', noiseSuppression: processing === 'standard', ...(processing === 'unprocessed' ? { autoGainControl: false } : processing === 'headphones' ? { autoGainControl: true } : {}) } }); }
+    try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: processing === 'standard', noiseSuppression: processing === 'standard', ...(options.channelCount ? { channelCount: options.channelCount } : {}), ...(processing === 'unprocessed' ? { autoGainControl: false } : processing === 'headphones' ? { autoGainControl: true } : {}) } }); }
     catch (error) { if (error instanceof Error && ['NotAllowedError', 'SecurityError'].includes(error.name)) throw new DOMException('Bạn chưa cho phép micro. Bạn vẫn có thể luyện bằng cách gõ.', 'NotAllowedError'); throw new Error('Không mở được micro. Hãy kiểm tra thiết bị rồi thử lại.'); }
     const release = () => stream.getTracks().forEach(track => track.stop());
     if (signal.aborted) { release(); throw aborted(); }
@@ -26,7 +36,7 @@ export async function openMicrophoneRecording(signal: AbortSignal, options: Reco
     } catch { release(); throw new Error('Không tạo được bản thu. Chữ đã nhận vẫn được giữ.'); }
     const chunks: Blob[] = [], meter = new SignalMeter(), endpoint = options.stopAfterSilence ? new WordSilenceDetector() : null;
     const started = performance.now();
-    let bytes = 0, limitReached = false, warning = '', settled = false, stopping = false;
+    let bytes = 0, limitReached = false, warning = '', settled = false, stopping = false, paused = false, pausedMs = 0, pauseStarted = 0;
     let context: AudioContext | undefined, source: MediaStreamAudioSourceNode | undefined, analyser: AnalyserNode | undefined;
     let sampleTimer: ReturnType<typeof setInterval> | undefined, stopTimer: ReturnType<typeof setTimeout> | undefined;
     // No decoded whole-recording buffers; observe a small, reusable window at 10 Hz.
@@ -36,7 +46,17 @@ export async function openMicrophoneRecording(signal: AbortSignal, options: Reco
             source = context.createMediaStreamSource(stream);
             analyser = context.createAnalyser(); analyser.fftSize = 1024; source.connect(analyser);
             const window = new Float32Array(1024);
-            sampleTimer = setInterval(() => { if (context?.state === 'running' && analyser) { analyser.getFloatTimeDomainData(window); meter.add(window); if (endpoint) { let squares = 0; for (const value of window) squares += value * value; if (endpoint.sample(Math.sqrt(squares / window.length), performance.now() - started)) options.onSilence?.(); } } }, 100);
+            sampleTimer = setInterval(() => {
+                if (!paused && context?.state === 'running' && analyser) {
+                    analyser.getFloatTimeDomainData(window);
+                    meter.add(window);
+                    let squares = 0;
+                    for (const value of window) squares += value * value;
+                    const rms = Math.sqrt(squares / window.length);
+                    options.onLevel?.(rms, window);
+                    if (endpoint && endpoint.sample(rms, performance.now() - started - pausedMs)) options.onSilence?.();
+                }
+            }, 100);
             void context.resume().catch(() => {});
         }
     } catch { try { source?.disconnect(); analyser?.disconnect(); } catch {} void context?.close().catch(() => {}); context = undefined; }
@@ -49,7 +69,8 @@ export async function openMicrophoneRecording(signal: AbortSignal, options: Reco
     };
     const settle = (discard = false) => {
         if (settled) return; settled = true;
-        const durationMs = Math.max(0, Math.min(options.maxDurationMs, performance.now() - started));
+        if (paused && pauseStarted) pausedMs += performance.now() - pauseStarted;
+        const durationMs = Math.max(0, Math.min(options.maxDurationMs, performance.now() - started - pausedMs));
         cleanup();
         const mimeType = recorder.mimeType || chunks[0]?.type || '';
         const audio = !discard && bytes && mimeType.startsWith('audio/') ? new Blob(chunks, { type: mimeType }) : null;
@@ -75,6 +96,27 @@ export async function openMicrophoneRecording(signal: AbortSignal, options: Reco
         // Release immediately; late chunks must not retain an abandoned take.
         settle(true);
     };
+    const pause = () => {
+        if (settled || stopping || paused) return;
+        try {
+            if (recorder.state === 'recording' && typeof recorder.pause === 'function') {
+                recorder.pause();
+                paused = true;
+                pauseStarted = performance.now();
+            }
+        } catch {}
+    };
+    const resume = () => {
+        if (settled || stopping || !paused) return;
+        try {
+            if (recorder.state === 'paused' && typeof recorder.resume === 'function') {
+                recorder.resume();
+                if (pauseStarted) pausedMs += performance.now() - pauseStarted;
+                pauseStarted = 0;
+                paused = false;
+            }
+        } catch {}
+    };
     const limit = () => { if (settled) return; limitReached = true; warning = 'Đã dừng ở giới hạn bản thu. Bạn có thể tiếp tục bằng lượt mới.'; options.onLimit?.(); void stop(); };
     const limitTimer = setTimeout(limit, options.maxDurationMs);
     recorder.ondataavailable = event => {
@@ -93,5 +135,5 @@ export async function openMicrophoneRecording(signal: AbortSignal, options: Reco
     signal.addEventListener('abort', cancel, { once: true });
     try { recorder.start(250); } catch { cancel(); throw new Error('Không bắt đầu được bản thu. Hãy thử lại hoặc nhập chữ.'); }
     if (signal.aborted) cancel();
-    return { stop, cancel };
+    return { stop, cancel, pause, resume };
 }

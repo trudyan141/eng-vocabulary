@@ -37,6 +37,7 @@ The order is declared once, before Tailwind import in globals.css. All authored 
 | src/components/skills/lesson-feedback.css | Lesson feedback/loading states and Skills dictation answer panel |
 | src/components/practice/dictation-feedback.css | Shared Dictation/Skills nearest-correction word alignment |
 | src/components/cloud/cloud-learning.css | Account/progress text wrapping and activity-row grid; shared Card/Popup/button tokens unchanged |
+| src/components/read-aloud/read-aloud.css | Read Aloud setup, library, annotated reader, waveform recorder, score cards and word detail |
 
 A selector has exactly one owner for the same complete layer/media/supports context, including selectors inside comma groups. A responsive or interaction variant is allowed; a repeated base declaration later in the file is not. Do not redefine another component in a route stylesheet. Do not style generic tags globally to repair one screen. Keep dynamic position/progress values in custom properties consumed by the owner; static positioning stays in CSS.
 
