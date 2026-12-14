@@ -152,7 +152,7 @@ export async function analyzeAudioWithVad(
         pauseTimestampsMs: [],
       },
       samples16k: null,
-      chunks: [{ index: 0, startMs: 0, endMs: totalMs, blob, mimeType: blob.type || 'audio/webm' }],
+      chunks: [{ index: 0, startMs: 0, endMs: totalMs, blob, mimeType: (blob.type || 'audio/webm').split(';')[0].trim() || 'audio/webm' }],
     };
   }
 
@@ -202,7 +202,7 @@ export async function analyzeAudioWithVad(
           startMs: 0,
           endMs: totalDurationMs,
           blob,
-          mimeType: blob.type || 'audio/webm',
+          mimeType: (blob.type || 'audio/webm').split(';')[0].trim() || 'audio/webm',
         },
       ],
     };

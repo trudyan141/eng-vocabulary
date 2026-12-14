@@ -2,10 +2,12 @@ import { analyzeAudioWithVad, type AudioChunk } from './vad-chunker.client';
 import { computeOverallScore } from './scoring';
 import type {
   AnalyzedParagraph,
+  CriterionFeedback,
   GopPhonemeScore,
   LinkingEvaluation,
   LinkingSpot,
   ReadAloudAssessmentResult,
+  ReadAloudCriteriaKey,
   ReadAloudCriteriaScores,
   ReadAloudEngineId,
   SidecarConnectionState,
@@ -27,21 +29,33 @@ function blobToBase64(blob: Blob): Promise<string> {
   });
 }
 
-async function pingHealth(url: string, token: string): Promise<number | null> {
+type PingResult =
+  | { ok: true; latencyMs: number }
+  | { ok: false; reason: 'auth' | 'timeout' | 'network' | 'http'; status?: number };
+
+async function pingHealth(url: string, token: string, timeoutMs: number): Promise<PingResult> {
   const clean = url.trim().replace(/\/+$/, '');
-  if (!clean) return null;
+  if (!clean) return { ok: false, reason: 'network' };
   const started = performance.now();
   try {
     const res = await fetch(`${clean}/health`, {
       method: 'GET',
       headers: token.trim() ? { 'X-Sidecar-Token': token.trim() } : {},
-      signal: AbortSignal.timeout(1500),
+      signal: AbortSignal.timeout(timeoutMs),
       cache: 'no-store',
     });
-    if (!res.ok) return null;
-    return Math.round(performance.now() - started);
-  } catch {
-    return null;
+    if (res.status === 401 || res.status === 403) {
+      return { ok: false, reason: 'auth', status: res.status };
+    }
+    if (!res.ok) {
+      return { ok: false, reason: 'http', status: res.status };
+    }
+    return { ok: true, latencyMs: Math.round(performance.now() - started) };
+  } catch (err) {
+    if (err instanceof DOMException && err.name === 'TimeoutError') {
+      return { ok: false, reason: 'timeout' };
+    }
+    return { ok: false, reason: 'network' };
   }
 }
 
@@ -53,24 +67,50 @@ export async function checkSidecarHealth(
     typeof window !== 'undefined' &&
     ['localhost', '127.0.0.1'].includes(window.location.hostname);
 
+  let localAuthFailed = false;
   if (isLocalHost) {
     const localUrl = 'http://127.0.0.1:8765';
-    const localLatency = await pingHealth(localUrl, token);
-    if (localLatency !== null) {
-      return { status: 'local', url: localUrl, latencyMs: localLatency };
+    const localPing = await pingHealth(localUrl, token, 4000);
+    if (localPing.ok) {
+      return { status: 'local', url: localUrl, latencyMs: localPing.latencyMs };
+    }
+    if (localPing.reason === 'auth') {
+      localAuthFailed = true;
     }
   }
 
   const remoteUrl = configuredUrl.trim().replace(/\/+$/, '');
   if (remoteUrl) {
-    const remoteLatency = await pingHealth(remoteUrl, token);
-    if (remoteLatency !== null) {
-      return { status: 'remote', url: remoteUrl, latencyMs: remoteLatency };
+    const remotePing = await pingHealth(remoteUrl, token, 5000);
+    if (remotePing.ok) {
+      return { status: 'remote', url: remoteUrl, latencyMs: remotePing.latencyMs };
+    }
+    if (remotePing.reason === 'auth' || localAuthFailed) {
+      return {
+        status: 'offline',
+        url: remoteUrl,
+        reason: 'Sai Token bảo mật (X-Sidecar-Token). Kiểm tra lại SIDECAR_AUTH_TOKEN trong tools/speech-sidecar/.env.',
+      };
+    }
+    if (remotePing.reason === 'timeout') {
+      return {
+        status: 'offline',
+        url: remoteUrl,
+        reason: 'Hết thời gian chờ kết nối tới URL Engine C (5s). Kiểm tra lại Tailscale/Tunnel.',
+      };
     }
     return {
       status: 'offline',
       url: remoteUrl,
-      reason: 'Máy Mac hoặc server Engine C đang tắt / chưa kết nối.',
+      reason: 'Không kết nối được tới URL Engine C (kiểm tra Tunnel đang chạy và ALLOWED_ORIGINS trong .env).',
+    };
+  }
+
+  if (localAuthFailed) {
+    return {
+      status: 'offline',
+      url: 'http://127.0.0.1:8765',
+      reason: 'Sidecar local (:8765) đang bật nhưng sai X-Sidecar-Token.',
     };
   }
 
@@ -218,11 +258,36 @@ function mergeChunkResults(
   const wordTimings: WordTiming[] = results.flatMap((r) => r.wordTimings || []);
   const priorities = Array.from(new Set(results.flatMap((r) => r.priorities))).slice(0, 3);
 
+  const criteriaFeedback: Partial<Record<ReadAloudCriteriaKey, CriterionFeedback>> = {};
+  const fbKeys: ReadAloudCriteriaKey[] = [
+    'wordAccuracy',
+    'pronunciationEnding',
+    'wordStress',
+    'pacingFluency',
+    'intonationStress',
+    ...(linkingEnabled ? (['connectedSpeech'] as const) : []),
+  ];
+  for (const k of fbKeys) {
+    let bestPick: { score: number; fb: CriterionFeedback } | null = null;
+    for (const r of results) {
+      const fb = r.criteriaFeedback?.[k];
+      if (!fb) continue;
+      const sc = r.criteriaScores[k] ?? 100;
+      if (!bestPick || sc < bestPick.score) {
+        bestPick = { score: sc, fb };
+      }
+    }
+    if (bestPick) {
+      criteriaFeedback[k] = bestPick.fb;
+    }
+  }
+
   return {
     engineUsed,
     linkingEnabled,
     overallScore: computeOverallScore(criteriaScores, linkingEnabled),
     criteriaScores,
+    criteriaFeedback: Object.keys(criteriaFeedback).length ? criteriaFeedback : undefined,
     strength: results[0].strength,
     priorities,
     wordIssues,
@@ -342,26 +407,35 @@ export async function runReadAloudAssessment(
   const assessOneChunk = async (chunk: AudioChunk, idx: number): Promise<ReadAloudAssessmentResult> => {
     const audioBase64 = await blobToBase64(chunk.blob);
     const slice = chunkParagraphSlices[idx];
-    const res = await fetch('/api/speaking/read-aloud', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        ...geminiHeaders,
-      },
-      body: JSON.stringify({
-        action: 'assess',
-        paragraphs: slice.paragraphs,
-        paragraphOffset: paragraphOffset + slice.paragraphOffset,
-        audioBase64,
-        mimeType: chunk.mimeType,
-        linkingEnabled,
-        linkingSpots,
-        vadTelemetry: telemetry,
-        engineUsed: effectiveEngine,
-        gopHints: idx === 0 ? gopHints : undefined,
-        sidecarHints: idx === 0 ? sidecarHints : undefined,
-      }),
-    });
+    let res: Response;
+    try {
+      res = await fetch('/api/speaking/read-aloud', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...geminiHeaders,
+        },
+        signal: AbortSignal.timeout(75_000),
+        body: JSON.stringify({
+          action: 'assess',
+          paragraphs: slice.paragraphs,
+          paragraphOffset: paragraphOffset + slice.paragraphOffset,
+          audioBase64,
+          mimeType: chunk.mimeType,
+          linkingEnabled,
+          linkingSpots,
+          vadTelemetry: telemetry,
+          engineUsed: effectiveEngine,
+          gopHints: idx === 0 ? gopHints : undefined,
+          sidecarHints: idx === 0 ? sidecarHints : undefined,
+        }),
+      });
+    } catch (err) {
+      if (err instanceof DOMException && err.name === 'TimeoutError') {
+        throw new Error('Quá thời gian chờ chấm điểm (75s). Hãy thử chấm lại.');
+      }
+      throw err;
+    }
     const data = await res.json().catch(() => null);
     if (!res.ok) {
       throw new Error(data?.error || 'Chưa chấm được, thử lại.');

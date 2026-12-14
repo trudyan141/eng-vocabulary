@@ -107,11 +107,17 @@ export interface VadTelemetry {
   pauseTimestampsMs: number[];
 }
 
+export interface CriterionFeedback {
+  issueVi: string;
+  howToFixVi: string;
+}
+
 export interface ReadAloudAssessmentResult {
   engineUsed: ReadAloudEngineId;
   linkingEnabled: boolean;
   overallScore: number;
   criteriaScores: ReadAloudCriteriaScores;
+  criteriaFeedback?: Partial<Record<ReadAloudCriteriaKey, CriterionFeedback>>;
   strength: string;
   priorities: string[];
   wordIssues: WordIssue[];
@@ -147,12 +153,14 @@ export interface ReadAloudAttempt {
   linkingEnabled: boolean;
   overallScore: number;
   criteriaScores: ReadAloudCriteriaScores;
+  criteriaFeedback?: Partial<Record<ReadAloudCriteriaKey, CriterionFeedback>>;
   strength: string;
   priorities: string[];
   wordIssues: WordIssue[];
   linkingEvaluations: LinkingEvaluation[];
   wordTimings?: WordTiming[];
   vadTelemetry?: VadTelemetry;
+  blindTranscript?: string;
   audioAvailableLocal: boolean;
   audioRefKey?: string;
   createdAt: number;

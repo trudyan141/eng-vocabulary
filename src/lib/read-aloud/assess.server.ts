@@ -4,10 +4,12 @@ import { object } from '@/lib/learning/schema';
 import { gradeDictation } from '@/lib/dictation/grading';
 import { clampScore, computeOverallScore } from './scoring';
 import type {
+  CriterionFeedback,
   GopPhonemeScore,
   LinkingEvaluation,
   LinkingSpot,
   ReadAloudAssessmentResult,
+  ReadAloudCriteriaKey,
   ReadAloudCriteriaScores,
   ReadAloudEngineId,
   VadTelemetry,
@@ -49,7 +51,8 @@ export async function assessReadAloudAudio(
 ): Promise<ReadAloudAssessmentResult> {
   const offset = input.paragraphOffset ?? 0;
   const fullText = input.paragraphs.join('\n\n');
-  const audio = { mimeType: input.mimeType, data: input.audioBase64 };
+  const normalizedMimeType = input.mimeType.split(';')[0].trim() || 'audio/webm';
+  const audio = { mimeType: normalizedMimeType, data: input.audioBase64 };
 
   // Pass 1: Blind Audio Transcription (Anti-Hallucination — NO reference text sent)
   const blindRaw = await generateJSON(
@@ -141,9 +144,22 @@ Scoring rules (0-100 integers):
 
 Feedback rules (in clear, encouraging Vietnamese):
 - strength: 1 concise encouraging sentence noting what they actually did well.
-- priorities: 1 to 3 short, actionable Vietnamese priorities to fix first (focus on highest-impact errors, do not overwhelm).
-- wordIssues: up to 15 specific word errors observed in the audio. Each MUST use a valid paragraphIndex and wordIndex from INDEXED PARAGRAPHS, with a short actionable Vietnamese tipVi and IPA if helpful.
+- priorities: 1 to 3 short, specific, actionable Vietnamese priorities citing exact words, sounds, or pacing numbers (e.g. WPM) to fix first.
+- criteriaFeedback: REQUIRED diagnostic breakdown for EVERY active criterion (wordAccuracy, pronunciationEnding, wordStress, pacingFluency, intonationStress${input.linkingEnabled ? ', connectedSpeech' : '; set connectedSpeech to null'}).
+  For each criterion:
+  * issueVi: 1-2 concrete sentences explaining EXACTLY what was missing, wrong, or caused points to be deducted in this criterion. ALWAYS cite the exact paragraph number ("Đoạn <paragraphIndex + 1>") and the exact word(s) or phrase(s) from INDEXED PARAGRAPHS (e.g. "Đoạn 1: từ 'six' mất âm cuối /ks/, từ 'cup' nghe thành 'co'", "Đoạn 2: đọc nhanh (203 WPM) ở câu 'He went to...'"). Never give vague praise or generic advice without location when score < 95!
+  * howToFixVi: 1-2 concrete, practical steps telling the learner HOW to fix that specific issue.
+- wordIssues: up to 15 specific word errors observed in the audio across ALL word-level categories (ending_sound, vowel_consonant, word_stress, omission, insertion, misread). Whenever a criterion (wordAccuracy, pronunciationEnding, wordStress) has score < 95, include its concrete offending words here with exact paragraphIndex and wordIndex from INDEXED PARAGRAPHS, heard text, actionable Vietnamese tipVi, and IPA.
 - linkingEvaluations: ${input.linkingEnabled ? 'evaluate up to 12 target linking spots from TARGET LINKING SPOTS using their exact spotId.' : 'empty array [].'}`;
+
+  const criterionFeedbackItemSchema = {
+    type: 'object',
+    properties: {
+      issueVi: { type: 'string' },
+      howToFixVi: { type: 'string' },
+    },
+    required: ['issueVi', 'howToFixVi'],
+  };
 
   const schema = {
     type: 'object',
@@ -151,12 +167,12 @@ Feedback rules (in clear, encouraging Vietnamese):
       criteriaScores: {
         type: 'object',
         properties: {
-          wordAccuracy: { type: 'integer', minimum: 0, maximum: 100 },
-          pronunciationEnding: { type: 'integer', minimum: 0, maximum: 100 },
-          wordStress: { type: 'integer', minimum: 0, maximum: 100 },
-          pacingFluency: { type: 'integer', minimum: 0, maximum: 100 },
-          intonationStress: { type: 'integer', minimum: 0, maximum: 100 },
-          connectedSpeech: { type: ['integer', 'null'], minimum: 0, maximum: 100 },
+          wordAccuracy: { type: 'integer' },
+          pronunciationEnding: { type: 'integer' },
+          wordStress: { type: 'integer' },
+          pacingFluency: { type: 'integer' },
+          intonationStress: { type: 'integer' },
+          connectedSpeech: { type: ['integer', 'null'] },
         },
         required: [
           'wordAccuracy',
@@ -166,18 +182,34 @@ Feedback rules (in clear, encouraging Vietnamese):
           'intonationStress',
           'connectedSpeech',
         ],
-        additionalProperties: false,
+      },
+      criteriaFeedback: {
+        type: 'object',
+        properties: {
+          wordAccuracy: criterionFeedbackItemSchema,
+          pronunciationEnding: criterionFeedbackItemSchema,
+          wordStress: criterionFeedbackItemSchema,
+          pacingFluency: criterionFeedbackItemSchema,
+          intonationStress: criterionFeedbackItemSchema,
+          connectedSpeech: input.linkingEnabled
+            ? criterionFeedbackItemSchema
+            : { type: ['object', 'null'], properties: criterionFeedbackItemSchema.properties },
+        },
+        required: [
+          'wordAccuracy',
+          'pronunciationEnding',
+          'wordStress',
+          'pacingFluency',
+          'intonationStress',
+        ],
       },
       strength: { type: 'string' },
       priorities: {
         type: 'array',
-        minItems: 1,
-        maxItems: 3,
         items: { type: 'string' },
       },
       wordIssues: {
         type: 'array',
-        maxItems: 15,
         items: {
           type: 'object',
           properties: {
@@ -201,12 +233,10 @@ Feedback rules (in clear, encouraging Vietnamese):
             tipVi: { type: 'string' },
           },
           required: ['paragraphIndex', 'wordIndex', 'expected', 'severity', 'category', 'tipVi'],
-          additionalProperties: false,
         },
       },
       linkingEvaluations: {
         type: 'array',
-        maxItems: 15,
         items: {
           type: 'object',
           properties: {
@@ -217,12 +247,17 @@ Feedback rules (in clear, encouraging Vietnamese):
             tipVi: { type: 'string' },
           },
           required: ['spotId', 'phrase', 'paragraphIndex', 'status'],
-          additionalProperties: false,
         },
       },
     },
-    required: ['criteriaScores', 'strength', 'priorities', 'wordIssues', 'linkingEvaluations'],
-    additionalProperties: false,
+    required: [
+      'criteriaScores',
+      'criteriaFeedback',
+      'strength',
+      'priorities',
+      'wordIssues',
+      'linkingEvaluations',
+    ],
   };
 
   const out = await generateJSON(
@@ -278,6 +313,7 @@ Feedback rules (in clear, encouraging Vietnamese):
             issue.tipVi.trim().length > 0
           );
         })
+        .slice(0, 15)
         .map((issue) => {
           const gopPhonemes = gopMap.get(`${issue.paragraphIndex}:${issue.wordIndex}`);
           return gopPhonemes ? { ...issue, gopPhonemes } : issue;
@@ -287,9 +323,9 @@ Feedback rules (in clear, encouraging Vietnamese):
   const validSpotIds = new Set(relevantSpots.map((s) => s.id));
   const linkingEvaluations: LinkingEvaluation[] =
     input.linkingEnabled && Array.isArray(out.linkingEvaluations)
-      ? (out.linkingEvaluations as LinkingEvaluation[]).filter((ev) =>
-          validSpotIds.has(ev.spotId),
-        )
+      ? (out.linkingEvaluations as LinkingEvaluation[])
+          .filter((ev) => validSpotIds.has(ev.spotId))
+          .slice(0, 15)
       : [];
 
   const overallScore = computeOverallScore(criteriaScores, input.linkingEnabled);
@@ -303,11 +339,40 @@ Feedback rules (in clear, encouraging Vietnamese):
         .slice(0, 3)
     : [];
 
+  const criteriaFeedback: Partial<Record<ReadAloudCriteriaKey, CriterionFeedback>> = {};
+  if (object(out.criteriaFeedback)) {
+    const rawFb = out.criteriaFeedback as Record<string, unknown>;
+    const keys: ReadAloudCriteriaKey[] = [
+      'wordAccuracy',
+      'pronunciationEnding',
+      'wordStress',
+      'pacingFluency',
+      'intonationStress',
+      ...(input.linkingEnabled ? (['connectedSpeech'] as const) : []),
+    ];
+    for (const k of keys) {
+      const item = rawFb[k];
+      if (
+        object(item) &&
+        typeof item.issueVi === 'string' &&
+        item.issueVi.trim() &&
+        typeof item.howToFixVi === 'string' &&
+        item.howToFixVi.trim()
+      ) {
+        criteriaFeedback[k] = {
+          issueVi: item.issueVi.trim(),
+          howToFixVi: item.howToFixVi.trim(),
+        };
+      }
+    }
+  }
+
   return {
     engineUsed: input.engineUsed,
     linkingEnabled: input.linkingEnabled,
     overallScore,
     criteriaScores,
+    criteriaFeedback: Object.keys(criteriaFeedback).length ? criteriaFeedback : undefined,
     strength,
     priorities,
     wordIssues,

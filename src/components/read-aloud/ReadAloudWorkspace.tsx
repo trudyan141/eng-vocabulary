@@ -42,8 +42,11 @@ import {
   runReadAloudAssessment,
 } from '@/lib/read-aloud/engine-adapter.client';
 import {
+  buildWordContextSnippet,
   CRITERIA_LABELS,
+  resolveCriterionDetails,
   scoreBandFeedback,
+  scoreTier,
 } from '@/lib/read-aloud/scoring';
 import {
   countWords,
@@ -176,6 +179,17 @@ export default function ReadAloudWorkspace({
     issue?: WordIssue;
   } | null>(null);
   const [savedWordFeedback, setSavedWordFeedback] = useState('');
+  const [focusedWordKey, setFocusedWordKey] = useState<string | null>(null);
+  const wordBtnRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
+
+  const focusWordInPassage = useCallback((pIdx: number, wIdx: number) => {
+    const key = `${pIdx}-${wIdx}`;
+    setFocusedWordKey(key);
+    const el = wordBtnRefs.current.get(key);
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  }, []);
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const imageInputRef = useRef<HTMLInputElement | null>(null);
@@ -675,12 +689,14 @@ export default function ReadAloudWorkspace({
         linkingEnabled: result.linkingEnabled,
         overallScore: result.overallScore,
         criteriaScores: result.criteriaScores,
+        criteriaFeedback: result.criteriaFeedback,
         strength: result.strength,
         priorities: result.priorities,
         wordIssues: result.wordIssues,
         linkingEvaluations: result.linkingEvaluations,
         wordTimings: result.wordTimings,
         vadTelemetry: result.vadTelemetry,
+        blindTranscript: result.blindTranscript,
         audioAvailableLocal: true,
         createdAt: result.createdAt,
       };
@@ -1208,12 +1224,18 @@ export default function ReadAloudWorkspace({
                         : issue?.severity === 'minor'
                           ? 'ra-word-minor'
                           : '';
+                    const isFocused = focusedWordKey === `${pIdx}-${wIdx}`;
 
                     return (
                       <span key={wIdx}>
                         <button
+                          ref={(node) => {
+                            const key = `${pIdx}-${wIdx}`;
+                            if (node) wordBtnRefs.current.set(key, node);
+                            else wordBtnRefs.current.delete(key);
+                          }}
                           type="button"
-                          className={`ra-word-btn ${issueClass} ${isKaraoke ? 'ra-word-karaoke' : ''}`}
+                          className={`ra-word-btn ${issueClass} ${isKaraoke ? 'ra-word-karaoke' : ''} ${isFocused ? 'ra-word-focused' : ''}`}
                           onClick={() => {
                             setSavedWordFeedback('');
                             setSelectedWord({
@@ -1429,11 +1451,20 @@ export default function ReadAloudWorkspace({
             )}
           </section>
 
-          {selectedAttempt && !isActivelyRecording && (
+          {selectedAttempt && !isActivelyRecording && (() => {
+            const overallTier = scoreTier(selectedAttempt.overallScore);
+            return (
             <section className="ra-card" aria-label="Kết quả chấm điểm">
               <div className="ra-score-hero">
                 <div>
-                  <div className="ra-score-number">{selectedAttempt.overallScore}/100</div>
+                  <div className="ra-score-row">
+                    <div className="ra-score-number" data-tone={overallTier.tone}>
+                      {selectedAttempt.overallScore}/100
+                    </div>
+                    <span className="ra-score-badge" data-tone={overallTier.tone}>
+                      {overallTier.labelVi}
+                    </span>
+                  </div>
                   <p className="text-sm font-bold text-secondary">
                     {scoreBandFeedback(selectedAttempt.overallScore).label} · Engine{' '}
                     {selectedAttempt.engineUsed}
@@ -1462,11 +1493,14 @@ export default function ReadAloudWorkspace({
                   if (val === null) return null;
                   const meta = CRITERIA_LABELS[key];
                   const best = activePassage.bestByCriterion[key];
+                  const tier = scoreTier(val);
+                  const { feedback, relatedIssues, relatedLinking, practiceSpots } =
+                    resolveCriterionDetails(selectedAttempt, key, activePassage.paragraphs);
                   return (
-                    <div key={key} className="ra-criterion-item">
+                    <div key={key} className="ra-criterion-item" data-tone={tier.tone}>
                       <div className="ra-criterion-top">
                         <span>{meta.title}</span>
-                        <span>
+                        <span className="ra-criterion-score" data-tone={tier.tone}>
                           {val}/100
                           {best !== undefined ? ` (Best ${best})` : ''}
                         </span>
@@ -1474,15 +1508,167 @@ export default function ReadAloudWorkspace({
                       <div className="ra-bar-track">
                         <div
                           className="ra-bar-fill"
+                          data-tone={tier.tone}
                           style={{ ['--ra-fill' as string]: `${val}%` }}
                         />
                       </div>
+                      <div className="ra-criterion-details">
+                        <p className="ra-criterion-issue">
+                          <strong>Chỗ thiếu / lỗi:</strong> {feedback.issueVi}
+                        </p>
+                        <p className="ra-criterion-fix">
+                          <strong>Cách khắc phục:</strong> {feedback.howToFixVi}
+                        </p>
+                      </div>
+                      {key === 'pacingFluency' && selectedAttempt.vadTelemetry && (
+                        <div className="ra-issue-chips">
+                          <span className="ra-telemetry-chip">
+                            {selectedAttempt.vadTelemetry.estimatedWpm} WPM
+                          </span>
+                          {selectedAttempt.vadTelemetry.longPauseCount > 0 && (
+                            <span className="ra-telemetry-chip">
+                              {selectedAttempt.vadTelemetry.longPauseCount} lần ngắt dài
+                            </span>
+                          )}
+                        </div>
+                      )}
+                      {relatedIssues.length > 0 && (
+                        <div className="ra-snippet-list" aria-label={`Vị trí cần sửa ở ${meta.title}`}>
+                          {relatedIssues.slice(0, 6).map((issue, idx) => {
+                            const snippet = buildWordContextSnippet(
+                              activePassage.paragraphs,
+                              issue.paragraphIndex,
+                              issue.wordIndex,
+                            );
+                            const issueTone =
+                              issue.severity === 'major' || issue.severity === 'omitted'
+                                ? 'danger'
+                                : 'warning';
+                            return (
+                              <button
+                                key={`${issue.paragraphIndex}-${issue.wordIndex}-${idx}`}
+                                type="button"
+                                className="ra-snippet-btn"
+                                data-tone={issueTone}
+                                title={issue.tipVi}
+                                onClick={() => {
+                                  setSavedWordFeedback('');
+                                  focusWordInPassage(issue.paragraphIndex, issue.wordIndex);
+                                  setSelectedWord({
+                                    pIdx: issue.paragraphIndex,
+                                    wIdx: issue.wordIndex,
+                                    text: issue.expected,
+                                    clean: issue.expected.toLowerCase().replace(/[^a-z0-9'-]/g, ''),
+                                    ipa: issue.ipa,
+                                    issue,
+                                  });
+                                }}
+                              >
+                                <span className="ra-snippet-loc">
+                                  Đoạn {issue.paragraphIndex + 1}
+                                </span>
+                                <span className="ra-snippet-context">
+                                  {snippet ? (
+                                    <>
+                                      {snippet.before ? `…${snippet.before} ` : ''}
+                                      <mark className="ra-inline-hl" data-tone={issueTone}>
+                                        {snippet.target}
+                                      </mark>
+                                      {snippet.after ? ` ${snippet.after}…` : ''}
+                                    </>
+                                  ) : (
+                                    <mark className="ra-inline-hl" data-tone={issueTone}>
+                                      {issue.expected}
+                                    </mark>
+                                  )}
+                                  {issue.heard && issue.heard !== issue.expected
+                                    ? ` · nghe: "${issue.heard}"`
+                                    : ''}
+                                </span>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      )}
+                      {relatedLinking.length > 0 && (
+                        <div className="ra-snippet-list" aria-label="Cụm nối âm cần luyện">
+                          {relatedLinking.slice(0, 6).map((ev) => (
+                            <div key={ev.spotId} className="ra-snippet-btn" data-tone="warning">
+                              <span className="ra-snippet-loc">
+                                Đoạn {ev.paragraphIndex + 1}
+                              </span>
+                              <span className="ra-snippet-context">
+                                <mark className="ra-inline-hl" data-tone="warning">
+                                  {ev.phrase}
+                                </mark>
+                                {ev.tipVi ? ` · ${ev.tipVi}` : ''}
+                              </span>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                      {relatedIssues.length === 0 &&
+                        relatedLinking.length === 0 &&
+                        practiceSpots.length > 0 && (
+                          <div className="ra-snippet-list" aria-label={`Từ cần luyện ở ${meta.title}`}>
+                            {practiceSpots.map((spot, idx) => {
+                              const snippet = buildWordContextSnippet(
+                                activePassage.paragraphs,
+                                spot.paragraphIndex,
+                                spot.wordIndex,
+                              );
+                              const cleanWord = spot.word.toLowerCase().replace(/[^a-z0-9'-]/g, '');
+                              const tokenIpa = analyzed.find((a) => a.index === spot.paragraphIndex)?.tokens[spot.wordIndex]?.ipa;
+                              return (
+                                <button
+                                  key={`${spot.paragraphIndex}-${spot.wordIndex}-${idx}`}
+                                  type="button"
+                                  className="ra-snippet-btn"
+                                  data-tone={tier.tone === 'danger' ? 'danger' : 'warning'}
+                                  title={spot.note}
+                                  onClick={() => {
+                                    setSavedWordFeedback('');
+                                    focusWordInPassage(spot.paragraphIndex, spot.wordIndex);
+                                    setSelectedWord({
+                                      pIdx: spot.paragraphIndex,
+                                      wIdx: spot.wordIndex,
+                                      text: spot.word,
+                                      clean: cleanWord,
+                                      ipa: tokenIpa,
+                                    });
+                                  }}
+                                >
+                                  <span className="ra-snippet-loc">
+                                    Đoạn {spot.paragraphIndex + 1}
+                                  </span>
+                                  <span className="ra-snippet-context">
+                                    {snippet ? (
+                                      <>
+                                        {snippet.before ? `…${snippet.before} ` : ''}
+                                        <mark className="ra-inline-hl" data-tone="warning">
+                                          {snippet.target}
+                                        </mark>
+                                        {snippet.after ? ` ${snippet.after}…` : ''}
+                                      </>
+                                    ) : (
+                                      <mark className="ra-inline-hl" data-tone="warning">
+                                        {spot.word}
+                                      </mark>
+                                    )}
+                                    {` · ${spot.note}`}
+                                  </span>
+                                </button>
+                              );
+                            })}
+                          </div>
+                        )}
                     </div>
                   );
                 })}
               </div>
             </section>
-          )}
+            );
+          })()}
 
           {attempts.length > 0 && !isActivelyRecording && (
             <section className="ra-card" aria-label="Lịch sử các lần đọc">
@@ -1530,7 +1716,7 @@ export default function ReadAloudWorkspace({
           <label className="flex flex-col gap-1 text-sm font-bold">
             Giọng đọc mẫu (Edge TTS)
             <select
-              className="ra-linking-input"
+              className="ra-sidecar-input"
               value={prefs.ttsVoiceId}
               onChange={(e) => updatePrefs({ ttsVoiceId: e.target.value })}
             >
@@ -1545,7 +1731,7 @@ export default function ReadAloudWorkspace({
           <label className="flex flex-col gap-1 text-sm font-bold">
             Tốc độ giọng mẫu
             <select
-              className="ra-linking-input"
+              className="ra-sidecar-input"
               value={prefs.ttsSpeed}
               onChange={(e) => updatePrefs({ ttsSpeed: Number(e.target.value) })}
             >
@@ -1579,20 +1765,38 @@ export default function ReadAloudWorkspace({
 
           <div className="flex flex-col gap-2">
             <span className="text-sm font-bold">Engine C (Python Sidecar trên Mac / Tunnel)</span>
-            <input
-              type="url"
-              className="ra-linking-input"
-              placeholder="https://speech-mac.domain.com hoặc Tailscale Funnel URL"
-              value={prefs.sidecarUrl}
-              onChange={(e) => updatePrefs({ sidecarUrl: e.target.value })}
-            />
-            <input
-              type="password"
-              className="ra-linking-input"
-              placeholder="X-Sidecar-Token (bảo mật)"
-              value={prefs.sidecarToken}
-              onChange={(e) => updatePrefs({ sidecarToken: e.target.value })}
-            />
+            <label className="flex flex-col gap-1 text-xs font-semibold text-secondary">
+              <span>URL Engine C (chỉ dán URL Tunnel khi dùng từ xa)</span>
+              <input
+                type="url"
+                name="ra-sidecar-url"
+                autoComplete="off"
+                spellCheck={false}
+                data-1p-ignore
+                data-lpignore="true"
+                data-form-type="other"
+                className="ra-sidecar-input"
+                placeholder="https://speech-mac.domain.com hoặc Tailscale Funnel URL"
+                value={prefs.sidecarUrl}
+                onChange={(e) => updatePrefs({ sidecarUrl: e.target.value })}
+              />
+            </label>
+            <label className="flex flex-col gap-1 text-xs font-semibold text-secondary">
+              <span>Token bảo mật (X-Sidecar-Token, tuỳ chọn)</span>
+              <input
+                type="text"
+                name="ra-sidecar-token"
+                autoComplete="off"
+                spellCheck={false}
+                data-1p-ignore
+                data-lpignore="true"
+                data-form-type="other"
+                className="ra-sidecar-input ra-sidecar-input-secret"
+                placeholder="X-Sidecar-Token (bảo mật)"
+                value={prefs.sidecarToken}
+                onChange={(e) => updatePrefs({ sidecarToken: e.target.value })}
+              />
+            </label>
             <div className="ra-action-group">
               <Button
                 variant="secondary"

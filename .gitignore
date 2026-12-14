@@ -51,6 +51,7 @@ test-results/
 # Python skill/search caches; source scripts remain versioned.
 __pycache__/
 *.py[cod]
+.venv/
 
 # Local TOEIC audio downloads & unused/backup Part 1 image variants
 /public/audio/toeic/

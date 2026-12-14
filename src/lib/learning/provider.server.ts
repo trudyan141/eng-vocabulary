@@ -24,7 +24,12 @@ export async function providerError(response:Response,model=''):Promise<Learning
  if(response.status===403)return new LearningError('permission','Key hoặc dự án chưa có quyền truy cập dịch vụ/model này. Kiểm tra giới hạn key và quyền API trong Google AI Studio.',403);
  if(response.status===404)return new LearningError('model',`Không truy cập được model ${model}. Kiểm tra và chọn model được key hỗ trợ trong Cài đặt.`,404);
  if(response.status===400&&/response.?format|response.?mime.?type|response.?json.?schema|response.?schema/i.test(message))return new LearningError('configuration',`API từ chối định dạng JSON của ${model}. Chọn một model khác và thử lại.`,400);
- if(response.status===400)return new LearningError('configuration',`Dịch vụ từ chối cấu hình yêu cầu cho ${model}. Key chưa được xác định là sai. Dùng nút thử model trong Cài đặt.`,400);
+ if(response.status===400&&/mime.?type|inline.?data|unsupported.*audio/i.test(message))return new LearningError('configuration',`Định dạng âm thanh hoặc tệp gửi lên chưa được ${model} hỗ trợ.`,400);
+ if(response.status===400){
+  console.error('[Gemini 400]',model,message);
+  const detail=message?` (${message.slice(0,160)})`:'';
+  return new LearningError('configuration',`Dịch vụ từ chối cấu hình yêu cầu cho ${model}${detail}. Key chưa được xác định là sai. Dùng nút thử model trong Cài đặt.`,400);
+ }
  return new LearningError('provider','Dịch vụ AI chưa sẵn sàng. Thử lại sau.',502);
 }
 /** REST schema format checked against official GenerateContent docs 2026-10-15. */
@@ -33,14 +38,18 @@ export async function generateJSON(prompt:string,key:string,signal:AbortSignal,s
  if(!isTextGenerationModel(model))throw new LearningError('configuration','Chọn model Gemini trong Cài đặt trước khi dùng AI.',422);
  const bounded=AbortSignal.any([signal,AbortSignal.timeout(timeout)]);
  let legacyFormat=true;
+ let useFastReasoning=fastReasoning;
  for(let attempt=0;attempt<2;attempt++){
   try{
-   const response=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},signal:bounded,body:JSON.stringify({...(systemInstruction?{systemInstruction:{parts:[{text:systemInstruction}]}}:{}),contents:[{role:'user',parts:[{text:prompt},...(inlineAudio?(Array.isArray(inlineAudio)?inlineAudio:[inlineAudio]).map(audio=>({inlineData:audio})):[])]}],generationConfig:{...(fastReasoning?lowLatencyThinking(model):{}),...(!modernSamplingModel(model)?{temperature:.55}:{}),maxOutputTokens,...(legacyFormat?{responseMimeType:'application/json',responseJsonSchema:schema}:{responseFormat:{text:{mimeType:'application/json',schema}}})}})});
+   const response=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},signal:bounded,body:JSON.stringify({...(systemInstruction?{systemInstruction:{parts:[{text:systemInstruction}]}}:{}),contents:[{role:'user',parts:[{text:prompt},...(inlineAudio?(Array.isArray(inlineAudio)?inlineAudio:[inlineAudio]).map(audio=>({inlineData:audio})):[])]}],generationConfig:{...(useFastReasoning?lowLatencyThinking(model):{}),...(!modernSamplingModel(model)?{temperature:.55}:{}),maxOutputTokens,...(legacyFormat?{responseMimeType:'application/json',responseJsonSchema:schema}:{responseFormat:{text:{mimeType:'application/json',schema}}})}})});
    if(response.status===400&&attempt===0){
      const data:unknown=await response.clone().json().catch(()=>null);
      const message=object(data)&&object(data.error)&&typeof data.error.message==='string'?data.error.message:'';
      if(/unknown (?:name|field)[^\n]*response.?(?:json.?schema|mime.?type)|response.?(?:json.?schema|mime.?type)[^\n]*(?:not supported|unknown)/i.test(message)){
        legacyFormat=false;await response.body?.cancel();continue;
+     }
+     if(useFastReasoning&&/thinking/i.test(message)){
+       useFastReasoning=false;await response.body?.cancel();continue;
      }
    }
    if([400,401,403,404].includes(response.status))throw await providerError(response,model);

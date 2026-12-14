@@ -1,4 +1,5 @@
 import asyncio
+import hmac
 import json
 import os
 import shutil
@@ -8,7 +9,7 @@ from pathlib import Path
 from typing import Any, Optional
 
 from dotenv import load_dotenv
-from fastapi import FastAPI, File, Form, Header, HTTPException, UploadFile
+from fastapi import FastAPI, File, Form, Header, HTTPException, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 
 load_dotenv()
@@ -24,7 +25,13 @@ ALLOWED_ORIGINS = [
 MAX_UPLOAD_BYTES = 25 * 1024 * 1024
 MAX_CONCURRENCY = int(os.getenv("SIDECAR_MAX_CONCURRENCY", "2"))
 
-app = FastAPI(title="CoachMyEnglish Speech Sidecar (Engine C)", version="1.0.0")
+app = FastAPI(
+    title="CoachMyEnglish Speech Sidecar (Engine C)",
+    version="1.0.0",
+    docs_url=None,
+    redoc_url=None,
+    openapi_url=None,
+)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=ALLOWED_ORIGINS,
@@ -42,21 +49,41 @@ _align_metadata: Any = None
 _allosaurus_model: Any = None
 
 
-def verify_token(x_sidecar_token: Optional[str]) -> None:
-    if SIDECAR_AUTH_TOKEN and (x_sidecar_token or "").strip() != SIDECAR_AUTH_TOKEN:
-        raise HTTPException(status_code=401, detail="Invalid or missing X-Sidecar-Token")
+def verify_token(request: Request, x_sidecar_token: Optional[str]) -> None:
+    if SIDECAR_AUTH_TOKEN:
+        provided = (x_sidecar_token or "").strip()
+        if not hmac.compare_digest(provided.encode("utf-8"), SIDECAR_AUTH_TOKEN.encode("utf-8")):
+            raise HTTPException(status_code=401, detail="Invalid or missing X-Sidecar-Token")
+        return
+
+    # If no token is configured, allow direct loopback requests only (never tunneled/remote traffic)
+    client_host = request.client.host if request.client else ""
+    forwarded = request.headers.get("x-forwarded-for") or request.headers.get("cf-connecting-ip") or request.headers.get("forwarded")
+    if client_host not in ("127.0.0.1", "::1", "localhost") or forwarded:
+        raise HTTPException(
+            status_code=401,
+            detail="SIDECAR_AUTH_TOKEN must be configured in .env for tunnel/remote access",
+        )
+
+
+_device_cache: Optional[str] = None
 
 
 def get_device() -> str:
+    global _device_cache
+    if _device_cache is not None:
+        return _device_cache
     try:
         import torch
 
         if torch.cuda.is_available():
-            return "cuda"
+            _device_cache = "cuda"
+            return _device_cache
         # WhisperX/CTranslate2 runs most reliably on CPU on Apple Silicon; PyTorch can use CPU
     except Exception:
         pass
-    return "cpu"
+    _device_cache = "cpu"
+    return _device_cache
 
 
 def get_models():
@@ -104,9 +131,18 @@ def convert_to_wav_16k(src_path: str, dst_path: str) -> None:
         raise HTTPException(status_code=400, detail="Could not decode audio with ffmpeg")
 
 
+@app.get("/")
+async def root():
+    return {
+        "service": "CoachMyEnglish Speech Sidecar (Engine C)",
+        "status": "ok",
+        "endpoints": ["/health", "/analyze"],
+    }
+
+
 @app.get("/health")
-async def health(x_sidecar_token: Optional[str] = Header(default=None)):
-    verify_token(x_sidecar_token)
+async def health(request: Request, x_sidecar_token: Optional[str] = Header(default=None)):
+    verify_token(request, x_sidecar_token)
     return {
         "status": "ok",
         "engine": "whisperx-allosaurus-gop",
@@ -117,15 +153,26 @@ async def health(x_sidecar_token: Optional[str] = Header(default=None)):
 
 @app.post("/analyze")
 async def analyze(
+    request: Request,
     audio: UploadFile = File(...),
     paragraphs_json: str = Form(default="[]"),
     linking_spots_json: str = Form(default="[]"),
     x_sidecar_token: Optional[str] = Header(default=None),
 ):
-    verify_token(x_sidecar_token)
-    raw_bytes = await audio.read()
-    if not raw_bytes or len(raw_bytes) > MAX_UPLOAD_BYTES:
-        raise HTTPException(status_code=413, detail="Audio missing or exceeds 25 MB limit")
+    verify_token(request, x_sidecar_token)
+    chunks: list[bytes] = []
+    total_bytes = 0
+    while True:
+        chunk = await audio.read(1024 * 1024)
+        if not chunk:
+            break
+        total_bytes += len(chunk)
+        if total_bytes > MAX_UPLOAD_BYTES:
+            raise HTTPException(status_code=413, detail="Audio exceeds 25 MB limit")
+        chunks.append(chunk)
+    raw_bytes = b"".join(chunks)
+    if not raw_bytes:
+        raise HTTPException(status_code=400, detail="Audio missing")
 
     try:
         paragraphs = json.loads(paragraphs_json)

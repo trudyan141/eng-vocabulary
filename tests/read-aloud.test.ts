@@ -2,7 +2,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import 'fake-indexeddb/auto';
 import { analyzeReadAloudParagraphs, findPhraseSpanInParagraphs } from '../src/lib/read-aloud/phonetics.server';
-import { computeOverallScore, scoreBandFeedback } from '../src/lib/read-aloud/scoring';
+import {
+  buildWordContextSnippet,
+  computeOverallScore,
+  resolveCriterionDetails,
+  scoreBandFeedback,
+  scoreTier,
+} from '../src/lib/read-aloud/scoring';
 import { mergeBrokenLinesInText, splitParagraphs } from '../src/lib/read-aloud/samples';
 import { localOnly } from '../src/lib/cloud/types';
 import { validateSyncEntity } from '../src/lib/cloud/validation';
@@ -155,4 +161,89 @@ test('IndexedDB scoped storage saves passages, attempts, bestByCriterion, and lo
   await deleteReadAloudPassage('test-passage-idb', 'guest');
   const afterDelete = await listReadAloudPassages('guest');
   assert.ok(!afterDelete.some((p) => p.id === 'test-passage-idb'));
+});
+
+test('resolveCriterionDetails uses explicit criteriaFeedback and synthesizes concrete fallback from issues and telemetry', () => {
+  const attempt: Pick<
+    ReadAloudAttempt,
+    'criteriaScores' | 'criteriaFeedback' | 'wordIssues' | 'linkingEvaluations' | 'vadTelemetry'
+  > = {
+    criteriaScores: {
+      wordAccuracy: 88,
+      pronunciationEnding: 75,
+      wordStress: 80,
+      pacingFluency: 70,
+      intonationStress: 75,
+      connectedSpeech: 70,
+    },
+    criteriaFeedback: {
+      wordAccuracy: {
+        issueVi: "Đọc sót từ 'notes' ở đoạn 1.",
+        howToFixVi: 'Đọc chậm lại từng cụm 3–4 từ.',
+      },
+    },
+    wordIssues: [
+      {
+        paragraphIndex: 0,
+        wordIndex: 2,
+        expected: 'six',
+        severity: 'major',
+        category: 'ending_sound',
+        tipVi: 'Bật rõ âm /ks/ cuối từ six.',
+      },
+    ],
+    linkingEvaluations: [
+      {
+        spotId: 'spot-1',
+        phrase: 'pick it',
+        paragraphIndex: 0,
+        status: 'separated',
+        tipVi: 'Nối /k/ sang /ɪ/.',
+      },
+    ],
+    vadTelemetry: {
+      speechDurationMs: 5000,
+      totalDurationMs: 5500,
+      pauseCount: 1,
+      longPauseCount: 0,
+      estimatedWpm: 203,
+      pauseTimestampsMs: [],
+    },
+  };
+
+  const acc = resolveCriterionDetails(attempt, 'wordAccuracy');
+  assert.equal(acc.feedback.issueVi, "Đọc sót từ 'notes' ở đoạn 1.");
+  assert.equal(acc.feedback.howToFixVi, 'Đọc chậm lại từng cụm 3–4 từ.');
+
+  const pron = resolveCriterionDetails(attempt, 'pronunciationEnding');
+  assert.ok(pron.feedback.issueVi.includes("Đoạn 1 'six'"));
+  assert.equal(pron.relatedIssues.length, 1);
+
+  const pacing = resolveCriterionDetails(attempt, 'pacingFluency');
+  assert.ok(pacing.feedback.issueVi.includes('203 WPM'));
+  assert.ok(pacing.feedback.howToFixVi.includes('120–150 WPM'));
+
+  const linking = resolveCriterionDetails(attempt, 'connectedSpeech');
+  assert.ok(linking.feedback.issueVi.includes("Đoạn 1 'pick it'"));
+  assert.equal(linking.relatedLinking.length, 1);
+
+  assert.equal(scoreTier(88).tone, 'success');
+  assert.equal(scoreTier(75).tone, 'warning');
+  assert.equal(scoreTier(55).tone, 'danger');
+
+  const snippet = buildWordContextSnippet(['He bought six cups of tea.'], 0, 2);
+  assert.deepEqual(snippet, {
+    before: 'He bought',
+    target: 'six',
+    after: 'cups of',
+  });
+
+  const sampleParagraphs = ['Every morning, I practice English pronunciation carefully.'];
+  const stressDetails = resolveCriterionDetails(attempt, 'wordStress', sampleParagraphs);
+  assert.ok(stressDetails.practiceSpots.length > 0);
+  assert.ok(stressDetails.feedback.issueVi.includes('Đoạn 1'));
+
+  const intonationDetails = resolveCriterionDetails(attempt, 'intonationStress', sampleParagraphs);
+  assert.ok(intonationDetails.practiceSpots.length > 0);
+  assert.ok(intonationDetails.feedback.issueVi.includes('Every morning'));
 });

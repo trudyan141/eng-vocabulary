@@ -32,17 +32,23 @@ pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
-Tạo file `.env` từ mẫu và đặt mã bảo mật (`SIDECAR_AUTH_TOKEN`):
+Tạo file `.env` từ mẫu và tạo mã bảo mật ngẫu nhiên (`SIDECAR_AUTH_TOKEN`):
 ```bash
 cp .env.example .env
+openssl rand -hex 32
 ```
-Mở `.env` và sửa:
+Copy chuỗi 64 ký tự vừa in ra từ `openssl rand -hex 32`, mở `.env` và dán vào `SIDECAR_AUTH_TOKEN`:
 ```env
-SIDECAR_AUTH_TOKEN=dat-mot-chuoi-bi-mat-dai-o-day
+SIDECAR_AUTH_TOKEN=dan-chuoi-64-ky-tu-ngau-nhien-vao-day
 ALLOWED_ORIGINS=http://localhost:3000,http://127.0.0.1:3000,https://ten-domain-web-cua-ban.vercel.app
 WHISPERX_MODEL=base.en
 SIDECAR_MAX_CONCURRENCY=2
 ```
+
+### Quy tắc xác thực (Authentication & Bảo mật)
+- **Khi chạy qua HTTPS Tunnel (Cloudflare Tunnel / Tailscale Funnel):** `SIDECAR_AUTH_TOKEN` là **bắt buộc**. Mọi request đi qua Tunnel không có header `X-Sidecar-Token` khớp chính xác sẽ bị chặn ngay với `401`.
+- **Khi chạy nội bộ trên máy Mac (`http://127.0.0.1:8765`):** Server mặc định chỉ listen trên `127.0.0.1` (không mở ra Wi-Fi/LAN). Nếu đã đặt `SIDECAR_AUTH_TOKEN` trong `.env`, bạn cần nhập đúng token đó vào **Read Aloud → Cài đặt → Engine C → Token bảo mật (`X-Sidecar-Token`)**.
+- **Lưu ý về log `404 Not Found` khi mở Tunnel:** Khi public URL Tunnel ra Internet, các bot quét tự động thường thử dò `/.env`, `/.git/config`, `/graphql`, `/info.php`,... Engine C chỉ mở `/`, `/health`, `/analyze` (và đã tắt `/docs`, `/openapi.json`), nên mọi đường dẫn lạ đều bị trả `404` an toàn. Nên tắt Tunnel (`Ctrl + C`) khi không dùng từ xa.
 
 ---
 
